@@ -13,3 +13,15 @@ ui-debug.log
 # Evaluation dataset artifacts stay outside git.
 **/raw/
 **/*.cache
+
+# Terraform (real backend/tfvars are local-only; *.example are tracked)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+terraform.tfvars
+crash.log
+infra/**/backend-*.hcl
+!infra/**/backend-*.hcl.example
+infra/**/*.tfvars
