@@ -12,8 +12,10 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from .gold_view import GoldProjection
-from .projections import ParsedRun, TurnView
+from ..gold import COUNT_IDS
+from ..summary.gold_view import GoldProjection
+from ..summary.projections import ParsedRun, TurnView
+from .registry import MetricResult, Row, metric
 
 NO_LINE_OUTPUT = "no line-level output"
 NONE = "none"
@@ -153,3 +155,56 @@ def turn_agreement(human_codes: Collection[str], runs: Sequence[ParsedRun], turn
     gold = frozenset(human_codes) & universe
     k = sum((r.turn_codes.get(turn_id, frozenset()) & universe) == gold for r in runs)
     return {"k": k, "r": len(runs)}
+
+
+def line_cohort(data) -> tuple[list[str], list[str], list[LineSession]]:
+    """Codes any session labels, active (non-skipped) combos, and sessions paired on all of them."""
+    codes = [k for k in COUNT_IDS if any(k in s.human.counts for s in data.sessions)]
+    active = [k for k in data.keys if k not in data.skipped]
+    paired = [s for s in data.line_sessions if all(s.runs.get(k) for k in active)]
+    return codes, active, paired
+
+
+def line_result(data) -> LineMetrics:
+    """Line metrics of the paired cohort (`data` is a CompareData)."""
+    codes, active, paired = line_cohort(data)
+    return compute_line_metrics(paired, active, codes, data.projection.group.get("dataset_id"))
+
+
+def line_payload(result: LineMetrics) -> dict[str, Any]:
+    """The `lines` block served by the deep-dive endpoint."""
+    return {"missing": result.missing, "codes_labeled": list(result.codes_labeled),
+            "dataset_notes": result.dataset_notes, "combos": {
+                key: {"lane": c.lane, "n": c.sessions, "repeats": c.repeats,
+                      "aligned": c.aligned, "per_code": c.per_code, "macro_f1": c.macro_f1,
+                      "line_accuracy": c.line_accuracy, "confusion": c.confusion, "multi": c.multi}
+                for key, c in result.combos.items()}}
+
+
+def _line_rows(metric_id: str, field_name: str, data, combos: Sequence[str]) -> MetricResult:
+    result = data.line_result
+    rows = []
+    for key in combos:
+        skipped = key in data.skipped
+        line = result.combos.get(key)
+        value = None if skipped or line is None else getattr(line, field_name)
+        reason = "skipped: provider unavailable" if skipped else (
+            "no human line labels" if result.missing else
+            (line.lane if line else None) or "no aligned clinician turns")
+        rows.append(Row(metric_id, key, value=value,
+                        n=line.sessions if value is not None else 0,
+                        repeats=line.repeats if line else 0,
+                        na=None if value is not None else {"reason": reason}))
+    return MetricResult(rows)
+
+
+@metric("line_accuracy", better="higher")
+def line_accuracy(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Share of aligned clinician turns whose code set equals the human's (session-balanced)."""
+    return _line_rows("line_accuracy", "line_accuracy", data, combos)
+
+
+@metric("macro_f1", better="higher")
+def macro_f1(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Mean of per-code F1 over the labeled codes (session-balanced)."""
+    return _line_rows("macro_f1", "macro_f1", data, combos)

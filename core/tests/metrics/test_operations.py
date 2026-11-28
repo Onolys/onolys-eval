@@ -1,8 +1,8 @@
 """Selection, cost, time, coverage, excluded and status gating. Offline, pure."""
 from compare.fakes import FakePriceBook, load_scenario
-from onolys_eval.summary import operations as ops
+from onolys_eval.metrics import operations as ops
+from onolys_eval.metrics.agreement import Metrics, _na_cell
 from onolys_eval.summary.run_report import ParsedRun
-from onolys_eval.summary.session_metrics import Metrics, _na_cell
 
 
 def scenario(name):
@@ -146,3 +146,37 @@ def test_status_gating():
     skipped_failed = [cell(status="skipped"), cell(sid="b", status="failed")]
     assert ops.gate({"status": "partial"}, skipped_failed) == "no_completed_runs"
     assert ops.gate({"status": "done"}, [cell()]) is None
+
+
+def _ops_data(ops_by_combo, attempts, skipped=()):
+    from types import SimpleNamespace
+    return SimpleNamespace(keys=list(ops_by_combo), skipped=set(skipped), ops=ops_by_combo,
+                           projection=SimpleNamespace(attempts=attempts))
+
+
+def _ops(failures, cost, seconds):
+    return {"failures": [{"code": "x", "count": failures}] if failures else [],
+            "cost": {"per_run_usd": cost, "n": int(cost is not None), "na": None},
+            "time": {"mean_seconds": seconds, "n": int(seconds is not None)}}
+
+
+def test_registered_operational_metrics_lowest_wins_with_ties_and_exclusions():
+    from onolys_eval.metrics.registry import run_metric
+    data = _ops_data(
+        {"a": _ops(0, 0.5, 10.0), "b": _ops(0, 0.2, 10.0), "dead": _ops(2, None, None),
+         "skip": _ops(0, 0.01, 1.0)},
+        [cell("a"), cell("b"), cell("dead", status="failed"), cell("skip")], skipped=("skip",))
+    best = {m: {r.combo: r.best for r in run_metric(m, data, data.keys).rows}
+            for m in ("ops_failures", "ops_cost", "ops_time")}
+    assert best["ops_failures"] == {"a": True, "b": True, "dead": False, "skip": False}
+    assert best["ops_cost"] == {"a": False, "b": True, "dead": False, "skip": False}
+    assert best["ops_time"] == {"a": True, "b": True, "dead": False, "skip": False}
+    (skip_row,) = [r for r in run_metric("ops_cost", data, data.keys).rows if r.combo == "skip"]
+    assert skip_row.na == {"reason": ops.SKIPPED_REASON}
+
+
+def test_cost_cell_sums_means_and_goes_na_on_one_unpriced_run():
+    assert ops.cost_cell([1.0, 3.0], "x") == {"total_usd": 4.0, "per_run_usd": 2.0, "n": 2,
+                                              "na": None}
+    assert ops.cost_cell([1.0, None], "no price for m") == {
+        "total_usd": None, "per_run_usd": None, "n": 2, "na": {"reason": "no price for m"}}

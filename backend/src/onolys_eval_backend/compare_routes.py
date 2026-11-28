@@ -6,20 +6,20 @@ from collections import defaultdict
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
+from onolys_eval.metrics.agreement import count_bias_pct, kind, paired_human
 from onolys_eval.metrics.formulas import compute_summaries
-from onolys_eval.metrics.registry import best_keys
-from onolys_eval.summary.analysis import build_verdict, compute_analysis
-from onolys_eval.summary.gold_view import label_coverage
-from onolys_eval.summary.line_metrics import (
+from onolys_eval.metrics.lines import (
     DATASET_NOTES,
     LineSession,
     _aligned,
     _label,
-    compute_line_metrics,
+    line_cohort,
+    line_payload,
     turn_agreement,
 )
-from onolys_eval.summary.operations import final_attempts
-from onolys_eval.summary.session_metrics import kind
+from onolys_eval.metrics.registry import run_metric
+from onolys_eval.metrics.reliability import build_verdict, compute_analysis
+from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
@@ -88,89 +88,33 @@ def overview(request: Request, eval_run_id: str, combos: str | None = None):
                           "Started resets on re-claim; retried_runs counts retried cells."]}
 
 
-def _line_cohort(v):
-    codes = [k for k in COUNT_IDS if any(k in s.human.counts for s in v.sessions)]
-    active = [k for k in v.keys if k not in v.skipped]
-    paired = [s for s in v.line_sessions if all(s.runs.get(k) for k in active)]
-    return codes, active, paired
-
-
-def _line_metrics(v):
-    codes, active, paired = _line_cohort(v)
-    result = compute_line_metrics(paired, active,
-                                  codes, v.projection.group.get("dataset_id"))
-    return {"missing": result.missing, "codes_labeled": list(result.codes_labeled),
-            "dataset_notes": result.dataset_notes, "combos": {
-                key: {"lane": c.lane, "n": c.sessions, "repeats": c.repeats,
-                      "aligned": c.aligned, "per_code": c.per_code, "macro_f1": c.macro_f1,
-                      "line_accuracy": c.line_accuracy, "confusion": c.confusion, "multi": c.multi}
-                for key, c in result.combos.items()}}
-
-
-def _operational_best(v):
-    """Lowest observed operations, with ties; skipped, wholly failed and missing data never win."""
-    final = final_attempts(v.projection.attempts)
-    finished = {c["combo_key"] for c in final if c["status"] in ("done", "failed")}
-    succeeded = {c["combo_key"] for c in final if c["status"] == "done"}
-    failed_only = finished - succeeded
-    values = {key: {
-        "failures": sum(f["count"] for f in v.ops[key]["failures"])
-                    if key in finished else None,
-        "cost": v.ops[key]["cost"]["per_run_usd"]
-                if v.ops[key]["cost"]["n"] and not v.ops[key]["cost"]["na"] else None,
-        "time": v.ops[key]["time"]["mean_seconds"] if v.ops[key]["time"]["n"] else None}
-        for key in v.keys if key not in v.skipped and key not in failed_only}
-    best = {key: dict.fromkeys(("failures", "cost", "time"), False) for key in v.keys}
-    for metric in ("failures", "cost", "time"):
-        for key in best_keys({k: row[metric] for k, row in values.items()}, "lower"):
-            best[key][metric] = True
-    return best
-
-
-def _quality_cell(value, n, repeats, reason):
-    return {"value": value, "n": n if value is not None else 0, "repeats": repeats,
-            "best": False, "na": {"reason": reason} if value is None else None}
+def _cell(row):
+    return {"value": row.value, "n": row.n, "repeats": row.repeats, "best": row.best, "na": row.na}
 
 
 def _leaderboard_quality(v):
-    """Session-balanced within-one share and line scores; larger is better for these cells."""
-    lines = _line_metrics(v)
-    active = [k for k in v.keys if k not in v.skipped]
-    paired = [s for s in v.sessions if s.human.globals and all(s.runs.get(k) for k in active)]
-    result = {}
-    for key in v.keys:
-        skipped = key in v.skipped
-        shares = []
-        repeats = 0
-        if not skipped:
-            for session in paired:
-                runs = session.runs[key]
-                repeats = max(repeats, len(runs))
-                shares.append(sum(abs(run.globals[metric] - human) <= 1
-                                  for metric, human in session.human.globals.items()
-                                  for run in runs) / (len(session.human.globals) * len(runs)))
-        reason = "skipped: provider unavailable" if skipped else "not labeled in this dataset"
-        if not paired and any(s.human.globals for s in v.sessions) and not skipped:
-            reason = "no paired sessions"
-        result[key] = {"globals_within_1": _quality_cell(
-            sum(shares) / len(shares) if shares else None, len(shares), repeats, reason)}
-        line = lines["combos"].get(key, {})
-        line_reason = "skipped: provider unavailable" if skipped else (
-            "no human line labels" if lines["missing"] else
-            line.get("lane") or "no aligned clinician turns")
-        for metric in ("line_accuracy", "macro_f1"):
-            result[key][metric] = _quality_cell(line.get(metric), line.get("n", 0),
-                                                line.get("repeats", 0), line_reason)
-    for metric in ("globals_within_1", "line_accuracy", "macro_f1"):
-        for key in best_keys({k: row[metric]["value"] for k, row in result.items()}, "higher"):
-            result[key][metric]["best"] = True
-    return result
+    """Within-one share and line scores (larger is better), straight from the registry."""
+    return _by_combo(v, ("globals_within_1", "line_accuracy", "macro_f1"), _cell)
+
+
+def _operational_best(v):
+    """Lowest observed failures, cost and time, with ties, from the registry."""
+    return _by_combo(v, ("ops_failures", "ops_cost", "ops_time"), lambda row: row.best,
+                     strip="ops_")
+
+
+def _by_combo(v, metric_ids, convert, strip=""):
+    out = {key: {} for key in v.keys}
+    for metric_id in metric_ids:
+        for row in run_metric(metric_id, v, v.keys).rows:
+            out[row.combo][metric_id.removeprefix(strip)] = convert(row)
+    return out
 
 
 @router.get("/deep-dive")
 def deep_dive(request: Request, eval_run_id: str, combos: str | None = None):
     v = _view(request, eval_run_id, combos)
-    dots, totals, biases = [], [], {}
+    dots, totals = [], []
     for s in v.sessions:
         for key in v.keys:
             runs = s.runs.get(key, ()) if key not in v.skipped else ()
@@ -183,18 +127,6 @@ def deep_dive(request: Request, eval_run_id: str, combos: str | None = None):
                            "human": dict(s.human.counts),
                            "values": [dict(r.counts) for r in runs],
                            "n": int(bool(runs)), "repeats": len(runs)})
-    for metric in COUNT_IDS:
-        biases[metric] = {}
-        for key in v.keys:
-            cell = v.metrics.cells[metric][key]
-            # Bias percent uses the same paired sessions as the underlying cell.
-            paired = [s for s in v.sessions if metric in s.human.counts and all(
-                s.runs.get(k) for k in v.keys if k not in v.skipped)]
-            human = sum(s.human.counts[metric] for s in paired) / len(paired) if paired else 0
-            biases[metric][key] = {"value": cell["bias"] / human * 100
-                                    if cell["bias"] is not None and human else None,
-                                    "n": cell["n"], "na": cell["na"] or (
-                                        None if human else {"reason": "human count is zero"})}
     counts = defaultdict(lambda: defaultdict(int))
     for run in v.projection.runs:
         if run.cell["combo_key"] in v.keys and run.parsed.status == "ok":
@@ -203,21 +135,9 @@ def deep_dive(request: Request, eval_run_id: str, combos: str | None = None):
     return {**v.common, "cohorts": v.metrics.cohorts,
             "globals": {"cells": {k: v.metrics.cells[k] for k in GLOBAL_IDS}, "dots": dots},
             "counts": {"cells": {k: v.metrics.cells[k] for k in COUNT_IDS},
-                       "human": {k: _paired_human(v.metrics, k) for k in COUNT_IDS},
-                       "totals": totals, "bias_pct": biases},
-            "lines": _line_metrics(v), "rationale_counts": dict(counts)}
-
-
-def _paired_human(metrics, metric):
-    # The session-balanced signed bias is AI mean minus human mean on this exact
-    # cohort. Reuse those calculated values instead of selecting a second cohort.
-    cells = metrics.cells[metric].values()
-    cell = next((c for c in cells if c["value"] is not None), None)
-    reason = next((c["na"] for c in metrics.cells[metric].values() if c["na"]),
-                  {"reason": "no paired sessions"})
-    return {**metrics.human[metric],
-            "value": cell["value"] - cell["bias"] if cell else None,
-            "na": None if cell else reason}
+                       "human": {k: paired_human(v.metrics, k) for k in COUNT_IDS},
+                       "totals": totals, "bias_pct": count_bias_pct(v)},
+            "lines": line_payload(v.line_result), "rationale_counts": dict(counts)}
 
 
 @router.get("/line-matches")
@@ -228,7 +148,7 @@ def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metr
     allowed = (*COUNT_IDS, "none", "multi")
     if combo not in v.keys or code not in allowed or metric not in allowed:
         _error(422, "invalid_filter")
-    codes, active, paired = _line_cohort(v)
+    codes, active, paired = line_cohort(v)
     labeled = [s for s in paired if s.human.utterance_codes is not None]
     if combo not in active or any(not r.has_lines for s in labeled
                                  for r in s.runs.get(combo, ())):

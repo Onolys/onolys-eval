@@ -3,7 +3,9 @@ from dataclasses import replace
 
 import pytest
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.summary.analysis import (
+from onolys_eval.metrics.agreement import SessionInput
+from onolys_eval.metrics.lines import LineSession
+from onolys_eval.metrics.reliability import (
     baseline,
     build_verdict,
     compute_analysis,
@@ -13,9 +15,7 @@ from onolys_eval.summary.analysis import (
     reliability,
 )
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
-from onolys_eval.summary.line_metrics import LineSession
 from onolys_eval.summary.run_report import ParsedRun
-from onolys_eval.summary.session_metrics import SessionInput
 from onolys_eval.summary.transcript_view import TurnView
 
 ZERO = dict.fromkeys(COUNT_IDS, 0)

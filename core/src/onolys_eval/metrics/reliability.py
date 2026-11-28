@@ -12,13 +12,12 @@ from typing import Any
 from onolys_miti.formula import label_for
 
 from ..gold import COUNT_IDS, GLOBAL_IDS
-from ..metrics.formulas import SUMMARY_REFERENCES, compute_summaries
-from .line_metrics import LineSession
-from .operations import SKIPPED_REASON
-from .session_metrics import NOT_LABELED, SessionInput, compute_metrics
+from .agreement import NO_PAIRED, NOT_LABELED, SessionInput, compute_metrics
+from .formulas import SUMMARY_REFERENCES, compute_summaries
+from .lines import LineSession
+from .operations import SKIPPED_REASON, _valid, frontier
 
 NEEDS_REPEATS = "needs at least two successful repeats"
-NO_PAIRED = "no paired sessions"
 
 
 def observed_range(values: Sequence[float]) -> dict[str, Any]:
@@ -35,42 +34,6 @@ def baseline() -> dict[str, Any]:
 def _share(values: Sequence[bool], reason: str) -> dict[str, Any]:
     return {"value": sum(values) / len(values) if values else None, "n": len(values),
             "agree": sum(values), "na": None if values else {"reason": reason}}
-
-
-def _valid(cell: Mapping[str, Any], field: str) -> bool:
-    return cell.get(field) is not None and cell.get("n", 0) > 0 and not cell.get("na")
-
-
-def frontier(errors: Mapping[str, Mapping[str, Any]],
-             operations: Mapping[str, Mapping[str, Any]], *, skipped_combos: Collection[str] = ()
-             ) -> dict[str, Any]:
-    """Pareto frontier of mean cost per run and Count error; ties remain on the frontier.
-
-    Only points on the frontier are returned in `points`. `dominated` contains the other
-    priced, comparable points, and `unpriced` lists valid errors without a price.
-    """
-    points, unpriced, unavailable = [], [], []
-    for combo, error in errors.items():
-        if combo in skipped_combos or not _valid(error, "off"):
-            unavailable.append({"combo_key": combo, "n": 0, "na": {
-                "reason": SKIPPED_REASON if combo in skipped_combos else
-                (error.get("na") or {}).get("reason", NO_PAIRED)}})
-            continue
-        cost = operations.get(combo, {}).get("cost", {})
-        point = {"combo_key": combo, "count_error": error["off"], "n": error["n"]}
-        if not _valid(cost, "per_run_usd"):
-            unpriced.append({**point, "cost_per_run_usd": None,
-                             "na": cost.get("na") or {"reason": "no usage recorded"}})
-        else:
-            points.append({**point, "cost_per_run_usd": cost["per_run_usd"], "cost_n": cost["n"]})
-    kept, dominated = [], []
-    for p in points:
-        dominated_by_other = any(
-            q["cost_per_run_usd"] <= p["cost_per_run_usd"] and q["count_error"] <= p["count_error"]
-            and (q["cost_per_run_usd"] < p["cost_per_run_usd"] or q["count_error"] < p["count_error"])
-            for q in points)
-        (dominated if dominated_by_other else kept).append(p)
-    return {"points": kept, "dominated": dominated, "unpriced": unpriced, "unavailable": unavailable}
 
 
 def _ok(s, combo):

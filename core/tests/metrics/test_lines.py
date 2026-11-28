@@ -1,13 +1,12 @@
 """Line alignment, presence P/R/F1, confusion with multi bucket (pure)."""
 import pytest
-
-from onolys_eval.summary.gold_view import GoldProjection, LineLabel
-from onolys_eval.summary.line_metrics import (
+from onolys_eval.metrics.lines import (
     NO_LINE_OUTPUT,
     LineSession,
     compute_line_metrics,
     turn_agreement,
 )
+from onolys_eval.summary.gold_view import GoldProjection, LineLabel
 from onolys_eval.summary.projections import ParsedRun, TurnView
 
 L = ("question", "sr", "cr", "gi")
@@ -89,3 +88,44 @@ def test_dataset_notes_annomi_and_agreement():
     assert not compute_line_metrics(s, ["A"], L, dataset_id="casaa-miti-practice").dataset_notes
     rs = [run({"t1": ["question"]}), run({"t1": ["sr"]}), run({})]
     assert turn_agreement({"question"}, rs, "t1", L) == {"k": 1, "r": 3}
+
+
+def _data(line_sessions, keys, skipped=()):
+    from types import SimpleNamespace
+    result = compute_line_metrics(line_sessions, [k for k in keys if k not in skipped], L)
+    return SimpleNamespace(keys=keys, skipped=set(skipped), line_result=result)
+
+
+def test_registered_line_metrics_rows_best_and_na_reasons():
+    from onolys_eval.metrics.registry import run_metric
+    h = human({"t1": ["question"], "t3": ["sr"]})
+    good = run({"t1": ["question"], "t3": ["sr"]})
+    bad = run({"t1": ["cr"], "t3": ["cr"]})
+    data = _data([sess("s", h, turns(4), good=[good], bad=[bad], none=[run({}, "oneshot")])],
+                 ["good", "bad", "none", "skip"], skipped=("skip",))
+    rows = {r.combo: r for r in run_metric("line_accuracy", data, data.keys).rows}
+    assert rows["good"].value == 1.0 and rows["good"].best and rows["good"].n == 1
+    assert rows["bad"].value == 0.0 and not rows["bad"].best
+    assert rows["none"].na == {"reason": NO_LINE_OUTPUT} and rows["none"].n == 0
+    assert rows["skip"].na == {"reason": "skipped: provider unavailable"}
+    assert run_metric("macro_f1", data, data.keys).rows[0].value == pytest.approx(
+        compute_line_metrics([sess("s", h, turns(4), good=[good])], ["good"], L)
+        .combos["good"].macro_f1)
+
+
+def test_registered_line_metrics_without_human_labels():
+    from onolys_eval.metrics.registry import run_metric
+    data = _data([sess("s", human(None), turns(4), a=[run({})])], ["a"])
+    (row,) = run_metric("macro_f1", data, data.keys).rows
+    assert row.value is None and row.na == {"reason": "no human line labels"}
+
+
+def test_line_payload_shape():
+    from onolys_eval.metrics.lines import line_payload
+    h = human({"t1": ["question"]})
+    result = compute_line_metrics([sess("s", h, turns(2), a=[run({"t1": ["question"]})])],
+                                  ["a"], L)
+    payload = line_payload(result)
+    assert payload["missing"] is None and payload["codes_labeled"] == list(L)
+    assert set(payload["combos"]["a"]) == {"lane", "n", "repeats", "aligned", "per_code",
+                                           "macro_f1", "line_accuracy", "confusion", "multi"}

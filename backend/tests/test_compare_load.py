@@ -195,7 +195,7 @@ def test_service_source_separates_engine_cross_product(monkeypatch):
     group = source.eval_run("r")
     assert len(group["combos"]) == 2
     assert len({c["combo_key"] for c in group["combos"]}) == 2
-    from onolys_eval.summary.operations import final_attempts
+    from onolys_eval.metrics.operations import final_attempts
     assert len(final_attempts(source.cells("r"))) == 2
 
 

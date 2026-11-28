@@ -15,7 +15,7 @@ from .adapters import miti_lean_scores
 from .fetch import default_cache, require_external_path
 from .gold import Gold
 from .manifest import DatasetManifest
-from .metrics.agreement import compare, gold_scores
+from .metrics.agreement import compare, gold_scores, summarize_comparison
 from .upload import datasets_bucket, gcp_project
 
 # Cache reads/writes are already included in input_tokens; price them separately.
@@ -106,12 +106,9 @@ def _table(comparison, metadata) -> str:
             label = key + (' (global)' if group == 'globals' else '')
             lines.append(f"{label:27} {_number(row['gold']):>8} {_number(row['ours']):>8} "
                          f"{_number(row['diff']):>8}")
-    count_diffs = [r['abs_diff'] for r in comparison['counts'].values() if r['abs_diff'] is not None]
-    global_diffs = [r['abs_diff'] for r in comparison['globals'].values() if r['abs_diff'] is not None]
-    mae = sum(count_diffs) / len(count_diffs) if count_diffs else None
-    within = sum(diff <= 1 for diff in global_diffs)
-    lines.append(f'count MAE {_number(mae)} (n={len(count_diffs)}) | '
-                 f'globals within 1: {within}/{len(global_diffs)}')
+    mae, n_counts, within, n_globals = summarize_comparison(comparison)
+    lines.append(f'count MAE {_number(mae)} (n={n_counts}) | '
+                 f'globals within 1: {within}/{n_globals}')
     lines.extend('Note: ' + note for note in comparison['notes'])
     return '\n'.join(lines)
 

@@ -2,13 +2,15 @@
 import json
 import re
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any
 
 from onolys_api.repo.base import NotFoundError
 from onolys_api.storage.base import BlobNotFoundError
-from onolys_eval.summary.gold_view import GoldProjection, project_gold
-from onolys_eval.summary.line_metrics import LineSession
-from onolys_eval.summary.operations import (
+from onolys_eval.metrics.agreement import NOT_LABELED, SessionInput, compute_metrics
+from onolys_eval.metrics.lines import LineSession, line_result
+from onolys_eval.metrics.operations import (
+    cost_cell,
     coverage,
     excluded,
     final_attempts,
@@ -18,8 +20,8 @@ from onolys_eval.summary.operations import (
     skipped_combo_keys,
     split_parsed,
 )
+from onolys_eval.summary.gold_view import GoldProjection, project_gold
 from onolys_eval.summary.run_report import ParsedRun, parse_report
-from onolys_eval.summary.session_metrics import NOT_LABELED, SessionInput, compute_metrics
 from onolys_eval.summary.source import EvalRunSource, SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged, TurnView, project_transcript
 
@@ -249,6 +251,11 @@ class CompareData:
     ops: dict
     common: dict
 
+    @cached_property
+    def line_result(self):
+        """Line metrics of the paired cohort, computed once for all line metrics."""
+        return line_result(self)
+
     def unmet(self, need: str) -> str | None:
         """The n/a reason when a metric's `need` is not met by this data, else None."""
         humans = [s.human for s in self.sessions]
@@ -318,10 +325,7 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
                             .get("resolved_route") or {}).get("litellm_id", "unknown")
                             for r in mine if r.cost.cost_usd is None),
                            "no price for " + combo["litellm_id"])
-            ops[key]["cost"] = {
-                "total_usd": None if None in costs else sum(costs),
-                "per_run_usd": None if None in costs else sum(costs) / len(costs),
-                "n": len(costs), "na": {"reason": unknown} if None in costs else None}
+            ops[key]["cost"] = cost_cell(costs, unknown)
     final = final_attempts(projection.attempts)
     selected_final = [c for c in final if c["combo_key"] in keys]
     cov = coverage(group, selected_final, bad)

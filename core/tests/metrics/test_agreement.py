@@ -165,3 +165,11 @@ def test_aggregate_mae_ignores_missing_and_reports_n_per_field():
     assert agg["counts"]["gi"]["n"] == 1
     assert agg["globals"]["cct"]["n"] == 1
     assert agg["globals"]["cct"]["within_1"]["total"] == 1
+
+
+def test_summarize_comparison_mae_and_within_one():
+    from onolys_eval.metrics.agreement import summarize_comparison
+    comparison = {"counts": {"a": {"abs_diff": 1}, "b": {"abs_diff": 3}, "c": {"abs_diff": None}},
+                  "globals": {"x": {"abs_diff": 1}, "y": {"abs_diff": 2}, "z": {"abs_diff": None}}}
+    assert summarize_comparison(comparison) == (2.0, 2, 1, 2)
+    assert summarize_comparison({"counts": {}, "globals": {}}) == (None, 0, 0, 0)
