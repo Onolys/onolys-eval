@@ -9,8 +9,9 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from ..metrics.registry import mark_best_cells
 from .run_report import ParsedRun
-from .session_metrics import Metrics, _mark_best, _na_cell
+from .session_metrics import Metrics, _na_cell
 from .source import PriceLookup
 
 SKIPPED_REASON = "skipped: provider unavailable"
@@ -156,7 +157,7 @@ def mark_skipped(metrics: Metrics, combo_keys: Iterable[str]) -> Metrics:
     for row in metrics.cells.values():
         for ck in keys:
             row[ck] = _na_cell(SKIPPED_REASON)
-        _mark_best(row)
+        mark_best_cells(row, "lower", "off")
     return metrics
 
 

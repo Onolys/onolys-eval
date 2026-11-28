@@ -14,9 +14,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from .._formulas import SUMMARY_FORMULAS
 from ..gold import COUNT_IDS, GLOBAL_IDS
-from ..metrics import PartialScores, compare
+from ..metrics.agreement import PartialScores, compare
+from ..metrics.formulas import SUMMARY_FORMULAS
+from ..metrics.registry import mark_best_cells
 from .gold_view import GoldProjection
 from .run_report import ParsedRun
 
@@ -96,14 +97,6 @@ def _bucket(abs_diff: float) -> str:
     return "same" if abs_diff == 0 else "off1" if abs_diff <= 1 else "off2plus"
 
 
-def _mark_best(row: Mapping[str, dict[str, Any]]) -> None:
-    offs = [c["off"] for c in row.values() if c["off"] is not None]
-    if offs:
-        low = min(offs)
-        for c in row.values():
-            c["best"] = c["off"] == low
-
-
 def compute_metrics(sessions: Sequence[SessionInput], combos: Sequence[str]) -> Metrics:
     """Session-balanced metrics over the requested `combos` (cohort is computed over that set)."""
     out = Metrics()
@@ -158,7 +151,7 @@ def compute_metrics(sessions: Sequence[SessionInput], combos: Sequence[str]) -> 
                 row[combo] = _na_cell(reason, of=len(labeled))
                 continue
             row[combo] = _cell(metric, combo, defined, comparisons, labeled)
-        _mark_best(row)
+        mark_best_cells(row, "lower", "off")
         out.cells[metric] = row
 
     out.cells[COUNT_ERROR] = _count_error(sess, combos, comparisons, paired_ids)
@@ -219,5 +212,5 @@ def _count_error(sess, combos, comparisons, paired_ids) -> dict[str, dict[str, A
         cell["codes_labeled"] = len(codes)
         cell["codes_total"] = len(COUNT_IDS)
         row[combo] = cell
-    _mark_best(row)
+    mark_best_cells(row, "lower", "off")
     return row

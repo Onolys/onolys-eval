@@ -20,7 +20,7 @@ from ._contracts import (
     Nonempty,
     NonnegativeInt,
 )
-from ._formulas import compute_summaries
+from .metrics.formulas import compute_summaries
 
 CountId = Literal[
     "gi", "persuade", "persuade_permission", "question", "sr", "cr", "affirm",

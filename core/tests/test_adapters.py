@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from onolys_eval.adapters import miti_lean_scores, oneshot_scores
-from onolys_eval.metrics import Scores, compare
+from onolys_eval.metrics.agreement import Scores, compare
 from onolys_miti.report import Report
 from pydantic import ValidationError
 

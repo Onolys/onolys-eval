@@ -11,8 +11,8 @@ from typing import Any
 
 from onolys_miti.formula import label_for
 
-from .._formulas import SUMMARY_REFERENCES, compute_summaries
 from ..gold import COUNT_IDS, GLOBAL_IDS
+from ..metrics.formulas import SUMMARY_REFERENCES, compute_summaries
 from .line_metrics import LineSession
 from .operations import SKIPPED_REASON
 from .session_metrics import NOT_LABELED, SessionInput, compute_metrics

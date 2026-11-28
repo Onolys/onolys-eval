@@ -93,8 +93,8 @@ class Scenario:
     # -- sessions -----------------------------------------------------------------------------
     def add_session(self, idx, *, n_turns=6, span=None, counts=None, globals_=None, utt=None,
                     quality_label=None, partial_counts=None):
-        from onolys_eval._formulas import compute_summaries
         from onolys_eval.gold import Gold
+        from onolys_eval.metrics.formulas import compute_summaries
         transcript = transcript_of(n_turns)
         span = span or (0, n_turns)
         raw = {"schema": "gold.v1", "dataset_id": self.dataset_id, "session_id": dsid_of(idx),

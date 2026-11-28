@@ -7,8 +7,8 @@ from datetime import timedelta
 
 import pytest
 from onolys_api.repo.models import ReportDoc, RunDoc, utcnow
-from onolys_eval._formulas import compute_summaries
-from onolys_eval.metrics import Scores
+from onolys_eval.metrics.agreement import Scores
+from onolys_eval.metrics.formulas import compute_summaries
 from test_app import AUTH, client
 from test_runs import SEL2, start
 from test_uploads import gold

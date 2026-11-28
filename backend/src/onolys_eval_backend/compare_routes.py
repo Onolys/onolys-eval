@@ -3,11 +3,11 @@ import base64
 import binascii
 import json
 from collections import defaultdict
-from dataclasses import dataclass
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from onolys_eval._formulas import compute_summaries
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
+from onolys_eval.metrics.formulas import compute_summaries
+from onolys_eval.metrics.registry import best_keys
 from onolys_eval.summary.analysis import build_verdict, compute_analysis
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.line_metrics import (
@@ -18,25 +18,16 @@ from onolys_eval.summary.line_metrics import (
     compute_line_metrics,
     turn_agreement,
 )
-from onolys_eval.summary.operations import (
-    coverage,
-    excluded,
-    final_attempts,
-    gate,
-    mark_skipped,
-    operational,
-    skipped_combo_keys,
-    split_parsed,
-)
-from onolys_eval.summary.session_metrics import SessionInput, compute_metrics, kind
+from onolys_eval.summary.operations import final_attempts
+from onolys_eval.summary.session_metrics import kind
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
 from onolys_eval_backend.compare_load import (
+    CompareError,
     CompareLoader,
-    GoldHashMismatch,
-    ReadLimitExceeded,
     ServiceEvalRunSource,
+    load_compare_data,
 )
 
 router = APIRouter(prefix="/v1/eval-runs/{eval_run_id}/compare")
@@ -46,103 +37,14 @@ def _error(status, code):
     raise HTTPException(status, {"code": code, "message": code.replace("_", " ")})
 
 
-@dataclass
-class View:
-    loader: CompareLoader
-    projection: object
-    combos: list
-    keys: list
-    skipped: set
-    sessions: list
-    line_sessions: list
-    metrics: object
-    ops: dict
-    common: dict
-
-
 def _view(request, eval_run_id, combos):
     services = request.app.state.services
     loader = CompareLoader(ServiceEvalRunSource(services), services.prices,
                            request.app.state.compare_cache)
     try:
-        projection = loader.load(eval_run_id)
-    except SourceNotFound:
-        _error(404, "not_found")
-    except GoldHashMismatch:
-        _error(409, "gold_changed")
-    except ReadLimitExceeded:
-        _error(409, "compare_limit_exceeded")
-    group = projection.group
-    code = gate(group, projection.attempts)
-    if code:
-        _error(409, code)
-    available = {c["combo_key"]: c for c in group["combos"]}
-    keys = list(dict.fromkeys(combos.split(","))) if combos else list(available)
-    if not keys or any(k not in available for k in keys):
-        _error(422, "invalid_combos")
-    selected = [available[k] for k in keys]
-    pairs = [(r.cell, r.parsed) for r in projection.runs]
-    runs, bad = split_parsed(pairs)
-    sessions = [SessionInput(sid, s.gold, runs.get(sid, {}))
-                for sid, s in projection.sessions.items()]
-    line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))
-                     for sid, s in projection.sessions.items() if not s.transcript_changed]
-    skipped = skipped_combo_keys(group) & set(keys)
-    active = [k for k in keys if k not in skipped]
-    metrics = mark_skipped(compute_metrics(sessions, active or keys), skipped)
-    # Operational metadata comes from saved RunDocs for completed runs, including their
-    # pinned route cost. Failed cells retain the eval run's saved usage/error metadata.
-    docs = {r.cell["run_id"]: r.doc for r in projection.runs}
-    attempts = []
-    for original in projection.attempts:
-        cell = dict(original)
-        doc = docs.get(cell.get("run_id"), {})
-        for field in ("started", "ended", "run_info", "error"):
-            if doc.get(field) is not None:
-                cell[field] = doc[field]
-        attempts.append(cell)
-    ops = operational(attempts, selected, services.prices, bad)
-    for combo in selected:
-        key = combo["combo_key"]
-        mine = [r for r in projection.runs if r.cell["combo_key"] == key
-                and (r.doc.get("run_info") or {}).get("usage") is not None]
-        costs = [r.cost.cost_usd for r in mine]
-        final_failed = [c for c in final_attempts(attempts)
-                        if c["combo_key"] == key and c["status"] == "failed"]
-        costs += [services.prices.estimate(c["run_info"]["usage"], combo["litellm_id"]).cost_usd
-                  for c in final_failed if (c.get("run_info") or {}).get("usage") is not None]
-        if costs:
-            unknown = next(("no price for " + ((r.doc.get("eval") or {})
-                            .get("resolved_route") or {}).get("litellm_id", "unknown")
-                            for r in mine if r.cost.cost_usd is None),
-                           "no price for " + combo["litellm_id"])
-            ops[key]["cost"] = {
-                "total_usd": None if None in costs else sum(costs),
-                "per_run_usd": None if None in costs else sum(costs) / len(costs),
-                "n": len(costs), "na": {"reason": unknown} if None in costs else None}
-    final = final_attempts(projection.attempts)
-    selected_final = [c for c in final if c["combo_key"] in keys]
-    cov = coverage(group, selected_final, bad)
-    if not any(r.parsed.status == "ok" for r in projection.runs):
-        _error(409, "no_completed_runs")
-    common = {
-        "eval_run_id": eval_run_id,
-        "has_human": any(s.gold.counts or s.gold.globals or s.gold.quality_label
-                         or s.gold.utterance_codes is not None
-                         for s in projection.sessions.values()),
-        "combos": [{"combo_key": c["combo_key"], "engine": c["engine"],
-                    "model": c.get("model"), "tier": c.get("tier"), "effort": c.get("effort")}
-                   for c in selected],
-        "coverage": cov,
-        # Readable dataset session name (e.g. "high-001") per internal sid, for display only.
-        "session_labels": {s["session_id"]: s.get("dataset_session_id") or s["session_id"]
-                           for s in group["sessions"]},
-        "excluded": [e for e in excluded(final, bad) if e["combo_key"] in keys]
-                    + [e for e in metrics.excluded
-                       if e["combo_key"] is None or e["combo_key"] in keys],
-    }
-    return View(loader, projection, selected, keys, skipped, sessions, line_sessions,
-                metrics, ops, common)
+        return load_compare_data(loader, services.prices, eval_run_id, combos)
+    except CompareError as e:
+        _error(e.status, e.code)
 
 
 @router.get("/overview")
@@ -220,10 +122,8 @@ def _operational_best(v):
         for key in v.keys if key not in v.skipped and key not in failed_only}
     best = {key: dict.fromkeys(("failures", "cost", "time"), False) for key in v.keys}
     for metric in ("failures", "cost", "time"):
-        eligible = [row[metric] for row in values.values() if row[metric] is not None]
-        if eligible:
-            for key, row in values.items():
-                best[key][metric] = row[metric] == min(eligible)
+        for key in best_keys({k: row[metric] for k, row in values.items()}, "lower"):
+            best[key][metric] = True
     return best
 
 
@@ -262,11 +162,8 @@ def _leaderboard_quality(v):
             result[key][metric] = _quality_cell(line.get(metric), line.get("n", 0),
                                                 line.get("repeats", 0), line_reason)
     for metric in ("globals_within_1", "line_accuracy", "macro_f1"):
-        values = [row[metric]["value"] for row in result.values()
-                  if row[metric]["value"] is not None]
-        if values:
-            for row in result.values():
-                row[metric]["best"] = row[metric]["value"] == max(values)
+        for key in best_keys({k: row[metric]["value"] for k, row in result.items()}, "higher"):
+            result[key][metric]["best"] = True
     return result
 
 

@@ -14,9 +14,9 @@ import yaml
 from pydantic import Field
 
 from .._contracts import Contract, Nonempty
-from .._formulas import compute_summaries
 from ..gold import COUNT_IDS, GLOBAL_IDS, CountId, GlobalId, Gold
 from ..manifest import DatasetManifest, SessionManifest
+from ..metrics.formulas import compute_summaries
 from .base import DATASETS_DIR, Converter
 
 _LABELS = {

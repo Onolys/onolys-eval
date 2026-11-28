@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS, compute_summaries
-from onolys_eval.metrics import Scores, aggregate, compare
+from onolys_eval.metrics.agreement import Scores, aggregate, compare
 from onolys_miti.formula import evaluate
 from pydantic import ValidationError
 
@@ -133,7 +133,7 @@ def test_scores_require_all_authorable_keys(group, key):
 
 
 def test_compare_skips_fields_missing_on_either_side_and_passes_quality_label():
-    from onolys_eval.metrics import PartialScores
+    from onolys_eval.metrics.agreement import PartialScores
     gold = PartialScores(counts={"question": 2, "cr": None}, globals=None, quality_label="high")
     result = compare(gold, scores(counts={"question": 5, "cr": 1}))
     assert result["quality_label"] == "high"
@@ -146,7 +146,7 @@ def test_compare_skips_fields_missing_on_either_side_and_passes_quality_label():
 
 
 def test_partial_gold_summaries_use_only_present_inputs():
-    from onolys_eval.metrics import PartialScores
+    from onolys_eval.metrics.agreement import PartialScores
     gold = PartialScores(counts={"cr": 3, "sr": 1}, globals={"cct": 4, "sst": 2})
     result = compare(gold, scores(counts={"cr": 1, "sr": 1}))
     assert result["summaries"]["pct_cr"]["gold"] == .75
@@ -155,7 +155,7 @@ def test_partial_gold_summaries_use_only_present_inputs():
 
 
 def test_aggregate_mae_ignores_missing_and_reports_n_per_field():
-    from onolys_eval.metrics import PartialScores
+    from onolys_eval.metrics.agreement import PartialScores
     full = compare(scores(counts={"question": 1}), scores(counts={"question": 4}))
     partial = compare(PartialScores(counts={"question": 3}), scores(counts={"question": 4}))
     unlabeled = compare(PartialScores(), scores(counts={"question": 9}))

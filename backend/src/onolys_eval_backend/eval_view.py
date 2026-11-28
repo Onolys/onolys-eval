@@ -19,7 +19,7 @@ from onolys_api.repo.base import NotFoundError
 from onolys_api.storage.base import BlobNotFoundError
 from onolys_eval.adapters import miti_lean_scores, oneshot_scores
 from onolys_eval.gold import Gold
-from onolys_eval.metrics import gold_scores
+from onolys_eval.metrics.agreement import gold_scores
 
 from onolys_eval_backend.eval_scheduler import plan_cells, provider_of
 

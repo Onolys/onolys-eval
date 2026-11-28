@@ -197,3 +197,88 @@ def test_service_source_separates_engine_cross_product(monkeypatch):
     assert len({c["combo_key"] for c in group["combos"]}) == 2
     from onolys_eval.summary.operations import final_attempts
     assert len(final_attempts(source.cells("r"))) == 2
+
+
+def _compare_data(name, combos=None):
+    from onolys_eval_backend.compare_load import load_compare_data
+    scenario = json.loads((FIXTURES / f"{name}.json").read_text())
+    prices = PriceBook(scenario["prices"])
+    loader = CompareLoader(fakes.FakeEvalRunSource(scenario), prices)
+    return scenario, lambda c=combos: load_compare_data(
+        loader, prices, scenario["eval_run"]["eval_run_id"], c)
+
+
+def test_compare_data_selects_combos_and_builds_shared_parts():
+    scenario, load = _compare_data("counts_golden")
+    all_keys = [c["combo_key"] for c in scenario["eval_run"]["combos"]]
+    data = load()
+    assert data.keys == all_keys
+    assert [c["combo_key"] for c in data.combos] == all_keys
+    assert set(data.ops) == set(all_keys)
+    assert data.common["eval_run_id"] == scenario["eval_run"]["eval_run_id"]
+    assert data.common["has_human"] is True
+    assert len(data.sessions) == 2
+    one = load(all_keys[0] + "," + all_keys[0])  # repeated keys collapse
+    assert one.keys == all_keys[:1]
+    assert [c["combo_key"] for c in one.common["combos"]] == all_keys[:1]
+
+
+@pytest.mark.parametrize("name,combos,status,code", [
+    ("counts_golden", "unknown", 422, "invalid_combos"),
+    ("running", None, 409, "not_finished"),
+    ("no_completed", None, 409, "no_completed_runs"),
+])
+def test_compare_data_errors_carry_status_and_code(name, combos, status, code):
+    from onolys_eval_backend.compare_load import CompareError
+    _, load = _compare_data(name, combos)
+    with pytest.raises(CompareError) as err:
+        load()
+    assert (err.value.status, err.value.code) == (status, code)
+
+
+def test_compare_data_not_found_and_gold_changed():
+    from onolys_eval.summary.source import SourceNotFound
+
+    from onolys_eval_backend.compare_load import CompareError, load_compare_data
+    scenario = json.loads((FIXTURES / "counts_golden.json").read_text())
+    source = fakes.FakeEvalRunSource(scenario)
+    prices = PriceBook(scenario["prices"])
+    rid = scenario["eval_run"]["eval_run_id"]
+    source.eval_run = lambda _rid: (_ for _ in ()).throw(SourceNotFound(_rid))
+    with pytest.raises(CompareError) as err:
+        load_compare_data(CompareLoader(source, prices), prices, rid, None)
+    assert (err.value.status, err.value.code) == (404, "not_found")
+    scenario = json.loads((FIXTURES / "counts_golden.json").read_text())
+    next(iter(scenario["gold"].values()))["counts"]["question"] += 1
+    source = fakes.FakeEvalRunSource(scenario)
+    with pytest.raises(CompareError) as err:
+        load_compare_data(CompareLoader(source, prices), prices, rid, None)
+    assert (err.value.status, err.value.code) == (409, "gold_changed")
+
+
+def test_compare_data_unmet_needs():
+    _, load = _compare_data("counts_golden")
+    data = load()
+    assert data.unmet("human_counts") is None
+    assert data.unmet("human_globals") is None
+    with pytest.raises(ValueError, match="unknown need"):
+        data.unmet("nope")
+    _, load = _compare_data("no_labels_phac")
+    data = load()
+    assert data.unmet("human_counts") == "not labeled in this dataset"
+    assert data.unmet("human_lines") == "no human line labels"
+
+
+def test_compare_data_feeds_the_registry(monkeypatch):
+    from onolys_eval.metrics import registry
+    from onolys_eval.metrics.registry import MetricResult, Row, metric, run_metric
+    monkeypatch.setattr(registry, "METRICS", {})
+
+    @metric("human_total", better="higher", needs=("human_globals",))
+    def human_total(data, combos):
+        return MetricResult([Row("human_total", c, value=1) for c in combos])
+
+    _, load = _compare_data("no_labels_phac")
+    data = load()
+    rows = run_metric("human_total", data, data.keys).rows
+    assert [r.na for r in rows] == [{"reason": "not labeled in this dataset"}] * len(data.keys)

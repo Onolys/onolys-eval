@@ -7,7 +7,7 @@ from pydantic import Field
 
 from ._contracts import Contract
 from .gold import CountId, Counts, GlobalId, Globals
-from .metrics import Scores
+from .metrics.agreement import Scores
 
 
 def miti_lean_scores(report: Report | Mapping[str, Any]) -> Scores:

@@ -9,9 +9,8 @@ from typing import Annotated, Literal, TypedDict
 
 from pydantic import Field
 
-from ._contracts import Contract
-from ._formulas import SUMMARY_FORMULAS, compute_summaries
-from .gold import (
+from .._contracts import Contract
+from ..gold import (
     COUNT_IDS,
     GLOBAL_IDS,
     CountId,
@@ -21,6 +20,7 @@ from .gold import (
     Number,
     QualityLabel,
 )
+from .formulas import SUMMARY_FORMULAS, compute_summaries
 
 # Gold counts remain strict integers; lean multi-run reports expose count means.
 ScoreCount = Annotated[int | float, Field(ge=0, allow_inf_nan=False)]

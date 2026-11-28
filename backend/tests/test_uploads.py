@@ -264,8 +264,8 @@ def test_cloud_queue_full_path_is_used_unchanged():
 
 
 def gold():
-    from onolys_eval._formulas import compute_summaries
     from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
+    from onolys_eval.metrics.formulas import compute_summaries
 
     counts, globals_ = dict.fromkeys(COUNT_IDS, 0), dict.fromkeys(GLOBAL_IDS, 3)
     return {

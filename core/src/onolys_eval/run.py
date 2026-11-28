@@ -15,7 +15,7 @@ from .adapters import miti_lean_scores
 from .fetch import default_cache, require_external_path
 from .gold import Gold
 from .manifest import DatasetManifest
-from .metrics import compare, gold_scores
+from .metrics.agreement import compare, gold_scores
 from .upload import datasets_bucket, gcp_project
 
 # Cache reads/writes are already included in input_tokens; price them separately.
