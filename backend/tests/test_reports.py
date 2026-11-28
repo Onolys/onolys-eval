@@ -3,10 +3,12 @@
 Refresh deliberately with `--snapshot-update`.
 """
 import json
+from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
 
 import pytest
+from helpers.report_tab_values import report_values
 from syrupy.extensions.json import JSONSnapshotExtension
 from test_app import AUTH, client
 from test_compare_goldens import SCENARIOS, round_floats
@@ -143,3 +145,16 @@ def test_report_matches_snapshot(served, snapshot, name, report):
     response = get("/" + report)
     snap = snapshot.use_extension(JSONSnapshotExtension)
     assert {"status": response.status_code, "body": response.json()} == snap(matcher=round_floats)
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+@pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
+def test_report_values_match_original_tabs(served, name, report):
+    """Compare live reports with immutable pre-report tab numbers, not new-shape snapshots."""
+    reference = json.loads((Path(__file__).parent / "reference/original_tabs.json").read_text())
+    get, _, _ = served(name)
+    response = get('/' + report)
+    actual = report_values({'status': response.status_code, 'body': response.json()}, report)
+    # Match the precision of the original syrupy snapshots, including nested figures.
+    actual = json.loads(json.dumps(actual), parse_float=lambda value: round(float(value), 9))
+    assert actual == reference[f'{report}-{name}']
