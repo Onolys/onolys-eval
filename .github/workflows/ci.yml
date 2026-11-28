@@ -1,0 +1,117 @@
+name: CI
+
+# Runs everything on every push and pull request (small repo, no path routing).
+# deploy-eval.yml triggers on the completion of this workflow's push run on main.
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Config guard
+        run: bash scripts/ci/check_config.sh
+      - name: actionlint (workflows)
+        run: bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7 && ./actionlint -color
+
+  eval-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Use LiteLLM's bundled pricing data; unit tests need no provider/network access.
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      # convert is needed for tests that generate and parse synthetic PDFs.
+      # Package dev dependencies (pytest) are included by default.
+      - run: uv sync --frozen --package onolys-eval --extra convert
+      # Includes test_repo_guard: no dataset content or oversized files tracked in this public repo.
+      - name: Offline unit tests (synthetic fixtures and public-repo guard)
+        run: uv run --no-sync --package onolys-eval pytest core/tests -m "not live"
+
+  eval-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Offline fixtures and bundled pricing metadata; provider credentials are unnecessary.
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      MITI_LLM_RECORD: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --package onolys-eval-backend
+      - run: uv run --no-sync --package onolys-eval-backend ruff check backend
+      - run: uv run --no-sync --package onolys-eval-backend pytest backend -m "not live"
+
+  eval-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image (context = repo root)
+        run: docker build -f backend/Dockerfile --build-arg "GIT_SHA=${{ github.sha }}" -t onolys-eval-backend:ci .
+      - name: Config is present in the image
+        run: bash scripts/ci/check_config.sh --image onolys-eval-backend:ci
+      - name: App and engine packages import offline
+        run: |
+          docker run --rm --network none --entrypoint python \
+            -e LITELLM_LOCAL_MODEL_COST_MAP=True onolys-eval-backend:ci -c \
+            "import onolys_api, onolys_engine_core, onolys_eval, onolys_miti, onolys_oneshot; from onolys_eval_backend.app import create_app; print('import ok')"
+
+  eval-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FIREBASE_TOOLS_VERSION: 15.37.0
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache firebase-tools and emulator jars
+        id: fbcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.firebase-tools
+            ~/.cache/firebase/emulators
+          key: firebase-${{ runner.os }}-${{ env.FIREBASE_TOOLS_VERSION }}
+      - name: Install firebase-tools (skipped on cache hit)
+        if: steps.fbcache.outputs.cache-hit != 'true'
+        run: npm install --prefix ~/.firebase-tools firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+      - run: echo "$HOME/.firebase-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      # Auth tests run against the Auth emulator using this repo's own root firebase.json.
+      - name: vitest (Auth emulator)
+        run: firebase emulators:exec --only auth --config ../firebase.json --project demo-onolys "npm test"
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build

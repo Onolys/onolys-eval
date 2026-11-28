@@ -1,26 +1,22 @@
 # syntax=docker/dockerfile:1
-# Build from repo root. Dockerfile.dockerignore admits only runtime source/manifests.
+# Build from repo root. backend/Dockerfile.dockerignore admits only runtime source/manifests.
 FROM python:3.12-slim-bookworm AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/opt/venv PIP_DISABLE_PIP_VERSION_CHECK=1
-RUN pip install --no-cache-dir uv==0.13.4
+# Engine packages are git sources (Onolys/onolys @ engine-v0), so the build stage needs git + network.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir uv==0.13.4
 WORKDIR /src
-# All workspace manifests are needed for the frozen lock, even unused packages.
+# Both workspace manifests are needed for the frozen lock.
 COPY pyproject.toml uv.lock ./
-COPY engines/core/pyproject.toml engines/core/pyproject.toml
-COPY engines/miti/pyproject.toml engines/miti/pyproject.toml
-COPY engines/oneshot/pyproject.toml engines/oneshot/pyproject.toml
-COPY api/pyproject.toml api/pyproject.toml
-COPY eval/core/pyproject.toml eval/core/pyproject.toml
-COPY eval/backend/pyproject.toml eval/backend/pyproject.toml
+COPY core/pyproject.toml core/pyproject.toml
+COPY backend/pyproject.toml backend/pyproject.toml
 RUN uv sync --frozen --no-dev --package onolys-eval-backend --no-install-workspace
-COPY engines/core/src engines/core/src
-COPY engines/miti/src engines/miti/src
-COPY engines/oneshot/src engines/oneshot/src
-COPY api/src api/src
-COPY eval/core/src eval/core/src
-COPY eval/backend/src eval/backend/src
-COPY eval/backend/prices.yaml eval/backend/prices.yaml
+COPY core/src core/src
+COPY backend/src backend/src
+COPY backend/prices.yaml backend/prices.yaml
 RUN uv sync --frozen --no-dev --no-editable --package onolys-eval-backend
 
 FROM python:3.12-slim-bookworm
