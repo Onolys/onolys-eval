@@ -178,3 +178,29 @@ it.each([['deep-dive','Deep dive','deep'],['analysis','More analysis','more']])(
  expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(`compare-tab-${tab}`);
  expect(client.compareReport).toHaveBeenCalledWith('r1',id,expect.any(Object),expect.any(AbortSignal));
 });
+
+it.each(['lines','deep','more','report:lines'])('keeps discovered report %s distinct from built-in navigation',async(id)=>{
+ const custom={...overview(),title:`Report ${id}`},key=`report:${id}`;
+ const client={...api(),compareReports:vi.fn().mockResolvedValue([...discovered,{id,title:custom.title}])};
+ client.compareReport.mockImplementation(async(_run,reportId)=>reportId===id?custom:reportFixture(reportId as 'overview'));
+ const navigate=vi.fn();
+ const view=render(<CompareApp api={client} runId="r1" state={state()} navigate={navigate}/>);
+ const customTab=await screen.findByRole('tab',{name:custom.title});
+ fireEvent.click(customTab);expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:key}));
+ expect(new Set(screen.getAllByRole('tab').map(tab=>tab.id)).size).toBe(screen.getAllByRole('tab').length);
+ view.rerender(<CompareApp api={client} runId="r1" state={state(key)} navigate={navigate}/>);
+ await screen.findByRole('heading',{name:custom.title});
+ expect(customTab.getAttribute('aria-selected')).toBe('true');
+ expect(client.compareReport).toHaveBeenCalledWith('r1',id,{combos:[]},expect.any(AbortSignal));
+ expect(screen.getByRole('tab',{name:'Line view'}).getAttribute('aria-selected')).toBe('false');
+});
+it('falls back to Overview for an unknown URL tab once discovery resolves',async()=>{
+ let finish!:(value:typeof discovered)=>void;
+ const client={...api(),compareReports:vi.fn(()=>new Promise<typeof discovered>(resolve=>{finish=resolve;}))};
+ render(<CompareApp api={client} runId="r1" state={state('missing-report')} navigate={vi.fn()}/>);
+ expect(screen.getByRole('status').textContent).toContain('Loading Compare');
+ await act(async()=>finish(discovered));
+ expect(screen.getByRole('tab',{name:'Overview'}).getAttribute('aria-selected')).toBe('true');
+ expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('compare-tab-overview');
+ expect(client.compareReport).toHaveBeenCalledTimes(1);
+});
