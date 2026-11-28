@@ -4,7 +4,7 @@ import { DataTable, type Column } from '../../ui/DataTable';
 import { Disclosure } from '../../ui/Disclosure';
 import { Note } from '../../ui/Note';
 import type { LineMetrics } from '../compareApi';
-import type { DotSeries } from './dotPlotLayout';
+import type { DotSeries } from '../report/dotPlotLayout';
 import '../deepDive.css';
 
 type Stats = LineMetrics['combos'][string]['per_code'][string];

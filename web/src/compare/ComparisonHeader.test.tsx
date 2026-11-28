@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CompareOverview } from './compareApi';
+import type { ReportMeta as CompareOverview } from './report/types';
 import { ComparisonHeader } from './ComparisonHeader';
 import overviewFixture from './fixtures/overview.json';
 afterEach(cleanup);

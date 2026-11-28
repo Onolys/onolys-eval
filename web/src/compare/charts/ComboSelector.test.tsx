@@ -48,6 +48,7 @@ it('derives paired x of y from the selected non-failed combos count error cells'
   const ov = overview();
   const keys = ov.combos.map((c) => c.combo_key);
   ov.count_error[keys[0]] = { ...ov.count_error[keys[0]], n: 1, of: 2 };
-  expect(pairedSessions(ov, keys)).toEqual({ n: 1, of: 2 });
-  expect(pairedSessions(ov, [])).toBeNull();
+  const rows = keys.map(combo => ({ combo, n: ov.count_error[combo].n, of: ov.count_error[combo].of, na: ov.count_error[combo].na }));
+  expect(pairedSessions(rows, keys)).toEqual({ n: 1, of: 2 });
+  expect(pairedSessions(rows, [])).toBeNull();
 });

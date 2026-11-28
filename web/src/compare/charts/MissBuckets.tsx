@@ -4,7 +4,7 @@ import { ComboTag } from '../../ui/ComboTag';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { Disclosure } from '../../ui/Disclosure';
 import type { CompareCell } from '../compareApi';
-import type { DotSeries } from './dotPlotLayout';
+import type { DotSeries } from '../report/dotPlotLayout';
 import '../deepDive.css';
 
 const BUCKETS = [{ id: 'same', label: 'same' }, { id: 'off1', label: 'off by 1' }, { id: 'off2plus', label: 'off by 2+' }] as const;

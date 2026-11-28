@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CompareOverview } from './compareApi';
+import type { ReportMeta } from './report/types';
 import { ComboLegend } from './ComboLegend';
 import overviewFixture from './fixtures/overview.json';
 afterEach(cleanup);
-const base = overviewFixture as unknown as CompareOverview;
+const base = overviewFixture as unknown as ReportMeta;
 const legend = base.combos.map((combo, index) => ({ combo, letter: String.fromCharCode(65 + index), label: `miti · model-${index} · low` }));
 
 it('lists each combo once with letter tag, label and a deep-dive link', () => {

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Disclosure } from '../../ui/Disclosure';
 import { Note } from '../../ui/Note';
-import type { CompareDeepDive, NA, Snippet } from '../compareApi';
+import type { NA, Snippet } from '../compareApi';
 import type { CompareTabProps } from '../compareTypes';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import '../deepDive.css';
 
 interface PanelCache{snippets:Snippet[];notes:{session_id:string;turn_id:string;note:string}[];cursor:string|null|undefined}
 type Cache=Map<string,PanelCache>;
-type Api=CompareTabProps<CompareDeepDive>['api'];
+type Api=CompareTabProps<unknown>['api'];
 const unavailable=(na:NA|undefined)=>`n/a${na?` - ${na.reason}`:''}`;
 function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels}:{labels?:SessionLabels;cache:Cache;code:string;combo?:string;letter:string;count:number|undefined;api:Api;runId:string;selected:string[]}) {
  const cacheKey=`${code}|${combo??'human'}`;
@@ -42,7 +42,7 @@ function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels
 }
 
 /** Reasoning roll-up: collapsed accordion per code (Human count + combo snippets). Panels mount, and fetch, only when a code is expanded. */
-export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];human:CompareDeepDive['counts']['human'];rationaleCounts:CompareDeepDive['rationale_counts'];combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
+export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];human:Record<string,{value:number|null;n:number;na:NA}>;rationaleCounts:Record<string,Record<string,number>>;combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
  // Loaded pages survive collapsing a code; the cache lives in state and is reset when the selected combos change.
  const selectedKey=selected.join(',');
  const [store,setStore]=useState<{key:string;cache:Cache}>(()=>({key:selectedKey,cache:new Map()}));

@@ -5,7 +5,7 @@ import { ComboTag } from '../../ui/ComboTag';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { Disclosure } from '../../ui/Disclosure';
 import type { LineMetrics } from '../compareApi';
-import type { DotSeries } from './dotPlotLayout';
+import type { DotSeries } from '../report/dotPlotLayout';
 import '../deepDive.css';
 
 export interface ConfusionPick { combo: string; code: string; metric: string }

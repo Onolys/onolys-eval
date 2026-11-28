@@ -7,6 +7,7 @@ import analysis from './fixtures/analysis.json';
 import reasoning from './fixtures/reasoning.json';
 import lines from './fixtures/lines.json';
 import turn from './fixtures/turn.json';
+import { reportFixture } from './testReports';
 it('loads all real compare projections through the authenticated request with opaque filters', async () => {
  const fetcher=vi.fn(); const api=createEvalApi('https://eval/',fetcher); const signal=new AbortController().signal;
  for (const [call,payload,suffix] of [
@@ -119,4 +120,15 @@ it.each([
 it.each([{value:'0',n:1,na:null},{value:null,n:null,na:null},{value:1,n:1,na:{reason:{}}}])('rejects invalid scalar/null semantics %j',async baseline=>{
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify({...analysis,baseline}))));
  await expect(api.compareAnalysis('r')).rejects.toBeInstanceOf(ComparePayloadError);
+});
+it('loads a report through the authenticated request with the combos filter and rejects a malformed one', async () => {
+ const fetcher=vi.fn(); const api=createEvalApi('https://eval/',fetcher); const signal=new AbortController().signal;
+ const report=reportFixture('deep-dive');
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify(report)));
+ expect(await api.compareReport('r/1','deep-dive',{combos:['a|b','c']},signal)).toEqual(report);
+ const [url,init]=fetcher.mock.calls.at(-1)!; const parsed=new URL(String(url));
+ expect(parsed.pathname).toBe('/v1/eval-runs/r%2F1/reports/deep-dive');expect(parsed.searchParams.get('combos')).toBe('a|b,c');expect(init.signal).toBe(signal);
+ const broken={...report,meta:{...report.meta,header:undefined}};
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify(broken)));
+ await expect(api.compareReport('r/1','deep-dive')).rejects.toBeInstanceOf(ComparePayloadError);
 });

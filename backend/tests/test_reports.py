@@ -346,3 +346,24 @@ def test_analysis_matches_golden(served, name):
     clauses = [{"text": r["extra"]["text"], "claims": r["extra"]["claims"]}
                for r in rows_of(body, "verdict", "verdict")]
     assert norm(clauses) == norm(g["verdict"])
+
+
+# ---- meta: the tab envelope the web shell still needs ---------------------------------------
+
+ENVELOPE = ("eval_run_id", "has_human", "combos", "coverage", "session_labels", "excluded",
+            "header")
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+@pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
+def test_meta_equals_old_tab_envelope(served, name, report):
+    get, c, base = served(name)
+    old = c.get(base.removesuffix("/reports") + "/compare/overview", headers=AUTH)
+    if old.status_code != 200:
+        pytest.skip("error scenario")
+    body = get("/" + report).json()
+    legacy = old.json()
+    assert body["meta"] == {**{k: legacy[k] for k in ENVELOPE},
+                            "skipped_combos": body["meta"]["skipped_combos"],
+                            "cohorts": legacy["cohorts"]}
+    assert set(body["meta"]) == {*ENVELOPE, "skipped_combos", "cohorts"}

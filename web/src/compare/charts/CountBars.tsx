@@ -5,7 +5,7 @@ import { comboColor, HUMAN_COLOR } from '../../ui/chart';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { Note } from '../../ui/Note';
 import type { CompareCell, CompareDeepDive, MetricCells, NA, ValueCell } from '../compareApi';
-import type { DotSeries } from './dotPlotLayout';
+import type { DotSeries } from '../report/dotPlotLayout';
 import '../deepDive.css';
 
 const naText = (na: NA | undefined) => `n/a${na ? ` - ${na.reason}` : ''}`;

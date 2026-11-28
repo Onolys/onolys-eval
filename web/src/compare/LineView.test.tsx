@@ -8,6 +8,7 @@ import { CompareApp } from './CompareApp';
 import type { CompareLines, CompareOverview, CompareTurn } from './compareApi';
 import linesFixture from './fixtures/lines.json';
 import overviewFixture from './fixtures/overview.json';
+import { reportFromOverview } from './testReports';
 import turnFixture from './fixtures/turn.json';
 afterEach(cleanup);
 const cssFile='lineView.css'; // variable so Vite does not rewrite new URL() into an asset URL
@@ -20,8 +21,8 @@ function props() {
  const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
- const api={...createEvalApi('',vi.fn()),run:vi.fn().mockRejectedValue(new Error('unused')),compareOverview:vi.fn().mockResolvedValue(overview),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
- return {data,overview,api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
+ const api={...createEvalApi('',vi.fn()),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>reportFromOverview(overview)),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
+ return {data,overview,get meta(){return reportFromOverview(overview).meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
 }
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{
  const p=props();p.data.lanes.human!.t3=[];const view=render(<LineView {...p}/>);

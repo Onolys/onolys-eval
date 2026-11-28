@@ -6,7 +6,7 @@ import { Axis, CHART_COLORS, CHART_GUTTER, comboColor, comboShape, linearScale, 
 import type { CompareAnalysis, FrontierPoint } from '../compareApi';
 import type { ComboLegendEntry } from '../compareTypes';
 import type { FailedCombo } from '../failedCombos';
-import { layoutLabels } from './labelLayout';
+import { layoutLabels } from '../report/labelLayout';
 import './costAccuracy.css';
 
 const W = 640, H = 340;

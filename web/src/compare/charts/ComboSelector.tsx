@@ -1,16 +1,16 @@
 import { Chip } from '../../ui/Chip';
 import { ComboTag } from '../../ui/ComboTag';
 import { Note } from '../../ui/Note';
-import type { CompareOverview } from '../compareApi';
 import type { ComboLegendEntry } from '../compareTypes';
 import type { FailedCombo } from '../failedCombos';
+import type { ReportRow } from '../report/types';
 import '../deepDive.css';
 
 export interface Paired { n: number; of: number }
 
-/** Sessions paired across the chosen combos: fewest paired (n) over the largest planned (of), from the overview's Count error cells. */
-export function pairedSessions(overview: Pick<CompareOverview, 'count_error'>, keys: string[]): Paired | null {
- const cells = keys.map(key => overview.count_error[key]).filter(cell => cell && !cell.na);
+/** Sessions paired across the chosen combos: fewest paired (n) over the largest planned (of), from the Count error rows. */
+export function pairedSessions(countError: Pick<ReportRow, 'combo' | 'n' | 'of' | 'na'>[], keys: string[]): Paired | null {
+ const cells = countError.filter(row => keys.includes(row.combo) && !row.na);
  if (!cells.length) return null;
  return { n: Math.min(...cells.map(cell => cell.n)), of: Math.max(...cells.map(cell => cell.of)) };
 }

@@ -6,7 +6,7 @@ import deepFixture from '../fixtures/deepDive.json';
 import { comboShape } from '../../ui/chart/theme';
 import { SHAPES } from '../../ui/ComboTag';
 import { GlobalsDotPlot } from './GlobalsDotPlot';
-import { dotPlotLayout, LABEL_CHAR_PX, SYMBOL_SIZE, type DotSeries } from './dotPlotLayout';
+import { dotPlotLayout, LABEL_CHAR_PX, SYMBOL_SIZE, type DotSeries } from '../report/dotPlotLayout';
 afterEach(cleanup);
 const deep = () => structuredClone(deepFixture) as CompareDeepDive;
 const series: DotSeries[] = [{ key: 'a', letter: 'A', index: 0, label: 'A-label' }, { key: 'b', letter: 'B', index: 1, label: 'B-label' }, { key: 'c', letter: 'C', index: 2, label: 'C-label' }];

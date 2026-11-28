@@ -47,10 +47,9 @@ def _view(request, eval_run_id, combos):
         _error(e.status, e.code)
 
 
-@router.get("/overview")
-def overview(request: Request, eval_run_id: str, combos: str | None = None):
-    v = _view(request, eval_run_id, combos)
-    group, m = v.projection.group, v.metrics
+def envelope(v):
+    """The fields every tab and report carries: run header, combos, coverage, exclusions, labels."""
+    group = v.projection.group
     labels = label_coverage(group.get("dataset_id"))
     header = {"name": group.get("name"), "dataset_id": group.get("dataset_id"),
               "sessions": len(v.sessions), "repeats": group["repeats"],
@@ -64,6 +63,14 @@ def overview(request: Request, eval_run_id: str, combos: str | None = None):
               "label_coverage": None if labels is None else {
                   "counts": list(labels.counts), "globals": list(labels.globals),
                   "line_labels": labels.line_labels}, "coverage": v.common["coverage"]}
+    return {**v.common, "header": header}
+
+
+@router.get("/overview")
+def overview(request: Request, eval_run_id: str, combos: str | None = None):
+    v = _view(request, eval_run_id, combos)
+    m = v.metrics
+    header = envelope(v)["header"]
     for metric, row in m.human.items():
         values = []
         for session in v.sessions:

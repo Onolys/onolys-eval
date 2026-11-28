@@ -16,16 +16,20 @@ sections:
   - id: head-to-head
     title: Head to head
     metrics: [head_to_head]
-    chart: {use: bars.grouped}
+    chart: {use: bars.grouped, with: {mode: pairs, stack: true}}
+    collapsed: true
   - id: grid
     title: Count error by interview
     metrics: [interview_miss]
     chart: {use: heatmap.grid, with: {rows: session, cols: combo}}
+    collapsed: true
   - id: error-vs-length
     title: Error against session length
     metrics: [error_vs_length]
     chart: {use: scatter.xy}
+    collapsed: true
   - id: baseline
     title: Human baseline
     metrics: [baseline]
     chart: {use: stat.tiles}
+    collapsed: true

@@ -6,7 +6,7 @@ import { RunConfigDialog } from '../RunConfigDialog';
 import { Chip } from '../ui/Chip';
 import { Disclosure } from '../ui/Disclosure';
 import { SummaryCard } from '../ui/SummaryCard';
-import type { CompareOverview } from './compareApi';
+import type { ReportMeta } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';
 import { failedCombos } from './failedCombos';
 import type { ComboLegendEntry } from './compareTypes';
@@ -15,14 +15,14 @@ import './comparisonHeader.css';
 
 const SHOWN_INCOMPLETE = 3;
 
-function Labels({ data }: { data: CompareOverview }) {
+function Labels({ data }: { data: ReportMeta }) {
  const labels = data.header.label_coverage;
  if (!labels) return <Chip tone="muted">No human labels</Chip>;
  return <>{labels.counts.length > 0 && <Chip tone="success">{labels.counts.length === 10 ? 'All 10 counts' : `${labels.counts.length} counts`}</Chip>}
   {labels.globals.length > 0 && <Chip tone="success">{labels.globals.length} globals</Chip>}</>;
 }
 
-function CoverageChips({ cohorts }: { cohorts: CompareOverview['cohorts'] }) {
+function CoverageChips({ cohorts }: { cohorts: ReportMeta['cohorts'] }) {
  const rows = Object.entries(cohorts).map(([metric, cohort]) => ({ metric, ...cohort, ok: cohort.paired >= cohort.of }));
  const incomplete = rows.filter(row => !row.ok);
  const chip = (row: (typeof rows)[number]) => <Chip key={row.metric} tone={row.ok ? 'success' : 'warning'}>{row.metric}: paired {row.paired} of {row.of}</Chip>;
@@ -35,8 +35,8 @@ function CoverageChips({ cohorts }: { cohorts: CompareOverview['cohorts'] }) {
 
 /** Title, partial badge and four compact summary cards. Full coverage sits behind "Show all"; Config opens the saved-configuration popup. */
 export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }: {
- data: CompareOverview; run?: RunDetail; runId: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
- cohorts?: CompareOverview['cohorts'];
+ data: ReportMeta; run?: RunDetail; runId: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
+ cohorts?: ReportMeta['cohorts'];
 }) {
  const [config, setConfig] = useState<RunDetail | null>(null);
  const trigger = useRef<HTMLElement | null>(null);

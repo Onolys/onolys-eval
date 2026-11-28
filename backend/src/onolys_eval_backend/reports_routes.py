@@ -1,7 +1,7 @@
 """Report endpoints: list the shipped reports, or evaluate one over the chosen combos."""
 from fastapi import APIRouter, Request
 
-from onolys_eval_backend.compare_routes import _error, _view
+from onolys_eval_backend.compare_routes import _error, _view, envelope
 from onolys_eval_backend.reports import evaluate
 
 router = APIRouter(prefix="/v1/eval-runs/{eval_run_id}/reports")
@@ -19,4 +19,6 @@ def get_report(request: Request, eval_run_id: str, report_id: str, combos: str |
     if report is None:
         _error(404, "not_found")
     data = _view(request, eval_run_id, combos)
-    return evaluate(report, data, data.keys)
+    return {**evaluate(report, data, data.keys),
+            "meta": {**envelope(data), "skipped_combos": sorted(data.skipped),
+                     "cohorts": data.metrics.cohorts}}

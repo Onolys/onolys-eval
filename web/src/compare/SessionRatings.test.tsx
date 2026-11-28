@@ -8,6 +8,7 @@ import { createEvalApi } from '../api';
 import type { CompareLines, CompareOverview, CompareTurn } from './compareApi';
 import linesFixture from './fixtures/lines.json';
 import overviewFixture from './fixtures/overview.json';
+import { reportFromOverview } from './testReports';
 import turnFixture from './fixtures/turn.json';
 afterEach(cleanup);
 const vp = (p: unknown) => p as ComponentProps<typeof LineView>;
@@ -19,7 +20,7 @@ function props() {
  popup.turn_id = 't5'; popup.text = 'Popup line text.'; popup.human = { codes: ['sr'], note: null };
  popup.combos[a] = { missing: null, codes: [['sr'], ['cr'], ['sr']], rationales: [{ session_id: data.session_id, combo_key: a, repeat: 1, rationale: 'Because reasons.', withheld: false }], agree: { k: 2, r: 3 } };
  const api = { ...createEvalApi('', vi.fn()), compareTurn: vi.fn().mockResolvedValue(popup), compareReasoning: vi.fn().mockResolvedValue({ ...linesFixture, groups: [], next_cursor: null }) };
- return { data, overview, api, runId: 'r1', state: { view: 'compare' as const, run: 'r1', tab: 'lines' as const, session: data.session_id }, navigate: vi.fn(), legend: data.combos.map((combo, i) => ({ combo, letter: String.fromCharCode(65 + i), label: combo.combo_key })) };
+ return { data, overview, meta: reportFromOverview(overview).meta, api, runId: 'r1', state: { view: 'compare' as const, run: 'r1', tab: 'lines' as const, session: data.session_id }, navigate: vi.fn(), legend: data.combos.map((combo, i) => ({ combo, letter: String.fromCharCode(65 + i), label: combo.combo_key })) };
 }
 it('ratingChip tones carry text', () => {
  expect(ratingChip(4, 4)).toEqual({ tone: 'success', text: 'exact' });

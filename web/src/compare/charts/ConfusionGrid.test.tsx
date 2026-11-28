@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { LineMetrics } from '../compareApi';
-import type { DotSeries } from './dotPlotLayout';
+import type { DotSeries } from '../report/dotPlotLayout';
 import { ConfusionGrid } from './ConfusionGrid';
 afterEach(cleanup);
 const series: DotSeries[] = [{ key: 'a', letter: 'A', index: 0, label: 'A-label' }, { key: 'b', letter: 'B', index: 1, label: 'B-label' }];

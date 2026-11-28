@@ -5,7 +5,7 @@ import { ComboTag, SHAPES } from '../../ui/ComboTag';
 import { DataTable, type Column } from '../../ui/DataTable';
 import type { CompareCell, CompareDeepDive } from '../compareApi';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
-import { dotPlotLayout, ROW_PAD, SYMBOL_SIZE, type DotRowInput, type DotSeries } from './dotPlotLayout';
+import { dotPlotLayout, ROW_PAD, SYMBOL_SIZE, type DotRowInput, type DotSeries } from '../report/dotPlotLayout';
 import '../deepDive.css';
 
 type Dot = CompareDeepDive['globals']['dots'][number];

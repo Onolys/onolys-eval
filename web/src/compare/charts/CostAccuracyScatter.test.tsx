@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest';
 import type { CompareAnalysis } from '../compareApi';
 import analysis from '../fixtures/analysis.json';
 import { CostAccuracyScatter } from './CostAccuracyScatter';
-import { layoutLabels } from './labelLayout';
+import { layoutLabels } from '../report/labelLayout';
 afterEach(cleanup);
 const base = () => structuredClone(analysis) as CompareAnalysis;
 const legendFor = (data: CompareAnalysis) => data.combos.map((combo, i) => ({ combo, letter: String.fromCharCode(65 + i), label: combo.combo_key }));

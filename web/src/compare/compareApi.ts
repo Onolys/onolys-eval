@@ -1,4 +1,5 @@
 import type { CodedSpan, RunStatus } from '../api';
+import type { Report } from './report/types';
 /** Relative to the existing authenticated /v1 request transport. */
 export const COMPARE_PREFIX = '/eval-runs';
 export type NA = { reason: string } | null;
@@ -70,6 +71,7 @@ export interface CompareTurn extends Omit<CompareCommon,'combos'> {
 export interface CompareOptions {combos?:string[];code?:string;combo?:string;metric?:string;cursor?:string;session?:string;kind?:'global'}
 export interface CompareApi {
  compareLineMatches(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<{session_ids:string[]}>;
+ compareReport(runId:string,reportId:string,options?:CompareOptions,signal?:AbortSignal):Promise<Report>;
  compareOverview(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareOverview>;
  compareDeepDive(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareDeepDive>;
  compareAnalysis(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareAnalysis>;
@@ -140,6 +142,12 @@ const projections:Record<'overview'|'deep'|'analysis'|'reasoning'|'lines'|'turn'
  }),
  turn:shape({session_id:string,turn_id:string,text:string,human:nullable(shape({codes:strings,note:nullable(string)})),missing:nullable(string),combos:record(popupLane)}),
 };
+const reportRow=shape({metric:string,combo:string,item:nullable(string),session:nullable(string),value:nullable(number),n:number,of:number,repeats:number,na,best:boolean,extra:object});
+const reportMeta=shape({
+ header:shape({name:nullable(string),dataset_id:nullable(string),sessions:number,repeats:number,progress,label_coverage:nullable(shape({counts:strings,globals:strings,line_labels:boolean})),coverage},{line_sessions:array(shape({session_id:string,matched_lines:nullable(number)}))}),
+ skipped_combos:strings,cohorts,
+});
+const reportShape=shape({title:string,sections:array(shape({id:string,title:string,caption:string,chart:shape({use:string,with:object}),collapsed:boolean,rows:array(reportRow),cohort:nullable(shape({paired:number,of:number})),notes:strings})),meta:value=>common(value)&&reportMeta(value)&&object(value)&&array(combo)(value.combos)});
 function checked<T>(value:unknown,kind:keyof typeof projections):T {
  if(!common(value)||!projections[kind](value)||!object(value)||(kind!=='turn'&&!array(combo)(value.combos)))throw new ComparePayloadError();
  if(kind==='overview') {
@@ -162,6 +170,12 @@ export function createCompareApi(request:<T>(path:string,init?:RequestInit)=>Pro
    const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/compare/line-matches?${query}`,{signal});
    if(!object(value)||!Array.isArray(value.session_ids)||!value.session_ids.every(id=>typeof id==='string'))throw new ComparePayloadError();
    return {session_ids:value.session_ids as string[]};
+  },
+  compareReport:async(r,id,o={},signal)=>{
+   const query=new URLSearchParams();if(o.combos?.length)query.set('combos',o.combos.join(','));
+   const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports/${encodeURIComponent(id)}${query.size?`?${query}`:''}`,{signal});
+   if(!reportShape(value))throw new ComparePayloadError();
+   return value as unknown as Report;
   },
   compareOverview:(r,o,s)=>get(r,'overview','overview',o,s),compareDeepDive:(r,o,s)=>get(r,'deep-dive','deep',o,s),compareAnalysis:(r,o,s)=>get(r,'analysis','analysis',o,s),compareReasoning:(r,o,s)=>get(r,'reasoning','reasoning',o,s),
   compareLines:(r,sid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines`,'lines',o,s),compareTurn:(r,sid,tid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines/${encodeURIComponent(tid)}`,'turn',o,s),
