@@ -322,7 +322,7 @@ def test_catalog_lists_committed_public_datasets(services):
 
     from onolys_eval.manifest import load_manifest
     root = Path(__file__).resolve().parents[2] / "datasets"
-    for ident in ("casaa-miti-practice", "mi-tags-sample", "annomi", "hlqc", "automisc-human", "welivita-mi", "phac-en", "phac-fr"):
+    for ident in ("casaa-miti-practice", "mi-tags-sample", "annomi", "hlqc", "automisc-human", "welivita-mi", "phac-en"):
         manifest = load_manifest(root / ident / "manifest.yaml")
         data = manifest.model_dump(mode="json")
         if manifest.sessions_from_source:
@@ -354,5 +354,3 @@ def test_catalog_lists_committed_public_datasets(services):
     assert rows["phac-en"]["label_scheme"] == "none" and rows["phac-en"]["source_media"] == ["video", "transcript"]
     assert rows["phac-en"]["labels_summary"] == "No human labels (transcript only)"
     assert rows["phac-en"]["language"] == "en" and "Government of Canada" in rows["phac-en"]["license_note"]
-    assert rows["phac-fr"]["session_count"] == 4 and rows["phac-fr"]["language"] == "fr"
-    assert rows["phac-fr"]["overlaps_with"][0]["dataset_id"] == "phac-en"

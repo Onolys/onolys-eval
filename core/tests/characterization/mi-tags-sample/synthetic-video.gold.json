@@ -1,0 +1,82 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "mi-tags-sample",
+  "session_id": "synthetic-video",
+  "source": {
+    "coded_url": "https://example.org/g.csv",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 1,
+    "persuade": 0,
+    "persuade_permission": null,
+    "question": 1,
+    "sr": 0,
+    "cr": 1,
+    "affirm": 1,
+    "seek_collab": null,
+    "emphasize_autonomy": null,
+    "confront": 0
+  },
+  "globals": {
+    "cct": 4,
+    "sst": 2,
+    "partnership": 5,
+    "empathy": 3
+  },
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t3",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t4",
+      "codes": [
+        "cr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t5",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t6",
+      "codes": [
+        "gi"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t7",
+      "codes": [
+        "affirm"
+      ],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "label_source": "MI-TAGS sample, annotator A1",
+  "label_scheme": "MITI 4.2"
+}

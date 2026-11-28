@@ -1,0 +1,23 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "question?"
+    },
+    {
+      "id": "t2",
+      "speaker": "C",
+      "role": "client",
+      "text": "answer"
+    },
+    {
+      "id": "t3",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "reflect"
+    }
+  ]
+}

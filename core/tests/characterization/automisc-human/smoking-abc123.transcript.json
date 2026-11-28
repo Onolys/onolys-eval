@@ -1,0 +1,23 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "counsellor",
+      "role": "clinician",
+      "text": "Synthetic utterance 0"
+    },
+    {
+      "id": "t2",
+      "speaker": "client",
+      "role": "client",
+      "text": "Synthetic utterance 1"
+    },
+    {
+      "id": "t3",
+      "speaker": "counsellor",
+      "role": "clinician",
+      "text": "Synthetic utterance 2"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "hlqc",
+  "session_id": "low-002",
+  "source": {
+    "coded_url": "https://example.org/HighLowQualityCounseling.zip",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": null,
+    "persuade": null,
+    "persuade_permission": null,
+    "question": null,
+    "sr": null,
+    "cr": null,
+    "affirm": null,
+    "seek_collab": null,
+    "emphasize_autonomy": null,
+    "confront": null
+  },
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": null,
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "quality_label": "low",
+  "label_source": "HLQC labels.csv (Perez-Rosas et al., 2019)",
+  "label_scheme": "Session quality label (high/low) only"
+}

@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .. import annomi, annosum, automisc, midas, mitags, welivita
+from .. import annomi, annosum, automisc, mitags, welivita
 from ..gold import COUNT_IDS, GLOBAL_IDS, Gold
 
 
@@ -29,10 +29,8 @@ LABEL_COVERAGE: dict[str, LabelCoverage] = {
     "welivita-mi": LabelCoverage(tuple(welivita.LABELED), (), True),
     "annomi": LabelCoverage(tuple(annomi.LABELED), (), True),
     "annosum-mi": LabelCoverage(tuple(annosum.LABELED), ("empathy",), True),
-    "midas-es": LabelCoverage(tuple(midas.LABELED), (), True),
     "hlqc": LabelCoverage((), (), False),
     "phac-en": LabelCoverage((), (), False),
-    "phac-fr": LabelCoverage((), (), False),
 }
 
 

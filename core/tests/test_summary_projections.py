@@ -132,7 +132,6 @@ def test_label_coverage_table():
     assert len(label_coverage("welivita-mi").counts) == 9
     assert label_coverage("annosum-mi").globals == ("empathy",)
     assert not label_coverage("hlqc").line_labels and label_coverage("hlqc").counts == ()
-    assert label_coverage("phac-fr").counts == ()
     assert label_coverage("mi-tags-sample").counts.__len__() == 7
     assert label_coverage("nope-unknown") is None
 

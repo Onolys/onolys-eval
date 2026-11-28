@@ -68,7 +68,7 @@ class SessionManifest(Contract):
 
 SourceFormat = Literal[
     "pdf", "mitags_csv", "annomi_csv", "hlqc_zip", "automisc_zip", "welivita_csv", "phac_html",
-    "annosum_csv", "midas_json"]
+    "annosum_csv"]
 
 
 class DatasetManifest(Contract):

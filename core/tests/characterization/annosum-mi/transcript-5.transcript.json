@@ -1,0 +1,41 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "therapist",
+      "role": "clinician",
+      "text": "Synthetic open question?"
+    },
+    {
+      "id": "t2",
+      "speaker": "client",
+      "role": "client",
+      "text": "Synthetic client one"
+    },
+    {
+      "id": "t3",
+      "speaker": "therapist",
+      "role": "clinician",
+      "text": "Synthetic reflection"
+    },
+    {
+      "id": "t4",
+      "speaker": "therapist",
+      "role": "clinician",
+      "text": "Synthetic question two?"
+    },
+    {
+      "id": "t5",
+      "speaker": "therapist",
+      "role": "clinician",
+      "text": "Synthetic input"
+    },
+    {
+      "id": "t6",
+      "speaker": "therapist",
+      "role": "clinician",
+      "text": "Synthetic chat"
+    }
+  ]
+}

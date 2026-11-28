@@ -1,0 +1,54 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "automisc-human",
+  "session_id": "smoking-abc123",
+  "source": {
+    "coded_url": "https://example.org/main.zip",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 0,
+    "persuade": 0,
+    "persuade_permission": 0,
+    "question": 0,
+    "sr": 1,
+    "cr": 0,
+    "affirm": 0,
+    "seek_collab": null,
+    "emphasize_autonomy": 0,
+    "confront": 0
+  },
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [
+        "sr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t3",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": [
+      "role-mismatch: t2: counsellor code on client turn",
+      "unknown-code: t3: ZZ"
+    ]
+  },
+  "label_source": "AutoMISC manual ground truth (t2_label_GT)",
+  "label_scheme": "MISC 2.5 (human) mapped to MITI counts"
+}
