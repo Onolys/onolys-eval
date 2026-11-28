@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 MAX_FILE_BYTES = 200_000
-# npm-generated dependency metadata grew with the shared UI dependency. Keep this
-# exact file exempt from the data-size cap; dataset content rules still apply.
-GENERATED_DEPENDENCY_LOCK = "web/package-lock.json"
+# Generated dependency lockfiles (npm, uv) grow with their dependency trees. Keep these
+# exact files exempt from the data-size cap; dataset content rules still apply.
+GENERATED_DEPENDENCY_LOCKS = {"web/package-lock.json", "uv.lock"}
 
 
 def assert_eval_files_safe(repo: Path) -> None:
@@ -22,7 +22,7 @@ def assert_eval_files_safe(repo: Path) -> None:
             "transcript.json", "gold.json"
         }:
             violations.append(f"dataset content: {name}")
-        if name != GENERATED_DEPENDENCY_LOCK and path.stat().st_size > MAX_FILE_BYTES:
+        if name not in GENERATED_DEPENDENCY_LOCKS and path.stat().st_size > MAX_FILE_BYTES:
             violations.append(f"over {MAX_FILE_BYTES} bytes: {name}")
     assert not violations, "Unsafe tracked files:\n" + "\n".join(violations)
 
