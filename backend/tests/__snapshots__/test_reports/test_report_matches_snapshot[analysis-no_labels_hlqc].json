@@ -1,0 +1,763 @@
+{
+  "body": {
+    "meta": {
+      "cohorts": {
+        "affirm": {
+          "of": 0,
+          "paired": 0
+        },
+        "cct": {
+          "of": 0,
+          "paired": 0
+        },
+        "confront": {
+          "of": 0,
+          "paired": 0
+        },
+        "cr": {
+          "of": 0,
+          "paired": 0
+        },
+        "empathy": {
+          "of": 0,
+          "paired": 0
+        },
+        "emphasize_autonomy": {
+          "of": 0,
+          "paired": 0
+        },
+        "gi": {
+          "of": 0,
+          "paired": 0
+        },
+        "partnership": {
+          "of": 0,
+          "paired": 0
+        },
+        "pct_cr": {
+          "of": 0,
+          "paired": 0
+        },
+        "persuade": {
+          "of": 0,
+          "paired": 0
+        },
+        "persuade_permission": {
+          "of": 0,
+          "paired": 0
+        },
+        "question": {
+          "of": 0,
+          "paired": 0
+        },
+        "reflection_question_ratio": {
+          "of": 0,
+          "paired": 0
+        },
+        "relational": {
+          "of": 0,
+          "paired": 0
+        },
+        "seek_collab": {
+          "of": 0,
+          "paired": 0
+        },
+        "sr": {
+          "of": 0,
+          "paired": 0
+        },
+        "sst": {
+          "of": 0,
+          "paired": 0
+        },
+        "technical": {
+          "of": 0,
+          "paired": 0
+        },
+        "total_mia": {
+          "of": 0,
+          "paired": 0
+        },
+        "total_mina": {
+          "of": 0,
+          "paired": 0
+        }
+      },
+      "combos": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": null,
+          "tier": null
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot:synthetic",
+          "model": null,
+          "tier": null
+        }
+      ],
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "done",
+        "runs_done": 4,
+        "runs_skipped": 0,
+        "runs_total": 4,
+        "skipped_providers": []
+      },
+      "eval_run_id": "eval-no_labels_hlqc",
+      "excluded": [],
+      "has_human": true,
+      "header": {
+        "coverage": {
+          "cancelled_at": null,
+          "eval_status": "done",
+          "runs_done": 4,
+          "runs_skipped": 0,
+          "runs_total": 4,
+          "skipped_providers": []
+        },
+        "dataset_id": "hlqc",
+        "label_coverage": {
+          "counts": [],
+          "globals": [],
+          "line_labels": false
+        },
+        "line_sessions": [
+          {
+            "matched_lines": 0,
+            "session_id": "synthetic-s01"
+          },
+          {
+            "matched_lines": 0,
+            "session_id": "synthetic-s02"
+          }
+        ],
+        "name": "Synthetic no_labels_hlqc",
+        "progress": {
+          "done_units": 0,
+          "skipped_units": 0,
+          "total_units": 0
+        },
+        "repeats": 1,
+        "sessions": 2
+      },
+      "session_labels": {
+        "synthetic-s01": "syn-01",
+        "synthetic-s02": "syn-02"
+      },
+      "skipped_combos": []
+    },
+    "sections": [
+      {
+        "caption": "",
+        "chart": {
+          "use": "text.clauses",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "verdict",
+        "notes": [],
+        "rows": [],
+        "title": "Verdict"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "scatter.xy",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "frontier",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "codes_labeled": 0,
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": null,
+            "metric": "count_error",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "codes_labeled": 0,
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": null,
+            "metric": "count_error",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "cost_n": null,
+              "count_error": null,
+              "status": "unavailable"
+            },
+            "item": null,
+            "metric": "frontier",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "cost_n": null,
+              "count_error": null,
+              "status": "unavailable"
+            },
+            "item": null,
+            "metric": "frontier",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          }
+        ],
+        "title": "Cost against count error"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "table.ranked",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "reliability",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "technical",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "relational",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "pct_cr",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "reflection_question_ratio",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "technical",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "relational",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "pct_cr",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": "reflection_question_ratio",
+            "metric": "level_agreement",
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "agree": 0
+            },
+            "item": "globals",
+            "metric": "repeat_agreement",
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "agree": 0
+            },
+            "item": "lines",
+            "metric": "repeat_agreement",
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "agree": 0
+            },
+            "item": "globals",
+            "metric": "repeat_agreement",
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "agree": 0
+            },
+            "item": "lines",
+            "metric": "repeat_agreement",
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "cell": []
+            },
+            "item": null,
+            "metric": "ops_failures",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "cell": []
+            },
+            "item": null,
+            "metric": "ops_failures",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "cell": {
+                "mean_seconds": 75.0,
+                "n": 2,
+                "retried_runs": 0
+              }
+            },
+            "item": null,
+            "metric": "ops_time",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 75.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "cell": {
+                "mean_seconds": 75.0,
+                "n": 2,
+                "retried_runs": 0
+              }
+            },
+            "item": null,
+            "metric": "ops_time",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 75.0
+          }
+        ],
+        "title": "Reliability"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "bars.grouped",
+          "with": {
+            "mode": "pairs",
+            "stack": true
+          }
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "head-to-head",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "b_closer": 0,
+              "ties": 0
+            },
+            "item": "openai/synthetic-mid/low",
+            "metric": "head_to_head",
+            "n": 0,
+            "na": {
+              "reason": "no paired sessions"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 0
+          }
+        ],
+        "title": "Head to head"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "heatmap.grid",
+          "with": {
+            "cols": "combo",
+            "rows": "session"
+          }
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "grid",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "codes_labeled": 0,
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": null,
+            "metric": "interview_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "codes_labeled": 0,
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": null,
+            "metric": "interview_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "codes_labeled": 0,
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": null,
+            "metric": "interview_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "codes_labeled": 0,
+              "observed": {
+                "max": null,
+                "min": null,
+                "n": 0
+              }
+            },
+            "item": null,
+            "metric": "interview_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": null
+          }
+        ],
+        "title": "Count error by interview"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "scatter.xy",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "error-vs-length",
+        "notes": [],
+        "rows": [],
+        "title": "Error against session length"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "stat.tiles",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "baseline",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "",
+            "extra": {},
+            "item": null,
+            "metric": "baseline",
+            "n": 0,
+            "na": {
+              "reason": "needs a second human coder, not in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          }
+        ],
+        "title": "Human baseline"
+      }
+    ],
+    "title": "More analysis"
+  },
+  "status": 200
+}

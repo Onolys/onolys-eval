@@ -8,32 +8,31 @@ import { AlertsStrip } from './AlertsStrip';
 
 afterEach(cleanup);
 const run = (patch: Partial<RunDetail> = {}): RunDetail => ({ run_id: 'r1', name: 'Pilot', status: 'running', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, engines: ['miti'], selection: null, combos: null, combo_keys: [], combo_labels: {}, repeats: 1, total_units: 3, completed_units: 1, done_units: 1, running_units: 1, queued_units: 1, failed_units: 0, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: 0, unpriced_units: 0, engine_versions: {}, engine_git_sha: {}, resolved_presets: {}, units: [], ...patch });
-const chip = (text: string) => screen.getByText(text).closest('.ui-chip')!;
+const chip = (text: string) => screen.getByText(text).closest<HTMLElement>('[data-slot="badge"]')!;
 
-it('shows one chip per state with tone and icon; zero counts are muted', () => {
+it('shows one chip per state with tone; zero counts are muted', () => {
   render(<RunStatusChips run={run()} />);
   const group = screen.getByRole('status', { name: 'Run status' });
   expect(group.textContent).toBe('Running1 of 3 done1 running1 queued0 failed0 cancelled');
-  expect(chip('Running').className).toContain('ui-chip-info');
-  expect(chip('1 of 3 done').className).toContain('ui-chip-success');
-  expect(chip('1 running').className).toContain('ui-chip-info');
-  expect(chip('1 queued').className).toContain('ui-chip-neutral');
-  expect(chip('0 failed').className).toContain('ui-chip-muted');
-  expect(chip('0 cancelled').className).toContain('ui-chip-muted');
-  for (const c of group.querySelectorAll('.ui-chip')) expect(c.querySelector('svg')).toBeTruthy();
+  expect(chip('Running').dataset.tone).toBe('progress');
+  expect(chip('1 of 3 done').dataset.tone).toBe('done');
+  expect(chip('1 running').dataset.tone).toBe('progress');
+  expect(chip('1 queued').dataset.tone).toBe('neutral');
+  expect(chip('0 failed').dataset.tone).toBe('muted');
+  expect(chip('0 cancelled').dataset.tone).toBe('muted');
 });
 it('non-zero failed is danger, non-zero cancelled is not muted', () => {
   render(<RunStatusChips run={run({ failed_units: 2, cancelled_units: 1 })} />);
-  expect(chip('2 failed').className).toContain('ui-chip-danger');
-  expect(chip('1 cancelled').className).not.toContain('ui-chip-muted');
+  expect(chip('2 failed').dataset.tone).toBe('failed');
+  expect(chip('1 cancelled').dataset.tone).not.toBe('muted');
 });
 it('zero done is muted', () => {
   render(<RunStatusChips run={run({ done_units: 0 })} />);
-  expect(chip('0 of 3 done').className).toContain('ui-chip-muted');
+  expect(chip('0 of 3 done').dataset.tone).toBe('muted');
 });
-it.each([['queued', 'Queued', 'neutral'], ['running', 'Running', 'info'], ['done', 'Done', 'success'], ['partial', 'Partial', 'warning'], ['failed', 'Failed', 'danger'], ['cancelled', 'Cancelled', 'muted']] as const)('overall %s chip is %s / %s', (status, label, tone) => {
+it.each([['queued', 'Queued', 'neutral'], ['running', 'Running', 'progress'], ['done', 'Done', 'done'], ['partial', 'Partial', 'wait'], ['failed', 'Failed', 'failed'], ['cancelled', 'Cancelled', 'muted']] as const)('overall %s chip is %s / %s', (status, label, tone) => {
   render(<RunStatusChips run={run({ status })} />);
-  expect(chip(label).className).toContain(`ui-chip-${tone}`);
+  expect(chip(label).dataset.tone).toBe(tone);
 });
 it('running/queued chips only appear while the run is active', () => {
   render(<RunStatusChips run={run({ status: 'done' })} />);
@@ -41,7 +40,7 @@ it('running/queued chips only appear while the run is active', () => {
 });
 it('cancel requested shows a Cancelling chip', () => {
   render(<RunStatusChips run={run({ cancel_requested: true })} />);
-  expect(chip('Cancelling').className).toContain('ui-chip-warning'); expect(screen.queryByText('Running')).toBeNull();
+  expect(chip('Cancelling').dataset.tone).toBe('wait'); expect(screen.queryByText('Running')).toBeNull();
 });
 it('progress bar value is finished units over total', () => {
   render(<RunStatusChips run={run({ completed_units: 1 })} />);
@@ -58,7 +57,7 @@ it('usage tiles show tokens, cost, started and the muted STT note', () => {
   expect(screen.getByText('Est. cost').nextElementSibling!.textContent).toBe('~$0.0123');
   expect(screen.getByText('Started')).toBeTruthy(); expect(screen.getByText(/Elapsed 5m 12s/)).toBeTruthy();
   const note = screen.getByText('Cost is an estimate. Speech-to-text is not included.');
-  expect(note.className).toContain('ui-note');
+  expect(note.className).toContain('text-muted-foreground');
 });
 it('cost shows an em dash when unknown; zero tokens are muted', () => {
   render(<UsageTiles run={run({ cost_usd_est: null })} />);

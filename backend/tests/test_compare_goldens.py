@@ -1,8 +1,8 @@
-"""Snapshot goldens: the compare payloads served today, on every saved synthetic scenario.
+"""Snapshot goldens: the per-session line payloads served today, on every saved synthetic scenario.
 
-Numbers must not move while the metric code is reorganised. Each payload below is what the
-endpoint returns; floats are rounded to a fixed number of places and dict keys are sorted by
-the snapshot library, so the files are stable. Refresh deliberately with `--snapshot-update`.
+Floats are rounded to a fixed number of places and dict keys are sorted by the snapshot library,
+so the files are stable. Refresh deliberately with `--snapshot-update`. (The old tab payloads that
+the shipped reports are checked against live in `reference/tab_payloads/`; see test_reports.)
 """
 import json
 from types import SimpleNamespace
@@ -43,13 +43,6 @@ def served(monkeypatch):
         sids = [s["session_id"] for s in scenario["eval_run"]["sessions"]]
         return get, sids
     return make
-
-
-@pytest.mark.parametrize("name", SCENARIOS)
-@pytest.mark.parametrize("endpoint", ["overview", "deep-dive", "analysis"])
-def test_payload_matches_golden(served, snap, name, endpoint):
-    get, _ = served(name)
-    assert get("/" + endpoint) == snap(matcher=round_floats)
 
 
 @pytest.mark.parametrize("name", SCENARIOS)

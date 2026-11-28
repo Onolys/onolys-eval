@@ -25,6 +25,6 @@ it('draws the overview report: leaderboard, verbatim verdict with n, heatmap col
 });
 it('notes excluded failed combos and tints their rows',()=>{
  const data=reportFixture('overview');failAll(data,data.meta.combos[0].combo_key);show(data);
- expect(screen.getByText(/Excluded from best: A \(all runs failed: invalid_parameters\)/).className).toContain('ui-note');
+ expect(screen.getByText(/Excluded from best: A \(all runs failed: invalid_parameters\)/).className).toContain('text-muted-foreground');
  expect(screen.getByRole('table',{name:'Ranked combos'}).querySelector('.ui-row-danger')).toBeTruthy();
 });

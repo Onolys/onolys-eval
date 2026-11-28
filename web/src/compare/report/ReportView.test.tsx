@@ -24,7 +24,7 @@ it('card shows caption, legend, cohort line, notes and n/a reasons from the sect
   report.sections[0].rows[0].na = { reason: 'no completed runs' };
   view(report);
   expect(screen.getByText('Paired 1 of 2 sessions')).toBeTruthy();
-  expect(screen.getByText('Started resets on re-claim.').className).toContain('ui-note');
+  expect(screen.getByText('Started resets on re-claim.').className).toContain('text-muted-foreground');
   expect(screen.getByLabelText('Not available').textContent).toContain('n/a - no completed runs');
   expect(within(document.querySelector('.ui-chart-legend') as HTMLElement).getAllByRole('img')).toHaveLength(2);
 });

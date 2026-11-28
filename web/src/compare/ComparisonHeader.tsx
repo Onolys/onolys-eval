@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { Button } from '@onolys/common';
+import { Button, StatusChip } from '@onolys/common';
 import type { RunDetail } from '../api';
 import { PartialBadge, ProviderSkipNotices } from '../RunStatus';
 import { RunConfigDialog } from '../RunConfigDialog';
-import { Chip } from '../ui/Chip';
 import { Disclosure } from '../ui/Disclosure';
 import { SummaryCard } from '../ui/SummaryCard';
 import type { ReportMeta } from './report/types';
@@ -17,18 +16,18 @@ const SHOWN_INCOMPLETE = 3;
 
 function Labels({ data }: { data: ReportMeta }) {
  const labels = data.header.label_coverage;
- if (!labels) return <Chip tone="muted">No human labels</Chip>;
- return <>{labels.counts.length > 0 && <Chip tone="success">{labels.counts.length === 10 ? 'All 10 counts' : `${labels.counts.length} counts`}</Chip>}
-  {labels.globals.length > 0 && <Chip tone="success">{labels.globals.length} globals</Chip>}</>;
+ if (!labels) return <StatusChip tone="muted">No human labels</StatusChip>;
+ return <>{labels.counts.length > 0 && <StatusChip tone="done">{labels.counts.length === 10 ? 'All 10 counts' : `${labels.counts.length} counts`}</StatusChip>}
+  {labels.globals.length > 0 && <StatusChip tone="done">{labels.globals.length} globals</StatusChip>}</>;
 }
 
 function CoverageChips({ cohorts }: { cohorts: ReportMeta['cohorts'] }) {
  const rows = Object.entries(cohorts).map(([metric, cohort]) => ({ metric, ...cohort, ok: cohort.paired >= cohort.of }));
  const incomplete = rows.filter(row => !row.ok);
- const chip = (row: (typeof rows)[number]) => <Chip key={row.metric} tone={row.ok ? 'success' : 'warning'}>{row.metric}: paired {row.paired} of {row.of}</Chip>;
+ const chip = (row: (typeof rows)[number]) => <StatusChip key={row.metric} tone={row.ok ? 'done' : 'wait'}>{row.metric}: paired {row.paired} of {row.of}</StatusChip>;
  const complete = rows.length - incomplete.length;
  return <>
-  <div className="compare-chips"><Chip tone={incomplete.length ? 'warning' : 'success'}>{complete} of {rows.length} complete</Chip>{incomplete.slice(0, SHOWN_INCOMPLETE).map(chip)}</div>
+  <div className="compare-chips"><StatusChip tone={incomplete.length ? 'wait' : 'done'}>{complete} of {rows.length} complete</StatusChip>{incomplete.slice(0, SHOWN_INCOMPLETE).map(chip)}</div>
   {incomplete.length > 0 && rows.length > Math.min(incomplete.length, SHOWN_INCOMPLETE) && <Disclosure label="Show all"><div className="compare-chips">{[...incomplete.slice(SHOWN_INCOMPLETE), ...rows.filter(row => row.ok)].map(chip)}</div></Disclosure>}
  </>;
 }
@@ -44,7 +43,7 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
  const failed = failedCombos(data);
  const letter = (key: string) => legend.find(item => item.combo.combo_key === key)?.letter ?? key;
  const otherExcluded = data.excluded.filter(item => !(item.combo_key && item.reason.startsWith('failed:')));
- const excludedItems = [...failed.map(item => ({ key: item.combo_key, text: `${letter(item.combo_key)}: ${item.code}`, tone: 'danger' as const })),
+ const excludedItems = [...failed.map(item => ({ key: item.combo_key, text: `${letter(item.combo_key)}: ${item.code}`, tone: 'failed' as const })),
   ...[...new Map(otherExcluded.map(item => [`${item.session_id}|${item.combo_key}|${item.reason}`, item])).values()].map(item => ({ key: `${item.session_id}|${item.combo_key}|${item.reason}`, text: `${item.combo_key ? `${letter(item.combo_key)}: ` : `${sessionLabel(data.session_labels, item.session_id)}: `}${item.reason}`, tone: 'muted' as const }))];
  const total = failed.length + otherExcluded.length;
  const sub = failed.length ? (failed.every(item => item.all) ? 'all runs failed' : 'some runs failed') : excludedItems.length ? 'not compared' : 'Nothing excluded';
@@ -60,7 +59,7 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
    <SummaryCard title="Sessions" value={data.header.sessions} sub={`${data.header.repeats} attempts each · ${data.combos.length} combos`}/>
    <SummaryCard title="Human labels" value={<span className="compare-chips"><Labels data={data}/></span>}/>
    <SummaryCard title="Coverage" value={<CoverageChips cohorts={cohorts ?? data.cohorts}/>} sub={`${cov.runs_done} of ${cov.runs_total} runs done, ${cov.runs_skipped} skipped`}/>
-   <SummaryCard title="Excluded" value={total} sub={<>{excludedItems.length > 0 && <span className="compare-chips">{excludedItems.map(item => <Chip key={item.key} tone={item.tone}>{item.text}</Chip>)}</span>}<span>{sub}</span></>}/>
+   <SummaryCard title="Excluded" value={total} sub={<>{excludedItems.length > 0 && <span className="compare-chips">{excludedItems.map(item => <StatusChip key={item.key} tone={item.tone}>{item.text}</StatusChip>)}</span>}<span>{sub}</span></>}/>
   </div>
   <RunConfigDialog run={config} returnFocus={trigger} onClose={() => setConfig(null)}/>
  </header>;

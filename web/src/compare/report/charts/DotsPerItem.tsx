@@ -1,4 +1,3 @@
-import { Chip } from '../../../ui/Chip';
 import { CHART_COLORS, comboColor, comboShape } from '../../../ui/chart/theme';
 import { ComboTag, SHAPES } from '../../../ui/ComboTag';
 import { useReportContext } from '../context';
@@ -6,6 +5,7 @@ import { dotPlotLayout, ROW_PAD, SYMBOL_SIZE, type DotRowInput, type DotSeries }
 import { comboIndex, flatColumns, itemLabel, naText, num, pct, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
+import { StatusChip } from '@onolys/common';
 
 const values = (r: ReportRow) => (Array.isArray(r.extra.values) ? (r.extra.values as number[]) : []);
 
@@ -13,9 +13,9 @@ function MissChip({ s, cell }: { s: DotSeries; cell: ReportRow | undefined }) {
   const usable = cell && !cell.na && cell.value !== null;
   const within = cell ? num(cell.extra.within_1) : null;
   return <span className="chart-miss-chip" title={cell ? `paired ${cell.n} of ${cell.of} · ${cell.repeats} repeats` : undefined}>
-    <Chip tone={usable ? 'neutral' : 'muted'} icon={<ComboTag index={s.index} letter={s.letter} />}>
-      {usable ? `miss ${cell.value} · ±1 ${within === null ? 'n/a' : pct(within)}` : naText(cell?.na)}
-    </Chip>
+    <StatusChip tone={usable ? 'neutral' : 'muted'}>
+      <ComboTag index={s.index} letter={s.letter} />      {usable ? `miss ${cell.value} · ±1 ${within === null ? 'n/a' : pct(within)}` : naText(cell?.na)}
+    </StatusChip>
   </span>;
 }
 

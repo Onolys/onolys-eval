@@ -17,6 +17,6 @@ it('twin table has the sentences', () => {
 });
 it('without a verdict says no human reference (n/a state) and notes failed combos as excluded', () => {
   showSection('overview', 'verdict', (section, report) => { section.rows = []; report.meta.has_human = false; failAll(report, 'claude/synthetic-large/low'); });
-  expect(screen.getByText('No human reference in this run').closest('.ui-chip')).toBeTruthy();
-  expect(screen.getByText(/Excluded from best: A \(all runs failed: invalid_parameters\)/).className).toContain('ui-note');
+  expect(screen.getByText('No human reference in this run').closest('[data-slot="badge"]')).toBeTruthy();
+  expect(screen.getByText(/Excluded from best: A \(all runs failed: invalid_parameters\)/).className).toContain('text-muted-foreground');
 });

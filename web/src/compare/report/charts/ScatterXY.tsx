@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Chip } from '../../../ui/Chip';
 import { ComboTag, SHAPES } from '../../../ui/ComboTag';
 import { Axis, CHART_COLORS, CHART_GUTTER, comboColor, comboShape, linearScale, plotBox } from '../../../ui/chart';
 import { useReportContext } from '../context';
@@ -7,6 +6,7 @@ import { comboIndex, comboLetterOf, flatColumns, naText, num, round2, usd } from
 import { layoutLabels } from '../labelLayout';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
+import { StatusChip } from '@onolys/common';
 
 type Options = { x?: 'turns' | 'words' };
 const W = 640, H = 340;
@@ -40,7 +40,7 @@ function Frontier({ rows, combos }: ChartProps<Options>) {
           <path d={SHAPES[comboShape(i)]} fill="currentColor" stroke={frontier ? CHART_COLORS.ink : 'none'} strokeWidth={frontier ? 0.8 : 0} fillOpacity={frontier ? 1 : 0.8} /></g>; })}
       {plotted.map((r, k) => <text key={r.combo} data-cost-label={r.combo} x={labels[k].x} y={labels[k].y + labels[k].h - 3} fill={comboColor(comboIndex(combos, r.combo))} fontSize={12} fontWeight={700}>{name(r.combo)}</text>)}
     </svg> : <p className="chart-empty">No priced results available</p>}
-    {notPlotted.length > 0 && <ul className="chart-excluded" aria-label="Not plotted">{notPlotted.map(r => <li key={r.key}><ComboTag index={comboIndex(combos, r.key)} letter={comboLetterOf(combos, r.key)} />{r.failed && <Chip tone="danger">failed</Chip>}<span>{r.note}</span></li>)}</ul>}
+    {notPlotted.length > 0 && <ul className="chart-excluded" aria-label="Not plotted">{notPlotted.map(r => <li key={r.key}><ComboTag index={comboIndex(combos, r.key)} letter={comboLetterOf(combos, r.key)} />{r.failed && <StatusChip tone="failed">failed</StatusChip>}<span>{r.note}</span></li>)}</ul>}
   </>;
 }
 
@@ -71,7 +71,7 @@ function ErrorVsLength({ rows, combos, options }: ChartProps<Options>) {
           <path d={SHAPES[comboShape(comboIndex(combos, s.key))]} fill="currentColor" fillOpacity={0.85} /></g>)}
       </g>)}
     </svg> : <p className="chart-empty">No session length results available</p>}
-    {failed.size > 0 && <ul className="chart-excluded" aria-label="Not plotted">{[...failed.values()].map(f => <li key={f.combo_key}><ComboTag index={comboIndex(combos, f.combo_key)} letter={comboLetterOf(combos, f.combo_key)} /><Chip tone="danger">failed</Chip><span>all runs failed: {f.code}</span></li>)}</ul>}
+    {failed.size > 0 && <ul className="chart-excluded" aria-label="Not plotted">{[...failed.values()].map(f => <li key={f.combo_key}><ComboTag index={comboIndex(combos, f.combo_key)} letter={comboLetterOf(combos, f.combo_key)} /><StatusChip tone="failed">failed</StatusChip><span>all runs failed: {f.code}</span></li>)}</ul>}
   </>;
 }
 

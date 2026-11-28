@@ -5,10 +5,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { LineView } from './LineView';
 import { CompareApp } from './CompareApp';
-import type { CompareLines, CompareOverview, CompareTurn } from './compareApi';
+import type { CompareLines, CompareTurn } from './compareApi';
 import linesFixture from './fixtures/lines.json';
-import overviewFixture from './fixtures/overview.json';
-import { reportFromOverview } from './testReports';
+import { reportFixture, setCountError } from './testReports';
 import turnFixture from './fixtures/turn.json';
 afterEach(cleanup);
 const cssFile='lineView.css'; // variable so Vite does not rewrite new URL() into an asset URL
@@ -16,13 +15,13 @@ const lineCss=readFileSync(new URL(cssFile,import.meta.url),'utf8');
 const openRatings=()=>fireEvent.click(screen.getByRole('button',{name:'Show global ratings'}));
 const openReasoning=async()=>fireEvent.click(await screen.findByRole('button',{name:'Show reasoning'}));
 function props() {
- const data=structuredClone(linesFixture) as CompareLines, overview=structuredClone(overviewFixture) as CompareOverview;
- overview.header.line_sessions=[{session_id:'synthetic-s01',matched_lines:5},{session_id:'uploaded-real-id',matched_lines:8}];
+ const data=structuredClone(linesFixture) as CompareLines, report=reportFixture('overview');
+ report.meta.header.line_sessions=[{session_id:'synthetic-s01',matched_lines:5},{session_id:'uploaded-real-id',matched_lines:8}];
  const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
- const api={...createEvalApi('',vi.fn()),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>reportFromOverview(overview)),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
- return {data,overview,get meta(){return reportFromOverview(overview).meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
+ const api={...createEvalApi('',vi.fn()),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
+ return {data,report,get meta(){return report.meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
 }
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{
  const p=props();p.data.lanes.human!.t3=[];const view=render(<LineView {...p}/>);
@@ -125,13 +124,13 @@ it('filters by session, human code and prediction code through the URL',()=>{
 it('marks disagreeing rows with a warning chip and text, others unmarked; muted note present',()=>{
  const p=props();const view=render(<LineView {...p}/>);
  const flagged=[...view.container.querySelectorAll('tr.line-disagree')];expect(flagged.length).toBeGreaterThan(0);
- for(const row of flagged){const mark=within(row as HTMLElement).getByLabelText('Disagreement');expect(mark.textContent).toMatch(/Disagrees/);expect(mark.querySelector('.ui-chip-warning svg')).toBeTruthy();}
+ for(const row of flagged){const mark=within(row as HTMLElement).getByLabelText('Disagreement');expect(mark.textContent).toMatch(/Disagrees/);expect(mark.querySelector('[data-tone="differs"]')).toBeTruthy();}
  const rows=[...view.container.querySelectorAll('tbody tr')];expect(rows.length-flagged.length).toBeGreaterThan(0);
- expect(view.container.querySelector('.ui-note')?.textContent).toMatch(/^How to read:/);
+ expect(view.container.querySelector('p.text-muted-foreground')?.textContent).toMatch(/^How to read:/);
 });
 it('renders speaker chips, a human lane and one lane chip per combo in a fixed, non-scrolling layout',()=>{
  const p=props();const view=render(<LineView {...p}/>);const row=view.container.querySelector('[data-turn="t5"]') as HTMLElement;
- expect(row.querySelector('td[data-label="Speaker"] .ui-chip')?.textContent).toBe('Speaker A');expect(row.querySelector('[data-human]')).toBeTruthy();
+ expect(row.querySelector('td[data-label="Speaker"] [data-slot="badge"]')?.textContent).toBe('Speaker A');expect(row.querySelector('[data-human]')).toBeTruthy();
  expect(row.querySelectorAll('td[data-label^="Combo "] .line-chip')).toHaveLength(p.data.combos.length);expect([...view.container.querySelectorAll('thead th')].slice(4)).toHaveLength(p.data.combos.length);
  expect(view.container.querySelector('.line-lanes .table-scroll')).toBeNull();
  const css=lineCss;expect(css).toMatch(/table-layout:\s*fixed/);expect(css).not.toMatch(/overflow(-x)?\s*:\s*(auto|scroll)/);expect(css).toMatch(/@media \(max-width: 760px\)[\s\S]*display: block/);
@@ -150,13 +149,13 @@ it('composes filters, lanes, one verbatim note, ratings toggle and popup in spec
  before(filters,lanes);before(lanes,ratings);
  expect(screen.getByRole('button',{name:'Show global ratings'}).getAttribute('aria-expanded')).toBe('false');
  expect(screen.queryByRole('table',{name:'Session global ratings'})).toBeNull();expect(p.api.compareReasoning).not.toHaveBeenCalled();
- expect(screen.queryByRole('dialog')).toBeNull();expect(root.querySelectorAll('.line-lanes .ui-note')).toHaveLength(1);
+ expect(screen.queryByRole('dialog')).toBeNull();expect(root.querySelectorAll('.line-lanes p.text-muted-foreground')).toHaveLength(1);
 });
 function fourCombos() {
  const p=props(),first=p.data.combos[0],keys=['c0','c1','c2','c3'];
  const combos=keys.map(key=>({...first,combo_key:key}));
- p.data.combos=combos;p.overview.combos=combos;
- p.overview.count_error=Object.fromEntries(keys.map(key=>[key,structuredClone(Object.values(p.overview.count_error)[0])]));
+ p.data.combos=combos;p.report.meta.combos=combos;
+ setCountError(p.report,Object.fromEntries(keys.map(key=>[key,{}])));
  return p;
 }
 it('sends only the shown lanes (at most three) so server disagreement ignores hidden combos',async()=>{
@@ -175,21 +174,21 @@ it('swaps a navigated combo outside the first three into the shown lanes and sel
 it('renders popup codes as chips; combo codes disagreeing with the human code are warning chips with text',async()=>{
  const p=props();render(<LineView {...p} state={{...p.state,turn:'t5'}}/>);
  const dialog=await screen.findByRole('dialog');await within(dialog).findByText('withheld');
- const chips=[...dialog.querySelectorAll('.ui-chip')];const sr=chips.filter(c=>c.textContent==='sr'),cr=chips.filter(c=>c.textContent==='cr');
- expect(sr.length).toBeGreaterThanOrEqual(3);expect(sr.every(c=>!c.classList.contains('ui-chip-warning'))).toBe(true);
- expect(cr).toHaveLength(1);expect(cr[0].classList.contains('ui-chip-warning')).toBe(true);expect(cr[0].textContent).toBe('cr');
+ const chips=[...dialog.querySelectorAll('[data-slot="badge"]')];const sr=chips.filter(c=>c.textContent==='sr'),cr=chips.filter(c=>c.textContent==='cr');
+ expect(sr.length).toBeGreaterThanOrEqual(3);expect(sr.every(c=>(c as HTMLElement).dataset.tone!=='differs')).toBe(true);
+ expect(cr).toHaveLength(1);expect((cr[0] as HTMLElement).dataset.tone==='differs').toBe(true);expect(cr[0].textContent).toBe('cr');
  expect(dialog.querySelectorAll('.line-dialog-heading').length).toBeGreaterThanOrEqual(2);expect(dialog.querySelector('h3:not(.line-dialog-heading)')).toBeNull();
 });
 it('defaults lanes to the best three by count error, never a failed combo, when nothing is selected',async()=>{
- const p=fourCombos();const err=(off:number|null)=>({...Object.values(p.overview.count_error)[0],off,na:off===null?{reason:'failed'}:null});
- p.overview.count_error={c0:err(9),c1:err(2),c2:err(5),c3:err(null)};
+ const p=fourCombos();const err=(value:number|null)=>({value,na:value===null?{reason:'failed'}:null});
+ setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(null)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Combo');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c1','c2','c0']}),expect.any(AbortSignal));
 });
 it('keeps an explicit combo selection over the best-three default',async()=>{
- const p=fourCombos();const err=(off:number)=>({...Object.values(p.overview.count_error)[0],off,na:null});
- p.overview.count_error={c0:err(9),c1:err(2),c2:err(5),c3:err(1)};
+ const p=fourCombos();const err=(value:number)=>({value,na:null});
+ setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(1)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',combos:['c0','c1']}} navigate={p.navigate}/>);
  await screen.findByLabelText('Combo');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1']}),expect.any(AbortSignal));
@@ -197,7 +196,7 @@ it('keeps an explicit combo selection over the best-three default',async()=>{
 
 it('speaker chips differ from combo tag letters and use a compact label',()=>{
  const p=props();const view=render(<LineView {...p}/>);
- const speakers=[...view.container.querySelectorAll('td[data-label="Speaker"] .ui-chip')].map(c=>c.textContent??'');
+ const speakers=[...view.container.querySelectorAll('td[data-label="Speaker"] [data-slot="badge"]')].map(c=>c.textContent??'');
  const letters=new Set(p.legend.map(l=>l.letter));expect(speakers.length).toBeGreaterThan(0);
  for(const text of speakers){expect(letters.has(text)).toBe(false);expect(text).toMatch(/^Speaker /);}
  expect(lineCss.replace(/@media[^{]*/g,"")).not.toMatch(/(^|[^-])width:\s*\d+px/);
@@ -207,9 +206,9 @@ it('does not warn when combo codes equal the human codes in a different order',a
  popup.human={codes:['sr','cr'],note:null};popup.combos[key]={missing:null,codes:[['cr','sr'],['cr']],rationales:[],agree:{k:1,r:2}};
  render(<LineView {...p} state={{...p.state,turn:'t5'}}/>);
  const dialog=await screen.findByRole('dialog');await within(dialog).findByText('cr, sr');
- const chips=[...dialog.querySelectorAll('.ui-chip')];
- expect(chips.find(c=>c.textContent==='cr, sr')!.classList.contains('ui-chip-warning')).toBe(false);
- expect(chips.find(c=>c.textContent==='cr')!.classList.contains('ui-chip-warning')).toBe(true);
+ const chips=[...dialog.querySelectorAll('[data-slot="badge"]')];
+ expect((chips.find(c=>c.textContent==='cr, sr') as HTMLElement).dataset.tone==='differs').toBe(false);
+ expect((chips.find(c=>c.textContent==='cr') as HTMLElement).dataset.tone==='differs').toBe(true);
 });
 it('lists sessions by dataset session name, falling back to the id, while option values stay ids',()=>{
  const p=props();render(<LineView {...p}/>);

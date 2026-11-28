@@ -1,11 +1,10 @@
-import { Chip, type ChipTone } from '../../../ui/Chip';
 import { ComboTag } from '../../../ui/ComboTag';
 import { HUMAN_COLOR, comboColor } from '../../../ui/chart';
-import { Note } from '../../../ui/Note';
 import { useReportContext } from '../context';
 import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, pct, round2, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
+import { StatusChip, type ChipTone, NOTE } from '@onolys/common';
 
 interface Options { mode?: 'counts' | 'buckets' | 'pairs' | 'items'; stack?: boolean }
 const BUCKETS = [{ id: 'same', label: 'same' }, { id: 'off1', label: 'off by 1' }, { id: 'off2plus', label: 'off by 2+' }] as const;
@@ -15,7 +14,7 @@ type Buckets = Record<(typeof BUCKETS)[number]['id'], number>;
 export function biasTone(p: number | null | undefined): ChipTone {
   if (p === null || p === undefined) return 'muted';
   const size = Math.round(Math.abs(p));
-  return size <= 10 ? 'success' : size <= 20 ? 'warning' : 'danger';
+  return size <= 10 ? 'agree' : size <= 20 ? 'flagged' : 'differs';
 }
 export function biasText(p: number): string {
   const size = Math.round(Math.abs(p));
@@ -50,9 +49,9 @@ function Counts({ rows, combos }: ChartProps<Options>) {
         return <div key={r.combo} className="chart-bar-row"><span className="chart-bar-label"><ComboTag index={comboIndex(combos, r.combo)} letter={comboLetterOf(combos, r.combo)} /></span>
           <div className="chart-bar-track"><span data-count-fill={r.combo} style={{ width: width(mean), background: comboColor(comboIndex(combos, r.combo)) }} /></div>
           <span className="chart-bar-value"><strong>{bad ? naText(r.na) : round2(mean)}</strong> <small>n={r.n}</small></span>
-          <span className="chart-bar-bias">{!b || b.na || b.value === null ? <Chip tone="muted">{naText(b?.na)}</Chip> : <Chip tone={biasTone(b.value)}>{biasText(b.value)}</Chip>}</span></div>; })}
+          <span className="chart-bar-bias">{!b || b.na || b.value === null ? <StatusChip tone="muted">{naText(b?.na)}</StatusChip> : <StatusChip tone={biasTone(b.value)}>{biasText(b.value)}</StatusChip>}</span></div>; })}
     </section>; })}
-    <Note>Counts are averages over the paired sessions. Bias chip: green within 10%, amber 10-20%, red over 20%.</Note></div>;
+    <p className={`${NOTE} mt-2`}>Counts are averages over the paired sessions. Bias chip: green within 10%, amber 10-20%, red over 20%.</p></div>;
 }
 
 function Stacked({ segments, label }: { segments: { id: string; text: string; share: number; cls: string }[]; label: string }) {
@@ -66,7 +65,7 @@ function BucketBars({ rows, combos, options }: ChartProps<Options>) {
     <div className="chart-bucket-legend" role="group" aria-label="Miss bucket legend">{BUCKETS.map(b => <span key={b.id} className="chart-legend-item"><span className={`chart-swatch chart-${b.id}`} aria-hidden="true" />{b.label}</span>)}</div>
     {miss.filter(r => r.item === item).map(r => { const b = r.extra.buckets as Buckets | undefined, p = b ? bucketPcts(b) : undefined, within = num(r.extra.within_1);
       return <div key={r.combo} className="chart-bucket-row"><ComboTag index={comboIndex(combos, r.combo)} letter={comboLetterOf(combos, r.combo)} />
-        {!b || r.na || !p ? <Chip tone="muted">{naText(r.na)}</Chip> : <>
+        {!b || r.na || !p ? <StatusChip tone="muted">{naText(r.na)}</StatusChip> : <>
           {options.stack === false ? <div className="chart-bar-track"><span style={{ width: `${Math.min(100, (r.value ?? 0) * 50)}%`, background: comboColor(comboIndex(combos, r.combo)) }} /></div>
             : <Stacked label={`${comboLetterOf(combos, r.combo)}: same ${p.same}, off by 1 ${p.off1}, off by 2+ ${p.off2plus}`} segments={BUCKETS.map(x => ({ id: x.id, text: p[x.id], share: b[x.id], cls: `chart-${x.id}` }))} />}
           <div className="chart-bucket-stats"><strong>miss {r.value === null ? 'n/a' : round2(r.value)}</strong><span>within ±1: {within === null ? 'n/a' : pct(within)}</span></div></>}
@@ -82,12 +81,12 @@ function Pairs({ rows, combos, options }: ChartProps<Options>) {
     const A = comboLetterOf(combos, r.combo), B = comboLetterOf(combos, r.item!);
     return <div key={`${r.combo}|${r.item}`} className="chart-pair" data-pair={`${r.combo}|${r.item}`}>
       <span className="chart-pair-label"><ComboTag index={comboIndex(combos, r.combo)} letter={A} /> vs <ComboTag index={comboIndex(combos, r.item!)} letter={B} /></span>
-      {r.na ? <Chip tone="muted">{naText(r.na)} · n={r.n}</Chip> : <>
+      {r.na ? <StatusChip tone="muted">{naText(r.na)} · n={r.n}</StatusChip> : <>
         {options.stack === false ? <span>{A} closer on {a} of {r.n} sessions</span> : <Stacked label={`${A} closer on ${a} of ${r.n} sessions, ${B} closer on ${bCloser}, ${ties} ties`} segments={[
           { id: 'a', text: `${A} ${a}`, share: a / total, cls: 'chart-same' }, { id: 'ties', text: `ties ${ties}`, share: ties / total, cls: 'chart-off1' }, { id: 'b', text: `${B} ${bCloser}`, share: bCloser / total, cls: 'chart-off2plus' }]} />}
         <small>{A} closer on {a} of {r.n} sessions · {B} on {bCloser} · {ties} {ties === 1 ? 'tie' : 'ties'}</small></>}
     </div>; })}
-    <Note>Ties count for neither combo. Counts are sessions both combos completed.</Note></div>;
+    <p className={`${NOTE} mt-2`}>Ties count for neither combo. Counts are sessions both combos completed.</p></div>;
 }
 
 function Items({ rows, combos }: ChartProps<Options>) {

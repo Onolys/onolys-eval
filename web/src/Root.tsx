@@ -11,11 +11,11 @@ import { History, RunView } from './Runs';
 import { CompareApp } from './compare/CompareApp';
 import { getConfig } from './config';
 import { NewRun } from './NewRun';
-import { ErrorBoundary, ErrorPage } from './ErrorPage';
+import { ErrorBoundary } from './ErrorBoundary';
 import { NoAccess } from './NoAccess';
 import { Shell } from './Shell';
 import { createAuthFetch } from './transport/authFetch';
-import { Button, SlowStartNotice } from '@onolys/common';
+import { Button, ErrorRecovery, SlowStartNotice } from '@onolys/common';
 
 export { navigateEval } from './evalNavigation';
 const browserFetch: typeof fetch = (input, init) => fetch(input, init);
@@ -25,7 +25,7 @@ export function Root({ service, baseFetch = browserFetch }: { service: AuthServi
     <Route element={<Shell />}>
       <Route element={<PublicOnly />}><Route path="/login" element={<Login showSignup={false} showForgot={false} showGoogle={false} note="Ask the Onolys team for an eval account." />} /></Route>
       <Route element={<RequireUnverified />}><Route path="/verify-email" element={<EvalUnverified />} /></Route>
-      <Route element={<RequireVerified />}><Route path="/" element={<AllowedApp baseFetch={baseFetch} />} /><Route path="*" element={<ErrorPage notFound />} /></Route>
+      <Route element={<RequireVerified />}><Route path="/" element={<AllowedApp baseFetch={baseFetch} />} /><Route path="*" element={<ErrorRecovery status={404} />} /></Route>
     </Route>
   </Routes></BrowserRouter></AuthProvider></QueryClientProvider></ErrorBoundary>;
 }

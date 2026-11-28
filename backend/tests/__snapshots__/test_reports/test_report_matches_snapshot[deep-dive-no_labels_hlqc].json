@@ -1,0 +1,2404 @@
+{
+  "body": {
+    "meta": {
+      "cohorts": {
+        "affirm": {
+          "of": 0,
+          "paired": 0
+        },
+        "cct": {
+          "of": 0,
+          "paired": 0
+        },
+        "confront": {
+          "of": 0,
+          "paired": 0
+        },
+        "cr": {
+          "of": 0,
+          "paired": 0
+        },
+        "empathy": {
+          "of": 0,
+          "paired": 0
+        },
+        "emphasize_autonomy": {
+          "of": 0,
+          "paired": 0
+        },
+        "gi": {
+          "of": 0,
+          "paired": 0
+        },
+        "partnership": {
+          "of": 0,
+          "paired": 0
+        },
+        "pct_cr": {
+          "of": 0,
+          "paired": 0
+        },
+        "persuade": {
+          "of": 0,
+          "paired": 0
+        },
+        "persuade_permission": {
+          "of": 0,
+          "paired": 0
+        },
+        "question": {
+          "of": 0,
+          "paired": 0
+        },
+        "reflection_question_ratio": {
+          "of": 0,
+          "paired": 0
+        },
+        "relational": {
+          "of": 0,
+          "paired": 0
+        },
+        "seek_collab": {
+          "of": 0,
+          "paired": 0
+        },
+        "sr": {
+          "of": 0,
+          "paired": 0
+        },
+        "sst": {
+          "of": 0,
+          "paired": 0
+        },
+        "technical": {
+          "of": 0,
+          "paired": 0
+        },
+        "total_mia": {
+          "of": 0,
+          "paired": 0
+        },
+        "total_mina": {
+          "of": 0,
+          "paired": 0
+        }
+      },
+      "combos": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": null,
+          "tier": null
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot:synthetic",
+          "model": null,
+          "tier": null
+        }
+      ],
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "done",
+        "runs_done": 4,
+        "runs_skipped": 0,
+        "runs_total": 4,
+        "skipped_providers": []
+      },
+      "eval_run_id": "eval-no_labels_hlqc",
+      "excluded": [],
+      "has_human": true,
+      "header": {
+        "coverage": {
+          "cancelled_at": null,
+          "eval_status": "done",
+          "runs_done": 4,
+          "runs_skipped": 0,
+          "runs_total": 4,
+          "skipped_providers": []
+        },
+        "dataset_id": "hlqc",
+        "label_coverage": {
+          "counts": [],
+          "globals": [],
+          "line_labels": false
+        },
+        "line_sessions": [
+          {
+            "matched_lines": 0,
+            "session_id": "synthetic-s01"
+          },
+          {
+            "matched_lines": 0,
+            "session_id": "synthetic-s02"
+          }
+        ],
+        "name": "Synthetic no_labels_hlqc",
+        "progress": {
+          "done_units": 0,
+          "skipped_units": 0,
+          "total_units": 0
+        },
+        "repeats": 1,
+        "sessions": 2
+      },
+      "session_labels": {
+        "synthetic-s01": "syn-01",
+        "synthetic-s02": "syn-02"
+      },
+      "skipped_combos": []
+    },
+    "sections": [
+      {
+        "caption": "",
+        "chart": {
+          "use": "dots.per_item",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "globals",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "cct",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "cct",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "sst",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "sst",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "partnership",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "partnership",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "empathy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "empathy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "cct",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "sst",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 4.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                3
+              ]
+            },
+            "item": "partnership",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 3.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "empathy",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "cct",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "sst",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 4.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                3
+              ]
+            },
+            "item": "partnership",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 3.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "empathy",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "cct",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 4.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                3
+              ]
+            },
+            "item": "sst",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 3.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "partnership",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "empathy",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 4.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "cct",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 4.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                3
+              ]
+            },
+            "item": "sst",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 3.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                5
+              ]
+            },
+            "item": "partnership",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 5.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": null,
+              "values": [
+                4
+              ]
+            },
+            "item": "empathy",
+            "metric": "global_ratings",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 4.0
+          }
+        ],
+        "title": "Global ratings"
+      },
+      {
+        "caption": "Share of ratings that match the human exactly, miss by one point, or miss by two or more.",
+        "chart": {
+          "use": "bars.grouped",
+          "with": {
+            "mode": "buckets",
+            "stack": true
+          }
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "miss-buckets",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "cct",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "cct",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "sst",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "sst",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "partnership",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "partnership",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "empathy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "global",
+              "mean": null,
+              "within_tolerance": null
+            },
+            "item": "empathy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          }
+        ],
+        "title": "How far off are the ratings?"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "bars.grouped",
+          "with": {
+            "mode": "counts"
+          }
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "counts",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "gi",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "gi",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "persuade",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "persuade",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "persuade_permission",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "persuade_permission",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "question",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "question",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "sr",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "sr",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "cr",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "cr",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "affirm",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "affirm",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "seek_collab",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "seek_collab",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "emphasize_autonomy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "emphasize_autonomy",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "confront",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "bias": null,
+              "cohort": {
+                "of": 0,
+                "paired": 0
+              },
+              "human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "values": []
+              },
+              "kind": "count",
+              "mean": null,
+              "paired_human": {
+                "max": null,
+                "min": null,
+                "n": 0,
+                "na": {
+                  "reason": "not labeled in this dataset"
+                },
+                "value": null
+              },
+              "within_tolerance": null
+            },
+            "item": "confront",
+            "metric": "item_miss",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "gi",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "gi",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "persuade",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "persuade",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "persuade_permission",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "persuade_permission",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "question",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "question",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "sr",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "sr",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "cr",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "cr",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "affirm",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "affirm",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "seek_collab",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "seek_collab",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "emphasize_autonomy",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "emphasize_autonomy",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "confront",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {},
+            "item": "confront",
+            "metric": "count_bias",
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": {},
+              "values": [
+                {
+                  "affirm": 0,
+                  "confront": 0,
+                  "cr": 2,
+                  "emphasize_autonomy": 1,
+                  "gi": 1,
+                  "persuade": 0,
+                  "persuade_permission": 1,
+                  "question": 3,
+                  "seek_collab": 1,
+                  "sr": 2
+                }
+              ]
+            },
+            "item": null,
+            "metric": "count_totals",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 11.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": {},
+              "values": [
+                {
+                  "affirm": 0,
+                  "confront": 0,
+                  "cr": 2,
+                  "emphasize_autonomy": 1,
+                  "gi": 1,
+                  "persuade": 0,
+                  "persuade_permission": 1,
+                  "question": 3,
+                  "seek_collab": 1,
+                  "sr": 2
+                }
+              ]
+            },
+            "item": null,
+            "metric": "count_totals",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s01",
+            "value": 11.0
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "human": {},
+              "values": [
+                {
+                  "affirm": 1,
+                  "confront": 0,
+                  "cr": 1,
+                  "emphasize_autonomy": 0,
+                  "gi": 1,
+                  "persuade": 1,
+                  "persuade_permission": 0,
+                  "question": 5,
+                  "seek_collab": 1,
+                  "sr": 4
+                }
+              ]
+            },
+            "item": null,
+            "metric": "count_totals",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 14.0
+          },
+          {
+            "best": true,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "human": {},
+              "values": [
+                {
+                  "affirm": 1,
+                  "confront": 0,
+                  "cr": 1,
+                  "emphasize_autonomy": 0,
+                  "gi": 1,
+                  "persuade": 1,
+                  "persuade_permission": 0,
+                  "question": 5,
+                  "seek_collab": 1,
+                  "sr": 4
+                }
+              ]
+            },
+            "item": null,
+            "metric": "count_totals",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 1,
+            "session": "synthetic-s02",
+            "value": 14.0
+          }
+        ],
+        "title": "Counts"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "table.ranked",
+          "with": {
+            "per": "per_code"
+          }
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "lines",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "codes_labeled": [],
+              "missing": "human"
+            },
+            "item": null,
+            "metric": "line_detail",
+            "n": 0,
+            "na": {
+              "reason": "no human line labels"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "codes_labeled": [],
+              "missing": "human"
+            },
+            "item": null,
+            "metric": "line_detail",
+            "n": 0,
+            "na": {
+              "reason": "no human line labels"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          }
+        ],
+        "title": "Line-level agreement"
+      },
+      {
+        "caption": "Rows are human codes, columns are the combo's codes; open a cell to see those lines.",
+        "chart": {
+          "use": "heatmap.grid",
+          "with": {
+            "cell": "confusion"
+          }
+        },
+        "cohort": null,
+        "collapsed": true,
+        "id": "confusion",
+        "notes": [],
+        "rows": [
+          {
+            "best": false,
+            "combo": "claude/synthetic-large/low",
+            "extra": {
+              "codes_labeled": [],
+              "missing": "human"
+            },
+            "item": null,
+            "metric": "line_detail",
+            "n": 0,
+            "na": {
+              "reason": "no human line labels"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          },
+          {
+            "best": false,
+            "combo": "openai/synthetic-mid/low",
+            "extra": {
+              "codes_labeled": [],
+              "missing": "human"
+            },
+            "item": null,
+            "metric": "line_detail",
+            "n": 0,
+            "na": {
+              "reason": "no human line labels"
+            },
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": null
+          }
+        ],
+        "title": "Confusion"
+      },
+      {
+        "caption": "",
+        "chart": {
+          "use": "bars.grouped",
+          "with": {}
+        },
+        "cohort": null,
+        "collapsed": false,
+        "id": "rationales",
+        "notes": [],
+        "rows": [
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "gi",
+            "metric": "rationale_count",
+            "n": 2,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 2
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "persuade_permission",
+            "metric": "rationale_count",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 1
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "question",
+            "metric": "rationale_count",
+            "n": 8,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 8
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "sr",
+            "metric": "rationale_count",
+            "n": 6,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 6
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "cr",
+            "metric": "rationale_count",
+            "n": 3,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 3
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "seek_collab",
+            "metric": "rationale_count",
+            "n": 2,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 2
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "emphasize_autonomy",
+            "metric": "rationale_count",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 1
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "persuade",
+            "metric": "rationale_count",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 1
+          },
+          {
+            "best": true,
+            "combo": "claude/synthetic-large/low",
+            "extra": {},
+            "item": "affirm",
+            "metric": "rationale_count",
+            "n": 1,
+            "na": null,
+            "of": 0,
+            "repeats": 0,
+            "session": null,
+            "value": 1
+          }
+        ],
+        "title": "Rationales"
+      }
+    ],
+    "title": "Deep dive"
+  },
+  "status": 200
+}

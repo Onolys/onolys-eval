@@ -1,29 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { Chip } from "./Chip";
 import { CopyButton } from "./CopyButton";
-import { Note } from "./Note";
 import { StatTile } from "./StatTile";
 import { SummaryCard } from "./SummaryCard";
 
 afterEach(cleanup);
-
-it.each(["success", "warning", "danger", "neutral", "muted", "info"] as const)("Chip tone %s has its class and an icon alongside the text", (tone) => {
-  const { container } = render(<Chip tone={tone}>Label</Chip>);
-  const chip = container.querySelector(".ui-chip")!;
-  expect(chip.classList.contains(`ui-chip-${tone}`)).toBe(true);
-  expect(chip.textContent).toBe("Label");
-  const icon = chip.querySelector("svg");
-  expect(icon).toBeTruthy();
-  expect(icon!.getAttribute("aria-hidden")).toBe("true");
-});
-
-it("Chip never relies on colour alone: icon can be replaced but not dropped by default", () => {
-  const { container } = render(<Chip tone="danger" icon={<span data-testid="custom" />}>Failed</Chip>);
-  expect(screen.getByTestId("custom")).toBeTruthy();
-  expect(container.querySelector("svg")).toBeNull();
-});
 
 it("StatTile shows label, value and sub; zero is muted", () => {
   const { container, rerender } = render(<StatTile label="Failed" value={0} sub="of 12" />);
@@ -40,13 +22,6 @@ it("SummaryCard renders a small title, big value and muted sub, zero muted", () 
   expect(screen.getByText("Cost").classList.contains("ui-summary-title")).toBe(true);
   expect(container.querySelector(".ui-summary-value")!.classList.contains("ui-zero")).toBe(true);
   expect(screen.getByText("estimated").classList.contains("ui-summary-sub")).toBe(true);
-});
-
-it("Note is a small muted paragraph", () => {
-  render(<Note>Only scored sessions.</Note>);
-  const note = screen.getByText("Only scored sessions.");
-  expect(note.tagName).toBe("P");
-  expect(note.classList.contains("ui-note")).toBe(true);
 });
 
 it("CopyButton writes the value to the clipboard and shows Copied", async () => {

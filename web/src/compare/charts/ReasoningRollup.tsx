@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Disclosure } from '../../ui/Disclosure';
-import { Note } from '../../ui/Note';
 import type { NA, Snippet } from '../compareApi';
 import type { CompareTabProps } from '../compareTypes';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import '../deepDive.css';
+import { NOTE } from '@onolys/common';
 
 interface PanelCache{snippets:Snippet[];notes:{session_id:string;turn_id:string;note:string}[];cursor:string|null|undefined}
 type Cache=Map<string,PanelCache>;
@@ -50,7 +50,7 @@ export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,r
  if(store.key!==selectedKey){cache=new Map();setStore({key:selectedKey,cache});}
  return <section className="deep-reasoning"><h3 className="deep-section-title">Reasoning roll-up</h3>
   <Disclosure label="Show reasoning roll-up">
-   <Note>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</Note>
+   <p className={`${NOTE} mt-2`}>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</p>
    {codes.map(code=><Disclosure key={code} label={code}><div className="deep-reasoning-columns"><section aria-label={`${code} Human`}><h5>Human</h5><p>Count: {human?.[code]?.value??unavailable(human?.[code]?.na)} · n={human?.[code]?.n??0}</p><ReasoningPanel key={`h-${selected.join(',')}`} code={code} letter="Human" count={undefined} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/></section>{combos.map(key=><ReasoningPanel key={`${key}-${selected.join(',')}`} code={code} combo={key} letter={letter(key)} count={rationaleCounts[code]?.[key]} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/>)}</div></Disclosure>)}
   </Disclosure>
  </section>;

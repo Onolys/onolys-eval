@@ -1,8 +1,6 @@
-import { Chip } from '../../../ui/Chip';
 import { ComboTag } from '../../../ui/ComboTag';
 import { comboColor } from '../../../ui/chart';
 import { DataTable, type Column } from '../../../ui/DataTable';
-import { Note } from '../../../ui/Note';
 import { EvalLink } from '../../CompareLink';
 import type { ComboLegendEntry } from '../../compareTypes';
 import type { CompareUrlState } from '../../compareUrl';
@@ -10,6 +8,7 @@ import { useReportContext } from '../context';
 import { comboIndex, comboLabelOf, comboLetterOf, flatColumns, itemLabel, metricLabel, naText, num, pct, round2, seconds, uniq, usd } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
+import { StatusChip, NOTE } from '@onolys/common';
 
 interface Options { sort?: string; order?: 'asc' | 'desc'; per?: 'per_code' }
 const PERCENT = new Set(['globals_within_1', 'line_accuracy', 'level_agreement', 'repeat_agreement']);
@@ -51,7 +50,7 @@ function ByCombo({ rows, options, combos }: ChartProps<Options>) {
       const tag = <ComboTag index={comboIndex(combos, r.combo)} letter={comboLetterOf(combos, r.combo)} />;
       const fail = failed.get(r.combo);
       return <>{fail ? tag : <EvalLink state={drill(r.combo)} navigate={navigate}>{tag}</EvalLink>}<small className="chart-label" title={comboLabelOf(combos, r.combo)}>{comboLabelOf(combos, r.combo)}</small>
-        {fail && <Chip tone="danger">failed</Chip>}{skipped.has(r.combo) && <Chip tone="muted">skipped</Chip>}</>;
+        {fail && <StatusChip tone="failed">failed</StatusChip>}{skipped.has(r.combo) && <StatusChip tone="muted">skipped</StatusChip>}</>;
     } },
     ...cols.map((c): Column<ComboRow> => {
       const first = head.get(c)!;
@@ -81,8 +80,8 @@ function PerCode({ rows, combos }: ChartProps<Options>) {
   const labeled = (rows[0]?.extra.codes_labeled as string[] | undefined)?.length ?? 0;
   return <>
     <DataTable rows={codes} columns={columns} rowKey={c => c} ariaLabel="Line agreement" searchLabel="Search codes" />
-    <Note>{labeled} of 10 codes labeled. Precision: when the combo says X, how often the human agreed. Recall: of the human&apos;s X lines, how many it found. F1 is low if either is low.</Note>
-    <Note>{series.map(s => { const r = rows.find(x => x.combo === s.combo.combo_key)!; return `${s.letter}: n=${r.n} sessions · ${num(r.extra.aligned) ?? 0} aligned lines · ${r.repeats} repeats`; }).join('  |  ')}</Note>
+    <p className={`${NOTE} mt-2`}>{labeled} of 10 codes labeled. Precision: when the combo says X, how often the human agreed. Recall: of the human&apos;s X lines, how many it found. F1 is low if either is low.</p>
+    <p className={`${NOTE} mt-2`}>{series.map(s => { const r = rows.find(x => x.combo === s.combo.combo_key)!; return `${s.letter}: n=${r.n} sessions · ${num(r.extra.aligned) ?? 0} aligned lines · ${r.repeats} repeats`; }).join('  |  ')}</p>
   </>;
 }
 

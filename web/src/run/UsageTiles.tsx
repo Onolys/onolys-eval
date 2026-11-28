@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { RunSummary } from '../api';
 import { Disclosure } from '../ui/Disclosure';
-import { Note } from '../ui/Note';
 import { StatTile } from '../ui/StatTile';
 import './run.css';
+import { NOTE } from '@onolys/common';
 
 const number = (n: number) => n.toLocaleString('en-US');
 const duration = (ms: number) => {
@@ -34,6 +34,6 @@ export function UsageTiles({ run, now: fixedNow }: { run: RunSummary; now?: numb
         sub={unpriced > 0 ? <Disclosure label={`${unpriced} unpriced`}>{`${unpriced} ${unpriced === 1 ? 'unit has' : 'units have'} no price data, so the estimate is incomplete.`}</Disclosure> : undefined} />
       <StatTile label="Started" value={dateText(run.created_at)} sub={elapsed ? `Elapsed ${elapsed}` : undefined} />
     </div>
-    <Note>Cost is an estimate. Speech-to-text is not included.</Note>
+    <p className={`${NOTE} mt-2`}>Cost is an estimate. Speech-to-text is not included.</p>
   </div>;
 }

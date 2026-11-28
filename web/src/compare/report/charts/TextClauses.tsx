@@ -1,9 +1,8 @@
-import { Chip } from '../../../ui/Chip';
-import { Note } from '../../../ui/Note';
 import { useReportContext } from '../context';
 import { comboLetterOf, flatColumns } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps } from '../types';
+import { StatusChip, NOTE } from '@onolys/common';
 
 type Claim = { metric: string; combo: string; n: number };
 const claims = (v: unknown) => (Array.isArray(v) ? (v as Claim[]) : []);
@@ -13,8 +12,8 @@ function TextClauses({ rows, combos }: ChartProps) {
   const { failed, hasHuman } = useReportContext();
   return <div className="chart-clauses">
     {rows.length ? rows.map((r, i) => <p key={i} className="chart-clause"><span>{String(r.extra.text ?? '')}</span>{claims(r.extra.claims).map((c, j) => <small className="chart-claim" key={j} title={`${c.metric}: ${c.combo}`}>n={c.n}</small>)}</p>)
-      : <div className="chart-empty">{hasHuman ? <span>No verdict available</span> : <><Chip tone="info">No human reference in this run</Chip> <span>Only failures, cost and time are compared.</span></>}</div>}
-    {failed.size > 0 && <Note>Excluded from best: {[...failed.values()].map(f => `${comboLetterOf(combos, f.combo_key)} (all runs failed: ${f.code})`).join(', ')}.</Note>}
+      : <div className="chart-empty">{hasHuman ? <span>No verdict available</span> : <><StatusChip tone="neutral">No human reference in this run</StatusChip> <span>Only failures, cost and time are compared.</span></>}</div>}
+    {failed.size > 0 && <p className={`${NOTE} mt-2`}>Excluded from best: {[...failed.values()].map(f => `${comboLetterOf(combos, f.combo_key)} (all runs failed: ${f.code})`).join(', ')}.</p>}
   </div>;
 }
 

@@ -19,22 +19,22 @@ def test_499_runs_payload_cache_and_advisory_cold_timing(monkeypatch):
     source = fakes.FakeEvalRunSource(scenario)
     monkeypatch.setattr(compare_routes, "ServiceEvalRunSource", lambda services: source)
     c = client(services=SimpleNamespace(prices=PriceBook(scenario["prices"])))
-    path = "/v1/eval-runs/eval-scale/compare/overview"
+    path = "/v1/eval-runs/eval-scale/reports/overview"
     started = perf_counter()
     response = c.get(path, headers=AUTH)
     elapsed = perf_counter() - started
     assert response.status_code == 200
     assert len(response.content) < 1_500_000
     assert '"rationale"' not in response.text
-    assert response.json()["coverage"]["runs_done"] == 499
-    choices = response.json()["header"]["line_sessions"]
+    assert response.json()["meta"]["coverage"]["runs_done"] == 499
+    choices = response.json()["meta"]["header"]["line_sessions"]
     assert len(choices) == 499
     assert all(set(row) == {"session_id", "matched_lines"} for row in choices)
     before = len(source.calls)
     assert c.get(path, headers=AUTH).json() == response.json()
     assert [call[0] for call in source.calls[before:]] == ["eval_run", "cells"]
     combo = scenario["eval_run"]["combos"][0]["combo_key"]
-    matched = c.get(path.removesuffix("overview") + "line-matches",
+    matched = c.get("/v1/eval-runs/eval-scale/compare/line-matches",
                     params={"combo": combo, "code": "question", "metric": "question"},
                     headers=AUTH)
     assert matched.status_code == 200

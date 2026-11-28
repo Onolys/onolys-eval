@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Chip } from '../../../ui/Chip';
 import { ComboTag } from '../../../ui/ComboTag';
 import { EvalLink } from '../../CompareLink';
 import { buildCompareUrl, type CompareUrlState } from '../../compareUrl';
@@ -7,6 +6,7 @@ import { useReportContext } from '../context';
 import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, round2, signed, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
+import { StatusChip } from '@onolys/common';
 
 interface Options { rows?: 'item' | 'session'; cols?: 'combo'; cell?: 'confusion' }
 const GROUPS: { title: string; kinds: string[] }[] = [
@@ -62,7 +62,7 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
       <li>Number: average miss vs human</li><li>(±n): signed bias (+ over-counts, − under-counts)</li>
       <li><span className="chart-swatch within-tolerance" />within tolerance (0.6 lines / 0.4 points)</li><li><span className="chart-swatch is-best" />green: best in row</li>
     </ul>}
-    {failed.size > 0 && <Chip tone="danger">Failed combos are excluded from best</Chip>}
+    {failed.size > 0 && <StatusChip tone="failed">Failed combos are excluded from best</StatusChip>}
   </div>;
 }
 
@@ -93,7 +93,7 @@ function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
           return <span key={p} role="cell" className="chart-conf-cell"><button type="button" data-confusion-value={v} disabled={v === 0} style={shade(v, total, h === p)} aria-label={`Human ${h}, ${letter} ${p}: ${v}`} onClick={() => go(h, p)}>{v}</button></span>; })}</div>; })}
       <div role="row" className="chart-conf-row"><span role="rowheader" className="chart-conf-head chart-conf-rowhead">multi (multiple codes on either side)</span><span role="cell" className="chart-conf-cell"><button type="button" data-confusion-multi data-confusion-value={round2(multi)} disabled={!multi} aria-label={`Multi-code lines, ${letter}: ${round2(multi)}`} onClick={() => go('multi', 'multi')}>{round2(multi)}</button></span></div>
     </div>
-    <Chip tone="info">Multi-code lines are kept in their own row so totals match.</Chip>
+    <StatusChip tone="neutral">Multi-code lines are kept in their own row so totals match.</StatusChip>
   </div>;
 }
 

@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@onolys/common';
+import { Button, NOTE, StatusChip, type ChipTone } from '@onolys/common';
 import { Loader2 } from 'lucide-react';
 import type { EvalApi, RunDetail, RunUnit } from '../api';
 import { JsonDialog } from '../JsonViewer';
-import { Chip, type ChipTone } from '../ui/Chip';
 import { CopyField } from '../ui/CopyField';
 import { DataTable, type Column } from '../ui/DataTable';
-import { Note } from '../ui/Note';
 import { describeError } from './errorCatalog';
 import { comboFields } from './comboFields';
 import { UnitErrorBadge } from './UnitErrorDialog';
 import './run.css';
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Could not load run. Please try again.';
-const STATUS_TONE: Record<string, ChipTone> = { done: 'success', failed: 'danger', running: 'info', queued: 'neutral', waiting: 'neutral', skipped: 'warning', cancelled: 'muted' };
+const STATUS_TONE: Record<string, ChipTone> = { done: 'done', failed: 'failed', running: 'progress', queued: 'neutral', waiting: 'neutral', skipped: 'wait', cancelled: 'muted' };
 export const unitErrorCode = (unit: RunUnit) => typeof unit.error === 'string' ? unit.error : unit.error?.code;
 const unitErrorNote = (unit: RunUnit) => typeof unit.error === 'string' ? unit.error : unit.error?.message ?? describeError(unit.error?.code).title;
 
@@ -68,7 +66,7 @@ export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; ru
     { key: 'tier', width: '7%', header: 'Tier', priority: 'low', value: u => comboOf(u).tier || null, render: u => comboOf(u).tier || '—' },
     { key: 'effort', width: '9%', header: 'Effort', priority: 'low', value: u => comboOf(u).effort || null, render: u => comboOf(u).effort || '—' },
     { key: 'attempt', width: '10%', header: 'Attempt', value: attempt, render: u => attempt(u) ?? '—' },
-    { key: 'status', width: '13%', header: 'Status', value: u => u.status, render: u => <Chip tone={STATUS_TONE[u.status] ?? 'neutral'} icon={u.status === 'running' ? <Loader2 aria-hidden="true" className="run-spin" /> : undefined}>{u.status}</Chip> },
+    { key: 'status', width: '13%', header: 'Status', value: u => u.status, render: u => <StatusChip tone={STATUS_TONE[u.status] ?? 'neutral'}>{u.status === 'running' && <Loader2 aria-hidden="true" className="run-spin" />}{u.status}</StatusChip> },
     { key: 'stage', width: '8%', header: 'Stage', priority: 'low', value: u => u.stage || null, render: u => u.stage || '—' },
     { key: 'result', width: '16%', header: 'Result', value: result, render: u => u.status === 'skipped' ? result(u)
       : u.error ? <UnitErrorBadge unit={u} code={unitErrorCode(u)} />
@@ -80,6 +78,6 @@ export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; ru
     <DataTable rows={run.units} columns={columns} rowKey={u => u.unit_id} searchLabel="Search units" empty="No units match."
       rowTone={u => u.status === 'failed' ? 'danger' : undefined}
       filters={({ setFilter }) => <UnitFilters units={run.units} modelOf={modelOf} setFilter={setFilter} />} />
-    <Note>Click a column header to sort; click an error code for details.</Note>
+    <p className={`${NOTE} mt-2`}>Click a column header to sort; click an error code for details.</p>
   </section>;
 }

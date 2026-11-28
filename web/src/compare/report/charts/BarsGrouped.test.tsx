@@ -43,6 +43,6 @@ it('default mode: one bar per combo per item', () => {
   expect(document.querySelectorAll('[data-item]').length).toBeGreaterThan(0);
 });
 it('bias tone and text thresholds', () => {
-  expect([biasTone(10), biasTone(-15), biasTone(21), biasTone(null)]).toEqual(['success', 'warning', 'danger', 'muted']);
+  expect([biasTone(10), biasTone(-15), biasTone(21), biasTone(null)]).toEqual(['agree', 'flagged', 'differs', 'muted']);
   expect([biasText(0), biasText(12.4), biasText(-30)]).toEqual(['no count bias', 'over-counts 12%', 'under-counts 30%']);
 });

@@ -1,10 +1,9 @@
 import { Copy } from 'lucide-react';
 import { useState, type RefObject } from 'react';
-import { Button } from '@onolys/common';
+import { Button, StatusChip } from '@onolys/common';
 import type { RunSummary } from './api';
 import { prettyJson } from './JsonViewer';
 import { AppDialog } from './ui/AppDialog';
-import { Chip } from './ui/Chip';
 import { Disclosure } from './ui/Disclosure';
 import { StatTile } from './ui/StatTile';
 
@@ -34,8 +33,8 @@ function ComboList({ run }: { run: RunSummary }) {
     : run.combo_keys.map(key => ({ key, engines: [] as string[], model: run.combo_labels?.[key] ?? key, tier: '', effort: '' }));
   if (!rows.length) return null;
   return <div><h3 className="ui-config-heading">Combos</h3><ul className="ui-config-combos">{rows.map((r, i) => <li key={`${r.key}-${i}`}>
-    {r.engines.map(engine => <Chip key={engine} mono>{engine}</Chip>)}<strong>{r.model}</strong>
-    {r.tier && <Chip tone="info">{r.tier}</Chip>}{r.effort && <Chip tone="info">{r.effort}</Chip>}
+    {r.engines.map(engine => <StatusChip key={engine} className="font-mono">{engine}</StatusChip>)}<strong>{r.model}</strong>
+    {r.tier && <StatusChip tone="neutral">{r.tier}</StatusChip>}{r.effort && <StatusChip tone="neutral">{r.effort}</StatusChip>}
   </li>)}</ul></div>;
 }
 
