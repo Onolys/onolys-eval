@@ -1,0 +1,1247 @@
+{
+  "body": {
+    "baseline": {
+      "n": 0,
+      "na": {
+        "reason": "needs a second human coder, not in this dataset"
+      },
+      "value": null
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "count_error": {
+      "claude/synthetic-large/low": {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      },
+      "gemini/synthetic-small/low": {
+        "n": 0,
+        "na": {
+          "reason": "skipped: provider unavailable"
+        },
+        "off": null
+      },
+      "openai/synthetic-mid/low": {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      }
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "partial",
+      "runs_done": 24,
+      "runs_skipped": 7,
+      "runs_total": 36,
+      "skipped_providers": [
+        {
+          "after_failures": 5,
+          "provider": "gemini"
+        }
+      ]
+    },
+    "error_vs_length": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s01",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s01",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s02",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s02",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s03",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s03",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s04",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 5.0,
+        "repeats": 1,
+        "session_id": "synthetic-s04",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s05",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s05",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 5.0,
+        "repeats": 1,
+        "session_id": "synthetic-s06",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s06",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s07",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s07",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s08",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s08",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s09",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s09",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s10",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 5.0,
+        "repeats": 1,
+        "session_id": "synthetic-s10",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s11",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 6.0,
+        "repeats": 1,
+        "session_id": "synthetic-s11",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 5.0,
+        "repeats": 1,
+        "session_id": "synthetic-s12",
+        "turns": 6,
+        "words": 24
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 4.0,
+        "repeats": 1,
+        "session_id": "synthetic-s12",
+        "turns": 6,
+        "words": 24
+      }
+    ],
+    "eval_run_id": "eval-provider_skipped",
+    "excluded": [
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s01"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s02"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s03"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s04"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s05"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s06"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s07"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s08"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s09"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s10"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s11"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s12"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s03"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s06"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s09"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s12"
+      }
+    ],
+    "frontier": {
+      "dominated": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "cost_n": 12,
+          "cost_per_run_usd": 0.0308,
+          "count_error": 5.166666667,
+          "n": 12
+        }
+      ],
+      "points": [
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "cost_n": 12,
+          "cost_per_run_usd": 0.01665,
+          "count_error": 5.166666667,
+          "n": 12
+        }
+      ],
+      "unavailable": [
+        {
+          "combo_key": "gemini/synthetic-small/low",
+          "n": 0,
+          "na": {
+            "reason": "skipped: provider unavailable"
+          }
+        }
+      ],
+      "unpriced": []
+    },
+    "grid": [
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s01"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s02"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s03"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 5,
+              "n": 1
+            },
+            "off": 5.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s04"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s05"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 5,
+              "n": 1
+            },
+            "off": 5.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s06"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s07"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s08"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s09"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 5,
+              "n": 1
+            },
+            "off": 5.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s10"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 6,
+              "min": 6,
+              "n": 1
+            },
+            "off": 6.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s11"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 5,
+              "n": 1
+            },
+            "off": 5.0,
+            "repeats": 1
+          },
+          "gemini/synthetic-small/low": {
+            "codes_labeled": 10,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 0
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 4,
+              "n": 1
+            },
+            "off": 4.0,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s12"
+      }
+    ],
+    "has_human": true,
+    "head_to_head": [
+      {
+        "a": "claude/synthetic-large/low",
+        "a_closer": 4,
+        "b": "openai/synthetic-mid/low",
+        "b_closer": 6,
+        "n": 12,
+        "na": null,
+        "ties": 2
+      },
+      {
+        "a": "claude/synthetic-large/low",
+        "a_closer": 0,
+        "b": "gemini/synthetic-small/low",
+        "b_closer": 0,
+        "n": 0,
+        "na": {
+          "reason": "no paired sessions"
+        },
+        "ties": 0
+      },
+      {
+        "a": "openai/synthetic-mid/low",
+        "a_closer": 0,
+        "b": "gemini/synthetic-small/low",
+        "b_closer": 0,
+        "n": 0,
+        "na": {
+          "reason": "no paired sessions"
+        },
+        "ties": 0
+      }
+    ],
+    "reliability": {
+      "claude/synthetic-large/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 8,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.2,
+              "n": 8
+            },
+            "value": 0.0
+          },
+          "reflection_question_ratio": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2.0,
+              "min": 0.0,
+              "n": 12
+            },
+            "value": 0.75
+          },
+          "relational": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 4.5,
+              "min": 3.5,
+              "n": 12
+            },
+            "value": 0.333333333
+          },
+          "technical": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 4.5,
+              "min": 3.5,
+              "n": 12
+            },
+            "value": 0.333333333
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 0
+        }
+      },
+      "gemini/synthetic-small/low": {
+        "failures": [
+          {
+            "code": "provider_error",
+            "count": 5
+          }
+        ],
+        "levels": {
+          "pct_cr": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "reflection_question_ratio": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "relational": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "technical": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          }
+        },
+        "na": {
+          "reason": "skipped: provider unavailable"
+        },
+        "repeat_agreement": {
+          "globals": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 80.0,
+          "n": 5,
+          "retried_runs": 0
+        }
+      },
+      "openai/synthetic-mid/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.0,
+              "n": 12
+            },
+            "value": 0.333333333
+          },
+          "reflection_question_ratio": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3.0,
+              "min": 0.285714286,
+              "n": 12
+            },
+            "value": 0.666666667
+          },
+          "relational": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 4.5,
+              "min": 3.5,
+              "n": 12
+            },
+            "value": 1.0
+          },
+          "technical": {
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 4.5,
+              "min": 3.5,
+              "n": 12
+            },
+            "value": 1.0
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 0
+        }
+      }
+    },
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02",
+      "synthetic-s03": "syn-03",
+      "synthetic-s04": "syn-04",
+      "synthetic-s05": "syn-05",
+      "synthetic-s06": "syn-06",
+      "synthetic-s07": "syn-07",
+      "synthetic-s08": "syn-08",
+      "synthetic-s09": "syn-09",
+      "synthetic-s10": "syn-10",
+      "synthetic-s11": "syn-11",
+      "synthetic-s12": "syn-12"
+    },
+    "skipped_combos": [
+      "gemini/synthetic-small/low"
+    ],
+    "verdict": [
+      {
+        "claims": [
+          {
+            "combo": "claude/synthetic-large/low",
+            "metric": "count_error",
+            "n": 12,
+            "value": 5.166666667
+          }
+        ],
+        "text": "Tied lowest Count error: claude/synthetic-large/low (5.166666666666667; 12 sessions)."
+      },
+      {
+        "claims": [
+          {
+            "combo": "openai/synthetic-mid/low",
+            "metric": "count_error",
+            "n": 12,
+            "value": 5.166666667
+          }
+        ],
+        "text": "Tied lowest Count error: openai/synthetic-mid/low (5.166666666666667; 12 sessions)."
+      }
+    ]
+  },
+  "status": 200
+}

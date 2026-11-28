@@ -1,0 +1,1071 @@
+{
+  "body": {
+    "cohorts": {
+      "affirm": {
+        "of": 0,
+        "paired": 0
+      },
+      "cct": {
+        "of": 0,
+        "paired": 0
+      },
+      "confront": {
+        "of": 0,
+        "paired": 0
+      },
+      "cr": {
+        "of": 0,
+        "paired": 0
+      },
+      "empathy": {
+        "of": 0,
+        "paired": 0
+      },
+      "emphasize_autonomy": {
+        "of": 0,
+        "paired": 0
+      },
+      "gi": {
+        "of": 0,
+        "paired": 0
+      },
+      "partnership": {
+        "of": 0,
+        "paired": 0
+      },
+      "pct_cr": {
+        "of": 0,
+        "paired": 0
+      },
+      "persuade": {
+        "of": 0,
+        "paired": 0
+      },
+      "persuade_permission": {
+        "of": 0,
+        "paired": 0
+      },
+      "question": {
+        "of": 0,
+        "paired": 0
+      },
+      "reflection_question_ratio": {
+        "of": 0,
+        "paired": 0
+      },
+      "relational": {
+        "of": 0,
+        "paired": 0
+      },
+      "seek_collab": {
+        "of": 0,
+        "paired": 0
+      },
+      "sr": {
+        "of": 0,
+        "paired": 0
+      },
+      "sst": {
+        "of": 0,
+        "paired": 0
+      },
+      "technical": {
+        "of": 0,
+        "paired": 0
+      },
+      "total_mia": {
+        "of": 0,
+        "paired": 0
+      },
+      "total_mina": {
+        "of": 0,
+        "paired": 0
+      }
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "counts": {
+      "bias_pct": {
+        "affirm": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "confront": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "cr": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "emphasize_autonomy": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "gi": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "persuade": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "persuade_permission": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "question": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "seek_collab": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        },
+        "sr": {
+          "claude/synthetic-large/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          },
+          "openai/synthetic-mid/low": {
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "value": null
+          }
+        }
+      },
+      "cells": {
+        "affirm": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "confront": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "cr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "emphasize_autonomy": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "gi": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "persuade": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "persuade_permission": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "question": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "seek_collab": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "sr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        }
+      },
+      "human": {
+        "affirm": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "confront": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "cr": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "emphasize_autonomy": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "gi": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "persuade": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "persuade_permission": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "question": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "seek_collab": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        },
+        "sr": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          },
+          "value": null
+        }
+      },
+      "totals": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": {},
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            {
+              "affirm": 0,
+              "confront": 0,
+              "cr": 2,
+              "emphasize_autonomy": 1,
+              "gi": 1,
+              "persuade": 0,
+              "persuade_permission": 1,
+              "question": 3,
+              "seek_collab": 1,
+              "sr": 2
+            }
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": {},
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            {
+              "affirm": 0,
+              "confront": 0,
+              "cr": 2,
+              "emphasize_autonomy": 1,
+              "gi": 1,
+              "persuade": 0,
+              "persuade_permission": 1,
+              "question": 3,
+              "seek_collab": 1,
+              "sr": 2
+            }
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": {},
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            {
+              "affirm": 1,
+              "confront": 0,
+              "cr": 1,
+              "emphasize_autonomy": 0,
+              "gi": 1,
+              "persuade": 1,
+              "persuade_permission": 0,
+              "question": 5,
+              "seek_collab": 1,
+              "sr": 4
+            }
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": {},
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            {
+              "affirm": 1,
+              "confront": 0,
+              "cr": 1,
+              "emphasize_autonomy": 0,
+              "gi": 1,
+              "persuade": 1,
+              "persuade_permission": 0,
+              "question": 5,
+              "seek_collab": 1,
+              "sr": 4
+            }
+          ]
+        }
+      ]
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "done",
+      "runs_done": 4,
+      "runs_skipped": 0,
+      "runs_total": 4,
+      "skipped_providers": []
+    },
+    "eval_run_id": "eval-no_labels_hlqc",
+    "excluded": [],
+    "globals": {
+      "cells": {
+        "cct": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "empathy": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "partnership": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        },
+        "sst": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          }
+        }
+      },
+      "dots": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "cct",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "sst",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            4
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "partnership",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            3
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "empathy",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "cct",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "sst",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            4
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "partnership",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            3
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "empathy",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s01",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "cct",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            4
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "sst",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            3
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "partnership",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "human": null,
+          "metric": "empathy",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            4
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "cct",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            4
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "sst",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            3
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "partnership",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            5
+          ]
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "human": null,
+          "metric": "empathy",
+          "n": 1,
+          "repeats": 1,
+          "session_id": "synthetic-s02",
+          "values": [
+            4
+          ]
+        }
+      ]
+    },
+    "has_human": true,
+    "lines": {
+      "codes_labeled": [],
+      "combos": {},
+      "dataset_notes": [],
+      "missing": "human"
+    },
+    "rationale_counts": {
+      "affirm": {
+        "claude/synthetic-large/low": 1
+      },
+      "cr": {
+        "claude/synthetic-large/low": 3
+      },
+      "emphasize_autonomy": {
+        "claude/synthetic-large/low": 1
+      },
+      "gi": {
+        "claude/synthetic-large/low": 2
+      },
+      "persuade": {
+        "claude/synthetic-large/low": 1
+      },
+      "persuade_permission": {
+        "claude/synthetic-large/low": 1
+      },
+      "question": {
+        "claude/synthetic-large/low": 8
+      },
+      "seek_collab": {
+        "claude/synthetic-large/low": 2
+      },
+      "sr": {
+        "claude/synthetic-large/low": 6
+      }
+    },
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02"
+    }
+  },
+  "status": 200
+}

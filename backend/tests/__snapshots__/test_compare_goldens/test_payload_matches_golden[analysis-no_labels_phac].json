@@ -1,0 +1,334 @@
+{
+  "body": {
+    "baseline": {
+      "n": 0,
+      "na": {
+        "reason": "needs a second human coder, not in this dataset"
+      },
+      "value": null
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "count_error": {
+      "claude/synthetic-large/low": {
+        "best": false,
+        "bias": null,
+        "codes_labeled": 0,
+        "n": 0,
+        "na": {
+          "reason": "not labeled in this dataset"
+        },
+        "of": 0,
+        "off": null,
+        "repeats": 0,
+        "value": null,
+        "within_tolerance": null
+      },
+      "openai/synthetic-mid/low": {
+        "best": false,
+        "bias": null,
+        "codes_labeled": 0,
+        "n": 0,
+        "na": {
+          "reason": "not labeled in this dataset"
+        },
+        "of": 0,
+        "off": null,
+        "repeats": 0,
+        "value": null,
+        "within_tolerance": null
+      }
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "done",
+      "runs_done": 4,
+      "runs_skipped": 0,
+      "runs_total": 4,
+      "skipped_providers": []
+    },
+    "error_vs_length": [],
+    "eval_run_id": "eval-no_labels_phac",
+    "excluded": [],
+    "frontier": {
+      "dominated": [],
+      "points": [],
+      "unavailable": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          }
+        },
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "n": 0,
+          "na": {
+            "reason": "not labeled in this dataset"
+          }
+        }
+      ],
+      "unpriced": []
+    },
+    "grid": [
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 0,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 1
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 0,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s01"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 0,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 1
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 0,
+            "n": 0,
+            "na": {
+              "reason": "not labeled in this dataset"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "off": null,
+            "repeats": 1
+          }
+        },
+        "session_id": "synthetic-s02"
+      }
+    ],
+    "has_human": false,
+    "head_to_head": [
+      {
+        "a": "claude/synthetic-large/low",
+        "a_closer": 0,
+        "b": "openai/synthetic-mid/low",
+        "b_closer": 0,
+        "n": 0,
+        "na": {
+          "reason": "no paired sessions"
+        },
+        "ties": 0
+      }
+    ],
+    "reliability": {
+      "claude/synthetic-large/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "reflection_question_ratio": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "relational": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "technical": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 75.0,
+          "n": 2,
+          "retried_runs": 0
+        }
+      },
+      "openai/synthetic-mid/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "reflection_question_ratio": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "relational": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          },
+          "technical": {
+            "n": 0,
+            "na": {
+              "reason": "no defined human and run summaries"
+            },
+            "observed": {
+              "max": null,
+              "min": null,
+              "n": 0
+            },
+            "value": null
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 75.0,
+          "n": 2,
+          "retried_runs": 0
+        }
+      }
+    },
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02"
+    },
+    "skipped_combos": [],
+    "verdict": []
+  },
+  "status": 200
+}

@@ -1,0 +1,2326 @@
+{
+  "body": {
+    "cohorts": {
+      "affirm": {
+        "of": 12,
+        "paired": 11
+      },
+      "cct": {
+        "of": 12,
+        "paired": 11
+      },
+      "confront": {
+        "of": 12,
+        "paired": 11
+      },
+      "cr": {
+        "of": 12,
+        "paired": 11
+      },
+      "empathy": {
+        "of": 12,
+        "paired": 11
+      },
+      "emphasize_autonomy": {
+        "of": 12,
+        "paired": 11
+      },
+      "gi": {
+        "of": 12,
+        "paired": 11
+      },
+      "partnership": {
+        "of": 12,
+        "paired": 11
+      },
+      "pct_cr": {
+        "of": 12,
+        "paired": 7
+      },
+      "persuade": {
+        "of": 12,
+        "paired": 11
+      },
+      "persuade_permission": {
+        "of": 12,
+        "paired": 11
+      },
+      "question": {
+        "of": 12,
+        "paired": 11
+      },
+      "reflection_question_ratio": {
+        "of": 12,
+        "paired": 11
+      },
+      "relational": {
+        "of": 12,
+        "paired": 11
+      },
+      "seek_collab": {
+        "of": 12,
+        "paired": 11
+      },
+      "sr": {
+        "of": 12,
+        "paired": 11
+      },
+      "sst": {
+        "of": 12,
+        "paired": 11
+      },
+      "technical": {
+        "of": 12,
+        "paired": 11
+      },
+      "total_mia": {
+        "of": 12,
+        "paired": 11
+      },
+      "total_mina": {
+        "of": 12,
+        "paired": 11
+      }
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "mistral/synthetic-unpriced/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "count_error": {
+      "claude/synthetic-large/low": {
+        "best": false,
+        "bias": 1.454545455,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.272727273,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      },
+      "mistral/synthetic-unpriced/low": {
+        "best": true,
+        "bias": 1.454545455,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.090909091,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      },
+      "openai/synthetic-mid/low": {
+        "best": true,
+        "bias": 1.636363636,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.090909091,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      }
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "partial",
+      "runs_done": 35,
+      "runs_skipped": 0,
+      "runs_total": 36,
+      "skipped_providers": []
+    },
+    "eval_run_id": "eval-twelve_sessions",
+    "excluded": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "reason": "failed:invalid_output",
+        "repeat": 1,
+        "session_id": "synthetic-s05"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s03"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s06"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s09"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s12"
+      }
+    ],
+    "footnotes": [
+      "Sessions have equal weight; repeats are averaged within each session.",
+      "Started resets on re-claim; retried_runs counts retried cells."
+    ],
+    "has_human": true,
+    "header": {
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "partial",
+        "runs_done": 35,
+        "runs_skipped": 0,
+        "runs_total": 36,
+        "skipped_providers": []
+      },
+      "dataset_id": "casaa-miti421-video2013",
+      "label_coverage": {
+        "counts": [
+          "gi",
+          "persuade",
+          "persuade_permission",
+          "question",
+          "sr",
+          "cr",
+          "affirm",
+          "seek_collab",
+          "emphasize_autonomy",
+          "confront"
+        ],
+        "globals": [
+          "cct",
+          "sst",
+          "partnership",
+          "empathy"
+        ],
+        "line_labels": true
+      },
+      "line_sessions": [
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s01"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s02"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s03"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s04"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s05"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s06"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s07"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s08"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s09"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s10"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s11"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s12"
+        }
+      ],
+      "name": "Synthetic twelve_sessions",
+      "progress": {
+        "done_units": 0,
+        "skipped_units": 0,
+        "total_units": 0
+      },
+      "repeats": 1,
+      "sessions": 12
+    },
+    "heatmap": {
+      "cells": {
+        "affirm": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 0.909090909,
+            "within_tolerance": false
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 1.090909091,
+            "within_tolerance": false
+          }
+        },
+        "cct": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.090909091,
+            "buckets": {
+              "off1": 0.636363636,
+              "off2plus": 0.0,
+              "same": 0.363636364
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.363636364,
+            "buckets": {
+              "off1": 0.363636364,
+              "off2plus": 0.0,
+              "same": 0.636363636
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.727272727,
+              "off2plus": 0.0,
+              "same": 0.272727273
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "confront": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": 0.272727273,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.272727273,
+            "repeats": 1,
+            "value": 0.272727273,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          }
+        },
+        "cr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": 0.909090909,
+            "within_tolerance": false
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.272727273,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.272727273,
+            "repeats": 1,
+            "value": 1.181818182,
+            "within_tolerance": true
+          }
+        },
+        "empathy": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.090909091,
+            "buckets": {
+              "off1": 0.636363636,
+              "off2plus": 0.0,
+              "same": 0.363636364
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.363636364,
+            "buckets": {
+              "off1": 0.363636364,
+              "off2plus": 0.0,
+              "same": 0.636363636
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.727272727,
+              "off2plus": 0.0,
+              "same": 0.272727273
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "emphasize_autonomy": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.272727273,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.272727273,
+            "repeats": 1,
+            "value": 0.272727273,
+            "within_tolerance": true
+          }
+        },
+        "gi": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": 1.454545455,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 1.363636364,
+            "within_tolerance": false
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 1.545454545,
+            "within_tolerance": false
+          }
+        },
+        "partnership": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": -0.090909091,
+            "buckets": {
+              "off1": 0.636363636,
+              "off2plus": 0.0,
+              "same": 0.363636364
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.363636364,
+            "buckets": {
+              "off1": 0.363636364,
+              "off2plus": 0.0,
+              "same": 0.636363636
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.090909091,
+            "buckets": {
+              "off1": 0.636363636,
+              "off2plus": 0.0,
+              "same": 0.363636364
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "pct_cr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.00952381,
+            "n": 7,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.2,
+              "n": 7
+            },
+            "of": 12,
+            "off": 0.180952381,
+            "repeats": 1,
+            "value": 0.371428571,
+            "within_tolerance": null
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": false,
+            "bias": -0.147619048,
+            "n": 7,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.0,
+              "n": 7
+            },
+            "of": 12,
+            "off": 0.233333333,
+            "repeats": 1,
+            "value": 0.214285714,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.138095238,
+            "n": 7,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.5,
+              "n": 7
+            },
+            "of": 12,
+            "off": 0.138095238,
+            "repeats": 1,
+            "value": 0.5,
+            "within_tolerance": null
+          }
+        },
+        "persuade": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.272727273,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.272727273,
+            "repeats": 1,
+            "value": 0.272727273,
+            "within_tolerance": true
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.363636364,
+            "within_tolerance": true
+          }
+        },
+        "persuade_permission": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.727272727,
+            "within_tolerance": true
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": 0.363636364,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.363636364,
+            "repeats": 1,
+            "value": 0.727272727,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": -0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 0.272727273,
+            "within_tolerance": false
+          }
+        },
+        "question": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 7,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": 4.545454545,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 7,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 4.454545455,
+            "within_tolerance": false
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 7,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 4.636363636,
+            "within_tolerance": false
+          }
+        },
+        "reflection_question_ratio": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.121212121,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2.0,
+              "min": 0.0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.293939394,
+            "repeats": 1,
+            "value": 0.784848485,
+            "within_tolerance": null
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": 0.032251082,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 1.0,
+              "min": 0.4,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.261688312,
+            "repeats": 1,
+            "value": 0.695887446,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.165367965,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3.0,
+              "min": 0.285714286,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.407359307,
+            "repeats": 1,
+            "value": 0.829004329,
+            "within_tolerance": null
+          }
+        },
+        "seek_collab": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.454545455,
+            "repeats": 1,
+            "value": 0.545454545,
+            "within_tolerance": true
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": 0.272727273,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.454545455,
+            "repeats": 1,
+            "value": 0.727272727,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.181818182,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.545454545,
+            "repeats": 1,
+            "value": 0.636363636,
+            "within_tolerance": true
+          }
+        },
+        "sr": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": -0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 0,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 1.818181818,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": 0.090909091,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 1,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": 2.0,
+            "within_tolerance": false
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 1,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": 1.909090909,
+            "within_tolerance": false
+          }
+        },
+        "sst": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.727272727,
+              "off2plus": 0.0,
+              "same": 0.272727273
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.727272727,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "mistral/synthetic-unpriced/low": {
+            "best": true,
+            "bias": -0.272727273,
+            "buckets": {
+              "off1": 0.272727273,
+              "off2plus": 0.0,
+              "same": 0.727272727
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 2,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.272727273,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": true
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": -0.090909091,
+            "buckets": {
+              "off1": 0.636363636,
+              "off2plus": 0.0,
+              "same": 0.363636364
+            },
+            "n": 11,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 11
+            },
+            "of": 12,
+            "off": 0.636363636,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        }
+      },
+      "human": {
+        "affirm": {
+          "max": 1,
+          "min": 1,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "cct": {
+          "max": 5,
+          "min": 3,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "confront": {
+          "max": 0,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "cr": {
+          "max": 2,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "empathy": {
+          "max": 5,
+          "min": 3,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "emphasize_autonomy": {
+          "max": 0,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "gi": {
+          "max": 2,
+          "min": 1,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "partnership": {
+          "max": 5,
+          "min": 3,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 5
+            }
+          ]
+        },
+        "pct_cr": {
+          "max": 0.4,
+          "min": 0.333333333,
+          "n": 7,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0.0
+            }
+          ]
+        },
+        "persuade": {
+          "max": 0,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "persuade_permission": {
+          "max": 1,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "question": {
+          "max": 6,
+          "min": 3,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "reflection_question_ratio": {
+          "max": 1.666666667,
+          "min": 0.166666667,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0.75
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1.0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0.166666667
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1.0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1.25
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0.2
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0.5
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1.666666667
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0.25
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0.6
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0.833333333
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0.333333333
+            }
+          ]
+        },
+        "seek_collab": {
+          "max": 1,
+          "min": 0,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "sr": {
+          "max": 3,
+          "min": 1,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "sst": {
+          "max": 5,
+          "min": 3,
+          "n": 11,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 4
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "id": "gi",
+          "kind": "count"
+        },
+        {
+          "id": "persuade",
+          "kind": "count"
+        },
+        {
+          "id": "persuade_permission",
+          "kind": "count"
+        },
+        {
+          "id": "question",
+          "kind": "count"
+        },
+        {
+          "id": "sr",
+          "kind": "count"
+        },
+        {
+          "id": "cr",
+          "kind": "count"
+        },
+        {
+          "id": "affirm",
+          "kind": "count"
+        },
+        {
+          "id": "seek_collab",
+          "kind": "count"
+        },
+        {
+          "id": "emphasize_autonomy",
+          "kind": "count"
+        },
+        {
+          "id": "confront",
+          "kind": "count"
+        },
+        {
+          "id": "cct",
+          "kind": "global"
+        },
+        {
+          "id": "sst",
+          "kind": "global"
+        },
+        {
+          "id": "partnership",
+          "kind": "global"
+        },
+        {
+          "id": "empathy",
+          "kind": "global"
+        },
+        {
+          "id": "reflection_question_ratio",
+          "kind": "ratio"
+        },
+        {
+          "id": "pct_cr",
+          "kind": "ratio"
+        }
+      ]
+    },
+    "leaderboard": [
+      {
+        "best": false,
+        "bias": 1.454545455,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "combo_key": "claude/synthetic-large/low",
+        "cost": {
+          "n": 12,
+          "na": null,
+          "per_run_usd": 0.0348,
+          "total_usd": 0.4176
+        },
+        "failures": [
+          {
+            "code": "invalid_output",
+            "count": 1
+          }
+        ],
+        "globals_within_1": {
+          "best": true,
+          "n": 11,
+          "na": null,
+          "repeats": 1,
+          "value": 1.0
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.272727273,
+        "operational_best": {
+          "cost": false,
+          "failures": false,
+          "time": true
+        },
+        "repeats": 1,
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 1
+        },
+        "value": null,
+        "within_tolerance": null
+      },
+      {
+        "best": true,
+        "bias": 1.636363636,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "combo_key": "openai/synthetic-mid/low",
+        "cost": {
+          "n": 12,
+          "na": null,
+          "per_run_usd": 0.01665,
+          "total_usd": 0.1998
+        },
+        "failures": [],
+        "globals_within_1": {
+          "best": true,
+          "n": 11,
+          "na": null,
+          "repeats": 1,
+          "value": 1.0
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.090909091,
+        "operational_best": {
+          "cost": true,
+          "failures": true,
+          "time": true
+        },
+        "repeats": 1,
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 1
+        },
+        "value": null,
+        "within_tolerance": null
+      },
+      {
+        "best": true,
+        "bias": 1.454545455,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "combo_key": "mistral/synthetic-unpriced/low",
+        "cost": {
+          "n": 12,
+          "na": {
+            "reason": "no price for mistral/synthetic-unpriced"
+          },
+          "per_run_usd": null,
+          "total_usd": null
+        },
+        "failures": [],
+        "globals_within_1": {
+          "best": true,
+          "n": 11,
+          "na": null,
+          "repeats": 1,
+          "value": 1.0
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 11,
+        "na": null,
+        "of": 12,
+        "off": 5.090909091,
+        "operational_best": {
+          "cost": false,
+          "failures": true,
+          "time": true
+        },
+        "repeats": 1,
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 0
+        },
+        "value": null,
+        "within_tolerance": null
+      }
+    ],
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02",
+      "synthetic-s03": "syn-03",
+      "synthetic-s04": "syn-04",
+      "synthetic-s05": "syn-05",
+      "synthetic-s06": "syn-06",
+      "synthetic-s07": "syn-07",
+      "synthetic-s08": "syn-08",
+      "synthetic-s09": "syn-09",
+      "synthetic-s10": "syn-10",
+      "synthetic-s11": "syn-11",
+      "synthetic-s12": "syn-12"
+    },
+    "verdict": [
+      {
+        "claims": [
+          {
+            "combo": "openai/synthetic-mid/low",
+            "metric": "count_error",
+            "n": 11,
+            "value": 5.090909091
+          }
+        ],
+        "text": "Tied lowest Count error: openai/synthetic-mid/low (5.090909090909091; 11 sessions)."
+      },
+      {
+        "claims": [
+          {
+            "combo": "mistral/synthetic-unpriced/low",
+            "metric": "count_error",
+            "n": 11,
+            "value": 5.090909091
+          }
+        ],
+        "text": "Tied lowest Count error: mistral/synthetic-unpriced/low (5.090909090909091; 11 sessions)."
+      }
+    ]
+  },
+  "status": 200
+}

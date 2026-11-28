@@ -1,0 +1,29 @@
+{
+  "synthetic-s01": {
+    "body": {
+      "error": {
+        "code": "not_finished",
+        "message": "not finished"
+      }
+    },
+    "status": 409
+  },
+  "synthetic-s02": {
+    "body": {
+      "error": {
+        "code": "not_finished",
+        "message": "not finished"
+      }
+    },
+    "status": 409
+  },
+  "synthetic-s03": {
+    "body": {
+      "error": {
+        "code": "not_finished",
+        "message": "not finished"
+      }
+    },
+    "status": 409
+  }
+}

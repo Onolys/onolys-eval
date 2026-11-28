@@ -1,0 +1,2330 @@
+{
+  "body": {
+    "cohorts": {
+      "affirm": {
+        "of": 12,
+        "paired": 12
+      },
+      "cct": {
+        "of": 12,
+        "paired": 12
+      },
+      "confront": {
+        "of": 12,
+        "paired": 12
+      },
+      "cr": {
+        "of": 12,
+        "paired": 12
+      },
+      "empathy": {
+        "of": 12,
+        "paired": 12
+      },
+      "emphasize_autonomy": {
+        "of": 12,
+        "paired": 12
+      },
+      "gi": {
+        "of": 12,
+        "paired": 12
+      },
+      "partnership": {
+        "of": 12,
+        "paired": 12
+      },
+      "pct_cr": {
+        "of": 12,
+        "paired": 8
+      },
+      "persuade": {
+        "of": 12,
+        "paired": 12
+      },
+      "persuade_permission": {
+        "of": 12,
+        "paired": 12
+      },
+      "question": {
+        "of": 12,
+        "paired": 12
+      },
+      "reflection_question_ratio": {
+        "of": 12,
+        "paired": 12
+      },
+      "relational": {
+        "of": 12,
+        "paired": 12
+      },
+      "seek_collab": {
+        "of": 12,
+        "paired": 12
+      },
+      "sr": {
+        "of": 12,
+        "paired": 12
+      },
+      "sst": {
+        "of": 12,
+        "paired": 12
+      },
+      "technical": {
+        "of": 12,
+        "paired": 12
+      },
+      "total_mia": {
+        "of": 12,
+        "paired": 12
+      },
+      "total_mina": {
+        "of": 12,
+        "paired": 12
+      }
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "count_error": {
+      "claude/synthetic-large/low": {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      },
+      "gemini/synthetic-small/low": {
+        "best": false,
+        "bias": null,
+        "n": 0,
+        "na": {
+          "reason": "skipped: provider unavailable"
+        },
+        "of": 0,
+        "off": null,
+        "repeats": 0,
+        "value": null,
+        "within_tolerance": null
+      },
+      "openai/synthetic-mid/low": {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "repeats": 1,
+        "value": null,
+        "within_tolerance": null
+      }
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "partial",
+      "runs_done": 24,
+      "runs_skipped": 7,
+      "runs_total": 36,
+      "skipped_providers": [
+        {
+          "after_failures": 5,
+          "provider": "gemini"
+        }
+      ]
+    },
+    "eval_run_id": "eval-provider_skipped",
+    "excluded": [
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s01"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s02"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s03"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s04"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "failed:provider_error",
+        "repeat": 1,
+        "session_id": "synthetic-s05"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s06"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s07"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s08"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s09"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s10"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s11"
+      },
+      {
+        "combo_key": "gemini/synthetic-small/low",
+        "reason": "provider_unavailable",
+        "repeat": 1,
+        "session_id": "synthetic-s12"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s03"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s06"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s09"
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "metric": "pct_cr",
+        "reason": "no reflections in this session",
+        "session_id": "synthetic-s12"
+      }
+    ],
+    "footnotes": [
+      "Sessions have equal weight; repeats are averaged within each session.",
+      "Started resets on re-claim; retried_runs counts retried cells."
+    ],
+    "has_human": true,
+    "header": {
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "partial",
+        "runs_done": 24,
+        "runs_skipped": 7,
+        "runs_total": 36,
+        "skipped_providers": [
+          {
+            "after_failures": 5,
+            "provider": "gemini"
+          }
+        ]
+      },
+      "dataset_id": "casaa-miti421-video2013",
+      "label_coverage": {
+        "counts": [
+          "gi",
+          "persuade",
+          "persuade_permission",
+          "question",
+          "sr",
+          "cr",
+          "affirm",
+          "seek_collab",
+          "emphasize_autonomy",
+          "confront"
+        ],
+        "globals": [
+          "cct",
+          "sst",
+          "partnership",
+          "empathy"
+        ],
+        "line_labels": true
+      },
+      "line_sessions": [
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s01"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s02"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s03"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s04"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s05"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s06"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s07"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s08"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s09"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s10"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s11"
+        },
+        {
+          "matched_lines": 0,
+          "session_id": "synthetic-s12"
+        }
+      ],
+      "name": "Synthetic provider_skipped",
+      "progress": {
+        "done_units": 0,
+        "skipped_units": 0,
+        "total_units": 0
+      },
+      "repeats": 1,
+      "sessions": 12
+    },
+    "heatmap": {
+      "cells": {
+        "affirm": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "cct": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "confront": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          }
+        },
+        "cr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 1.333333333,
+            "within_tolerance": true
+          }
+        },
+        "empathy": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "emphasize_autonomy": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          }
+        },
+        "gi": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 1.5,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 1.5,
+            "within_tolerance": false
+          }
+        },
+        "partnership": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        },
+        "pct_cr": {
+          "claude/synthetic-large/low": {
+            "best": false,
+            "bias": -0.016666667,
+            "n": 8,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.2,
+              "n": 8
+            },
+            "of": 12,
+            "off": 0.183333333,
+            "repeats": 1,
+            "value": 0.35,
+            "within_tolerance": null
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.133333333,
+            "n": 8,
+            "na": null,
+            "observed": {
+              "max": 0.5,
+              "min": 0.5,
+              "n": 8
+            },
+            "of": 12,
+            "off": 0.133333333,
+            "repeats": 1,
+            "value": 0.5,
+            "within_tolerance": null
+          }
+        },
+        "persuade": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": true
+          }
+        },
+        "persuade_permission": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.333333333,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.333333333,
+            "repeats": 1,
+            "value": 0.666666667,
+            "within_tolerance": true
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 0.333333333,
+            "within_tolerance": false
+          }
+        },
+        "question": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 7,
+              "min": 2,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 4.5,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 7,
+              "min": 2,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 4.5,
+            "within_tolerance": false
+          }
+        },
+        "reflection_question_ratio": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.111111111,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2.0,
+              "min": 0.0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.269444444,
+            "repeats": 1,
+            "value": 0.823611111,
+            "within_tolerance": null
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": false,
+            "bias": 0.214087302,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3.0,
+              "min": 0.285714286,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.435912698,
+            "repeats": 1,
+            "value": 0.926587302,
+            "within_tolerance": null
+          }
+        },
+        "seek_collab": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.166666667,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.5,
+            "repeats": 1,
+            "value": 0.666666667,
+            "within_tolerance": true
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.166666667,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.5,
+            "repeats": 1,
+            "value": 0.666666667,
+            "within_tolerance": true
+          }
+        },
+        "sr": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 4,
+              "min": 0,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 2.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 3,
+              "min": 1,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": 2.0,
+            "within_tolerance": false
+          }
+        },
+        "sst": {
+          "claude/synthetic-large/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          },
+          "gemini/synthetic-small/low": {
+            "best": false,
+            "bias": null,
+            "n": 0,
+            "na": {
+              "reason": "skipped: provider unavailable"
+            },
+            "of": 0,
+            "off": null,
+            "repeats": 0,
+            "value": null,
+            "within_tolerance": null
+          },
+          "openai/synthetic-mid/low": {
+            "best": true,
+            "bias": 0.0,
+            "buckets": {
+              "off1": 0.666666667,
+              "off2plus": 0.0,
+              "same": 0.333333333
+            },
+            "n": 12,
+            "na": null,
+            "observed": {
+              "max": 5,
+              "min": 3,
+              "n": 12
+            },
+            "of": 12,
+            "off": 0.666666667,
+            "repeats": 1,
+            "value": null,
+            "within_1": 1.0,
+            "within_tolerance": false
+          }
+        }
+      },
+      "human": {
+        "affirm": {
+          "max": 1,
+          "min": 1,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "cct": {
+          "max": 5,
+          "min": 3,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "confront": {
+          "max": 0,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "cr": {
+          "max": 2,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "empathy": {
+          "max": 5,
+          "min": 3,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "emphasize_autonomy": {
+          "max": 0,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "gi": {
+          "max": 2,
+          "min": 1,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "partnership": {
+          "max": 5,
+          "min": 3,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 5
+            }
+          ]
+        },
+        "pct_cr": {
+          "max": 0.4,
+          "min": 0.333333333,
+          "n": 8,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0.0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0.333333333
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0.4
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0.0
+            }
+          ]
+        },
+        "persuade": {
+          "max": 0,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "persuade_permission": {
+          "max": 1,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "question": {
+          "max": 6,
+          "min": 3,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 6
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 3
+            }
+          ]
+        },
+        "reflection_question_ratio": {
+          "max": 1.666666667,
+          "min": 0.166666667,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 0.75
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 1.0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 0.166666667
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 1.0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1.25
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0.2
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 0.5
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 1.666666667
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 0.25
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0.6
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 0.833333333
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0.333333333
+            }
+          ]
+        },
+        "seek_collab": {
+          "max": 1,
+          "min": 0,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 0
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 0
+            }
+          ]
+        },
+        "sr": {
+          "max": 3,
+          "min": 1,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 1
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 2
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 1
+            }
+          ]
+        },
+        "sst": {
+          "max": 5,
+          "min": 3,
+          "n": 12,
+          "values": [
+            {
+              "session_id": "synthetic-s01",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s02",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s03",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s04",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s05",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s06",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s07",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s08",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s09",
+              "value": 4
+            },
+            {
+              "session_id": "synthetic-s10",
+              "value": 5
+            },
+            {
+              "session_id": "synthetic-s11",
+              "value": 3
+            },
+            {
+              "session_id": "synthetic-s12",
+              "value": 4
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "id": "gi",
+          "kind": "count"
+        },
+        {
+          "id": "persuade",
+          "kind": "count"
+        },
+        {
+          "id": "persuade_permission",
+          "kind": "count"
+        },
+        {
+          "id": "question",
+          "kind": "count"
+        },
+        {
+          "id": "sr",
+          "kind": "count"
+        },
+        {
+          "id": "cr",
+          "kind": "count"
+        },
+        {
+          "id": "affirm",
+          "kind": "count"
+        },
+        {
+          "id": "seek_collab",
+          "kind": "count"
+        },
+        {
+          "id": "emphasize_autonomy",
+          "kind": "count"
+        },
+        {
+          "id": "confront",
+          "kind": "count"
+        },
+        {
+          "id": "cct",
+          "kind": "global"
+        },
+        {
+          "id": "sst",
+          "kind": "global"
+        },
+        {
+          "id": "partnership",
+          "kind": "global"
+        },
+        {
+          "id": "empathy",
+          "kind": "global"
+        },
+        {
+          "id": "reflection_question_ratio",
+          "kind": "ratio"
+        },
+        {
+          "id": "pct_cr",
+          "kind": "ratio"
+        }
+      ]
+    },
+    "leaderboard": [
+      {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "combo_key": "claude/synthetic-large/low",
+        "cost": {
+          "n": 12,
+          "na": null,
+          "per_run_usd": 0.0308,
+          "total_usd": 0.3696
+        },
+        "failures": [],
+        "globals_within_1": {
+          "best": true,
+          "n": 12,
+          "na": null,
+          "repeats": 1,
+          "value": 1.0
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "operational_best": {
+          "cost": false,
+          "failures": true,
+          "time": true
+        },
+        "repeats": 1,
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 0
+        },
+        "value": null,
+        "within_tolerance": null
+      },
+      {
+        "best": true,
+        "bias": 1.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "combo_key": "openai/synthetic-mid/low",
+        "cost": {
+          "n": 12,
+          "na": null,
+          "per_run_usd": 0.01665,
+          "total_usd": 0.1998
+        },
+        "failures": [],
+        "globals_within_1": {
+          "best": true,
+          "n": 12,
+          "na": null,
+          "repeats": 1,
+          "value": 1.0
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "no human line labels"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 12,
+        "na": null,
+        "of": 12,
+        "off": 5.166666667,
+        "operational_best": {
+          "cost": true,
+          "failures": true,
+          "time": true
+        },
+        "repeats": 1,
+        "time": {
+          "mean_seconds": 79.166666667,
+          "n": 12,
+          "retried_runs": 0
+        },
+        "value": null,
+        "within_tolerance": null
+      },
+      {
+        "best": false,
+        "bias": null,
+        "combo_key": "gemini/synthetic-small/low",
+        "cost": {
+          "n": 5,
+          "na": null,
+          "per_run_usd": 0.00815,
+          "total_usd": 0.04075
+        },
+        "failures": [
+          {
+            "code": "provider_error",
+            "count": 5
+          }
+        ],
+        "globals_within_1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "skipped: provider unavailable"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "line_accuracy": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "skipped: provider unavailable"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "macro_f1": {
+          "best": false,
+          "n": 0,
+          "na": {
+            "reason": "skipped: provider unavailable"
+          },
+          "repeats": 0,
+          "value": null
+        },
+        "n": 0,
+        "na": {
+          "reason": "skipped: provider unavailable"
+        },
+        "of": 0,
+        "off": null,
+        "operational_best": {
+          "cost": false,
+          "failures": false,
+          "time": false
+        },
+        "repeats": 0,
+        "time": {
+          "mean_seconds": 80.0,
+          "n": 5,
+          "retried_runs": 0
+        },
+        "value": null,
+        "within_tolerance": null
+      }
+    ],
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02",
+      "synthetic-s03": "syn-03",
+      "synthetic-s04": "syn-04",
+      "synthetic-s05": "syn-05",
+      "synthetic-s06": "syn-06",
+      "synthetic-s07": "syn-07",
+      "synthetic-s08": "syn-08",
+      "synthetic-s09": "syn-09",
+      "synthetic-s10": "syn-10",
+      "synthetic-s11": "syn-11",
+      "synthetic-s12": "syn-12"
+    },
+    "verdict": [
+      {
+        "claims": [
+          {
+            "combo": "claude/synthetic-large/low",
+            "metric": "count_error",
+            "n": 12,
+            "value": 5.166666667
+          }
+        ],
+        "text": "Tied lowest Count error: claude/synthetic-large/low (5.166666666666667; 12 sessions)."
+      },
+      {
+        "claims": [
+          {
+            "combo": "openai/synthetic-mid/low",
+            "metric": "count_error",
+            "n": 12,
+            "value": 5.166666667
+          }
+        ],
+        "text": "Tied lowest Count error: openai/synthetic-mid/low (5.166666666666667; 12 sessions)."
+      }
+    ]
+  },
+  "status": 200
+}

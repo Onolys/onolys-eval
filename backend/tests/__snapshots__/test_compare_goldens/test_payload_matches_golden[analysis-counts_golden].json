@@ -1,0 +1,352 @@
+{
+  "body": {
+    "baseline": {
+      "n": 0,
+      "na": {
+        "reason": "needs a second human coder, not in this dataset"
+      },
+      "value": null
+    },
+    "combos": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "effort": "low",
+        "engine": "miti",
+        "model": null,
+        "tier": null
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "effort": "low",
+        "engine": "oneshot:synthetic",
+        "model": null,
+        "tier": null
+      }
+    ],
+    "count_error": {
+      "claude/synthetic-large/low": {
+        "best": false,
+        "bias": 1.0,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 2,
+        "na": null,
+        "of": 2,
+        "off": 1.666666667,
+        "repeats": 3,
+        "value": null,
+        "within_tolerance": null
+      },
+      "openai/synthetic-mid/low": {
+        "best": true,
+        "bias": 0.5,
+        "codes_labeled": 10,
+        "codes_total": 10,
+        "n": 2,
+        "na": null,
+        "of": 2,
+        "off": 0.5,
+        "repeats": 3,
+        "value": null,
+        "within_tolerance": null
+      }
+    },
+    "coverage": {
+      "cancelled_at": null,
+      "eval_status": "done",
+      "runs_done": 12,
+      "runs_skipped": 0,
+      "runs_total": 12,
+      "skipped_providers": []
+    },
+    "error_vs_length": [
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 1.333333333,
+        "repeats": 3,
+        "session_id": "synthetic-s01",
+        "turns": 10,
+        "words": 40
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 0.0,
+        "repeats": 3,
+        "session_id": "synthetic-s01",
+        "turns": 10,
+        "words": 40
+      },
+      {
+        "combo_key": "claude/synthetic-large/low",
+        "n": 1,
+        "off": 2.0,
+        "repeats": 3,
+        "session_id": "synthetic-s02",
+        "turns": 10,
+        "words": 40
+      },
+      {
+        "combo_key": "openai/synthetic-mid/low",
+        "n": 1,
+        "off": 1.0,
+        "repeats": 3,
+        "session_id": "synthetic-s02",
+        "turns": 10,
+        "words": 40
+      }
+    ],
+    "eval_run_id": "eval-counts_golden",
+    "excluded": [],
+    "frontier": {
+      "dominated": [
+        {
+          "combo_key": "claude/synthetic-large/low",
+          "cost_n": 6,
+          "cost_per_run_usd": 0.02755,
+          "count_error": 1.666666667,
+          "n": 2
+        }
+      ],
+      "points": [
+        {
+          "combo_key": "openai/synthetic-mid/low",
+          "cost_n": 6,
+          "cost_per_run_usd": 0.01615,
+          "count_error": 0.5,
+          "n": 2
+        }
+      ],
+      "unavailable": [],
+      "unpriced": []
+    },
+    "grid": [
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 0,
+              "n": 3
+            },
+            "off": 1.333333333,
+            "repeats": 3
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 0,
+              "min": 0,
+              "n": 3
+            },
+            "off": 0.0,
+            "repeats": 3
+          }
+        },
+        "session_id": "synthetic-s01"
+      },
+      {
+        "cells": {
+          "claude/synthetic-large/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 2,
+              "min": 2,
+              "n": 3
+            },
+            "off": 2.0,
+            "repeats": 3
+          },
+          "openai/synthetic-mid/low": {
+            "codes_labeled": 10,
+            "n": 1,
+            "na": null,
+            "observed": {
+              "max": 1,
+              "min": 1,
+              "n": 3
+            },
+            "off": 1.0,
+            "repeats": 3
+          }
+        },
+        "session_id": "synthetic-s02"
+      }
+    ],
+    "has_human": true,
+    "head_to_head": [
+      {
+        "a": "claude/synthetic-large/low",
+        "a_closer": 0,
+        "b": "openai/synthetic-mid/low",
+        "b_closer": 2,
+        "n": 2,
+        "na": null,
+        "ties": 0
+      }
+    ],
+    "reliability": {
+      "claude/synthetic-large/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 0.6,
+              "min": 0.6,
+              "n": 6
+            },
+            "value": 1.0
+          },
+          "reflection_question_ratio": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 0.625,
+              "min": 0.416666667,
+              "n": 6
+            },
+            "value": 1.0
+          },
+          "relational": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 3.5,
+              "min": 3.0,
+              "n": 6
+            },
+            "value": 1.0
+          },
+          "technical": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 4.5,
+              "min": 3.0,
+              "n": 6
+            },
+            "value": 0.833333333
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 6,
+            "n": 8,
+            "na": null,
+            "value": 0.75
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 75.0,
+          "n": 6,
+          "retried_runs": 0
+        }
+      },
+      "openai/synthetic-mid/low": {
+        "failures": [],
+        "levels": {
+          "pct_cr": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 0.666666667,
+              "min": 0.6,
+              "n": 6
+            },
+            "value": 1.0
+          },
+          "reflection_question_ratio": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 1.0,
+              "min": 0.5,
+              "n": 6
+            },
+            "value": 0.5
+          },
+          "relational": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 3.5,
+              "min": 3.0,
+              "n": 6
+            },
+            "value": 1.0
+          },
+          "technical": {
+            "n": 2,
+            "na": null,
+            "observed": {
+              "max": 4.0,
+              "min": 3.0,
+              "n": 6
+            },
+            "value": 1.0
+          }
+        },
+        "na": null,
+        "repeat_agreement": {
+          "globals": {
+            "agree": 8,
+            "n": 8,
+            "na": null,
+            "value": 1.0
+          },
+          "lines": {
+            "agree": 0,
+            "n": 0,
+            "na": {
+              "reason": "needs at least two successful repeats"
+            },
+            "value": null
+          }
+        },
+        "time": {
+          "mean_seconds": 75.0,
+          "n": 6,
+          "retried_runs": 1
+        }
+      }
+    },
+    "session_labels": {
+      "synthetic-s01": "syn-01",
+      "synthetic-s02": "syn-02"
+    },
+    "skipped_combos": [],
+    "verdict": [
+      {
+        "claims": [
+          {
+            "combo": "openai/synthetic-mid/low",
+            "metric": "count_error",
+            "n": 2,
+            "value": 0.5
+          }
+        ],
+        "text": "Lowest Count error: openai/synthetic-mid/low (0.5; 2 sessions)."
+      }
+    ]
+  },
+  "status": 200
+}
