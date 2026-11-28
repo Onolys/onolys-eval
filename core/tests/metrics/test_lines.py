@@ -120,12 +120,18 @@ def test_registered_line_metrics_without_human_labels():
     assert row.value is None and row.na == {"reason": "no human line labels"}
 
 
-def test_line_payload_shape():
-    from onolys_eval.metrics.lines import line_payload
+def test_registered_line_detail_carries_scores_and_notes():
+    from onolys_eval.metrics.registry import MetricResult, run_metric
     h = human({"t1": ["question"]})
-    result = compute_line_metrics([sess("s", h, turns(2), a=[run({"t1": ["question"]})])],
-                                  ["a"], L)
-    payload = line_payload(result)
-    assert payload["missing"] is None and payload["codes_labeled"] == list(L)
-    assert set(payload["combos"]["a"]) == {"lane", "n", "repeats", "aligned", "per_code",
-                                           "macro_f1", "line_accuracy", "confusion", "multi"}
+    source = _data([sess("s", h, turns(2), a=[run({"t1": ["question"]})])], ["a"])
+    source.line_result.dataset_notes = ["Dataset note"]
+    result = run_metric("line_detail", source, ["a"])
+    assert isinstance(result, MetricResult)
+    assert result.notes == ["Dataset note"]
+    [row] = result.rows
+    assert (row.combo, row.value, row.n, row.repeats, row.na) == ("a", 1, 1, 1, None)
+    assert row.extra == {
+        "lane": None, "aligned": 1, "per_code": source.line_result.combos["a"].per_code,
+        "macro_f1": 1, "confusion": {"question": {"question": 1}}, "multi": 0,
+        "codes_labeled": list(L), "missing": None,
+    }

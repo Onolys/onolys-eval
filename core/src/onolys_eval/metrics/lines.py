@@ -171,16 +171,6 @@ def line_result(data) -> LineMetrics:
     return compute_line_metrics(paired, active, codes, data.projection.group.get("dataset_id"))
 
 
-def line_payload(result: LineMetrics) -> dict[str, Any]:
-    """The `lines` block served by the deep-dive endpoint."""
-    return {"missing": result.missing, "codes_labeled": list(result.codes_labeled),
-            "dataset_notes": result.dataset_notes, "combos": {
-                key: {"lane": c.lane, "n": c.sessions, "repeats": c.repeats,
-                      "aligned": c.aligned, "per_code": c.per_code, "macro_f1": c.macro_f1,
-                      "line_accuracy": c.line_accuracy, "confusion": c.confusion, "multi": c.multi}
-                for key, c in result.combos.items()}}
-
-
 def _line_rows(metric_id: str, field_name: str, data, combos: Sequence[str]) -> MetricResult:
     result = data.line_result
     rows = []

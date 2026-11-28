@@ -3,6 +3,7 @@
 Refresh deliberately with `--snapshot-update`.
 """
 import json
+from shutil import copytree
 from types import SimpleNamespace
 
 import pytest
@@ -48,7 +49,9 @@ sections:
 
 
 def test_shipped_reports_load():
-    assert sorted(load_reports()) == ["analysis", "deep-dive", "overview"]
+    reports = load_reports()
+    assert set(reports) == {path.stem for path in REPORTS_DIR.glob("*.yaml")}
+    assert {"analysis", "deep-dive", "overview"} <= reports.keys()
     assert REPORTS_DIR.is_dir()
 
 
@@ -82,26 +85,25 @@ def test_unknown_key_is_a_load_error(tmp_path):
         load_reports(tmp_path)
 
 
-def test_new_report_is_one_yaml_with_no_code(tmp_path, served):
-    directory = write(tmp_path / "reports", "mine", MINIMAL.format(id="mine", metrics="count_error, ops_cost"))
-    from onolys_eval_backend.compare_load import (
-        CompareLoader,
-        ServiceEvalRunSource,
-        load_compare_data,
-    )
-    from onolys_eval_backend.reports import evaluate
+def test_new_report_is_one_yaml_with_no_code(tmp_path, served, monkeypatch):
+    from onolys_eval_backend import app
 
-    scenario = json.loads((FIXTURES / "counts_golden.json").read_text())
-    source = fakes.FakeEvalRunSource(scenario)
-    prices = PriceBook(scenario["prices"])
-    data = load_compare_data(CompareLoader(source, prices), prices,
-                             scenario["eval_run"]["eval_run_id"], None)
-    out = evaluate(load_reports(directory)["mine"], data, data.keys)
+    directory = copytree(REPORTS_DIR, tmp_path / "reports")
+    write(directory, "mine", MINIMAL.format(id="mine", metrics="count_error, ops_cost"))
+    reports = load_reports(directory)
+    assert set(reports) == {*load_reports(), "mine"}
+    monkeypatch.setattr(app, "load_reports", lambda: load_reports(directory))
+
+    get, _, _ = served("counts_golden")
+    assert {r["id"] for r in get().json()["reports"]} == set(reports)
+    response = get("/mine")
+    assert response.status_code == 200
+    out = response.json()
     assert out["title"] == "Mine"
     [section] = out["sections"]
     assert {r["metric"] for r in section["rows"]} == {"count_error", "ops_cost"}
-    assert {r["combo"] for r in section["rows"]} == set(data.keys)
-    assert ServiceEvalRunSource  # imported for parity with the routes
+    scenario = json.loads((FIXTURES / "counts_golden.json").read_text())
+    assert {r["combo"] for r in section["rows"]} == {c["combo_key"] for c in scenario["eval_run"]["combos"]}
 
 
 # ---- endpoints ------------------------------------------------------------------------------
@@ -110,7 +112,8 @@ def test_list_and_get_report(served):
     get, c, base = served("lines")
     assert c.get(base).status_code == 401
     listed = get().json()["reports"]
-    assert [r["id"] for r in listed] == ["analysis", "deep-dive", "overview"]
+    assert [r["id"] for r in listed] == sorted(load_reports())
+    assert {"analysis", "deep-dive", "overview"} <= {r["id"] for r in listed}
     body = get("/overview").json()
     assert body["title"] == "Overview"
     section = body["sections"][0]

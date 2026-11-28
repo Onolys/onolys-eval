@@ -12,7 +12,7 @@ from typing import Any
 from onolys_miti.formula import label_for
 
 from ..gold import COUNT_IDS, GLOBAL_IDS
-from .agreement import NO_PAIRED, NOT_LABELED, SessionInput, compute_metrics
+from .agreement import NO_PAIRED, NOT_LABELED, SessionInput
 from .formulas import SUMMARY_REFERENCES, compute_summaries
 from .lines import LineSession
 from .operations import SKIPPED_REASON, _valid, frontier
@@ -138,23 +138,6 @@ def _repeat_agreement(sessions, line_sessions, combo):
             "lines": _share(lines_agree, NEEDS_REPEATS)}
 
 
-def reliability(sessions: Sequence[SessionInput], combos: Sequence[str], *,
-                line_sessions: Sequence[LineSession] = (),
-                operations: Mapping[str, Mapping[str, Any]] | None = None,
-                skipped_combos: Collection[str] = ()) -> dict[str, Any]:
-    """Pack-level agreement is session-balanced; repeats agree by exact rating/code set."""
-    result = {}
-    for combo in combos:
-        usable = [] if combo in skipped_combos else sessions
-        usable_lines = [] if combo in skipped_combos else line_sessions
-        result[combo] = {"levels": _levels(usable, combo),
-                         "repeat_agreement": _repeat_agreement(usable, usable_lines, combo),
-                         "na": {"reason": SKIPPED_REASON} if combo in skipped_combos else None,
-                         **{k: v for k, v in (operations or {}).get(combo, {}).items()
-                            if k in ("failures", "time")}}
-    return result
-
-
 def build_verdict(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Fixed Count-error clauses, only from payload['count_error'] and skipped_combos.
 
@@ -177,28 +160,6 @@ def build_verdict(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
                         "claims": [{"metric": "count_error", "combo": combo,
                                     "value": cell["off"], "n": n}]})
     return clauses
-
-
-def compute_analysis(sessions: Sequence[SessionInput], combos: Sequence[str],
-                     operations: Mapping[str, Mapping[str, Any]], *,
-                     line_sessions: Sequence[LineSession] = (), skipped_combos: Collection[str] = ()
-                     ) -> dict[str, Any]:
-    """JSON-ready analysis payload. Skipped providers are excluded before cohort selection."""
-    active = [c for c in combos if c not in skipped_combos]
-    errors = compute_metrics(sessions, active).cells["count_error"] if active else {}
-    for combo in combos:
-        if combo in skipped_combos:
-            errors[combo] = {"off": None, "n": 0, "na": {"reason": SKIPPED_REASON}}
-    grid = interview_grid(sessions, combos, skipped_combos=skipped_combos)
-    payload = {"count_error": errors, "skipped_combos": sorted(skipped_combos),
-               "frontier": frontier(errors, operations, skipped_combos=skipped_combos),
-               "baseline": baseline(),
-               "reliability": reliability(sessions, combos, operations=operations,
-                   line_sessions=line_sessions, skipped_combos=skipped_combos),
-               "head_to_head": head_to_head(sessions, combos, skipped_combos=skipped_combos),
-               "grid": grid, "error_vs_length": length_series(grid, line_sessions)}
-    payload["verdict"] = build_verdict(payload)
-    return payload
 
 
 # ---- Report-facing metrics: the analysis pieces, served as uniform rows -----------------------

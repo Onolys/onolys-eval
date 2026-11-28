@@ -1,18 +1,18 @@
 """Offline tests for compare More analysis and payload-grounded verdicts."""
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.agreement import SessionInput
+from onolys_eval.metrics.agreement import SessionInput, compute_metrics
 from onolys_eval.metrics.lines import LineSession
+from onolys_eval.metrics.registry import MetricResult, run_metric
 from onolys_eval.metrics.reliability import (
     baseline,
     build_verdict,
-    compute_analysis,
     frontier,
     head_to_head,
     observed_range,
-    reliability,
 )
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
 from onolys_eval.summary.run_report import ParsedRun
@@ -30,6 +30,18 @@ def run(q=0, *, globals_=None, lines=None):
 
 def session(sid="s1", *, human=None, **runs):
     return SessionInput(sid, human or GoldProjection(None, ZERO, G3, None, None), runs)
+
+
+def data(sessions=(), combos=("A",), *, line_sessions=(), ops=None, skipped=()):
+    return SimpleNamespace(sessions=sessions, line_sessions=line_sessions, skipped=set(skipped),
+                           metrics=compute_metrics(sessions, combos),
+                           ops=ops or {})
+
+
+def by_item(metric, source, combos=("A",)):
+    result = run_metric(metric, source, combos)
+    assert isinstance(result, MetricResult)
+    return {row.item: row for row in result.rows}
 
 
 def test_frontier_strict_dominance_equal_points_and_unpriced():
@@ -53,11 +65,11 @@ def test_inclusive_pack_levels_compare_each_repeat_and_session_balance():
     below = run(2)
     a = session(human=h, A=[fair, fair, below])
     b = session("s2", human=h, A=[below])
-    result = reliability([a, b], ["A"])["A"]
-    assert result["levels"]["relational"]["value"] == pytest.approx(1 / 3)
-    assert result["levels"]["relational"]["n"] == 2
-    assert result["levels"]["relational"]["observed"] == {"min": 3, "max": 3.5, "n": 4}
-    assert reliability([a], ["A"])["A"]["levels"]["relational"]["value"] == pytest.approx(2 / 3)
+    row = by_item("level_agreement", data([a, b]))["relational"]
+    assert row.value == pytest.approx(1 / 3)
+    assert row.n == 2 and row.best
+    assert row.extra["observed"] == {"min": 3, "max": 3.5, "n": 4}
+    assert by_item("level_agreement", data([a]))["relational"].value == pytest.approx(2 / 3)
 
 
 def test_repeat_agreement_uses_global_and_labeled_clinician_turn_units():
@@ -68,12 +80,13 @@ def test_repeat_agreement_uses_global_and_labeled_clinician_turn_units():
     s = session(human=h, A=[a, b])
     turns = [TurnView(t, "c", True, "two words", None, None) for t in ("t1", "t2")]
     ls = LineSession("s1", h, turns, s.runs)
-    result = reliability([s], ["A"], line_sessions=[ls])["A"]["repeat_agreement"]
-    assert result["globals"] == {"value": .75, "n": 4, "agree": 3, "na": None}
-    assert result["lines"] == {"value": .5, "n": 2, "agree": 1, "na": None}
-    one = reliability([replace(s, runs={"A": [a]})], ["A"])["A"]["repeat_agreement"]
-    assert one["globals"]["value"] is None and one["globals"]["na"]
-    assert one["lines"]["value"] is None and one["lines"]["na"]
+    result = by_item("repeat_agreement", data([s], line_sessions=[ls]))
+    for item, value, n, agree in (("globals", .75, 4, 3), ("lines", .5, 2, 1)):
+        row = result[item]
+        assert (row.value, row.n, row.extra["agree"], row.na) == (value, n, agree, None)
+    single = replace(s, runs={"A": [a]})
+    one = by_item("repeat_agreement", data([single], line_sessions=[replace(ls, runs=single.runs)]))
+    assert all(row.value is None and row.na for row in one.values())
 
 
 def test_head_to_head_counts_shared_sessions_once_with_ties():
@@ -87,20 +100,19 @@ def test_head_to_head_counts_shared_sessions_once_with_ties():
                     "na": None}
 
 
-def test_grid_length_observed_and_operations_are_payload_values():
+def test_grid_and_length_rows_retain_observed_values():
     s = session(A=[run(8), run(10), run(12)])
     s = replace(s, human=replace(s.human, counts={**ZERO, "question": 10}))
     turns = [TurnView("t1", "c", True, "one two three", None, None),
              TurnView("t2", "p", False, "four five", None, None)]
-    ops = {"A": {"cost": {"per_run_usd": .25, "n": 3, "na": None},
-                 "time": {"mean_seconds": 9, "n": 3}, "failures": []}}
-    payload = compute_analysis([s], ["A"], ops,
-                               line_sessions=[LineSession("s1", s.human, turns, s.runs)])
-    cell = payload["grid"][0]["cells"]["A"]
-    assert cell["off"] == pytest.approx(4 / 3) and cell["n"] == 1 and cell["repeats"] == 3
-    assert payload["error_vs_length"][0] == {"session_id": "s1", "combo_key": "A",
-        "off": pytest.approx(4 / 3), "turns": 2, "words": 5, "n": 1, "repeats": 3}
-    assert payload["reliability"]["A"]["time"] == ops["A"]["time"]
+    source = data([s], line_sessions=[LineSession("s1", s.human, turns, s.runs)])
+    [cell] = run_metric("interview_miss", source, ["A"]).rows
+    assert cell.value == pytest.approx(4 / 3) and cell.n == 1 and cell.repeats == 3
+    assert cell.session == "s1" and cell.combo == "A"
+    [point] = run_metric("error_vs_length", source, ["A"]).rows
+    assert (point.value, point.n, point.repeats) == (pytest.approx(4 / 3), 1, 3)
+    assert point.session == "s1" and point.combo == "A"
+    assert point.extra == {"turns": 2, "words": 5}
     assert observed_range([8, 10, 12]) == {"min": 8, "max": 12, "n": 3}
     assert observed_range([]) == {"min": None, "max": None, "n": 0}
 
@@ -116,22 +128,27 @@ def test_verdict_never_names_na_or_skipped_winner_and_claims_are_grounded():
     assert clauses[0]["claims"] == [{"metric": "count_error", "combo": "safe", "value": 2.5, "n": 1}]
     assert "2.5" in clauses[0]["text"]
     assert build_verdict({"count_error": {"missing": payload["count_error"]["missing"]}}) == []
-    result = compute_analysis([session(A=[run()], skipped=[run()])], ["A", "skipped"], {},
-                              skipped_combos=["skipped"])
-    assert result["count_error"]["skipped"]["na"]
-    assert all("skipped" not in c["text"] for c in result["verdict"])
+    source = data([session(A=[run()], skipped=[run()])], ["A", "skipped"], skipped=["skipped"])
+    [winner] = run_metric("verdict", source, ["A", "skipped"]).rows
+    assert winner.combo == "A" and "skipped" not in winner.extra["text"]
+    for metric in ("level_agreement", "repeat_agreement", "interview_miss"):
+        rows = run_metric(metric, source, ["A", "skipped"]).rows
+        skipped = [row for row in rows if row.combo == "skipped"]
+        assert skipped and all(row.na == {"reason": "skipped: provider unavailable"} for row in skipped)
 
 
 def test_partial_labels_undefined_repeats_and_empty_analysis_stay_na():
     h = GoldProjection(None, {"question": 2, "sr": 1, "cr": 1}, {}, None, None)
     s = session(human=h, A=[run(2), run(0)])
-    levels = reliability([s], ["A"])["A"]["levels"]
+    levels = by_item("level_agreement", data([s]))
     for metric in ("technical", "relational", "reflection_question_ratio"):
-        assert levels[metric]["value"] is None
-        assert levels[metric]["n"] == 0 and levels[metric]["na"]
-    empty = compute_analysis([], [], {})
-    assert empty["verdict"] == [] and empty["frontier"]["points"] == []
-    assert empty["baseline"]["value"] is None
+        assert levels[metric].value is None
+        assert levels[metric].n == 0 and levels[metric].na
+    empty = data([], [])
+    assert run_metric("verdict", empty, []).rows == []
+    assert run_metric("frontier", empty, []).rows == []
+    [row] = run_metric("baseline", empty, []).rows
+    assert row.value is None and row.na
 
 
 def test_unavailable_error_cannot_enter_frontier_and_zero_n_cannot_win():
