@@ -10,7 +10,7 @@ from onolys_eval.convert import CONVERTERS
 from onolys_eval.convert.automisc import AutomiscConverter
 from onolys_eval.manifest import load_manifest
 
-HEADER = ["corp_conv_idx", "conv_id", "speaker", "corp_vol_idx", "conv_vol_idx", "vol_text",
+COLUMNS = ["corp_conv_idx", "conv_id", "speaker", "corp_vol_idx", "conv_vol_idx", "vol_text",
           "corp_utt_idx", "conv_utt_idx", "utt_text", "t1_label_GT", "t2_label_GT"]
 
 
@@ -18,7 +18,7 @@ def rows(conv, labels):
     """labels: list of (speaker, code); utterances numbered in order."""
     out = []
     for i, (speaker, code) in enumerate(labels):
-        out.append(dict(zip(HEADER, ["0", conv, speaker, str(i), str(i), f"Synthetic volley {i}",
+        out.append(dict(zip(COLUMNS, ["0", conv, speaker, str(i), str(i), f"Synthetic volley {i}",
                                      str(i), str(i), f"Synthetic utterance {i}", "x", code])))
     return out
 
@@ -35,7 +35,7 @@ def _archive(tmp_path, hlqc_rows, smoking_rows):
     with zipfile.ZipFile(path, "w") as z:
         for name, data in (("HLQC_balanced_manual.csv", hlqc_rows), ("MIV6.3A_manual.csv", smoking_rows)):
             out = io.StringIO()
-            writer = csv.DictWriter(out, HEADER)
+            writer = csv.DictWriter(out, COLUMNS)
             writer.writeheader()
             writer.writerows(data)
             z.writestr(f"AutoMISC-main/data/manual/{name}", "﻿" + out.getvalue())

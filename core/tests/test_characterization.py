@@ -38,7 +38,7 @@ def run_annomi(cache, monkeypatch):
                         question="closed"),
         test_annomi.row(1, "client", "Synthetic other answer", tid="6", quality="low")]
     out = io.StringIO()
-    writer = csv.DictWriter(out, test_annomi.HEADER)
+    writer = csv.DictWriter(out, test_annomi.COLUMNS)
     writer.writeheader()
     writer.writerows(rows)
     (raw / "AnnoMI-full.csv").write_text(out.getvalue())
@@ -98,9 +98,9 @@ def run_mitags(cache, monkeypatch):
     mystery = test_mitags.global_row(title="Mystery Video", tagged="T: [Mystery] a\nC: [Whatever] b",
                                      plain="T: a\nC: different")
     (raw / "sample_global_mitis.csv").write_text(test_mitags.to_csv(
-        test_mitags.GLOBAL_HEADER,
+        test_mitags.GLOBAL_COLUMNS,
         [list(test_mitags.global_row().values()), list(mystery.values())]))
-    (raw / "sample_utterances.csv").write_text(test_mitags.to_csv(test_mitags.UTT_HEADER, [
+    (raw / "sample_utterances.csv").write_text(test_mitags.to_csv(test_mitags.UTT_COLUMNS, [
         ["1", "Other video", "2", "C", "answer", "Neutral", "A1", "0.5"],
         ["2", "Other video", "1", "T", "question?", "Question", "A1", "0.1"],
         ["3", "Other video", "3", "T", "reflect", "Simple Reflection", "A1", "0.9"]]))

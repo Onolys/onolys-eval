@@ -10,7 +10,7 @@ from onolys_eval.convert.annomi import AnnomiConverter
 from onolys_eval.gold import Gold
 from onolys_eval.manifest import load_manifest
 
-HEADER = ["mi_quality", "transcript_id", "video_title", "video_url", "topic", "utterance_id",
+COLUMNS = ["mi_quality", "transcript_id", "video_title", "video_url", "topic", "utterance_id",
           "interlocutor", "timestamp", "utterance_text", "annotator_id", "therapist_input_exists",
           "therapist_input_subtype", "reflection_exists", "reflection_subtype", "question_exists",
           "question_subtype", "main_therapist_behaviour", "client_talk_type"]
@@ -21,7 +21,7 @@ def row(utt, who, text, ann="0", quality="high", tid="5", question=None, reflect
     t = who == "therapist"
     flag = lambda v: "n/a" if not t else str(v is not None)
     sub = lambda v: v if v else "n/a"
-    return dict(zip(HEADER, [
+    return dict(zip(COLUMNS, [
         quality, tid, "Synthetic video", "https://www.youtube.com/watch?v=xxxxxxxxxxx", "topic x",
         str(utt), who, "00:00:01", text, ann, flag(inp), sub(inp), flag(reflection), sub(reflection),
         flag(question), sub(question), "other" if t else "n/a", "neutral" if not t else "n/a"]))
@@ -44,7 +44,7 @@ def convert(cache, rows, **session_extra):
     """Convert transcript 5 of synthetic rows; return (status, report)."""
     raw = raw_dir(cache, "annomi")
     out = io.StringIO()
-    writer = csv.DictWriter(out, HEADER)
+    writer = csv.DictWriter(out, COLUMNS)
     writer.writeheader()
     writer.writerows(rows)
     (raw / "AnnoMI-full.csv").write_text(out.getvalue())

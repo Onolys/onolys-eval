@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location(
 new_dataset = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(new_dataset)
 
-HEADER = {
+DATASET_FIELDS = {
     "dataset_id": "tiny", "title": "Tiny synthetic set", "license_note": "Synthetic.",
     "source_page": "https://example.org", "miti_version": None, "source_media": ["transcript"],
     "source_format": "tiny_csv", "source_files": ["https://example.org/tiny.csv"]}
@@ -56,7 +56,7 @@ def env(tmp_path):
     (cache / "tiny" / "raw").mkdir(parents=True)
     (cache / "tiny" / "raw" / "tiny.csv").write_text(ROWS)  # fetch keeps files already cached
     header = tmp_path / "header.yaml"
-    header.write_text(yaml.safe_dump(HEADER))
+    header.write_text(yaml.safe_dump(DATASET_FIELDS))
     return datasets, cache, header
 
 
@@ -92,6 +92,6 @@ def test_needs_a_header_and_a_registered_format(tiny, env):
     datasets, cache, header = env
     with pytest.raises(SystemExit, match="header"):
         new_dataset.new_dataset("tiny", None, datasets_dir=datasets, cache=cache)
-    header.write_text(yaml.safe_dump({**HEADER, "source_format": "nope"}))
+    header.write_text(yaml.safe_dump({**DATASET_FIELDS, "source_format": "nope"}))
     with pytest.raises(ValueError, match="Unknown source_format"):
         new_dataset.new_dataset("tiny", header, datasets_dir=datasets, cache=cache)

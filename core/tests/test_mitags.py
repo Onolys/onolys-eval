@@ -8,9 +8,9 @@ from onolys_eval.convert import CONVERTERS
 from onolys_eval.convert.mitags import MitagsConverter
 from onolys_eval.gold import Gold
 
-GLOBAL_HEADER = ["id", "Video Title", "Annotator", "Empathy", "SofteningSustainTalk",
+GLOBAL_COLUMNS = ["id", "Video Title", "Annotator", "Empathy", "SofteningSustainTalk",
                  "CultivatingChangeTalk", "Partnership", "Only Text", "Tagged Text", "Only Tags"]
-UTT_HEADER = ["id", "Video Title", "Turn", "Speaker", "Text", "Code", "Annotator", "Normalized Turn"]
+UTT_COLUMNS = ["id", "Video Title", "Turn", "Speaker", "Text", "Code", "Annotator", "Normalized Turn"]
 TAGGED = ("T: [Question] Synthetic question?\nC: [Neutral] Synthetic answer\n"
           "T: [Structure Statement] Synthetic setup\nT: [Complex Reflection] Synthetic reflection\n"
           "C: [Change Talk] Synthetic change\nT: [Giving Information] Synthetic info\n"
@@ -29,15 +29,15 @@ def to_csv(header, rows):
 
 def global_row(title="Synthetic Video", annotator="A1", scores=("3", "2", "4", "5"),
                tagged=TAGGED, plain=PLAIN):
-    return dict(zip(GLOBAL_HEADER, ["1", title, annotator, *scores, plain, tagged, ""]))
+    return dict(zip(GLOBAL_COLUMNS, ["1", title, annotator, *scores, plain, tagged, ""]))
 
 
 def convert(cache, global_rows=(), utterance_rows=(), titles=("Synthetic Video",)):
     """Convert one session per title from synthetic sample files."""
     raw = raw_dir(cache, "mi-tags-sample")
     (raw / "sample_global_mitis.csv").write_text(
-        to_csv(GLOBAL_HEADER, [list(r.values()) for r in global_rows]))
-    (raw / "sample_utterances.csv").write_text(to_csv(UTT_HEADER, utterance_rows))
+        to_csv(GLOBAL_COLUMNS, [list(r.values()) for r in global_rows]))
+    (raw / "sample_utterances.csv").write_text(to_csv(UTT_COLUMNS, utterance_rows))
     provenance(raw, "mi-tags-sample", {
         "sample_global_mitis.csv": ("https://example.org/g.csv", "b" * 64),
         "sample_utterances.csv": ("https://example.org/u.csv", "c" * 64)})

@@ -10,7 +10,7 @@ from onolys_eval.convert.welivita import WelivitaConverter, session_id_for
 from onolys_eval.manifest import DatasetManifest, load_manifest
 
 URL = "https://example.org/MI%20Dataset.csv"
-HEADER = ["dialog_id", "turn_count", "turn", "author", "text", "ann1", "ann2",
+COLUMNS = ["dialog_id", "turn_count", "turn", "author", "text", "ann1", "ann2",
           "stage I agreed label", "judge 1 annotation", "stage II agreed label",
           "judge 2 annotation", "final agreed label"]
 CC = "counsel_chat |\xa07"
@@ -18,7 +18,7 @@ RED = "RED |\xa0123 - SomeSub"
 
 
 def sentence(dialog, turn, author, text, label="N/A"):
-    return dict(zip(HEADER, [dialog, "2", str(turn), author, text, "x", "y", "x", "-", "x", "-", label]))
+    return dict(zip(COLUMNS, [dialog, "2", str(turn), author, text, "x", "y", "x", "-", "x", "-", label]))
 
 
 def dialogue(dialog=CC):
@@ -41,7 +41,7 @@ def dialogue(dialog=CC):
 
 def _csv_text(rows):
     out = io.StringIO()
-    writer = csv.DictWriter(out, HEADER, lineterminator="\r\n")
+    writer = csv.DictWriter(out, COLUMNS, lineterminator="\r\n")
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue()
