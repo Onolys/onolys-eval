@@ -16,6 +16,8 @@ from .agreement import NO_PAIRED, NOT_LABELED, SessionInput, compute_metrics
 from .formulas import SUMMARY_REFERENCES, compute_summaries
 from .lines import LineSession
 from .operations import SKIPPED_REASON, _valid, frontier
+from .registry import MetricResult, Row
+from .registry import metric as register_metric
 
 NEEDS_REPEATS = "needs at least two successful repeats"
 
@@ -197,3 +199,103 @@ def compute_analysis(sessions: Sequence[SessionInput], combos: Sequence[str],
                "grid": grid, "error_vs_length": length_series(grid, line_sessions)}
     payload["verdict"] = build_verdict(payload)
     return payload
+
+
+# ---- Report-facing metrics: the analysis pieces, served as uniform rows -----------------------
+
+
+def _na(reason: str | None) -> dict[str, str] | None:
+    return {"reason": reason} if reason else None
+
+
+@register_metric("level_agreement", better="higher")
+def level_agreement(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Share of sessions whose summary lands on the human's level, per summary metric."""
+    rows = []
+    for combo in combos:
+        if combo in data.skipped:
+            rows.append(Row("level_agreement", combo, na={"reason": SKIPPED_REASON}))
+            continue
+        for item, cell in _levels(data.sessions, combo).items():
+            rows.append(Row("level_agreement", combo, item=item, value=cell["value"],
+                            n=cell["n"], na=cell["na"], extra={"observed": cell["observed"]}))
+    return MetricResult(rows)
+
+
+@register_metric("repeat_agreement", better="higher")
+def repeat_agreement(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Share of ratings (globals) and aligned lines whose repeats all agree exactly."""
+    rows = []
+    for combo in combos:
+        if combo in data.skipped:
+            rows.append(Row("repeat_agreement", combo, na={"reason": SKIPPED_REASON}))
+            continue
+        for item, cell in _repeat_agreement(data.sessions, data.line_sessions, combo).items():
+            rows.append(Row("repeat_agreement", combo, item=item, value=cell["value"],
+                            n=cell["n"], na=cell["na"], extra={"agree": cell["agree"]}))
+    return MetricResult(rows)
+
+
+@register_metric("head_to_head", better="higher")
+def head_to_head_rows(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Pairwise shared cohort: `combo` is a, `item` is b, `value` counts sessions where a is closer."""
+    rows = [Row("head_to_head", p["a"], item=p["b"], value=p["a_closer"], n=p["n"], na=p["na"],
+                extra={"b_closer": p["b_closer"], "ties": p["ties"]})
+            for p in head_to_head(data.sessions, combos, skipped_combos=data.skipped)]
+    return MetricResult(rows)
+
+
+@register_metric("interview_miss", better="lower")
+def interview_miss(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Count error per interview and combo, on each interview's own labeled codes."""
+    rows = []
+    for entry in interview_grid(data.sessions, combos, skipped_combos=data.skipped):
+        for combo, cell in entry["cells"].items():
+            rows.append(Row("interview_miss", combo, session=entry["session_id"],
+                            value=cell["off"], n=cell["n"], repeats=cell["repeats"],
+                            na=cell["na"], extra={"codes_labeled": cell["codes_labeled"],
+                                                  "observed": cell["observed"]}))
+    return MetricResult(rows)
+
+
+@register_metric("error_vs_length", better="lower")
+def error_vs_length(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Count error against session length (turns and words of the saved coded span)."""
+    grid = interview_grid(data.sessions, combos, skipped_combos=data.skipped)
+    return MetricResult([Row("error_vs_length", p["combo_key"], session=p["session_id"],
+                             value=p["off"], n=p["n"], repeats=p["repeats"],
+                             extra={"turns": p["turns"], "words": p["words"]})
+                         for p in length_series(grid, data.line_sessions)])
+
+
+@register_metric("baseline", better="higher")
+def baseline_row(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Human-vs-human baseline; n/a until a dataset has a second coder."""
+    cell = baseline()
+    return MetricResult([Row("baseline", "", value=cell["value"], n=cell["n"], na=cell["na"])])
+
+
+@register_metric("frontier", better="lower")
+def frontier_rows(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Cost against Count error: `value` is cost per run, `extra.status` says where the combo sits."""
+    errors = {k: data.metrics.cells["count_error"][k] for k in combos}
+    result = frontier(errors, data.ops, skipped_combos=data.skipped)
+    rows = []
+    for status in ("points", "dominated", "unpriced", "unavailable"):
+        for p in result[status]:
+            rows.append(Row("frontier", p["combo_key"], value=p.get("cost_per_run_usd"),
+                            n=p["n"], na=p.get("na"),
+                            extra={"status": status, "count_error": p.get("count_error"),
+                                   "cost_n": p.get("cost_n")}))
+    return MetricResult(rows)
+
+
+@register_metric("verdict", better="lower")
+def verdict(data, combos: Sequence[str], **opts) -> MetricResult:
+    """The combos with the lowest Count error, each with its fixed sentence."""
+    errors = {k: data.metrics.cells["count_error"][k] for k in combos}
+    clauses = build_verdict({"count_error": errors, "skipped_combos": sorted(data.skipped)})
+    return MetricResult([Row("verdict", c["claims"][0]["combo"], value=c["claims"][0]["value"],
+                             n=c["claims"][0]["n"],
+                             extra={"text": c["text"], "claims": c["claims"]})
+                         for c in clauses])

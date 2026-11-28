@@ -208,3 +208,27 @@ def line_accuracy(data, combos: Sequence[str], **opts) -> MetricResult:
 def macro_f1(data, combos: Sequence[str], **opts) -> MetricResult:
     """Mean of per-code F1 over the labeled codes (session-balanced)."""
     return _line_rows("macro_f1", "macro_f1", data, combos)
+
+
+@metric("line_detail", better="higher")
+def line_detail(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Per combo line scores in full: per-code precision/recall/F1, confusion and multi-label share.
+
+    `value` is line accuracy; the rest rides in `extra`."""
+    result = data.line_result
+    rows = []
+    for key in combos:
+        line = result.combos.get(key)
+        reason = ("skipped: provider unavailable" if key in data.skipped else
+                  "no human line labels" if result.missing else
+                  (line.lane if line else None) or "no aligned clinician turns")
+        value = None if key in data.skipped or line is None else line.line_accuracy
+        extra = {} if line is None else {
+            "lane": line.lane, "aligned": line.aligned, "per_code": line.per_code,
+            "macro_f1": line.macro_f1, "confusion": line.confusion, "multi": line.multi}
+        rows.append(Row("line_detail", key, value=value, n=line.sessions if line else 0,
+                        repeats=line.repeats if line else 0,
+                        na=None if value is not None else {"reason": reason},
+                        extra={**extra, "codes_labeled": list(result.codes_labeled),
+                               "missing": result.missing}))
+    return MetricResult(rows, notes=list(result.dataset_notes))

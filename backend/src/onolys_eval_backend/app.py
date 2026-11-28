@@ -18,6 +18,8 @@ from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.eval_delete import router as delete_router
 from onolys_eval_backend.eval_scheduler import router as scheduler_router
 from onolys_eval_backend.read_runs import router as read_runs_router
+from onolys_eval_backend.reports import load_reports
+from onolys_eval_backend.reports_routes import router as reports_router
 from onolys_eval_backend.runs import _git_sha
 from onolys_eval_backend.runs import router as runs_router
 from onolys_eval_backend.services import EvalServices
@@ -51,7 +53,9 @@ def create_app(
     app.state.catalog = EvalServices(config)
     app.state.services = services if services is not None else app.state.catalog
     app.state.compare_cache = CompareCache()
+    app.state.reports = load_reports()
     app.include_router(compare_router)
+    app.include_router(reports_router)
     app.include_router(catalog_router)
     app.include_router(uploads_router)
     app.include_router(runs_router)

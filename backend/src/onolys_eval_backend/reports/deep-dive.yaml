@@ -1,0 +1,24 @@
+report: deep-dive
+title: Deep dive
+sections:
+  - id: globals
+    title: Global ratings
+    metrics:
+      - {use: item_miss, with: {items: [globals]}}
+      - global_ratings
+    chart: {use: dots.per_item}
+  - id: counts
+    title: Counts
+    metrics:
+      - {use: item_miss, with: {items: [counts]}}
+      - count_bias
+      - count_totals
+    chart: {use: bars.grouped}
+  - id: lines
+    title: Line-level agreement
+    metrics: [line_detail]
+    chart: {use: heatmap.grid, with: {rows: item, cols: combo}}
+  - id: rationales
+    title: Rationales
+    metrics: [rationale_count]
+    chart: {use: bars.grouped}
