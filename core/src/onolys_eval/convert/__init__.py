@@ -14,11 +14,12 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import Field
 
-from ._contracts import Contract, Nonempty
-from ._formulas import compute_summaries
-from .fetch import default_cache, require_external_path
-from .gold import COUNT_IDS, GLOBAL_IDS, CountId, GlobalId, Gold
-from .manifest import DatasetManifest, SessionManifest, load_manifest
+from .._contracts import Contract, Nonempty
+from .._formulas import compute_summaries
+from ..fetch import default_cache, require_external_path
+from ..gold import COUNT_IDS, GLOBAL_IDS, CountId, GlobalId, Gold
+from ..manifest import DatasetManifest, SessionManifest, load_manifest
+from .base import CONVERTERS, DATASETS_DIR, Converter  # noqa: F401
 
 _LABELS = {
     "GI": "gi", "PERSUADE": "persuade", "PERSUADE WITH": "persuade_permission",
@@ -317,7 +318,7 @@ def build_session(manifest: DatasetManifest, session: SessionManifest,
 
 
 def manifest_path_for(dataset: str) -> Path:
-    return Path(__file__).resolve().parents[3] / "datasets" / dataset / "manifest.yaml"
+    return DATASETS_DIR / dataset / "manifest.yaml"
 
 
 _CSV_CONVERTERS = {
@@ -339,7 +340,7 @@ def convert_dataset(dataset: str, cache: Path | None = None, session_id: str | N
         import importlib
 
         module, function = _CSV_CONVERTERS[manifest.source_format]
-        status, report = getattr(importlib.import_module(f".{module}", __package__), function)(
+        status, report = getattr(importlib.import_module(f"onolys_eval.{module}"), function)(
             manifest, cache, session_id)
         print("\n".join(report))
         return status
