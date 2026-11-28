@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "onolys-eval"
+  },
+  "targets": {
+    "onolys-eval": {
+      "hosting": {
+        "eval-staging": ["onolys-eval-app"]
+      }
+    }
+  }
+}

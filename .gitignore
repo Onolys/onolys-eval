@@ -1,0 +1,15 @@
+.worktrees/
+**/_next-context_.md
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+firestore-debug.log
+ui-debug.log
+
+# Evaluation dataset artifacts stay outside git.
+**/raw/
+**/*.cache

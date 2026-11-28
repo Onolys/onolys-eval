@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all client access. The eval backend uses the Admin SDK only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
