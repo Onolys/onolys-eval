@@ -8,7 +8,7 @@ from onolys_engine_core.errors import ConfigError
 
 from onolys_eval_backend.config import EvalConfig
 
-SERVICES_TF = Path(__file__).parents[3] / "infra/modules/environment/services.tf"
+SERVICES_TF = Path(__file__).parents[2] / "infra/modules/environment/services.tf"
 
 # Dummy values; anything not listed gets "1". ENV is local.runtime_env of `module "eval"`.
 VALUES = {

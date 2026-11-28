@@ -1,7 +1,7 @@
 # Compare response fixtures
 
 These JSON files are actual SP06 `compare_routes.py` responses, generated offline from
-`eval/fixtures/compare/lines.json` using `eval/backend/tests/test_compare_routes.py`'s
+`fixtures/compare/lines.json` using `backend/tests/test_compare_routes.py`'s
 `routes` fixture (refreshed against backend commit `a6157d9`), `test_app.AUTH` and its fake saved-document source. No external service
 or model was called. They contain synthetic source text from that existing fixture.
 

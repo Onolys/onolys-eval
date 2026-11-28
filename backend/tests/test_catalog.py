@@ -13,8 +13,8 @@ from onolys_eval_backend import create_app
 from onolys_eval_backend.repository import InMemoryEvalRepository
 from onolys_eval_backend.storage import InMemoryBucket
 
-MODELS_YAML = Path(__file__).resolve().parents[3] / "config" / "models.yaml"
-STAGING_ROUTES = Path(__file__).resolve().parents[3] / "config" / "staging" / "routes.yaml"
+MODELS_YAML = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
+STAGING_ROUTES = Path(__file__).resolve().parents[2] / "config" / "staging" / "routes.yaml"
 
 
 def manifest():

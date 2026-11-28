@@ -19,7 +19,7 @@ from onolys_eval_backend.queue import InMemoryTaskQueue
 from onolys_eval_backend.repository import InMemoryEvalRepository
 from onolys_eval_backend.storage import InMemoryBucket
 
-REPO_CONFIG = Path(__file__).parents[3] / "config"
+REPO_CONFIG = Path(__file__).parents[2] / "config"
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +45,7 @@ def services(eval_routes):
         datasets=InMemoryBucket(),
         queue=InMemoryTaskQueue(),
         registry=registry,
-        models=load_models(Path(__file__).parents[3] / "config" / "models.yaml"),
+        models=load_models(Path(__file__).parents[2] / "config" / "models.yaml"),
         routes=RouteRegistry(
             {"oneshot": {"litellm_id": "synthetic/model"}},
             {"configured-prod": Preset({}), "other": Preset({}), "test-hidden": Preset({})},

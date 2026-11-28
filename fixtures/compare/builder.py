@@ -1,6 +1,6 @@
 """Deterministic generator of the synthetic compare scenarios.
 
-Run `python eval/fixtures/compare/builder.py` to rewrite the committed `<scenario>.json` files; a
+Run `python fixtures/compare/builder.py` to rewrite the committed `<scenario>.json` files; a
 test fails when they drift from this code. Every text is invented placeholder text
 ("Synthetic clinician turn 3."); nothing is copied from a dataset.
 """

@@ -1,7 +1,7 @@
 import type { Combo, ModelOption, Selection } from './api';
 
-/** Client mirror of eval/backend matrix.py (validate_selection / plan count). Server stays authoritative;
- * both are tested against eval/fixtures/selection_cases.json. */
+/** Client mirror of backend matrix.py (validate_selection / plan count). Server stays authoritative;
+ * both are tested against fixtures/selection_cases.json. */
 export const MAX_UNITS = 499;
 export type ModelMap = Record<string, Record<string, string[]>>;
 export const tooLargeMessage = (count: number) => `Run has ${count} units; the maximum is ${MAX_UNITS}. Remove sessions, combos or repeats.`;

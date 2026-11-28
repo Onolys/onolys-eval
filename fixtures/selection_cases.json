@@ -1,5 +1,5 @@
 {
-  "note": "Shared table cases for validate_selection/plan_units. Server: eval/backend/tests/test_matrix.py. Web (Task 7) mirrors the same cases. models maps model id -> tier id -> efforts. Exactly one of expect.error / expect.combos is present; sessions is a count.",
+  "note": "Shared table cases for validate_selection/plan_units. Server: backend/tests/test_matrix.py. Web (Task 7) mirrors the same cases. models maps model id -> tier id -> efforts. Exactly one of expect.error / expect.combos is present; sessions is a count.",
   "models": {
     "claude": {
       "claude-sonnet-5-5": ["low", "medium", "high", "max"],

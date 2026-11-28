@@ -1,4 +1,4 @@
-"""Make the shared synthetic compare fixtures (`eval/fixtures/compare`) importable as `compare`."""
+"""Make the shared synthetic compare fixtures (`fixtures/compare`) importable as `compare`."""
 import sys
 from pathlib import Path
 

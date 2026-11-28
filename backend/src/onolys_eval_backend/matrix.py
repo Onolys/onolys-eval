@@ -1,7 +1,7 @@
 """Pure selection validation and unit planning for eval runs (server authority).
 
 Inputs and outputs are plain data so the web client can mirror them against the
-shared table fixtures in ``eval/fixtures/selection_cases.json``.
+shared table fixtures in ``fixtures/selection_cases.json``.
 """
 
 MAX_UNITS = 499

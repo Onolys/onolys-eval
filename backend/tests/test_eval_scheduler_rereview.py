@@ -39,7 +39,7 @@ class ScheduledQueue:
 
 @pytest.mark.parametrize("crashed_owner", [True, False])
 def test_closed_browser_continuation_outlives_queue_retry_budget(env, monkeypatch, crashed_owner):
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[2]
     infra = (root / "infra/modules/environment/main.tf").read_text()
     assert 'max_attempts = 2' in infra and 'min_backoff  = "5s"' in infra
     rid = create(env, ["one"], selection=SEL1, repeats=1)

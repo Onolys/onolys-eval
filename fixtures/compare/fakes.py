@@ -1,7 +1,7 @@
 """Offline fakes for the compare calculations: a scenario-backed EvalRunSource and a price book.
 
-Stdlib only, so eval/core and eval/backend tests can both import it. Scenario files are
-`eval/fixtures/compare/<name>.json`, produced by `builder.py`.
+Stdlib only, so core and backend tests can both import it. Scenario files are
+`fixtures/compare/<name>.json`, produced by `builder.py`.
 """
 import json
 from dataclasses import dataclass

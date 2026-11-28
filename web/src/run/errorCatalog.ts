@@ -1,5 +1,5 @@
 /** Plain-language catalog for the error CODE stored on a failed unit. Only the code is stored (full messages are never kept: PHI policy), so every explanation is keyed by code.
- * Sources: public API codes (api/src/onolys_api/errors.py, adapters/error_map.py) and eval scheduler codes (eval/backend eval_scheduler.py, eval_view.py). */
+ * Sources: public API codes (api/src/onolys_api/errors.py, adapters/error_map.py) and eval scheduler codes (backend eval_scheduler.py, eval_view.py). */
 export interface ErrorEntry { title: string; explanation: string; fix: string }
 export interface ErrorInfo extends ErrorEntry { code: string; known: boolean }
 

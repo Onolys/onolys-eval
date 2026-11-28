@@ -4,7 +4,7 @@ All data here is SYNTHETIC, invented for offline tests. No dataset transcript, q
 audio or provider output is copied. Every transcript line reads "Synthetic clinician turn N." or
 "Synthetic client turn N."; rationales, reasons and tips are placeholder sentences.
 
-Regenerate: `uv run --no-sync --package onolys-eval python eval/fixtures/compare/builder.py`
+Regenerate: `uv run --no-sync --package onolys-eval python fixtures/compare/builder.py`
 (a test fails if the committed `*.json` drift from `builder.py`).
 
 Each `<scenario>.json` holds one eval run: `eval_run` (grouping doc, SP05 R4 normalized as the
@@ -33,4 +33,4 @@ prints cold compute time against an advisory 5 second offline budget. Real cold 
 after deployment remains an owner measurement.
 `fakes.py` has `FakeEvalRunSource` (implements `onolys_eval.summary.source.EvalRunSource`) and
 `FakePriceBook` (mirrors the backend `PriceBook.estimate`; unknown model -> `cost_usd` None).
-Tests import them as `compare.fakes` (see `eval/core/tests/conftest.py`).
+Tests import them as `compare.fakes` (see `core/tests/conftest.py`).

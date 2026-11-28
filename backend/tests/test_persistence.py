@@ -78,7 +78,7 @@ def test_prices_prefer_provider_zero_and_token_fallback(tmp_path):
 
 
 def test_firestore_rules_remain_denied_and_history_index():
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[2]
     rules = (root / 'firestore.rules').read_text()
     assert 'eval_uploads' in rules and 'eval_runs' in rules
     assert 'match /eval_' not in rules

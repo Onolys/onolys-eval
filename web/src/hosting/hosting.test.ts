@@ -1,4 +1,4 @@
-/** `eval/web/firebase.json` CSP must let the Firebase auth iframe load from the configured authDomain. */
+/** `web/firebase.json` CSP must let the Firebase auth iframe load from the configured authDomain. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ function csp(entry: Entry): Record<string, string[]> {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe("eval/web/firebase.json", () => {
+describe("web/firebase.json", () => {
   it("frame-src allows the default Firebase authDomain host (*.firebaseapp.com) and Google sign-in", () => {
     vi.stubEnv("VITE_FIREBASE_AUTH_DOMAIN", "");
     const authDomain = getConfig().firebase.authDomain;
