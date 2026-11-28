@@ -12,7 +12,7 @@ import { reportFixture } from './testReports';
 afterEach(cleanup);
 const state = parseCompareUrl('?run=r1&view=compare&tab=deep');
 const countError = (): ReportRow[] => reportFixture('overview').sections[0].rows.filter(r => r.metric === 'count_error');
-const client = () => ({ ...createEvalApi('', vi.fn()), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
+const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue([{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'analysis',title:'More analysis'}]), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
 function props(data = reportFixture('deep-dive')) { return { data, meta: data.meta, countError: countError(), state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
 const openCode = (code: string) => { fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); fireEvent.click(screen.getByRole('button', { name: code })); };
 const pages = (p: ReturnType<typeof props>) => {

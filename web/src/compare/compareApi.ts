@@ -30,7 +30,9 @@ export interface CompareTurn extends Omit<CompareCommon,'combos'> {
  combos:Record<string,{missing:string|null;codes:string[][];rationales:Snippet[];agree:{k:number;r:number}|null}>;
 }
 export interface CompareOptions {combos?:string[];code?:string;combo?:string;metric?:string;cursor?:string;session?:string;kind?:'global'}
+export interface ReportSummary {id:string;title:string}
 export interface CompareApi {
+ compareReports(runId:string,signal?:AbortSignal):Promise<ReportSummary[]>;
  compareLineMatches(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<{session_ids:string[]}>;
  compareReport(runId:string,reportId:string,options?:CompareOptions,signal?:AbortSignal):Promise<Report>;
  compareReasoning(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareReasoning>;
@@ -89,6 +91,11 @@ export function createCompareApi(request:<T>(path:string,init?:RequestInit)=>Pro
   return checked<T>(await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(run)}/compare/${path}${query.size?`?${query}`:''}`,{signal}),kind);
  };
  return {
+  compareReports:async(r,signal)=>{
+   const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports`,{signal});
+   if(!shape({reports:array(shape({id:string,title:string}))})(value))throw new ComparePayloadError();
+   return (value as {reports:ReportSummary[]}).reports;
+  },
   compareLineMatches:async(r,o={},signal)=>{
    const query=new URLSearchParams();if(o.combos?.length)query.set('combos',o.combos.join(','));
    for(const key of ['code','combo','metric'] as const)if(o[key])query.set(key,o[key]);

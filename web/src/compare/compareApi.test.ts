@@ -106,3 +106,15 @@ it('loads a report through the authenticated request with the combos filter and 
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify(broken)));
  await expect(api.compareReport('r/1','deep-dive')).rejects.toBeInstanceOf(ComparePayloadError);
 });
+
+it('discovers report ids and titles through the authenticated transport',async()=>{
+ const reports=[{id:'custom-insights',title:'Custom insights'}];
+ const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({reports}))),api=createEvalApi('https://eval',fetcher),signal=new AbortController().signal;
+ expect(await api.compareReports('r/1',signal)).toEqual(reports);
+ expect(fetcher.mock.calls[0][0]).toBe('https://eval/v1/eval-runs/r%2F1/reports');
+ expect(fetcher.mock.calls[0][1].signal).toBe(signal);
+});
+it.each([null,{}, {reports:{}}, {reports:[{id:'custom',title:1}]}])('rejects malformed discovery payload %j',async payload=>{
+ const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ await expect(api.compareReports('r')).rejects.toBeInstanceOf(ComparePayloadError);
+});

@@ -12,7 +12,8 @@ const css=readFileSync(`${import.meta.dirname}/compare.css`,'utf8');
 const state = (tab = 'overview') => parseCompareUrl(`?run=r1&view=compare&tab=${tab}`);
 const overview = () => reportFixture('overview');
 const withMeta = (patch: (meta: ReportMeta) => void): Report => { const report = overview(); patch(report.meta); return report; };
-const api = () => ({...createEvalApi('',vi.fn()), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string,id:string)=>reportFixture(id as 'overview'))});
+const discovered = [{id:'analysis',title:'More analysis'},{id:'deep-dive',title:'Deep dive'},{id:'overview',title:'Overview'}];
+const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string,id:string)=>reportFixture(id as 'overview'))});
 const calls = (client:ReturnType<typeof api>, id:string) => client.compareReport.mock.calls.filter(c=>c[1]===id);
 it('renders overview header, cohorts and stable letters beyond Z',async()=>{
  const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15,skipped_units:2};Object.assign(meta.coverage,{eval_status:'partial',runs_done:3,runs_total:8,runs_skipped:2,skipped_providers:[{provider:'gemini',after_failures:5}]});meta.excluded=[{session_id:'s1',combo_key:null,reason:'cancelled'}];});
@@ -94,6 +95,7 @@ it('rejects malformed report payloads with local Retry and keeps other tabs usab
  const {default:lines}=await import('./fixtures/lines.json');let lineAttempts=0;
  const fetcher=vi.fn(async(input:RequestInfo|URL)=>{
   const path=new URL(String(input),'https://eval').pathname;
+  if(path.endsWith('/reports'))return new Response(JSON.stringify({reports:discovered}));
   if(path.endsWith('/reports/overview'))return new Response(JSON.stringify(reportFixture('overview')));
   if(path.endsWith('/reports/analysis'))return new Response(JSON.stringify(reportFixture('analysis')));
   if(path.endsWith('/lines'))return new Response(JSON.stringify(++lineAttempts===1?{...lines,globals:{}}:lines));
@@ -139,4 +141,40 @@ it('tabs never scroll horizontally: wrap with no overflow-x',()=>{
  const rule=css.match(/\[role="tablist"\]\s*\{([^}]*)\}/)![1];
  expect(rule).toMatch(/flex-wrap:\s*wrap/);
  expect(rule).not.toMatch(/overflow/);
+});
+
+it.each(['click','deep link'])('renders a discovered custom report via %s with combo filters and drill-down links',async(mode)=>{
+ const custom={...overview(),title:'Custom insights'};
+ const client={...api(),compareReports:vi.fn().mockResolvedValue([...discovered,{id:'custom-insights',title:custom.title}])};
+ client.compareReport.mockImplementation(async(_run,id)=>id==='custom-insights'?custom:reportFixture(id as 'overview'));
+ const selected=custom.meta.combos[1].combo_key;
+ const customState={...state('custom-insights'),combos:[selected]};
+ const navigate=vi.fn();
+ const view=render(<CompareApp api={client} runId="r1" state={mode==='click'?state():customState} navigate={navigate}/>);
+ const tab=await screen.findByRole('tab',{name:'Custom insights'});
+ if(mode==='click'){
+  fireEvent.click(tab);expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'custom-insights'}));
+  view.rerender(<CompareApp api={client} runId="r1" state={customState} navigate={navigate}/>);
+ }
+ await screen.findByRole('heading',{name:'Custom insights'});
+ expect(tab.getAttribute('aria-selected')).toBe('true');
+ expect(client.compareReport).toHaveBeenCalledWith('r1','custom-insights',{combos:[selected]},expect.any(AbortSignal));
+ expect(screen.getByRole('table',{name:'Ranked combos'})).toBeTruthy();
+ expect(screen.getAllByRole('link').some(link=>link.getAttribute('href')?.includes('tab=deep'))).toBe(true);
+ fireEvent.keyDown(tab,{key:'End'});expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'lines'}));
+});
+it('retries report discovery errors with the comparison error handling',async()=>{
+ const client=api();client.compareReports.mockRejectedValueOnce(new Error('Discovery failed'));
+ render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
+ expect((await screen.findByRole('alert')).textContent).toContain('Discovery failed');
+ fireEvent.click(screen.getByRole('button',{name:'Retry'}));
+ await screen.findByRole('tab',{name:'Deep dive'});expect(client.compareReports).toHaveBeenCalledTimes(2);
+});
+
+it.each([['deep-dive','Deep dive','deep'],['analysis','More analysis','more']])('opens report-id link %s with its shipped controls',async(id,title,tab)=>{
+ const client=api();render(<CompareApp api={client} runId="r1" state={state(id)} navigate={vi.fn()}/>);
+ await screen.findByRole('heading',{name:title});
+ expect(screen.getByRole('tab',{name:title}).getAttribute('aria-selected')).toBe('true');
+ expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(`compare-tab-${tab}`);
+ expect(client.compareReport).toHaveBeenCalledWith('r1',id,expect.any(Object),expect.any(AbortSignal));
 });
