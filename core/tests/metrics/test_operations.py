@@ -180,3 +180,31 @@ def test_cost_cell_sums_means_and_goes_na_on_one_unpriced_run():
                                               "na": None}
     assert ops.cost_cell([1.0, None], "no price for m") == {
         "total_usd": None, "per_run_usd": None, "n": 2, "na": {"reason": "no price for m"}}
+
+
+def test_registered_cost_and_time_preserve_observed_counts_and_cost_na_reason():
+    from onolys_eval.metrics.registry import run_metric
+    measured = _ops(0, 0.5, 10.0)
+    measured["cost"]["n"] = 3
+    measured["time"]["n"] = 2
+    unpriced = _ops(0, None, 20.0)
+    unpriced["cost"] = ops.cost_cell([0.5, None], "no price for m")
+    no_usage = _ops(0, None, None)
+    no_usage["cost"]["na"] = {"reason": "no usage recorded"}
+    data = _ops_data(
+        {"a": measured, "unpriced": unpriced, "no_usage": no_usage,
+         "dead": measured, "skip": measured},
+        [cell("a"), cell("unpriced"), cell("no_usage"), cell("dead", status="failed"),
+         cell("skip")], skipped=("skip",))
+    cost = {r.combo: r for r in run_metric("ops_cost", data, data.keys).rows}
+    time = {r.combo: r for r in run_metric("ops_time", data, data.keys).rows}
+    assert (cost["a"].value, cost["a"].n, cost["a"].best) == (0.5, 3, True)
+    assert (time["a"].value, time["a"].n, time["a"].best) == (10.0, 2, True)
+    assert (cost["unpriced"].value, cost["unpriced"].n, cost["unpriced"].best) == (None, 2, False)
+    assert cost["unpriced"].na == {"reason": "no price for m"}
+    assert (cost["no_usage"].value, cost["no_usage"].n) == (None, 0)
+    assert cost["no_usage"].na == {"reason": "no usage recorded"}
+    for rows in (cost, time):
+        for key in ("dead", "skip"):
+            assert (rows[key].value, rows[key].n, rows[key].best) == (None, 0, False)
+        assert rows["skip"].na == {"reason": ops.SKIPPED_REASON}

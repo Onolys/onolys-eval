@@ -229,10 +229,15 @@ def _operational_rows(name: str, data, combos: Sequence[str]) -> MetricResult:
     rows = []
     for key in combos:
         value = values.get(key, {}).get(name)
+        cell = data.ops[key][name] if key in data.ops else None
+        n = int(value is not None)
         reason = SKIPPED_REASON if key in data.skipped else "no observed value"
-        rows.append(Row(f"ops_{name}", key, value=value, n=int(value is not None),
+        if key in values and name in ("cost", "time"):
+            n = cell["n"]
+            reason = (cell.get("na") or {}).get("reason", reason)
+        rows.append(Row(f"ops_{name}", key, value=value, n=n,
                         na=None if value is not None else {"reason": reason},
-                        extra={"cell": data.ops[key][name]} if key in data.ops else {}))
+                        extra={"cell": cell} if cell is not None else {}))
     return MetricResult(rows)
 
 
