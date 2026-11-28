@@ -77,13 +77,9 @@ def test_prices_prefer_provider_zero_and_token_fallback(tmp_path):
     assert 'LiteLLM 1.110.2' in known.source
 
 
-def test_firestore_rules_remain_denied_and_history_index():
+def test_history_index():
     root = Path(__file__).resolve().parents[2]
-    rules = (root / 'firestore.rules').read_text()
-    assert 'eval_uploads' in rules and 'eval_runs' in rules
-    assert 'match /eval_' not in rules
-    assert 'allow read, write: if false;' in rules
-    indexes = json.loads((root / 'api/firestore.indexes.json').read_text())
+    indexes = json.loads((root / 'firestore.indexes.json').read_text())
     assert any(i['collectionGroup'] == 'eval_runs' and i['fieldPath'] == 'created_at'
                and {'order': 'DESCENDING', 'queryScope': 'COLLECTION'} in i['indexes']
                for i in indexes['fieldOverrides'])

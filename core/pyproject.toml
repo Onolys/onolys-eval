@@ -11,10 +11,6 @@ convert = ["pdfplumber>=0.11"]
 [project.scripts]
 onolys-eval = "onolys_eval.cli:main"
 
-[tool.uv.sources]
-onolys-engine-core = { workspace = true }
-onolys-miti = { workspace = true }
-
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
 

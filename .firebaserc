@@ -5,9 +5,7 @@
   "targets": {
     "onolys-eval": {
       "hosting": {
-        "eval-staging": [
-          "onolys-eval-app"
-        ]
+        "eval-staging": ["onolys-eval-app"]
       }
     }
   }

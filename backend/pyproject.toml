@@ -33,13 +33,6 @@ packages = ["src/onolys_eval_backend"]
 [tool.hatch.build.targets.wheel.force-include]
 "prices.yaml" = "onolys_eval_backend/prices.yaml"
 
-[tool.uv.sources]
-onolys-api = { workspace = true }
-onolys-engine-core = { workspace = true }
-onolys-miti = { workspace = true }
-onolys-oneshot = { workspace = true }
-onolys-eval = { workspace = true }
-
 [tool.ruff]
 line-length = 100
 target-version = "py312"

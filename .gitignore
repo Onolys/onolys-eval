@@ -1,0 +1,27 @@
+.worktrees/
+**/_next-context_.md
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+firestore-debug.log
+ui-debug.log
+
+# Evaluation dataset artifacts stay outside git.
+**/raw/
+**/*.cache
+
+# Terraform (real backend/tfvars are local-only; *.example are tracked)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+terraform.tfvars
+crash.log
+infra/**/backend-*.hcl
+!infra/**/backend-*.hcl.example
+infra/**/*.tfvars

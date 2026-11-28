@@ -1,0 +1,69 @@
+name: _deploy-cloudrun
+
+# Reusable: deploy ONE eval Cloud Run service by image digest.
+# Auth is Workload Identity Federation only (no JSON keys): the job impersonates the eval deployer
+# service account and provider that the caller passes (repo variables EVAL_WIF_PROVIDER / EVAL_DEPLOYER_SA).
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Cloud Run service name, e.g. onolys-worker-eval
+        required: true
+        type: string
+      image:
+        description: Full image reference pinned by digest (REGION-docker.pkg.dev/PROJECT/onolys/eval-worker@sha256:...)
+        required: true
+        type: string
+      region:
+        required: true
+        type: string
+      git_sha:
+        description: Commit sha recorded as env GIT_SHA on the revision
+        required: true
+        type: string
+      project:
+        description: GCP project id
+        required: true
+        type: string
+      workload_identity_provider:
+        description: WIF provider in the eval project
+        required: true
+        type: string
+      service_account:
+        description: Deployer service account in the eval project
+        required: true
+        type: string
+    outputs:
+      url:
+        description: Deployed service URL
+        value: ${{ jobs.deploy.outputs.url }}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: eval
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Check inputs
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          case "$IMAGE" in *@sha256:*) ;; *) echo "image must be pinned by digest (@sha256:...)" >&2; exit 1 ;; esac
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ inputs.workload_identity_provider }}
+          service_account: ${{ inputs.service_account }}
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ inputs.service }}
+          region: ${{ inputs.region }}
+          project_id: ${{ inputs.project }}
+          image: ${{ inputs.image }}
+          env_vars: GIT_SHA=${{ inputs.git_sha }}

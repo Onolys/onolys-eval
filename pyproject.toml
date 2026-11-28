@@ -1,0 +1,13 @@
+# Virtual workspace root (no [project]).
+# Members: core (onolys-eval), backend (onolys-eval-backend).
+[tool.uv.workspace]
+members = ["core", "backend"]
+
+# Engine packages come from the public Onolys/onolys repo at a pinned tag. uv does not honour
+# a git dependency's own [tool.uv.sources] transitively, so all four are listed explicitly.
+[tool.uv.sources]
+onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", tag = "engine-v0" }
+onolys-engine-core = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/core", tag = "engine-v0" }
+onolys-miti = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/miti", tag = "engine-v0" }
+onolys-oneshot = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/oneshot", tag = "engine-v0" }
+onolys-eval = { workspace = true }
