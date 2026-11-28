@@ -102,30 +102,6 @@ def bootstrap_raw(dataset_id: str, source_format: str, source_files: list[str],
     return fetch_dataset(stub, cache)
 
 
-_SESSION_DERIVERS = {"welivita_csv": "welivita"}
-
-
-def resolve_sessions(manifest: DatasetManifest, cache: Path | None = None) -> DatasetManifest:
-    """Return the manifest with its session list; derive it from the cached source if declared.
-
-    Manifests with ``sessions_from_source`` keep the repo YAML small. The derived list is
-    the one written to the bucket ``manifest.json``. Needs the fetched raw files.
-    """
-    if not manifest.sessions_from_source:
-        return manifest
-    import importlib
-
-    cache = require_external_path(cache if cache is not None else default_cache())
-    module = importlib.import_module(f".{_SESSION_DERIVERS[manifest.source_format]}", __package__)
-    raw = cache / manifest.dataset_id / "raw"
-    try:
-        sessions = module.derive_sessions(raw)
-    except FileNotFoundError as error:
-        raise ValueError(f"Missing source file {error.filename}; run fetch first") from error
-    data = manifest.model_dump(mode="json")
-    return DatasetManifest.model_validate({**data, "sessions": sessions})
-
-
 def write_manifest(path: Path, header: dict, sessions: list[dict]) -> DatasetManifest:
     """Validate and write a manifest YAML (metadata only, never dataset text)."""
     manifest = DatasetManifest.model_validate({**header, "sessions": sessions})

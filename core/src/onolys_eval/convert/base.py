@@ -102,6 +102,10 @@ class Converter:
         """Raw file (key in fetch.json) the session comes from; default the first source file."""
         return unquote(self.manifest.source_files[0].rstrip("/").rsplit("/", 1)[-1])
 
+    def label_source(self, source, session: SessionManifest) -> str | None:
+        """Who labeled the session; default the mapping's value."""
+        return self.mapping.label_source
+
     def finish(self, source) -> list[str]:
         """Report lines appended after the session summary line."""
         return []
@@ -128,9 +132,12 @@ class Converter:
         return {key: (int(counter[key]) if key in labeled else None) for key in COUNT_IDS}
 
     @staticmethod
-    def read_csv(path: Path, *, delimiter: str = ",", encoding: str = "utf-8") -> list[dict]:
-        text = path.read_text(encoding=encoding)
+    def parse_csv(text: str, *, delimiter: str = ",") -> list[dict]:
         return list(csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter))
+
+    @classmethod
+    def read_csv(cls, path: Path, *, delimiter: str = ",", encoding: str = "utf-8") -> list[dict]:
+        return cls.parse_csv(path.read_text(encoding=encoding), delimiter=delimiter)
 
     @staticmethod
     def read_zip(path: Path) -> dict[str, bytes]:
@@ -192,13 +199,13 @@ class Converter:
         return span.start_turn, span.end_turn
 
     def make_gold(self, session: SessionManifest, source_record: dict, *, counts: dict,
-                  utterance_codes, globals_, quality, coded_span) -> Gold:
+                  utterance_codes, globals_, quality, label_source, coded_span) -> Gold:
         return Gold.model_validate({
             "schema": "gold.v1", "dataset_id": self.manifest.dataset_id,
             "session_id": session.session_id, "source": source_record, "coded_span": coded_span,
             "counts": counts, "globals": globals_, "utterance_codes": utterance_codes,
             "parse": {"method": "auto", "warnings": self.warnings},
-            "quality_label": quality, "label_source": self.mapping.label_source,
+            "quality_label": quality, "label_source": label_source,
             "label_scheme": self.mapping.label_scheme or self.manifest.label_scheme})
 
     def build(self, source, session: SessionManifest, files: dict):
@@ -220,10 +227,37 @@ class Converter:
             session, {"coded_url": record["url"], "retrieved_at": record["retrieved_at"],
                       "sha256": record["sha256"]},
             counts=counts, globals_=globals_, quality=self.quality(source, session),
+            label_source=self.label_source(source, session),
             utterance_codes=([{"turn_id": t["id"], "codes": t["codes"]} for t in covered]
                              if any("codes" in t for t in turns) else None),
             coded_span=({"start_turn": start, "end_turn": end} if session.coded_span else None))
         return transcript, gold
+
+    def write_outputs(self, root: Path, session: SessionManifest, transcript: dict,
+                      gold: Gold | None) -> None:
+        """Write transcript.json and gold.json; without gold, remove stale outputs instead."""
+        target = require_external_path(root / session.session_id)
+        if gold is None:
+            for filename in ("transcript.json", "gold.json"):
+                require_external_path(target / filename).unlink(missing_ok=True)
+            return
+        target.mkdir(parents=True, exist_ok=True)
+        for filename, data in (("transcript.json", transcript),
+                               ("gold.json", gold.model_dump(mode="json", by_alias=True))):
+            require_external_path(target / filename).write_text(json.dumps(data, indent=2) + "\n")
+
+    def convert_session(self, root: Path, session: SessionManifest, source,
+                        files: dict) -> tuple[int, list[str]]:
+        """Convert and write one session; return (status, report lines)."""
+        self.warnings = []
+        transcript, gold = self.build(source, session, files)
+        lines = [f"{session.session_id}: {w}" for w in self.warnings]
+        self.write_outputs(root, session, transcript, gold)
+        return int(gold is None or bool(self.warnings)), lines
+
+    def summary(self, sessions: list[SessionManifest]) -> list[str]:
+        """Report lines that close the per-session lines."""
+        return [f"{len(sessions)} sessions processed"]
 
     def convert(self, manifest: DatasetManifest, cache: Path | None = None,
                 session_id: str | None = None) -> tuple[int, list[str]]:
@@ -241,20 +275,6 @@ class Converter:
             raise ValueError(f"Unknown session: {session_id}")
         status, report = 0, []
         for session in sessions:
-            target = require_external_path(root / session.session_id)
-            self.warnings = []
-            transcript, gold = self.build(source, session, provenance["files"])
-            report += [f"{session.session_id}: {w}" for w in self.warnings]
-            if gold is None:
-                for filename in ("transcript.json", "gold.json"):
-                    require_external_path(target / filename).unlink(missing_ok=True)
-                status = 1
-                continue
-            target.mkdir(parents=True, exist_ok=True)
-            for filename, data in (("transcript.json", transcript),
-                                   ("gold.json", gold.model_dump(mode="json", by_alias=True))):
-                require_external_path(target / filename).write_text(json.dumps(data, indent=2) + "\n")
-            if self.warnings:
-                status = 1
-        report.append(f"{len(sessions)} sessions processed")
-        return status, self.notes + report + self.finish(source)
+            code, lines = self.convert_session(root, session, source, provenance["files"])
+            status, report = max(status, code), report + lines
+        return status, self.notes + report + self.summary(sessions) + self.finish(source)

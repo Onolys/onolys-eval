@@ -287,7 +287,7 @@ def test_manifest_requires_explicit_miti_version_key():
 
 
 def test_committed_casaa_practice_manifest_and_overrides():
-    from onolys_eval.convert import Overrides
+    from onolys_eval.convert.pdf import Overrides
     import yaml
     base = ROOT / "datasets/casaa-miti-practice"
     m = load_manifest(base / "manifest.yaml")

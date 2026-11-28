@@ -1,0 +1,21 @@
+# Welivita & Pu final agreed labels (listener sentences) -> MITI count. Warn and Direct count
+# as persuade (owner decision). No Seek Collaboration label exists, so seek_collab is not labeled.
+roles: {seeker: client, helper: clinician}
+labels:
+  Open Question: question
+  Closed Question: question
+  Simple Reflection: sr
+  Complex Reflection: cr
+  Affirm: affirm
+  Give Information: gi
+  Advise with Permission: persuade_permission
+  Advise without Permission: persuade
+  Warn: persuade
+  Direct: persuade
+  Emphasize Autonomy: emphasize_autonomy
+  Confront: confront
+# Labeled but with no MITI 4.2.1 count.
+ignored_labels: [Support, Self-Disclose, Other]
+labeled: [gi, persuade, persuade_permission, question, sr, cr, affirm, emphasize_autonomy, confront]
+label_scheme: Welivita & Pu MI labels mapped to MITI counts (partial)
+label_source: Welivita & Pu human annotations (final agreed label)

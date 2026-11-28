@@ -136,6 +136,13 @@ def test_label_coverage_table():
     assert label_coverage("nope-unknown") is None
 
 
+def test_label_coverage_matches_the_dataset_mappings():
+    from onolys_eval.convert.base import load_mapping
+    for dataset_id in ("mi-tags-sample", "automisc-human", "welivita-mi", "annomi",
+                       "annosum-mi", "hlqc"):
+        assert tuple(load_mapping(dataset_id).labeled) == label_coverage(dataset_id).counts, dataset_id
+
+
 def _tx(name="lines"):
     src = _src(name)
     eid = next(iter(src._by_id))

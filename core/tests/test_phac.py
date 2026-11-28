@@ -1,8 +1,10 @@
 """PHAC HTML transcript conversion with tiny synthetic pages (no dataset text)."""
-import json
+from pathlib import Path
 
 import pytest
-from onolys_eval import phac
+from helpers.converters import manifest, provenance, raw_dir, session, written
+from onolys_eval.convert import CONVERTERS
+from onolys_eval.convert.phac import PhacConverter
 from onolys_eval.manifest import DatasetManifest, load_manifest
 
 EN = """<html><h1>x</h1><div><h2>Transcript - Synthetic</h2>
@@ -16,74 +18,87 @@ EN = """<html><h1>x</h1><div><h2>Transcript - Synthetic</h2>
 Synthetic wrapped body.</p>
 <p>Production of this video was made possible by synthetic funders.</p>
 </div><div>after</div></html>"""
-COMMON = dict(retrieved_at="2026-11-24T00:00:00+00:00", sha256="a" * 64,
-              coded_url="https://example.org/p.html")
 
 
-def test_en_roles_and_exclusions():
-    turns, excluded, warnings = phac.parse_transcript(EN)
+BASE = "https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/"
+
+
+def convert(cache, pages, sessions=None):
+    """Convert synthetic pages (file name to HTML); sessions default to the matching ids."""
+    raw = raw_dir(cache, "phac-en")
+    for name, page in pages.items():
+        (raw / name).write_text(page, encoding="utf-8")
+    provenance(raw, "phac-en", {name: (BASE + name, "e" * 64) for name in pages})
+    ids = sessions or [n.removeprefix("motivational-interviewing-").removesuffix(".html")
+                       for n in pages]
+    spec = manifest("phac-en", "phac_html", [BASE + n for n in pages],
+                    [session(i, ["DOCTOR"]) for i in ids])
+    return PhacConverter().convert(spec, cache)
+
+
+def smoking(cache, page=EN):
+    status, report = convert(cache, {"motivational-interviewing-smoking.html": page})
+    return status, report, written(cache, "phac-en", "smoking")
+
+
+def test_registered_under_its_source_format():
+    assert CONVERTERS["phac_html"] is PhacConverter
+
+
+def test_en_roles_and_exclusions(tmp_path):
+    status, report, (transcript, _) = smoking(tmp_path)
+    turns = transcript["turns"]
+    assert status == 0
     assert [(t["id"], t["speaker"], t["role"]) for t in turns] == [
         ("t1", "DOCTOR", "clinician"), ("t2", "PATIENT", "client"), ("t3", "DOCTOR", "clinician")]
     assert turns[0]["text"] == "Synthetic question & more?"
     assert turns[1]["text"] == "Synthetic answer." and turns[2]["text"] == "Synthetic wrapped body."
-    assert warnings == []
-    cats = [c for c, _ in excluded]
-    assert cats.count("on-screen cue") == 2 and "stage direction" in cats
-    assert "narrator (DR. SYNTH)" in cats and "credit" in cats
+    assert report[0] == ("smoking: 3 turns; excluded 5 non-dialogue paragraphs "
+                         "(1 credit, 1 narrator (DR. SYNTH), 2 on-screen cue, 1 stage direction)")
+    assert report[1].startswith("smoking: excluded narrator (DR. SYNTH): DR. SYNTH: Synthetic narrator")
     # narrator / cue text never leaks into turns
     assert not any("narrator" in t["text"] or "Reflect" in t["text"] for t in turns)
 
 
-def test_unlabeled_paragraph_warns_and_is_not_a_turn():
+def test_unlabeled_paragraph_is_reported_and_is_not_a_turn(tmp_path):
     page = EN.replace("<p>Production", "<p>Loose synthetic line.</p><p>Production")
-    turns, _, warnings = phac.parse_transcript(page)
-    assert len(turns) == 3 and warnings == ["unlabeled-paragraph: Loose synthetic line."]
+    status, report, (transcript, gold) = smoking(tmp_path, page)
+    assert status == 1 and "smoking: unlabeled-paragraph: Loose synthetic line." in report
+    assert len(transcript["turns"]) == 3
+    # The report and exit status carry parse warnings; gold stays warning-free.
+    assert gold["parse"]["warnings"] == []
 
 
-def test_errors_without_section_or_both_roles():
+def test_errors_without_section_or_both_roles(tmp_path):
     with pytest.raises(ValueError, match="No transcript section"):
-        phac.parse_transcript("<div><p>DOCTOR: x</p></div>")
+        smoking(tmp_path / "a", "<div><p>DOCTOR: x</p></div>")
     with pytest.raises(ValueError, match="lacks a clinician or a client"):
-        phac.parse_transcript("<div><h2>Transcript</h2><p>DOCTOR: x</p></div>")
+        smoking(tmp_path / "b", "<div><h2>Transcript</h2><p>DOCTOR: x</p></div>")
+    with pytest.raises(ValueError, match="No speaker-labeled turns"):
+        smoking(tmp_path / "c", "<div><h2>Transcript</h2><p>(Music)</p></div>")
 
 
-def test_gold_is_empty_and_language_is_set():
-    turns, _, _ = phac.parse_transcript(EN)
-    transcript, gold = phac.build_session("synthetic", "smoking", turns, **COMMON)
-    data = gold.model_dump(mode="json", by_alias=True)
+def test_gold_is_empty_and_language_is_set(tmp_path):
+    _, _, (transcript, data) = smoking(tmp_path)
     assert transcript["language"] == "en"
     assert data["counts"] == {} and data["globals"] is None and data["utterance_codes"] is None
     assert data["label_scheme"] == "none" and data["label_source"] == "no human labels"
-    assert data["parse"]["warnings"] == []
+    assert data["source"]["sha256"] == "e" * 64 and data["source"]["coded_url"].endswith(
+        "/motivational-interviewing-smoking.html")
 
 
-def test_urls():
-    assert phac.page_url("eating").endswith("/motivational-interviewing-unhealthy-eating.html")
-    assert phac.video_url("alcohol").endswith("/cd-mc/alcohol-eng.mp4")
+def test_session_ids_map_to_page_names(tmp_path):
+    status, _ = convert(tmp_path, {"motivational-interviewing-unhealthy-eating.html": EN},
+                        sessions=["eating"])
+    assert status == 0 and (tmp_path / "phac-en" / "eating" / "gold.json").is_file()
 
 
-def test_convert_dataset_writes_sessions(tmp_path):
-    raw = tmp_path / "ds" / "raw"
-    raw.mkdir(parents=True)
-    name = phac.page_name("smoking")
-    (raw / name).write_text(EN, encoding="utf-8")
-    (raw / "fetch.json").write_text(json.dumps({"dataset_id": "ds", "files": {name: {
-        "url": phac.page_url("smoking"), "sha256": "e" * 64,
-        "retrieved_at": "2026-11-24T00:00:00+00:00"}}}))
-    manifest = DatasetManifest.model_validate({
-        "dataset_id": "ds", "title": "t", "license_note": "l", "source_page": "https://example.org",
-        "miti_version": None, "source_media": ["video", "transcript"],
-        "source_format": "phac_html", "source_files": [phac.page_url("smoking")],
-        "sessions": [{"session_id": "smoking", "title": "a", "clinician_labels": ["DOCTOR"],
-                      "code_header": None, "change_goal": "x", "change_goal_source": "curated",
-                      "coded_span": None, "notes": ""}]})
-    status, report = phac.convert_phac_dataset(manifest, tmp_path, None)
-    assert status == 0, report
-    transcript = json.loads((tmp_path / "ds" / "smoking" / "transcript.json").read_text())
-    gold = json.loads((tmp_path / "ds" / "smoking" / "gold.json").read_text())
-    assert transcript["language"] == "en" and len(transcript["turns"]) == 3
-    assert gold["counts"] == {} and gold["source"]["sha256"] == "e" * 64
-    assert any("narrator (DR. SYNTH)" in line for line in report)
+def test_missing_page_asks_for_fetch(tmp_path):
+    raw = raw_dir(tmp_path, "phac-en")
+    provenance(raw, "phac-en", {})
+    spec = manifest("phac-en", "phac_html", [BASE + "a.html"], [session("smoking", ["DOCTOR"])])
+    with pytest.raises(ValueError, match="run fetch first"):
+        PhacConverter().convert(spec, tmp_path)
 
 
 def test_manifest_language_default_and_validation():
@@ -100,7 +115,6 @@ def test_manifest_language_default_and_validation():
 
 
 def test_committed_manifest_is_valid():
-    from pathlib import Path
     manifest = load_manifest(Path(__file__).resolve().parents[2] / "datasets/phac-en/manifest.yaml")
     assert manifest.language == "en" and manifest.label_scheme == "none"
     assert manifest.miti_version is None and manifest.transcript_origin == "human"

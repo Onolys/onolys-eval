@@ -1,0 +1,4 @@
+# Printed speaker labels of the transcript paragraphs; any other label is an excluded narrator.
+roles: {DOCTOR: clinician, PATIENT: client}
+label_scheme: none
+label_source: no human labels

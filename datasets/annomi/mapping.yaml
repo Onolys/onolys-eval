@@ -1,0 +1,10 @@
+# AnnoMI attribute values (therapist utterances) -> MITI count. A question counts whatever its
+# subtype; reflections and information inputs count by subtype (keys are the subtype values).
+# Advice, options and negotiation inputs are not cleanly Persuade versus Persuade with
+# Permission, and affirm, seek_collab, emphasize_autonomy and confront have no AnnoMI attribute.
+roles: {therapist: clinician, client: client}
+labels: {question: question, simple: sr, complex: cr, information: gi}
+# Order of the codes listed for one utterance.
+labeled: [gi, question, sr, cr]
+label_scheme: AnnoMI codes mapped to MITI counts (partial)
+label_source: AnnoMI expert annotators (AnnoMI-full.csv)

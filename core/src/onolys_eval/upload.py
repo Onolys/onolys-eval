@@ -4,10 +4,10 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from .convert import resolve_sessions
 from .fetch import default_cache, require_external_path
 from .gold import load_gold
 from .manifest import DatasetManifest
-from .publicsets import resolve_sessions
 
 BUCKET = "onolys-eval-data-staging"
 DEFAULT_PROJECT = "onolys"

@@ -1,0 +1,23 @@
+# MISC 2.5 tier-2 counsellor codes (t2_label_GT) -> MITI count. WA (warn) and DI (direct) count
+# as persuade (owner decision). MISC has no Seek Collaboration, so seek_collab is not labeled.
+roles: {counsellor: clinician, client: client}
+labels:
+  OQ: question
+  CQ: question
+  SR: sr
+  CR: cr
+  AF: affirm
+  GI: gi
+  ADP: persuade_permission
+  RCP: persuade_permission
+  ADW: persuade
+  RCW: persuade
+  WA: persuade
+  DI: persuade
+  EC: emphasize_autonomy
+  CO: confront
+# Counsellor codes with no MITI count: filler, facilitate, structure, support, reframe.
+ignored_labels: [FI, FA, ST, SU, RF]
+labeled: [gi, persuade, persuade_permission, question, sr, cr, affirm, emphasize_autonomy, confront]
+label_scheme: MISC 2.5 (human) mapped to MITI counts
+label_source: AutoMISC manual ground truth (t2_label_GT)

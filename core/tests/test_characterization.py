@@ -23,39 +23,12 @@ import test_mitags
 import test_phac
 import test_welivita
 import yaml
-from onolys_eval import annomi, annosum, automisc, convert, hlqc, mitags, phac, welivita
-from onolys_eval.manifest import DatasetManifest
+from helpers.converters import manifest, provenance, raw_dir, session
+from onolys_eval import convert
+from onolys_eval.convert import CONVERTERS
 from test_contracts import manifest_data
 
 FROZEN = Path(__file__).parent / "characterization"
-RETRIEVED = "2026-11-24T00:00:00+00:00"
-
-
-def provenance(raw: Path, dataset_id: str, files: dict[str, tuple[str, str]]) -> None:
-    """Write raw/fetch.json; ``files`` maps file name to (url, sha256)."""
-    (raw / "fetch.json").write_text(json.dumps({"dataset_id": dataset_id, "files": {
-        name: {"url": url, "sha256": sha, "retrieved_at": RETRIEVED}
-        for name, (url, sha) in files.items()}}))
-
-
-def raw_dir(cache: Path, dataset_id: str) -> Path:
-    raw = cache / dataset_id / "raw"
-    raw.mkdir(parents=True)
-    return raw
-
-
-def manifest(dataset_id, source_format, source_files, sessions, **extra) -> DatasetManifest:
-    return DatasetManifest.model_validate({
-        "dataset_id": dataset_id, "title": "t", "license_note": "l",
-        "source_page": "https://example.org", "miti_version": None,
-        "source_media": ["video", "transcript"], "source_format": source_format,
-        "source_files": source_files, "sessions": sessions, **extra})
-
-
-def session(session_id, labels, **extra) -> dict:
-    return {"session_id": session_id, "title": f"Synthetic {session_id}", "clinician_labels": labels,
-            "code_header": None, "change_goal": "x", "change_goal_source": "curated",
-            "coded_span": None, "notes": "", **extra}
 
 
 def run_annomi(cache, monkeypatch):
@@ -73,7 +46,7 @@ def run_annomi(cache, monkeypatch):
     spec = manifest("annomi", "annomi_csv", ["https://example.org/AnnoMI-full.csv"],
                     [session("transcript-5", ["therapist"], change_goal_source="header"),
                      session("transcript-6", ["therapist"], change_goal_source="header")])
-    return annomi.convert_annomi_dataset(spec, cache, None)
+    return CONVERTERS["annomi_csv"]().convert(spec, cache)
 
 
 def run_annosum(cache, monkeypatch):
@@ -92,7 +65,7 @@ def run_annosum(cache, monkeypatch):
     provenance(raw, "annosum-mi", {n: (f"https://example.org/{n}", "b" * 64) for n in names})
     spec = manifest("annosum-mi", "annosum_csv", [f"https://example.org/{n}" for n in names],
                     [session("transcript-5", ["therapist"]), session("transcript-7", ["therapist"])])
-    return annosum.convert_annosum_dataset(spec, cache, None)
+    return CONVERTERS["annosum_csv"]().convert(spec, cache)
 
 
 def run_automisc(cache, monkeypatch):
@@ -103,7 +76,7 @@ def run_automisc(cache, monkeypatch):
     spec = manifest("automisc-human", "automisc_zip", ["https://example.org/main.zip"],
                     [session("hlqc-high-001", ["counsellor"]),
                      session("smoking-abc123", ["counsellor"])])
-    return automisc.convert_automisc_dataset(spec, cache, None)
+    return CONVERTERS["automisc_zip"]().convert(spec, cache)
 
 
 def run_hlqc(cache, monkeypatch):
@@ -117,7 +90,7 @@ def run_hlqc(cache, monkeypatch):
     spec = manifest("hlqc", "hlqc_zip", ["https://example.org/HighLowQualityCounseling.zip"],
                     [session("high-001", ["T"]), session("low-002", ["T"]),
                      session("high-003", ["T"])])
-    return hlqc.convert_hlqc_dataset(spec, cache, None)
+    return CONVERTERS["hlqc_zip"]().convert(spec, cache)
 
 
 def run_mitags(cache, monkeypatch):
@@ -140,7 +113,7 @@ def run_mitags(cache, monkeypatch):
                      session("mystery-video", ["T"], title="Mystery Video"),
                      session("other-video", ["T"], title="Other video")],
                     miti_version="4.2")
-    return mitags.convert_mitags_dataset(spec, cache)
+    return CONVERTERS["mitags_csv"]().convert(spec, cache)
 
 
 def run_welivita(cache, monkeypatch):
@@ -154,7 +127,7 @@ def run_welivita(cache, monkeypatch):
         "https://example.org/MI%20Dataset.csv", "e" * 64)})
     spec = manifest("welivita-mi", "welivita_csv", ["https://example.org/MI%20Dataset.csv"], [],
                     source_media=["transcript"], sessions_from_source=True)
-    return welivita.convert_welivita_dataset(spec, cache, None)
+    return CONVERTERS["welivita_csv"]().convert(spec, cache)
 
 
 def run_phac(cache, monkeypatch):
@@ -168,7 +141,7 @@ def run_phac(cache, monkeypatch):
     provenance(raw, "phac-en", {name: (base + name, "e" * 64) for name in pages})
     spec = manifest("phac-en", "phac_html", [base + name for name in pages],
                     [session("alcohol", ["DOCTOR"]), session("smoking", ["DOCTOR"])])
-    return phac.convert_phac_dataset(spec, cache, None)
+    return CONVERTERS["phac_html"]().convert(spec, cache)
 
 
 def run_casaa_pdf(cache, monkeypatch):
@@ -178,7 +151,8 @@ def run_casaa_pdf(cache, monkeypatch):
     template = data["sessions"][0]
     names = ("clean", "unknown", "noglobals")
     data["sessions"] = [{**template, "session_id": name, "title": name} for name in names]
-    manifest_path = cache / "manifest.yaml"
+    manifest_path = cache / "datasets" / dataset_id / "manifest.yaml"
+    manifest_path.parent.mkdir(parents=True)
     manifest_path.write_text(yaml.safe_dump(data))
     monkeypatch.setattr(convert, "manifest_path_for", lambda _: manifest_path)
     raw = cache / dataset_id / "raw"

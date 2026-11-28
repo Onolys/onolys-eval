@@ -1,12 +1,15 @@
 """Welivita & Pu MI dataset with tiny synthetic fixtures (no dataset text)."""
 import csv
 import io
-import json
+from pathlib import Path
 
 import pytest
-from onolys_eval import welivita
+from helpers.converters import manifest, provenance, raw_dir, session, written
+from onolys_eval.convert import CONVERTERS, resolve_sessions
+from onolys_eval.convert.welivita import WelivitaConverter, session_id_for
 from onolys_eval.manifest import DatasetManifest, load_manifest
 
+URL = "https://example.org/MI%20Dataset.csv"
 HEADER = ["dialog_id", "turn_count", "turn", "author", "text", "ann1", "ann2",
           "stage I agreed label", "judge 1 annotation", "stage II agreed label",
           "judge 2 annotation", "final agreed label"]
@@ -36,56 +39,6 @@ def dialogue(dialog=CC):
     ]
 
 
-COMMON = dict(retrieved_at="2026-11-24T00:00:00+00:00", sha256="a" * 64,
-              coded_url="https://example.org/mi.csv")
-
-
-def test_session_ids_from_dialog_ids():
-    assert welivita.session_id_for(CC) == "counsel-chat-7"
-    assert welivita.session_id_for(RED) == "red-123-somesub"
-
-
-def test_turns_join_sentences_and_map_roles():
-    turns = welivita.turns_from_rows(dialogue())
-    assert [(t["id"], t["speaker"], t["role"]) for t in turns] == [
-        ("t1", "seeker", "client"), ("t2", "helper", "clinician"), ("t3", "seeker", "client"),
-        ("t4", "helper", "clinician")]
-    assert turns[0]["text"] == "Synthetic seeker text. More text."
-    assert turns[1]["text"].startswith("Synthetic one. Synthetic two.")
-    assert turns[1]["labels"][0] == "Open Question" and turns[0]["labels"] == [None]
-
-
-def test_non_contiguous_turn_and_unknown_author_are_errors():
-    rows = dialogue()
-    rows.append(sentence(CC, 1, "speaker", "Synthetic late."))
-    with pytest.raises(ValueError, match="not contiguous"):
-        welivita.turns_from_rows(rows)
-    with pytest.raises(ValueError, match="author"):
-        welivita.turns_from_rows([sentence(CC, 1, "bot", "x")])
-
-
-def test_gold_maps_labels_and_skips_unmapped_and_unresolved():
-    transcript, gold, warnings, stats = welivita.build_session(
-        "synthetic", "counsel-chat-7", welivita.turns_from_rows(dialogue()), **COMMON)
-    assert warnings == [] and stats == {"mapped": 9, "unmapped": 1, "unresolved": 1}
-    assert gold.counts == {"gi": 1, "persuade": 3, "persuade_permission": 1, "question": 2, "sr": 0,
-                           "cr": 2, "affirm": 0, "seek_collab": None, "emphasize_autonomy": 0,
-                           "confront": 0}
-    codes = {u.turn_id: u.codes for u in gold.utterance_codes}
-    assert codes["t2"] == ["question", "question", "persuade", "persuade_permission"]
-    assert codes["t1"] == [] and codes["t4"] == ["cr", "cr", "gi", "persuade", "persuade"]
-    assert gold.globals is None and gold.summaries is None and gold.quality_label is None
-    assert all(set(t) == {"id", "speaker", "role", "text"} for t in transcript["turns"])
-
-
-def test_unknown_label_is_a_warning():
-    rows = dialogue()
-    rows[1]["final agreed label"] = "Brand New Label"
-    _, _, warnings, _ = welivita.build_session(
-        "synthetic", "counsel-chat-7", welivita.turns_from_rows(rows), **COMMON)
-    assert any("unknown-label: t2" in w for w in warnings)
-
-
 def _csv_text(rows):
     out = io.StringIO()
     writer = csv.DictWriter(out, HEADER, lineterminator="\r\n")
@@ -94,38 +47,69 @@ def _csv_text(rows):
     return out.getvalue()
 
 
-def test_read_dialogues_groups_in_file_order(tmp_path):
-    path = tmp_path / "MI Dataset.csv"
-    path.write_text("﻿" + _csv_text(dialogue(CC) + dialogue(RED)), encoding="utf-8")
-    dialogues = welivita.read_dialogues(path)
-    assert list(dialogues) == ["counsel-chat-7", "red-123-somesub"]
-    assert len(dialogues["counsel-chat-7"][1]) == 13
+def convert(cache, rows, sessions=None):
+    """Convert synthetic dialogue rows; sessions are derived from the source when not listed."""
+    raw = raw_dir(cache, "welivita-mi")
+    (raw / "MI Dataset.csv").write_text(_csv_text(rows), encoding="utf-8")
+    provenance(raw, "welivita-mi", {"MI Dataset.csv": (URL, "e" * 64)})
+    if sessions is None:
+        spec = _generated_manifest()
+    else:
+        spec = manifest("welivita-mi", "welivita_csv", [URL],
+                        [session(s, ["helper"]) for s in sessions], source_media=["transcript"])
+    return WelivitaConverter().convert(spec, cache)
 
 
-def test_convert_dataset_writes_sessions(tmp_path):
-    raw = tmp_path / "ds" / "raw"
-    raw.mkdir(parents=True)
-    (raw / "MI Dataset.csv").write_text(_csv_text(dialogue(CC) + dialogue(RED)), encoding="utf-8")
-    (raw / "fetch.json").write_text(json.dumps({"dataset_id": "ds", "files": {"MI Dataset.csv": {
-        "url": "https://example.org/MI%20Dataset.csv", "sha256": "e" * 64,
-        "retrieved_at": "2026-11-24T00:00:00+00:00"}}}))
-    base = {"clinician_labels": ["helper"], "code_header": None, "change_goal": "x",
-            "change_goal_source": "curated", "coded_span": None, "notes": ""}
-    manifest = DatasetManifest.model_validate({
-        "dataset_id": "ds", "title": "t", "license_note": "l", "source_page": "https://example.org",
-        "miti_version": None, "source_media": ["transcript"], "source_format": "welivita_csv",
-        "source_files": ["https://example.org/MI%20Dataset.csv"],
-        "sessions": [{**base, "session_id": "counsel-chat-7", "title": "a"},
-                     {**base, "session_id": "red-123-somesub", "title": "b"}]})
-    status, report = welivita.convert_welivita_dataset(manifest, tmp_path, None)
-    assert status == 0, report
-    gold = json.loads((tmp_path / "ds" / "red-123-somesub" / "gold.json").read_text())
-    assert gold["counts"]["question"] == 2 and gold["counts"]["seek_collab"] is None
-    assert gold["source"]["sha256"] == "e" * 64
+def test_registered_under_its_source_format():
+    assert CONVERTERS["welivita_csv"] is WelivitaConverter
+
+
+def test_session_ids_from_dialog_ids():
+    assert session_id_for(CC) == "counsel-chat-7"
+    assert session_id_for(RED) == "red-123-somesub"
+
+
+def test_turns_join_sentences_and_map_roles(tmp_path):
+    assert convert(tmp_path, dialogue(), ["counsel-chat-7"]) == (0, ["1 sessions processed"])
+    transcript, _ = written(tmp_path, "welivita-mi", "counsel-chat-7")
+    turns = transcript["turns"]
+    assert [(t["id"], t["speaker"], t["role"]) for t in turns] == [
+        ("t1", "seeker", "client"), ("t2", "helper", "clinician"), ("t3", "seeker", "client"),
+        ("t4", "helper", "clinician")]
+    assert turns[0]["text"] == "Synthetic seeker text. More text."
+    assert turns[1]["text"].startswith("Synthetic one. Synthetic two.")
+    assert all(set(t) == {"id", "speaker", "role", "text"} for t in turns)
+
+
+def test_non_contiguous_turn_and_unknown_author_are_errors(tmp_path):
+    rows = dialogue() + [sentence(CC, 1, "speaker", "Synthetic late.")]
+    with pytest.raises(ValueError, match="not contiguous"):
+        convert(tmp_path / "a", rows, ["counsel-chat-7"])
+    with pytest.raises(ValueError, match="author"):
+        convert(tmp_path / "b", [sentence(CC, 1, "bot", "x")], ["counsel-chat-7"])
+
+
+def test_gold_maps_labels_and_skips_unmapped_and_unresolved(tmp_path):
+    convert(tmp_path, dialogue(), ["counsel-chat-7"])
+    _, gold = written(tmp_path, "welivita-mi", "counsel-chat-7")
+    assert gold["counts"] == {"gi": 1, "persuade": 3, "persuade_permission": 1, "question": 2, "sr": 0,
+                              "cr": 2, "affirm": 0, "seek_collab": None, "emphasize_autonomy": 0,
+                              "confront": 0}
+    codes = {u["turn_id"]: u["codes"] for u in gold["utterance_codes"]}
+    assert codes["t2"] == ["question", "question", "persuade", "persuade_permission"]
+    assert codes["t1"] == [] and codes["t4"] == ["cr", "cr", "gi", "persuade", "persuade"]
+    assert gold["globals"] is None and gold["summaries"] is None and gold.get("quality_label") is None
+    assert gold["parse"]["warnings"] == [] and gold["source"]["sha256"] == "e" * 64
+
+
+def test_unknown_label_is_a_warning(tmp_path):
+    rows = dialogue()
+    rows[1]["final agreed label"] = "Brand New Label"
+    status, report = convert(tmp_path, rows, ["counsel-chat-7"])
+    assert (status, report[0]) == (1, "counsel-chat-7: unknown-label: t2: 'Brand New Label'")
 
 
 def test_committed_manifest_is_valid():
-    from pathlib import Path
     manifest = load_manifest(Path(__file__).resolve().parents[2] / "datasets/welivita-mi/manifest.yaml")
     assert manifest.source_format == "welivita_csv" and manifest.transcript_origin == "human"
     assert manifest.source_media == ["transcript"] and "CC BY-NC-SA" in manifest.license_note
@@ -133,19 +117,18 @@ def test_committed_manifest_is_valid():
 
 
 def _generated_manifest(**changes):
-    data = {"dataset_id": "ds", "title": "t", "license_note": "l", "source_page": "https://example.org",
+    data = {"dataset_id": "welivita-mi", "title": "t", "license_note": "l", "source_page": "https://example.org",
             "miti_version": None, "source_media": ["transcript"], "source_format": "welivita_csv",
             "source_files": ["https://example.org/MI%20Dataset.csv"], "sessions": []}
     return DatasetManifest.model_validate({**data, "sessions_from_source": True, **changes})
 
 
 def test_generated_sessions_resolve_from_source_and_are_not_flagged(tmp_path):
-    raw = tmp_path / "ds" / "raw"
+    raw = tmp_path / "welivita-mi" / "raw"
     raw.mkdir(parents=True)
     (raw / "MI Dataset.csv").write_text(_csv_text(dialogue(CC) + dialogue(RED)), encoding="utf-8")
     manifest = _generated_manifest()
     assert manifest.sessions == []
-    from onolys_eval.publicsets import resolve_sessions
     resolved = resolve_sessions(manifest, tmp_path)
     assert [s.session_id for s in resolved.sessions] == ["counsel-chat-7", "red-123-somesub"]
     assert resolved.sessions[0].title == "CounselChat thread 7"
@@ -158,15 +141,11 @@ def test_generated_sessions_resolve_from_source_and_are_not_flagged(tmp_path):
 
 
 def test_convert_resolves_generated_sessions(tmp_path):
-    raw = tmp_path / "ds" / "raw"
-    raw.mkdir(parents=True)
-    (raw / "MI Dataset.csv").write_text(_csv_text(dialogue(CC)), encoding="utf-8")
-    (raw / "fetch.json").write_text(json.dumps({"dataset_id": "ds", "files": {"MI Dataset.csv": {
-        "url": "https://example.org/MI%20Dataset.csv", "sha256": "e" * 64,
-        "retrieved_at": "2026-11-24T00:00:00+00:00"}}}))
-    status, report = welivita.convert_welivita_dataset(_generated_manifest(), tmp_path, None)
-    assert status == 0 and report[-1] == "1 sessions processed"
-    assert (tmp_path / "ds" / "counsel-chat-7" / "gold.json").is_file()
+    status, report = convert(tmp_path, dialogue(CC) + dialogue(RED))
+    assert status == 0 and report[-1] == "2 sessions processed"
+    assert (tmp_path / "welivita-mi" / "counsel-chat-7" / "gold.json").is_file()
+    gold = written(tmp_path, "welivita-mi", "red-123-somesub")[1]
+    assert gold["counts"]["question"] == 2 and gold["counts"]["seek_collab"] is None
 
 
 def test_manifest_validation_of_generated_sessions():

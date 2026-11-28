@@ -34,8 +34,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             command.add_argument("--json-out", type=Path, help="Comparison JSON path (outside git)")
     args = parser.parse_args(argv)
     if args.command == "run":
+        from .convert import resolve_sessions
         from .manifest import load_manifest
-        from .publicsets import resolve_sessions
         from .run import run_session
 
         if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.dataset) is None:

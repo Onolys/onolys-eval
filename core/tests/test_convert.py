@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from onolys_eval import convert
 from onolys_eval.cli import main
+from onolys_eval.convert import pdf
 from onolys_eval.gold import Gold
 from onolys_eval.manifest import DatasetManifest
 from pydantic import ValidationError
@@ -37,11 +38,11 @@ def page(label="Emphasize Persuade with", text="Synthetic speech", number="1"):
     ("NC", []), ("NOT CODED", []), ("", []),
 ])
 def test_labels(label, expected):
-    assert convert.parse_codes(label) == (expected, [])
+    assert pdf.parse_codes(label) == (expected, [])
 
 
 def test_word_positions_headers_notes_continuations_and_globals():
-    parsed = convert.parse_pages([(page(), 792)], code_header="Code")
+    parsed = pdf.parse_pages([(page(), 792)], code_header="Code")
     assert parsed.rows[0].text == "Synthetic speech continues"
     assert parsed.rows[0].speaker == "I"
     assert parsed.rows[0].codes == ["emphasize_autonomy", "persuade_permission"]
@@ -53,7 +54,7 @@ def test_wraps_codes_and_text_across_pages_and_headerless_settings():
     first = words([(80, [(70, "1"), (100, "I"), (125, "First"), (440, "Persuade")])])
     second = words([(80, [(125, "second"), (440, "with")]),
                     (100, [(70, "2"), (100, "C"), (125, "Reply")])])
-    parsed = convert.parse_pages([(first, 792), (second, 792)], code_header=None,
+    parsed = pdf.parse_pages([(first, 792), (second, 792)], code_header=None,
                                  layout={"number_x": 70, "speaker_x": 100,
                                          "text_x": 125, "code_x": 440})
     assert parsed.rows[0].text == "First second"
@@ -63,9 +64,9 @@ def test_wraps_codes_and_text_across_pages_and_headerless_settings():
 
 def make_result(coded=None, uncoded=None, overrides=None):
     manifest = DatasetManifest.model_validate(manifest_data())
-    coded = coded or convert.parse_pages([(page(), 792)], code_header="Code")
+    coded = coded or pdf.parse_pages([(page(), 792)], code_header="Code")
     uncoded = uncoded or coded
-    return convert.build_session(manifest, manifest.sessions[0], coded, uncoded,
+    return pdf.build_session(manifest, manifest.sessions[0], coded, uncoded,
                                  {"sha256": "a"*64, "retrieved_at": "2026-11-23T00:00:00Z"},
                                  overrides)
 
@@ -85,8 +86,8 @@ def test_build_typed_gold_roles_summaries_and_span():
                                    "globals-missing", "globals-out-of-range",
                                    "printed-count-mismatch", "text-mismatch"])
 def test_every_self_check(kind):
-    coded = convert.parse_pages([(page(), 792)], code_header="Code")
-    uncoded = convert.parse_pages([(page(), 792)], code_header="Code")
+    coded = pdf.parse_pages([(page(), 792)], code_header="Code")
+    uncoded = pdf.parse_pages([(page(), 792)], code_header="Code")
     if kind == "unknown-code":
         coded.rows[0].unknown_codes = ["Mystery"]
     elif kind == "empty-row":
@@ -108,9 +109,9 @@ def test_every_self_check(kind):
 
 
 def test_overrides_fix_codes_globals_counts_and_acknowledge_only_reviewed_text():
-    coded = convert.parse_pages([(page(label="Mystery"), 792)], code_header="Code")
+    coded = pdf.parse_pages([(page(label="Mystery"), 792)], code_header="Code")
     coded.globals["cct"] = 8
-    uncoded = convert.parse_pages([(page(text="Different source"), 792)], code_header="Code")
+    uncoded = pdf.parse_pages([(page(text="Different source"), 792)], code_header="Code")
     override = {"utterance_codes": [{"turn_id": "t1", "codes": ["emphasize_autonomy"]}],
                 "globals": {"cct": 4}, "reviewed_utterance_ids": ["t1"]}
     transcript, gold, warnings = make_result(coded, uncoded, override)
@@ -144,7 +145,8 @@ def write_pdf(path, body):
 def test_real_pdf_io_and_cli_warning_exit_flags(tmp_path, monkeypatch, capsys):
     import yaml
     manifest = DatasetManifest.model_validate(manifest_data())
-    manifest_path = tmp_path / 'manifest.yaml'
+    manifest_path = tmp_path / 'datasets/synthetic/manifest.yaml'
+    manifest_path.parent.mkdir(parents=True)
     manifest_path.write_text(yaml.safe_dump(manifest_data()))
     monkeypatch.setattr(convert, "manifest_path_for", lambda _: manifest_path)
     raw = tmp_path / 'cache/synthetic/raw'; (raw/'one').mkdir(parents=True)
@@ -162,13 +164,13 @@ def test_real_pdf_io_and_cli_warning_exit_flags(tmp_path, monkeypatch, capsys):
     out = tmp_path/'cache/synthetic/one'
     assert Gold.model_validate_json((out/'gold.json').read_text()).parse.warnings
     assert json.loads((out/'transcript.json').read_text())['turns'][0]['text'] == 'Synthetic speech'
-    assert len(convert.read_pdf(raw/'one/coded.pdf', manifest.sessions[0]).rows) == 1
+    assert len(pdf.read_pdf(raw/'one/coded.pdf', manifest.sessions[0]).rows) == 1
     with pytest.raises(SystemExit):
         main(['convert','synthetic','--cache',str(Path(__file__).parent)])
 
 
 def test_reviewed_ids_never_suppress_other_warnings_and_override_rejects_notes():
-    coded = convert.parse_pages([(page(label="Unknown", number="3"), 792)], code_header="Code")
+    coded = pdf.parse_pages([(page(label="Unknown", number="3"), 792)], code_header="Code")
     _, _, warnings = make_result(coded, overrides={"reviewed_utterance_ids": ["t3"]})
     assert any(w.startswith("unknown-code:") for w in warnings)
     assert any(w.startswith("noncontiguous-numbers:") for w in warnings)
@@ -180,12 +182,12 @@ def test_client_codes_excluded_and_zero_based_half_open_span():
     manifest = manifest_data()
     manifest['sessions'][0]['coded_span'] = {'start_turn':1, 'end_turn':2}
     manifest = DatasetManifest.model_validate(manifest)
-    doc = convert.ParsedDocument(
-        rows=[convert.ParsedRow(1,'I','First', codes=['gi']),
-              convert.ParsedRow(2,'I','Second', codes=['question']),
-              convert.ParsedRow(3,'C','Third', codes=['gi'])],
+    doc = pdf.ParsedDocument(
+        rows=[pdf.ParsedRow(1,'I','First', codes=['gi']),
+              pdf.ParsedRow(2,'I','Second', codes=['question']),
+              pdf.ParsedRow(3,'C','Third', codes=['gi'])],
         globals=dict.fromkeys(('cct','sst','partnership','empathy'),3))
-    transcript, gold, warnings = convert.build_session(manifest, manifest.sessions[0],doc,doc,
+    transcript, gold, warnings = pdf.build_session(manifest, manifest.sessions[0],doc,doc,
         {'sha256':'a'*64,'retrieved_at':'2026-11-23T00:00:00Z'})
     assert not warnings
     assert gold.counts['gi'] == 0 and gold.counts['question'] == 1
@@ -196,16 +198,16 @@ def test_client_codes_excluded_and_zero_based_half_open_span():
 def test_multiword_header_and_per_pdf_margins():
     data = words([(20, [(40,'Utt.'),(65,'I'),(90,'Content'),(400,'Final'),(425,'Code')]),
                   (40, [(40,'1'),(65,'I'),(90,'Synthetic'),(400,'Q')])])
-    doc = convert.parse_pages([(data,792)],code_header='Final Code',
+    doc = pdf.parse_pages([(data,792)],code_header='Final Code',
                               layout={'header_bottom':0.,'number_x':40.})
     assert doc.rows[0].text == 'Synthetic'
     assert doc.rows[0].codes == ['question']
 
 
 def test_uncoded_extra_row_warns_and_missing_text_not_acknowledged():
-    coded = convert.parse_pages([(page(),792)], code_header='Code')
-    uncoded = convert.parse_pages([(page(),792)], code_header='Code')
-    uncoded.rows.append(convert.ParsedRow(2,'C','Additional'))
+    coded = pdf.parse_pages([(page(),792)], code_header='Code')
+    uncoded = pdf.parse_pages([(page(),792)], code_header='Code')
+    uncoded.rows.append(pdf.ParsedRow(2,'C','Additional'))
     coded.rows[0].text = ''
     _, _, warnings = make_result(coded,uncoded,{'reviewed_utterance_ids':['t1']})
     assert 'empty-row: t1' in warnings
@@ -215,14 +217,15 @@ def test_uncoded_extra_row_warns_and_missing_text_not_acknowledged():
 def test_ordinary_content_notes_and_code_words_never_change_columns():
     source = page(label='Q')
     source += words([(140, [(125,'Content'),(170,'notes'),(200,'code')])])
-    doc = convert.parse_pages([(source,792)],code_header='Code')
+    doc = pdf.parse_pages([(source,792)],code_header='Code')
     assert doc.rows[0].text.endswith('Content notes code')
     assert doc.rows[0].codes == ['question']
 
 
 def test_cli_applies_metadata_only_override_and_never_guesses_missing_globals(tmp_path, monkeypatch):
     import yaml
-    manifest_path = tmp_path/'manifest.yaml'
+    manifest_path = tmp_path/'datasets/synthetic/manifest.yaml'
+    manifest_path.parent.mkdir(parents=True)
     manifest_path.write_text(yaml.safe_dump(manifest_data()))
     monkeypatch.setattr(convert,'manifest_path_for',lambda _: manifest_path)
     cache = tmp_path/'cache'
@@ -239,8 +242,8 @@ def test_cli_applies_metadata_only_override_and_never_guesses_missing_globals(tm
     args = ['convert','synthetic','--cache',str(cache),'--allow-warnings']
     assert main(args) == 1
     assert not (cache/'synthetic/one/gold.json').exists()
-    (tmp_path/'overrides').mkdir()
-    (tmp_path/'overrides/one.yaml').write_text(yaml.safe_dump({
+    (manifest_path.parent/'overrides').mkdir()
+    (manifest_path.parent/'overrides/one.yaml').write_text(yaml.safe_dump({
         'utterance_codes':[{'turn_id':'t1','codes':['question']}], 'globals':{'empathy':5}}))
     assert main(args[:-1]) == 0
     gold = Gold.model_validate_json((cache/'synthetic/one/gold.json').read_text())
@@ -250,10 +253,10 @@ def test_cli_applies_metadata_only_override_and_never_guesses_missing_globals(tm
 
 
 def test_source_number_correction_is_explicit_indexed_and_checks_original():
-    doc = convert.ParsedDocument(rows=[convert.ParsedRow(1,'I','First'),
-        convert.ParsedRow(1,'C','Second')], globals=dict.fromkeys(convert.GLOBAL_IDS,3))
-    other = convert.ParsedDocument(rows=[convert.ParsedRow(1,'I','First'),
-        convert.ParsedRow(2,'C','Second')])
+    doc = pdf.ParsedDocument(rows=[pdf.ParsedRow(1,'I','First'),
+        pdf.ParsedRow(1,'C','Second')], globals=dict.fromkeys(pdf.GLOBAL_IDS,3))
+    other = pdf.ParsedDocument(rows=[pdf.ParsedRow(1,'I','First'),
+        pdf.ParsedRow(2,'C','Second')])
     correction = {'source_numbers':[{'row_index':1,'source_number':1,'number':2}]}
     transcript, _gold, warnings = make_result(doc,other,correction)
     assert warnings == []
@@ -275,22 +278,22 @@ def test_source_number_correction_is_explicit_indexed_and_checks_original():
     ('NC\n(1)', []),
 ])
 def test_explicit_source_annotations_do_not_become_behavior_codes(label,expected):
-    assert convert.parse_codes(label) == (expected,[])
+    assert pdf.parse_codes(label) == (expected,[])
 
 
 def test_unknown_code_after_recognized_code_still_warns():
-    assert convert.parse_codes('Q\nMystery') == (['question'],['MYSTERY'])
+    assert pdf.parse_codes('Q\nMystery') == (['question'],['MYSTERY'])
 
 
 def test_inline_notes_preserve_later_codes_and_considered_codes_are_not_assignments():
-    assert convert.parse_codes('CR (4)\nQ (high in\nCCT)') == (['cr','question'],[])
-    assert convert.parse_codes('Q\nSeek code\nconsidered\nbut not assigned') == (['question'],[])
-    assert convert.parse_codes('Persuade\nreached\nbecause of tone\nCR\nconsidered') == (['persuade'],[])
+    assert pdf.parse_codes('CR (4)\nQ (high in\nCCT)') == (['cr','question'],[])
+    assert pdf.parse_codes('Q\nSeek code\nconsidered\nbut not assigned') == (['question'],[])
+    assert pdf.parse_codes('Persuade\nreached\nbecause of tone\nCR\nconsidered') == (['persuade'],[])
 
 
 def test_uncoded_source_number_correction():
-    doc=convert.ParsedDocument(rows=[convert.ParsedRow(1,'I','First'),convert.ParsedRow(2,'C','Second')],globals=dict.fromkeys(convert.GLOBAL_IDS,3))
-    other=convert.ParsedDocument(rows=[convert.ParsedRow(1,'I','First'),convert.ParsedRow(1,'C','Second')])
+    doc=pdf.ParsedDocument(rows=[pdf.ParsedRow(1,'I','First'),pdf.ParsedRow(2,'C','Second')],globals=dict.fromkeys(pdf.GLOBAL_IDS,3))
+    other=pdf.ParsedDocument(rows=[pdf.ParsedRow(1,'I','First'),pdf.ParsedRow(1,'C','Second')])
     _,_,warnings=make_result(doc,other,{'source_numbers':[{'document':'uncoded','row_index':1,'source_number':1,'number':2}]})
     assert warnings == []
 
@@ -299,13 +302,13 @@ def test_global_heading_footnote_does_not_enter_last_utterance():
     data=words([(100,[(70,'1'),(100,'C'),(125,'Synthetic')]),
                 (140,[(70,'Global'),(110,'ratings'),(160,'(4)')]),
                 (170,[(70,'CCT 4 SST 3 PAR 5 EMP 5')])])
-    doc=convert.parse_pages([(data,792)])
+    doc=pdf.parse_pages([(data,792)])
     assert doc.rows[0].text == 'Synthetic'
     assert doc.globals['cct'] == 4
 
 
 def test_unrecognized_parenthetical_annotation_stays_a_warning():
-    assert convert.parse_codes('Q (Mystery)') == (['question'],['(MYSTERY)'])
+    assert pdf.parse_codes('Q (Mystery)') == (['question'],['(MYSTERY)'])
 
 
 def test_global_rating_singular_and_long_global_names():
@@ -313,7 +316,7 @@ def test_global_rating_singular_and_long_global_names():
                 (140,[(70,'Global'),(110,'Rating:')]),
                 (170,[(70,'CULTIVATING: 3')]), (190,[(70,'SOFTENING: 2')]),
                 (210,[(70,'PARTNERSHIP: 5')]), (230,[(70,'EMPATHY: 4')])])
-    doc=convert.parse_pages([(data,792)])
+    doc=pdf.parse_pages([(data,792)])
     assert doc.rows[0].text == 'Synthetic'
     assert doc.globals == {'cct': 3, 'sst': 2, 'partnership': 5, 'empathy': 4}
 
@@ -322,15 +325,15 @@ def test_misprinted_number_alias_starts_a_row():
     data=words([(100,[(70,'1'),(100,'P'),(125,'First')]),
                 (130,[(70,'Q'),(100,'C'),(125,'Second')]),
                 (160,[(70,'3'),(100,'P'),(125,'Third')])])
-    doc=convert.parse_pages([(data,792)], layout={'number_aliases': {'Q': 2}})
+    doc=pdf.parse_pages([(data,792)], layout={'number_aliases': {'Q': 2}})
     assert [(r.number, r.text) for r in doc.rows] == [(1,'First'),(2,'Second'),(3,'Third')]
-    without=convert.parse_pages([(data,792)])
+    without=pdf.parse_pages([(data,792)])
     assert [r.number for r in without.rows] == [1, 3]
 
 
 def test_uncoded_text_override_replaces_annotated_coded_text():
-    coded = convert.parse_pages([(page(text="Synthetic speech (GI)"), 792)], code_header="Code")
-    uncoded = convert.parse_pages([(page(text="Synthetic speech"), 792)], code_header="Code")
+    coded = pdf.parse_pages([(page(text="Synthetic speech (GI)"), 792)], code_header="Code")
+    uncoded = pdf.parse_pages([(page(text="Synthetic speech"), 792)], code_header="Code")
     _, _, warnings = make_result(coded, uncoded)
     assert any(w.startswith("text-mismatch:") for w in warnings)
     transcript, gold, warnings = make_result(
