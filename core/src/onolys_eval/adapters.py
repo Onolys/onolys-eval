@@ -2,7 +2,7 @@
 from collections.abc import Mapping
 from typing import Any
 
-from .metrics.agreement import Scores
+from .metrics.comparison import Scores
 
 
 def report_scores(report: Mapping[str, Any]) -> Scores:

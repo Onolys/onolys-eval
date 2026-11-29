@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import Field, StringConstraints, model_validator
 
-from ._contracts import CodedSpan, Contract, HttpURL, Identifier, Nonempty
+from .contracts import CodedSpan, Contract, HttpURL, Identifier, Nonempty
 
 
 class PDFLayout(Contract):

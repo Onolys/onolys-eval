@@ -23,7 +23,7 @@ from urllib.parse import unquote
 
 import yaml
 
-from .._contracts import Contract, HttpURL, Nonempty, TimeSpan
+from ..contracts import Contract, HttpURL, Nonempty, TimeSpan
 from ..fetch import default_cache, require_external_path
 from ..gold import COUNT_IDS, CountId, Gold
 from ..manifest import DatasetManifest, SessionManifest

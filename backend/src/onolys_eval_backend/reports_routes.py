@@ -10,8 +10,8 @@ from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.lines import (
     DATASET_NOTES,
     LineSession,
-    _aligned,
-    _label,
+    aligned,
+    label,
     line_cohort,
     turn_agreement,
 )
@@ -36,7 +36,7 @@ def envelope(v):
                   key: group.get(key) or 0
                   for key in ("done_units", "total_units")},
               "line_sessions": [{"session_id": sid, "matched_lines": None
-                  if s.transcript_changed else len(_aligned(
+                  if s.transcript_changed else len(aligned(
                       LineSession(sid, s.gold, s.turns, {}), frozenset(s.gold.counts)))}
                   for sid, s in v.projection.sessions.items()],
               "label_coverage": None if labels is None else {
@@ -77,9 +77,9 @@ def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metr
     universe = frozenset(codes)
     matched = []
     for session in labeled:
-        for tid, human in _aligned(session, universe):
-            row = _label(human)
-            labels = [(row, _label(r.turn_codes.get(tid, frozenset()) & universe))
+        for tid, human in aligned(session, universe):
+            row = label(human)
+            labels = [(row, label(r.turn_codes.get(tid, frozenset()) & universe))
                       for r in session.runs.get(combo, ())]
             if any((a is None or b is None) if code == metric == "multi" else
                    (a == code and b == metric) for a, b in labels):
@@ -114,11 +114,11 @@ def _human_notes(v, code, session):
         if saved.transcript_changed or session is not None and sid != session:
             continue
         line_session = LineSession(sid, saved.gold, saved.turns, {})
-        aligned = dict(_aligned(line_session, frozenset(saved.gold.counts)))
+        turns_of = dict(aligned(line_session, frozenset(saved.gold.counts)))
         for row in saved.gold.utterance_codes or ():
-            if not row.note or row.turn_id not in aligned:
+            if not row.note or row.turn_id not in turns_of:
                 continue
-            for metric in sorted(aligned[row.turn_id]):
+            for metric in sorted(turns_of[row.turn_id]):
                 if code is None or code == metric:
                     rows.append((metric, "human_notes", {
                         "session_id": sid, "turn_id": row.turn_id, "note": row.note}))

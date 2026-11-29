@@ -85,7 +85,7 @@ async def upload(request: Request):
         span = json.loads(span_value) if span_value else None
         # Validate shape now, and bounds against the real transcript before it is ready.
         if span is not None:
-            from onolys_eval._contracts import CodedSpan
+            from onolys_eval.contracts import CodedSpan
             from pydantic import TypeAdapter
 
             validated_span = TypeAdapter(CodedSpan).validate_python(span)

@@ -12,7 +12,7 @@ from pydantic import (
     model_validator,
 )
 
-from ._contracts import (
+from .contracts import (
     CodedSpan,
     Contract,
     HttpURL,

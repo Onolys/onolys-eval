@@ -21,7 +21,7 @@ from .constants import DEFAULT_EVALUATION
 from .fetch import default_cache, require_external_path
 from .gold import Gold
 from .manifest import DatasetManifest
-from .metrics.agreement import compare, gold_scores, summarize_comparison
+from .metrics.comparison import compare, gold_scores, summarize_comparison
 from .upload import datasets_bucket, gcp_project
 
 # Cache reads/writes are already included in input_tokens; price them separately.
@@ -36,7 +36,7 @@ def _git_sha() -> str:
     return result.stdout.strip() if result.returncode == 0 else 'unknown'
 
 
-def _record_cost(record: dict) -> float | None:
+def record_cost(record: dict) -> float | None:
     """Local LiteLLM rates are a rough estimate, never a billing guarantee."""
     from litellm import cost_per_token
     try:
@@ -145,7 +145,7 @@ async def run_session(
     )
     result = await Engine.load(DEFAULT_EVALUATION).run(request, options)
     comparison = compare(gold_scores(gold), report_scores(result.output))
-    costs = [_record_cost(record) for record in metrics.records]
+    costs = [record_cost(record) for record in metrics.records]
     metadata = {
         'dataset_id': manifest.dataset_id, 'session_id': session_id, 'preset': preset,
         'engine': 'miti', 'git_sha': _git_sha(), 'n_runs': n_runs, 'source': source,

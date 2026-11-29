@@ -58,7 +58,7 @@ async def start_audio_upload(request: Request):
     try:
         span = body.get("coded_span")
         if span is not None:
-            from onolys_eval._contracts import CodedSpan
+            from onolys_eval.contracts import CodedSpan
             from pydantic import TypeAdapter
 
             validated = TypeAdapter(CodedSpan).validate_python(span)

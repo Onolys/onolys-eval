@@ -151,7 +151,7 @@ def gate(eval_run: Mapping[str, Any], cells: Sequence[Mapping[str, Any]]) -> str
     return None
 
 
-def _valid(cell: Mapping[str, Any], field: str) -> bool:
+def valid(cell: Mapping[str, Any], field: str) -> bool:
     return cell.get(field) is not None and cell.get("n", 0) > 0 and not cell.get("na")
 
 
@@ -164,13 +164,13 @@ def frontier(errors: Mapping[str, Mapping[str, Any]],
     """
     points, unpriced, unavailable = [], [], []
     for combo, error in errors.items():
-        if not _valid(error, "off"):
+        if not valid(error, "off"):
             unavailable.append({"combo_key": combo, "n": 0, "na": {
                 "reason": (error.get("na") or {}).get("reason", NO_PAIRED)}})
             continue
         cost = operations.get(combo, {}).get("cost", {})
         point = {"combo_key": combo, "count_error": error["off"], "n": error["n"]}
-        if not _valid(cost, "per_run_usd"):
+        if not valid(cost, "per_run_usd"):
             unpriced.append({**point, "cost_per_run_usd": None,
                              "na": cost.get("na") or {"reason": "no usage recorded"}})
         else:

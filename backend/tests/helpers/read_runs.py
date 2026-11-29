@@ -8,7 +8,7 @@ from helpers.app import AUTH
 from helpers.runs import start
 from helpers.uploads import gold
 from onolys_api.data.blobs import pack
-from onolys_eval.metrics.agreement import Scores
+from onolys_eval.metrics.comparison import Scores
 from onolys_eval.metrics.formulas import compute_summaries
 
 from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot

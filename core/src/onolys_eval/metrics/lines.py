@@ -58,12 +58,12 @@ def _mean(values: Sequence[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
-def _aligned(s: LineSession, universe: frozenset[str]) -> list[tuple[str, frozenset[str]]]:
+def aligned(s: LineSession, universe: frozenset[str]) -> list[tuple[str, frozenset[str]]]:
     gold = {row.turn_id: frozenset(row.codes) & universe for row in s.human.utterance_codes or ()}
     return [(t.id, gold[t.id]) for t in s.turns if t.is_clinician and t.id in gold]
 
 
-def _label(codes: Collection[str]) -> str | None:
+def label(codes: Collection[str]) -> str | None:
     """Single label (or NONE for the empty set); None when several labels (multi)."""
     if not codes:
         return NONE
@@ -81,7 +81,7 @@ def _score_repeat(aligned, run: ParsedRun, universe: frozenset[str], order: Sequ
             tp[code] += code in gold and code in pred
             fp[code] += code not in gold and code in pred
             fn[code] += code in gold and code not in pred
-        row, col = _label(gold), _label(pred)
+        row, col = label(gold), label(pred)
         if row is None or col is None:
             multi += 1
         else:
@@ -130,11 +130,11 @@ def compute_line_metrics(sessions: Sequence[LineSession], combos: Sequence[str],
         if any(r.has_lines is False for rs in runs_of.values() for r in rs):
             cl.lane = NO_LINE_OUTPUT
             continue
-        scored = [(s, _session_score(_aligned(s, universe), runs_of[s.session_id], universe, order))
+        scored = [(s, _session_score(aligned(s, universe), runs_of[s.session_id], universe, order))
                   for s in labeled if runs_of[s.session_id]]
         cl.sessions = len(scored)
         cl.repeats = max((len(runs_of[s.session_id]) for s, _ in scored), default=0)
-        cl.aligned = sum(len(_aligned(s, universe)) for s, _ in scored)
+        cl.aligned = sum(len(aligned(s, universe)) for s, _ in scored)
         cl.per_code = {code: {k: _mean([x["prf"][code][k] for _, x in scored
                                         if x["prf"][code][k] is not None]) for k in ("p", "r", "f1")}
                        for code in order}

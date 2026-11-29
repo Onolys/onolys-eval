@@ -15,7 +15,7 @@ from ..gold import COUNT_IDS, GLOBAL_IDS
 from .agreement import NO_PAIRED, NOT_LABELED, SessionInput
 from .formulas import SUMMARY_REFERENCES, compute_summaries
 from .lines import LineSession
-from .operations import _valid, frontier
+from .operations import frontier, valid
 from .registry import MetricResult, Row
 from .registry import metric as register_metric
 
@@ -72,7 +72,7 @@ def head_to_head(sessions: Sequence[SessionInput], combos: Sequence[str]) -> lis
     pairs = []
     for a, b in combinations(combos, 2):
         shared = [(row["cells"][a]["off"], row["cells"][b]["off"]) for row in grid
-                  if _valid(row["cells"][a], "off") and _valid(row["cells"][b], "off")]
+                  if valid(row["cells"][a], "off") and valid(row["cells"][b], "off")]
         pairs.append({"a": a, "b": b, "a_closer": sum(x < y for x, y in shared),
                       "b_closer": sum(y < x for x, y in shared),
                       "ties": sum(x == y for x, y in shared), "n": len(shared),
@@ -92,7 +92,7 @@ def length_series(grid: Sequence[Mapping[str, Any]], line_sessions: Sequence[Lin
     return [{"session_id": row["session_id"], "combo_key": combo, "off": cell["off"],
              **lengths[row["session_id"]], "n": cell["n"], "repeats": cell["repeats"]}
             for row in grid if row["session_id"] in lengths
-            for combo, cell in row["cells"].items() if _valid(cell, "off")]
+            for combo, cell in row["cells"].items() if valid(cell, "off")]
 
 
 def _levels(sessions, combo):
@@ -143,7 +143,7 @@ def build_verdict(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     can never win. Exact values and n are repeated unchanged in structured claims.
     """
     cells = payload.get("count_error", {})
-    eligible = {c: v for c, v in cells.items() if _valid(v, "off")}
+    eligible = {c: v for c, v in cells.items() if valid(v, "off")}
     if not eligible:
         return []
     low = min(v["off"] for v in eligible.values())

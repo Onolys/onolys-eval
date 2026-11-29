@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from onolys_eval.metrics import agreement, lines, operations, reliability  # noqa: F401  (register)
+from onolys_eval.metrics import lines, operations, reliability, report_metrics  # noqa: F401  (register)
 from onolys_eval.metrics.registry import METRICS, MetricResult, run_metric
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 

@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import Field
 
-from .._contracts import Contract, Nonempty
+from ..contracts import Contract, Nonempty
 from ..gold import COUNT_IDS, GLOBAL_IDS, CountId, GlobalId, Gold
 from ..manifest import DatasetManifest, SessionManifest
 from ..metrics.formulas import compute_summaries

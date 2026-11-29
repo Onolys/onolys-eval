@@ -7,7 +7,7 @@ import logging
 from onolys_api.data.blobs import BlobNotFoundError
 from onolys_eval.adapters import report_scores
 from onolys_eval.gold import Gold
-from onolys_eval.metrics.agreement import gold_scores
+from onolys_eval.metrics.comparison import gold_scores
 
 from onolys_eval_backend.constants import ZERO_USAGE
 from onolys_eval_backend.scheduler.plan import plan_cells
