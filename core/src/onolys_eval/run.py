@@ -100,7 +100,7 @@ def _table(comparison, metadata) -> str:
     price = 'rough cost unavailable' if cost is None else f'~${cost:.4f} (rough)'
     lines = [
         (f"{metadata['dataset_id']} / {metadata['session_id']}   preset={metadata['preset']}   "
-         f"engine=miti sha={metadata['git_sha']}   tokens={metadata['tokens']} {price}"),
+         f"engine={metadata['engine']} sha={metadata['git_sha']}   tokens={metadata['tokens']} {price}"),
         f"{'code':27} {'gold':>8} {'ours':>8} {'diff':>8}",
     ]
     for group in ('counts', 'globals', 'summaries'):
@@ -148,7 +148,7 @@ async def run_session(
     costs = [record_cost(record) for record in metrics.records]
     metadata = {
         'dataset_id': manifest.dataset_id, 'session_id': session_id, 'preset': preset,
-        'engine': 'miti', 'git_sha': _git_sha(), 'n_runs': n_runs, 'source': source,
+        'engine': DEFAULT_EVALUATION, 'git_sha': _git_sha(), 'n_runs': n_runs, 'source': source,
         'request_id': request_id, 'completed_at': datetime.now(UTC).isoformat(),
         'coded_span': session.coded_span.model_dump() if session.coded_span else None,
         'tokens': sum(record.get(key, 0) for record in metrics.records for key in _TOKEN_KEYS),
