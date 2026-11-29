@@ -9,10 +9,11 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from onolys_api.data.blobs import BlobNotFoundError
 from onolys_engine import Engine, InputError, InvalidCodedSpan, SessionTooLong
+from onolys_eval.constants import EVALUATION_IDS
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from onolys_eval_backend.catalog import _IDENTIFIER, read_dataset
-from onolys_eval_backend.constants import EVALUATIONS
+from onolys_eval_backend.constants import MAX_CHANGE_GOAL_CHARS, MAX_DESCRIPTION_CHARS
 from onolys_eval_backend.eval_cells import RouteSnapshot
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
 from onolys_eval_backend.eval_sessions import (
@@ -78,7 +79,7 @@ class Selection(BaseModel):
 
 class RunMetadata(BaseModel):
     name: str | None = Field(default=None, max_length=200)
-    description: str | None = Field(default=None, max_length=4000)
+    description: str | None = Field(default=None, max_length=MAX_DESCRIPTION_CHARS)
 
 
 class RunRequest(RunMetadata):
@@ -87,7 +88,7 @@ class RunRequest(RunMetadata):
     engines: list[str] = Field(min_length=1)
     selection: Selection = Field(default_factory=Selection)
     repeats: StrictInt = 1
-    change_goal: str | None = Field(default=None, min_length=1, max_length=4000)
+    change_goal: str | None = Field(default=None, min_length=1, max_length=MAX_CHANGE_GOAL_CHARS)
     language: str | None = Field(default=None, min_length=1, max_length=64)
     coded_span: dict | None = None
 
@@ -215,7 +216,7 @@ def create_run(
     Sessions and complete execution routes are pinned once. Reruns reuse the saved
     immutable snapshots after verifying their transcript content.
     """
-    choices = set(EVALUATIONS)
+    choices = set(EVALUATION_IDS)
     if any(e != "human" and e not in choices for e in body.engines):
         raise ValueError("Unknown engine")
     models = services.models

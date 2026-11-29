@@ -16,23 +16,26 @@ from onolys_api.transcription.transcript import (
     validate_transcript_input,
 )
 from onolys_engine import CodedSpan, Engine, InvalidCodedSpan, SessionTooLong
+from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import Gold
 from pydantic import ValidationError
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
+from onolys_eval_backend.constants import (
+    MAX_AUDIO_BYTES,
+    MAX_BODY_BYTES,
+    MAX_CHANGE_GOAL_CHARS,
+    MAX_GOLD_BYTES,
+    MAX_MULTIPART_AUDIO_BYTES,
+    MAX_TRANSCRIPT_BYTES,
+    SIGNED_URL_TTL_S,
+    STT_START_LEASE_S,
+    TRANSCRIBE_DEADLINE_S,
+    UPLOADS_PREFIX,
+)
+
 router = APIRouter()
-MAX_TRANSCRIPT_BYTES = 1024 * 1024
-MAX_GOLD_BYTES = 1024 * 1024
-# Cloud Run (HTTP/1) rejects request bodies over 32 MiB before this app can answer, with a
-# non-JSON response and no CORS headers. Multipart therefore stays well below that cap;
-# larger recordings go straight to the bucket through a signed URL (see /v1/uploads/audio).
-MAX_MULTIPART_AUDIO_BYTES = 25 * 1024 * 1024
-MAX_AUDIO_BYTES = 300 * 1024 * 1024
-MAX_BODY_BYTES = MAX_MULTIPART_AUDIO_BYTES + MAX_GOLD_BYTES + 65536
-MAX_CHANGE_GOAL_CHARS = 4000  # same limit as RunRequest.change_goal
-SIGNED_URL_TTL_S = 900
-TRANSCRIBE_DEADLINE_S = 2 * 3600
 _AUDIO_TYPES = {
     ".mp3": {"audio/mpeg", "audio/mp3", "audio/x-mp3", "audio/mpeg3"},
     ".wav": {"audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"},
@@ -75,10 +78,6 @@ TRANSCRIBE_TIMEOUT = {
     "status": "failed",
     "error": {"code": "transcription_timeout", "message": "Transcription timed out."},
 }
-
-
-# Provider submission can outlive a delivery; only its current owner may publish a handle.
-STT_START_LEASE_S = 120
 
 
 def _transcribe_match(saved):
@@ -132,7 +131,7 @@ def transcript_metadata(transcript):
 
 
 def validate_span(transcript, span):
-    Engine.load("miti").check_input(
+    Engine.load(DEFAULT_EVALUATION).check_input(
         transcript, CodedSpan.model_validate(span) if span is not None else None
     )
 
@@ -260,7 +259,7 @@ async def upload(request: Request):
         services = bundle(request)
         params = services.stt_params(language) if is_audio else None
         uid = uuid4().hex
-        prefix = f"eval-uploads/{uid}"
+        prefix = f"{UPLOADS_PREFIX}/{uid}"
         saved = {
             "name": Path(file.filename or "input").name,
             "kind": "audio" if is_audio else "transcript",
@@ -367,7 +366,7 @@ async def start_audio_upload(request: Request):
     services = bundle(request)
     params = services.stt_params(language)
     uid = uuid4().hex
-    prefix = f"eval-uploads/{uid}"
+    prefix = f"{UPLOADS_PREFIX}/{uid}"
     content_type = media or sorted(_AUDIO_TYPES[ext])[0]
     saved = {
         "name": Path(str(body["filename"])).name,
@@ -503,7 +502,7 @@ async def pick_speaker(upload_id: str, request: Request):
     metadata = transcript_metadata(transcript)
     await asyncio.to_thread(
         services.audio_bucket.write_json,
-        path := f"eval-uploads/{upload_id}/transcripts/{uuid4().hex}.json",
+        path := f"{UPLOADS_PREFIX}/{upload_id}/transcripts/{uuid4().hex}.json",
         transcript.model_dump(mode="json"),
     )
     metadata["transcript_path"] = path

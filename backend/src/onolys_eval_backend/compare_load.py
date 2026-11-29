@@ -24,6 +24,7 @@ from onolys_eval.summary.transcript_view import TranscriptChanged, TurnView, pro
 
 from onolys_eval_backend import eval_view
 from onolys_eval_backend.compare_cache import CompareCache
+from onolys_eval_backend.constants import MAX_COMPARE_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.costs import CostEstimate, PriceBook, estimate_route_cost
 from onolys_eval_backend.eval_sessions import canonical_sha256
 from onolys_eval_backend.scheduler.plan import plan_cells
@@ -39,7 +40,9 @@ class ReadLimitExceeded(ValueError):
 
 class ServiceEvalRunSource:
     """Eval-run read adapter; a fresh instance per request keeps its group snapshot isolated."""
-    def __init__(self, services, max_runs: int = 499, max_attempts: int = 4990):
+    def __init__(
+        self, services, max_runs: int = MAX_UNITS, max_attempts: int = MAX_COMPARE_ATTEMPTS
+    ):
         self.services = services
         self.max_runs, self.max_attempts = max_runs, max_attempts
         self._groups: dict[str, dict] = {}
@@ -168,8 +171,8 @@ class CompareProjection:
 
 class CompareLoader:
     def __init__(self, source: EvalRunSource, prices: PriceBook,
-                 cache: CompareCache | None = None, max_runs: int = 499,
-                 max_attempts: int = 4990):
+                 cache: CompareCache | None = None, max_runs: int = MAX_UNITS,
+                 max_attempts: int = MAX_COMPARE_ATTEMPTS):
         self.source, self.prices = source, prices
         self.cache = cache if cache is not None else CompareCache()
         self.max_runs, self.max_attempts = max_runs, max_attempts

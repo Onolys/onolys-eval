@@ -4,7 +4,7 @@ Inputs and outputs are plain data so the web client can mirror them against the
 shared table fixtures in ``fixtures/selection_cases.json``.
 """
 
-MAX_UNITS = 499
+from onolys_eval_backend.constants import MAX_UNITS
 
 
 class SelectionError(ValueError):
@@ -74,7 +74,7 @@ def validate_selection(models: dict, selection: dict, needs_combos: bool = True)
 def plan_units(sessions: list, engines: list, combos: list, repeats: int) -> list:
     """Expand sessions x engines x combos x repeats; human has one unit per session.
 
-    sessions: [{session_id}]. Raises RunTooLarge above 499 units.
+    sessions: [{session_id}]. Raises RunTooLarge above MAX_UNITS.
     """
     ai = sum(e != "human" for e in engines)
     count = len(sessions) * (int("human" in engines) + ai * len(combos) * repeats)

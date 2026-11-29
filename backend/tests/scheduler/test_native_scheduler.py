@@ -8,10 +8,10 @@ import pytest
 from helpers.scheduler import group, reply, tick
 from native_helpers import create_cell
 from onolys_engine import FixtureClient, fixture_client
+from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.summary.run_report import parse_report
 
 from onolys_eval_backend.cell_worker import CellWorker
-from onolys_eval_backend.constants import EVALUATIONS
 from onolys_eval_backend.scheduler.recovery import _recover_cell, run_sweep
 
 pytestmark = pytest.mark.emulator
@@ -25,7 +25,7 @@ def test_all_three_evaluations_finish_without_product_sessions(native_services):
     executor = CellWorker(services.repository, services.config,
                           llm_factory=lambda cell: FixtureClient(replies=reply))
     tick(services, rid)
-    for evaluation in EVALUATIONS:
+    for evaluation in EVALUATION_IDS:
         cell = next(c for c in services.repository.list_cells(rid) if c.status == "pending")
         assert cell.engine == evaluation
         assert asyncio.run(executor.execute(cell.cell_id)) == "done"

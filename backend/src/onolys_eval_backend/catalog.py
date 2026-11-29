@@ -5,10 +5,9 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from onolys_engine import Engine, find_model, resolve_preset
+from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
-
-from onolys_eval_backend.constants import EVALUATIONS
 
 router = APIRouter(prefix="/v1")
 _IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -112,7 +111,7 @@ def options(
         engines = []
         if show_human:
             engines.append(EngineOption(id="human", label="Human score", engine="human"))
-        for name in EVALUATIONS:
+        for name in EVALUATION_IDS:
             protocol = Engine.load(name).protocol()
             prod = name == config.prod_engine
             engines.append(EngineOption(

@@ -6,9 +6,8 @@ from copy import deepcopy
 from test_app import AUTH, client
 from test_runs import SEL1, SEL2, queued, start
 
-from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS
+from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
-from onolys_eval_backend.matrix import MAX_UNITS
 
 pytest_plugins = ["test_runs"]
 

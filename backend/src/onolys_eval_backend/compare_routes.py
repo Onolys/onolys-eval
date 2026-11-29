@@ -6,6 +6,7 @@ import binascii
 import json
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.lines import (
     DATASET_NOTES,
@@ -173,7 +174,7 @@ def _lanes(v, s, turns):
     for key in v.keys:
         runs = s.runs.get(key, ())
         no_lines = any(not r.has_lines for r in runs) or next(
-            c for c in v.combos if c["combo_key"] == key)["engine"] != "miti"
+            c for c in v.combos if c["combo_key"] == key)["engine"] != DEFAULT_EVALUATION
         lane = {"missing": "no line-level output" if no_lines else None,
                 "n": int(bool(runs)), "repeats": len(runs), "turns": {}}
         if not no_lines:
@@ -216,7 +217,7 @@ def turn_popup(request: Request, eval_run_id: str, sid: str, turn_id: str,
                   and r.cell["combo_key"] == key and r.parsed.status == "ok"]
         runs = [r.parsed for r in loaded]
         no_lines = any(not r.has_lines for r in runs) or next(
-            c for c in v.combos if c["combo_key"] == key)["engine"] != "miti"
+            c for c in v.combos if c["combo_key"] == key)["engine"] != DEFAULT_EVALUATION
         combos_out[key] = {"missing": "no line-level output" if no_lines else None,
             "codes": [sorted(r.turn_codes.get(turn_id, frozenset()) & set(s.human.counts))
                       for r in runs]

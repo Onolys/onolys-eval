@@ -7,9 +7,8 @@ from typing import Any
 
 from cachetools import TLRUCache
 
+from onolys_eval_backend.constants import TERMINAL_RUN_STATES
 from onolys_eval_backend.eval_sessions import canonical_sha256
-
-TERMINAL = frozenset({"done", "partial", "failed", "cancelled"})
 
 
 def projection_key(eval_run_id: str, cells: Sequence[Mapping[str, Any]]) -> tuple[str, str]:
@@ -31,7 +30,8 @@ class CompareCache:
             raise ValueError("Cache size and TTL must be positive")
         self._entries: TLRUCache[tuple[str, str], _Entry] = TLRUCache(
             maxsize=max_entries,
-            ttu=lambda _key, entry, now: float("inf") if entry.status in TERMINAL else now + ttl,
+            ttu=lambda _key, entry, now: (
+                float("inf") if entry.status in TERMINAL_RUN_STATES else now + ttl),
             timer=clock,
         )
         self._lock = RLock()

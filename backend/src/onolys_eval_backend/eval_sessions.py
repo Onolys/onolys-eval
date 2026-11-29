@@ -12,6 +12,7 @@ from onolys_api.transcription.transcript import (
     validate_transcript_input,
 )
 from onolys_engine import CodedSpan, Engine, Transcript
+from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import Gold
 from pydantic import BaseModel
 
@@ -89,7 +90,7 @@ def ensure_session(services, source: SessionSource) -> str:
     if clinician is None or not any(t.role == "client" for t in transcript.turns):
         raise SessionImportError("Unresolved speakers")
     span = CodedSpan.model_validate(source.coded_span) if source.coded_span else None
-    Engine.load("miti").check_input(transcript, span)
+    Engine.load(DEFAULT_EVALUATION).check_input(transcript, span)
     gold_ref = None
     if source.gold_path:
         try:
@@ -105,7 +106,7 @@ def ensure_session(services, source: SessionSource) -> str:
             if any(row.turn_id not in {t.id for t in transcript.turns}
                    for row in gold.utterance_codes or []):
                 raise SessionImportError("Gold refers to an unknown transcript turn")
-            Engine.load("miti").check_input(
+            Engine.load(DEFAULT_EVALUATION).check_input(
                 transcript, CodedSpan.model_validate(gold.coded_span.model_dump())
             )
             gold_ref = _pin(

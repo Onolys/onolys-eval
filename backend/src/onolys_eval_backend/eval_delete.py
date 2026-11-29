@@ -12,11 +12,12 @@ from onolys_eval_backend.constants import (
 from onolys_eval_backend.constants import (
     DELETE_RETRY_DELAY_S as RETRY_DELAY_S,
 )
+from onolys_eval_backend.constants import (
+    TERMINAL_RUN_STATES,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-
-TERMINAL = {"done", "partial", "failed", "cancelled"}
 
 
 def _email_hash(services, email: str) -> str:
@@ -69,7 +70,7 @@ def delete_run(request: Request, run_id: str, body: dict):
     doc = repository.get_run(run_id)
     if doc is None:
         raise HTTPException(404, "Run not found.")
-    if doc.get("status") not in TERMINAL | {"deleting"}:
+    if doc.get("status") not in TERMINAL_RUN_STATES | {"deleting"}:
         raise HTTPException(409, {
             "code": "run_active",
             "message": "Cancel the run and wait for it to finish before deleting it.",

@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 
 from onolys_engine import ConfigError
+from onolys_eval.constants import DEFAULT_EVALUATION
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_core import PydanticUseDefault
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
@@ -31,7 +32,7 @@ class EvalConfig(BaseSettings):
     task_audience: str = Field(min_length=1, validation_alias="TASKS_OIDC_AUDIENCE")
     default_preset: str = Field(min_length=1, validation_alias="DEFAULT_PRESET")
     routes_file: str = Field(min_length=1, validation_alias="ROUTES_FILE")
-    prod_engine: str = Field(default="miti", validation_alias="PROD_ENGINE")
+    prod_engine: str = Field(default=DEFAULT_EVALUATION, validation_alias="PROD_ENGINE")
     git_sha: str = Field(default="dev", validation_alias="GIT_SHA")
     max_per_provider: int = Field(default=2, ge=1, validation_alias="EVAL_MAX_PER_PROVIDER")
     internal_retries: int = Field(default=1, ge=0, validation_alias="EVAL_INTERNAL_RETRIES")

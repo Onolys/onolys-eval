@@ -24,6 +24,7 @@ from onolys_eval_backend.constants import (
     RUNS_COLLECTION,
     SESSIONS_COLLECTION,
     SLOTS_COLLECTION,
+    TERMINAL_RUN_STATES,
     UPLOADS_COLLECTION,
 )
 from onolys_eval_backend.eval_cells import EvalCell
@@ -43,7 +44,7 @@ def _utc_iso():
 
 def _respect_cancel(saved, updates):
     if (saved.get("cancel_requested")
-            and updates.get("status") in {"done", "partial", "failed", "cancelled"}):
+            and updates.get("status") in TERMINAL_RUN_STATES):
         human = len(saved.get("sessions", {})) if "human" in saved.get("engines", []) else 0
         status = "partial" if updates.get("done_units", 0) > human else "cancelled"
         return {**updates, "status": status}

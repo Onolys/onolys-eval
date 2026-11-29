@@ -6,6 +6,7 @@ from typing import Any, Literal
 from onolys_api.data.models import BlobPointer, Doc
 from onolys_api.data.store import Db, in_transaction
 from onolys_engine import Route
+from onolys_eval.constants import EVALUATION_IDS
 from pydantic import BaseModel, Field
 
 from onolys_eval_backend.constants import (
@@ -32,7 +33,7 @@ class EvalCell(Doc):
     cell_id: str
     eval_run_id: str
     sid: str
-    engine: Literal["miti", "oneshot-single", "oneshot-split"]
+    engine: Literal[*EVALUATION_IDS]
     combo_key: str
     repeat: int = Field(ge=0)
     route_snapshot: RouteSnapshot
