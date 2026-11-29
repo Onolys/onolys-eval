@@ -4,7 +4,7 @@
 # therefore a variable: pass the live value on plan/apply (git_sha).
 
 locals {
-  # The runtime config directory is config/staging/ (eval's routes and STT providers live there); ENV carries the same value.
+  # "staging" is required: the product ENV allow-list is local/test/staging/prod. Eval routes and STT providers live in config/staging/; ENV carries the same value.
   runtime_env = "staging"
   worker_url  = "https://onolys-worker-eval-${data.google_project.this.number}.${var.region}.run.app"
   # Deterministic run.app URL (same pattern as worker_url); the backend verifies Cloud Tasks OIDC against it.

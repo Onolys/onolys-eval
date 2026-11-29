@@ -1,7 +1,7 @@
 {
   "hosting": [
     {
-      "target": "eval-staging",
+      "target": "eval",
       "public": "web/dist",
       "ignore": [
         "firebase.json",

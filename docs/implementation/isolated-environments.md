@@ -16,7 +16,7 @@ its Cloud Tasks invoker through Cloud Run IAM. Every task targets the worker:
 `/tasks/cell`, `/tasks/tick`, `/tasks/delete`, `/tasks/transcribe` and `/tasks/sweep`.
 Cloud Scheduler retains `/tasks/sweep` for bounded stale-work reconciliation.
 
-Both services share `ENV=staging` (the name of the `config/staging/` runtime directory), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
+Both services share `ENV=staging` (the product's `ENV` allow-list is local/test/staging/prod, so eval's runtime uses `staging`; its config directory is `config/staging/`), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
 `AUDIO_BUCKET`, `DATASETS_BUCKET`, `TASKS_QUEUE`, `TASKS_SA`, `WORKER_URL`,
 `SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
 `DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and
@@ -32,9 +32,8 @@ is `onolys-eval-app.web.app` and its custom domain is `eval.onolys.com`.
 
 ## Reviewed rollout order
 
-1. Merge product PR #88, then replace eval's temporary product review pin with an
-   immutable merged release revision. Keep the existing `engine-v1` tag unchanged.
-   Merge eval only after its CI and the dependent product checks pass.
+1. Product PR #88 is merged; eval pins `onolys-api`/`onolys-engine` to its merge
+   commit on product main (`pyproject.toml`). Merge eval only after its CI passes.
 2. Inspect live eval state and a plan using the eval backend and verified operator
    variables. Review the `(default)` database replacement, default-database IAM,
    shared runtime settings and new worker grants. Keep deletion protection enabled.

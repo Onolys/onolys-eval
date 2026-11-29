@@ -60,7 +60,7 @@ jobs:
           RELEASE_SHA: ${{ steps.sha.outputs.sha }}
         with:
           script: |
-            const verify = require('./scripts/ci/verify_staging_release.cjs');
+            const verify = require('./scripts/ci/verify_eval_release.cjs');
             await verify({github, context, sha: process.env.RELEASE_SHA});
       - name: Config guard (source tree)
         run: bash scripts/ci/check_config.sh
@@ -238,9 +238,9 @@ jobs:
           workload_identity_provider: ${{ vars.EVAL_WIF_PROVIDER }}
           service_account: ${{ vars.EVAL_DEPLOYER_SA }}
       - name: Configure the selected project Hosting target
-        run: python3 scripts/ci/release_target.py hosting firebase.json "$PROJECT" eval-staging "$EVAL_SITE"
-      - name: Deploy only eval-staging Hosting
-        run: npx --yes firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }} deploy --config firebase.json --only "hosting:eval-staging" --project "$PROJECT" --non-interactive
+        run: python3 scripts/ci/release_target.py hosting firebase.json "$PROJECT" eval "$EVAL_SITE"
+      - name: Deploy only eval Hosting
+        run: npx --yes firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }} deploy --config firebase.json --only "hosting:eval" --project "$PROJECT" --non-interactive
 
   firestore:
     needs: build
