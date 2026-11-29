@@ -77,7 +77,8 @@ def ensure_tick(services, eval_run_id: str, doc: dict) -> bool:
         return False
     epoch = int(_now().timestamp() // STALE_TICK_S)
     services.queue.enqueue(
-        "tick", {"eval_run_id": eval_run_id, "n": doc["tick_seq"]},
+        "tick", {"eval_run_id": eval_run_id, "n": doc["tick_seq"],
+                 "recover": True, "resume_key": f"watchdog-{epoch}"},
         task_id=f"{eval_run_id}-tick-{doc['tick_seq']}-r{epoch}",
     )
     return True

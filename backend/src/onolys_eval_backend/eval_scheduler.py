@@ -326,5 +326,5 @@ def tick_task(request: Request, body: dict):
 
 
 @router.post("/tasks/sweep")
-def sweep_task(request: Request, body: dict):
-    return dispatch_sweep(request.app.state.services, body)
+def sweep_task(request: Request, body: dict | None = None):
+    return dispatch_sweep(request.app.state.services, body or {})

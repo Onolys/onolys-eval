@@ -92,3 +92,27 @@ def test_created_cell_keeps_capacity_when_initial_delivery_enqueue_fails(native_
     tick(s, rid)
     assert s.repository.get_run(rid)["sessions"][cell.sid]["active_run_id"] == cell.cell_id
     assert len(s.repository.list_cells(rid)) == 1
+
+
+def test_watchdog_recovery_uses_fresh_successor_identity(native_services):
+    s = native_services
+    rid = group(s, ("miti",))
+    tick(s, rid)
+    stale = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
+    s.repository.update_run(rid, {"last_tick_at": stale})
+    assert recovery.ensure_tick(s, rid, s.repository.get_run(rid))
+    task = s.queue.transport.pending[-1]
+    assert task.payload["recover"] is True
+    assert task.payload["resume_key"].startswith("watchdog-")
+    sched.dispatch_tick(s, task.payload)
+    assert s.queue.transport.pending[-1].task_id.endswith("-resume-" + task.payload["resume_key"])
+
+
+def test_scheduler_sweep_accepts_no_request_body(native_services):
+    from test_app import AUTH, client
+
+    c = client(services=native_services)
+    assert c.post("/tasks/sweep").status_code == 401
+    response = c.post("/tasks/sweep", headers=AUTH)
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "scanned": 0}
