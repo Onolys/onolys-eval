@@ -186,9 +186,8 @@ def _session(v, sid):
     return s, turns
 
 
-@compare_router.get("/sessions/{sid}/lines")
-def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
-    v = load_view(request, eval_run_id, combos)
+def _session_lines(v, sid):
+    """Build one session's line payload from the shared compare view."""
     s, turns = _session(v, sid)
     missing = "human" if s.human.utterance_codes is None else None
     lanes, disagreement = ({}, {}) if missing else session_lanes(
@@ -200,6 +199,17 @@ def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | No
                 key: [dict(r.globals) for r in s.runs.get(key, ())] for key in v.keys}},
             "dataset_notes": [DATASET_NOTES[v.projection.group["dataset_id"]]]
             if v.projection.group.get("dataset_id") in DATASET_NOTES else []}
+
+
+@compare_router.get("/lines")
+def all_lines(request: Request, eval_run_id: str, combos: str | None = None):
+    v = load_view(request, eval_run_id, combos)
+    return {"sessions": [_session_lines(v, sid) for sid in v.projection.sessions]}
+
+
+@compare_router.get("/sessions/{sid}/lines")
+def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
+    return _session_lines(load_view(request, eval_run_id, combos), sid)
 
 
 @compare_router.get("/sessions/{sid}/lines/{turn_id}")
