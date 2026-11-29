@@ -15,7 +15,7 @@ def bind_local_tasks(services):
     from onolys_eval_backend.eval_scheduler import dispatch_sweep, dispatch_tick
     from onolys_eval_backend.uploads import dispatch_transcribe
 
-    queue = services.queue
+    queue = getattr(services, "queue", None)
     if not isinstance(queue, TaskQueue):
         return
     handlers = {

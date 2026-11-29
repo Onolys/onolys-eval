@@ -17,7 +17,7 @@ def pending(services):
 
 
 def task(c, uid):
-    return c.post("/internal/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
+    return c.post("/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
 
 
 @pytest.mark.parametrize("route", ["read", "task"])
@@ -174,7 +174,7 @@ def test_invalid_direct_completion_losing_transition_preserves_ready_upload(serv
 
 
 @pytest.mark.emulator
-def test_firestore_upload_field_comparisons_are_atomic():
+def test_firestore_upload_field_comparisons_are_atomic(tmp_path):
     import os
     from uuid import uuid4
 
@@ -185,7 +185,9 @@ def test_firestore_upload_field_comparisons_are_atomic():
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")
     db = firestore.Client(project="demo-test")
-    repo = FirestoreEvalRepository(db)
+    from onolys_api.data.local_blobs import LocalBlobStore
+
+    repo = FirestoreEvalRepository(db, LocalBlobStore(tmp_path))
     uid = uuid4().hex
     try:
         repo.create_upload(uid, {"status": "transcribing", "stt_handle": "old", "since": "one"})
@@ -273,15 +275,17 @@ def test_candidate_cleanup_failure_preserves_winning_result(services):
     assert services.repository.get_upload(uid)["status"] == "ready"
 
 
-def test_gcs_candidate_delete_is_idempotent():
+def test_shared_gcs_candidate_delete_is_idempotent():
     from unittest.mock import Mock
 
     from google.api_core.exceptions import NotFound
+    from onolys_api.data.blobs import GcsBlobStore
 
-    from onolys_eval_backend.storage import GCSBucket
+    from onolys_eval_backend.storage import Bucket
 
-    remote = Mock()
-    bucket = GCSBucket(remote)
+    sdk = Mock()
+    remote = sdk.bucket.return_value
+    bucket = Bucket(GcsBlobStore(sdk, "audio"))
     bucket.delete("candidate")
     remote.blob.assert_called_with("candidate")
     remote.blob.return_value.delete.assert_called_once_with()

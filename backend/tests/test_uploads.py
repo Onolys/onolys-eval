@@ -2,16 +2,14 @@
 
 import json
 from datetime import UTC, datetime
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from onolys_engine_core.transcript_v1 import TranscriptV1
-from onolys_miti.stt import SttCompletion, SttParams, SttRun
+from onolys_api.transcription import SttCompletion, SttParams, SttRun
+from onolys_engine import Transcript, load_registry
 from test_app import AUTH, client
 
-from onolys_eval_backend.repository import InMemoryEvalRepository
-from onolys_eval_backend.storage import InMemoryBucket
+from onolys_eval_backend.queue import TaskQueue
 
 
 def transcript(roles=True):
@@ -33,17 +31,12 @@ def transcript(roles=True):
     }
 
 
-class Queue:
-    def __init__(self):
-        self.tasks = []
-        self.task_ids = set()
+def local_queue():
+    from test_app import ENV
 
-    def enqueue(self, kind, payload, *, delay_seconds=0, task_id=None):
-        if task_id is not None:
-            if task_id in self.task_ids:
-                return
-            self.task_ids.add(task_id)
-        self.tasks.append((kind, payload, delay_seconds))
+    from onolys_eval_backend.config import EvalConfig
+
+    return TaskQueue(EvalConfig.from_env({**ENV, "ENV": "test", "AUDIO_BUCKET": ""}))
 
 
 class Stt:
@@ -61,7 +54,7 @@ class Stt:
         if not self.complete:
             return None
         return SttCompletion(
-            transcript=TranscriptV1.model_validate(transcript(False)),
+            transcript=Transcript.model_validate(transcript(False)),
             run=SttRun(
                 provider="fake", model="synthetic", language_requested="en", adapter_version="test"
             ),
@@ -69,16 +62,22 @@ class Stt:
 
 
 @pytest.fixture
-def services():
-    return SimpleNamespace(
-        audio_bucket=InMemoryBucket(),
-        repository=InMemoryEvalRepository(),
-        queue=Queue(),
-        stt=Stt(),
-        stt_params=lambda language: SttParams(
-            provider="fake", model="synthetic", language=language
-        ),
-    )
+def services(native_services):
+    services = native_services
+    services.stt = Stt()
+    services.stt_factory = lambda provider: services.stt
+    services.stt_params = lambda language: SttParams(provider="fake", model="synthetic", language=language)
+    services.enqueued = []
+    enqueue = services.queue.enqueue
+
+    def record(kind, payload, *, delay_seconds=0, task_id=None):
+        before = len(services.queue.transport.pending)
+        enqueue(kind, payload, delay_seconds=delay_seconds, task_id=task_id)
+        if len(services.queue.transport.pending) > before:
+            services.enqueued.append((kind, dict(payload), delay_seconds))
+
+    services.queue.enqueue = record
+    return services
 
 
 def upload(c, name="session.json", raw=None, mime="application/json", **kwargs):
@@ -108,7 +107,7 @@ def test_transcripts_persist_v1_and_infer_roles(services, name, mime, data):
     assert saved["change_goal"] == "test goal"
     actual = services.audio_bucket.read_json(saved["transcript_path"])
     assert actual["turns"][0]["role"] == "clinician"
-    assert services.queue.tasks == []
+    assert services.enqueued == []
     assert c.get(f"/v1/uploads/{body['upload_id']}", headers=AUTH).json() == body
 
 
@@ -137,7 +136,7 @@ def test_invalid_upload_has_no_writes(services, name, mime, data, extra, status)
     response = upload(client(services=services), name, data, mime, data=extra)
     assert response.status_code == status
     assert "secret" not in response.text
-    assert services.audio_bucket.list("") == [] and services.queue.tasks == []
+    assert services.audio_bucket.list("") == [] and services.enqueued == []
 
 
 def test_bad_gold_before_any_write(services):
@@ -151,7 +150,7 @@ def test_bad_gold_before_any_write(services):
         },
     )
     assert response.status_code == 422 and "secret" not in response.text
-    assert services.audio_bucket.list("") == [] and services.queue.tasks == []
+    assert services.audio_bucket.list("") == [] and services.enqueued == []
 
 
 def test_body_and_file_limits(services, monkeypatch):
@@ -172,15 +171,15 @@ def test_audio_start_poll_complete_and_terminal_redelivery(services):
     body = upload(c, "session.wav", b"RIFF\x00\x00\x00\x00WAVEdata", "audio/wav").json()
     uid = body["upload_id"]
     assert body["status"] == "transcribing"
-    assert services.queue.tasks == [("transcribe", {"upload_id": uid}, 0)]
+    assert services.enqueued == [("transcribe", {"upload_id": uid}, 0)]
 
     def task():
-        return c.post("/internal/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
+        return c.post("/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
 
     assert task().status_code == 200
     assert len(services.stt.starts) == 1 and services.stt.polls == []
-    assert services.stt.starts[0][0].uri == f"gs://audio-eval-test/eval-uploads/{uid}/input.wav"
-    assert services.queue.tasks[-1] == ("transcribe", {"upload_id": uid}, 15)
+    assert services.stt.starts[0][0].uri == services.blobs.uri(f"eval-uploads/{uid}/input.wav")
+    assert services.enqueued[-1] == ("transcribe", {"upload_id": uid, "n": 1}, 15)
     assert task().status_code == 200
     assert len(services.stt.starts) == 1 and services.stt.polls == ["opaque-handle"]
     services.stt.complete = True
@@ -190,9 +189,9 @@ def test_audio_start_poll_complete_and_terminal_redelivery(services):
     actual = services.audio_bucket.read_json(saved["transcript_path"])
     assert "run" not in actual and "provider" not in actual
     assert actual["turns"][0]["text"] == transcript()["turns"][0]["text"]
-    before = len(services.queue.tasks)
+    before = len(services.enqueued)
     assert task().status_code == 200
-    assert len(services.queue.tasks) == before and len(services.stt.polls) == 2
+    assert len(services.enqueued) == before and len(services.stt.polls) == 2
 
 
 def test_stt_error_is_safe_terminal_failure(services):
@@ -203,7 +202,7 @@ def test_stt_error_is_safe_terminal_failure(services):
     c = client(services=services)
     uid = upload(c, "x.mp3", b"ID3abc", "audio/mpeg").json()["upload_id"]
     assert (
-        c.post("/internal/tasks/transcribe", headers=AUTH, json={"upload_id": uid}).status_code
+        c.post("/tasks/transcribe", headers=AUTH, json={"upload_id": uid}).status_code
         == 200
     )
     response = c.get(f"/v1/uploads/{uid}", headers=AUTH)
@@ -211,47 +210,47 @@ def test_stt_error_is_safe_terminal_failure(services):
 
 
 def test_cloud_queue_oidc_json_deadline_and_schedule():
+    from unittest.mock import MagicMock
+
     from test_app import ENV
 
     from onolys_eval_backend.config import EvalConfig
-    from onolys_eval_backend.queue import CloudTasksQueue
 
-    calls = []
-    sdk = SimpleNamespace(create_task=lambda **kwargs: calls.append(kwargs))
-    now = datetime(2026, 11, 23, tzinfo=UTC)
-    queue = CloudTasksQueue(EvalConfig.from_env(ENV), sdk, now=lambda: now)
+    sdk = MagicMock()
+    queue = TaskQueue(EvalConfig.from_env(ENV), client=sdk)
+    before = datetime.now(UTC).timestamp()
     queue.enqueue("transcribe", {"upload_id": "one"}, delay_seconds=15)
-    call = calls[0]
+    after = datetime.now(UTC).timestamp()
+    call = sdk.create_task.call_args.kwargs["request"]
     assert call["parent"] == ENV["TASKS_QUEUE"]
     task = call["task"]
-    assert task["http_request"]["url"] == ENV["SERVICE_URL"] + "/internal/tasks/transcribe"
+    assert task["http_request"]["url"] == ENV["WORKER_URL"] + "/tasks/transcribe"
     assert json.loads(task["http_request"]["body"]) == {"upload_id": "one"}
     assert task["http_request"]["oidc_token"] == {
-        "service_account_email": ENV["TASKS_SA"],
-        "audience": ENV["SERVICE_URL"],
+        "service_account_email": ENV["TASKS_SA"], "audience": ENV["WORKER_URL"],
     }
-    assert task["dispatch_deadline"]["seconds"] == 900
-    assert task["schedule_time"].timestamp() == now.timestamp() + 15
+    assert task["dispatch_deadline"].seconds == 900
+    assert before + 15 <= task["schedule_time"].ToDatetime(tzinfo=UTC).timestamp() <= after + 15
 
 
 def _queue_calls(tasks_queue):
-    from dataclasses import replace
+    from unittest.mock import MagicMock
 
     from test_app import ENV
 
     from onolys_eval_backend.config import EvalConfig
-    from onolys_eval_backend.queue import CloudTasksQueue
 
-    calls = []
-    sdk = SimpleNamespace(create_task=lambda **kwargs: calls.append(kwargs))
-    config = replace(EvalConfig.from_env(ENV), tasks_queue=tasks_queue)
-    CloudTasksQueue(config, sdk).enqueue("tick", {"eval_run_id": "r"}, task_id="r-tick-1")
-    return calls[0], config
+    sdk = MagicMock()
+    sdk.queue_path.return_value = f"projects/onolys-test/locations/europe-west1/queues/{tasks_queue}"
+    config = EvalConfig.from_env({**ENV, "TASKS_QUEUE": tasks_queue})
+    queue = TaskQueue(config, client=sdk)
+    queue.enqueue("tick", {"eval_run_id": "r", "n": 1}, task_id="r-tick-1")
+    return sdk.create_task.call_args.kwargs["request"], config
 
 
 def test_cloud_queue_bare_name_expands_to_full_path():
     call, config = _queue_calls("steps-eval")
-    full = f"projects/{config.project}/locations/{config.settings.region}/queues/steps-eval"
+    full = f"projects/{config.project}/locations/{config.region}/queues/steps-eval"
     assert call["parent"] == full
     assert call["task"]["name"] == f"{full}/tasks/r-tick-1"
 
@@ -329,7 +328,7 @@ def test_queue_failure_retries_persisted_stt_handle(services):
         create_app(ENV, services=services, task_verifier=Verifier(TASK_CLAIMS)),
         raise_server_exceptions=False,
     )
-    path = "/internal/tasks/transcribe"
+    path = "/tasks/transcribe"
     assert c.post(path, headers=AUTH, json={"upload_id": uid}).status_code == 500
     assert services.repository.get_upload(uid)["status"] == "transcribing"
     services.queue.enqueue = real_enqueue
@@ -350,7 +349,6 @@ def test_missing_upload_and_transcribing_pick(services):
 
 
 def test_production_stt_params_match_configured_preset_and_language(tmp_path):
-    from onolys_engine_core.llm.routes import Preset, RouteRegistry
     from test_app import ENV
 
     from onolys_eval_backend.config import EvalConfig
@@ -364,7 +362,10 @@ providers:
     services = EvalServices(
         EvalConfig.from_env({**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
     )
-    services.routes = RouteRegistry({}, {"configured-prod": Preset({}, stt="configured")})
+    (tmp_path / "routes.yaml").write_text(
+        "mid: {litellm_id: openai/fixture}\npresets:\n  configured-prod:\n    routes: {}\n    stt: configured\n"
+    )
+    services.routes = load_registry(tmp_path / "routes.yaml", env={})
     params = services.stt_params("fr")
     assert params.provider == "google" and params.model == "configured-chirp"
     assert params.language == "fr" and params.diarization is True
@@ -377,7 +378,7 @@ def test_services_allow_explicit_queue_and_stt_factory_injection():
     from onolys_eval_backend.config import EvalConfig
     from onolys_eval_backend.services import EvalServices
 
-    queue, factory = Queue(), lambda provider: Stt()
+    queue, factory = local_queue(), lambda provider: Stt()
     services = EvalServices(EvalConfig.from_env(ENV), queue=queue, stt_factory=factory)
     assert services.queue is queue and services.stt_factory is factory
 
@@ -420,7 +421,7 @@ def test_named_text_speakers_and_explicit_span(services):
 
 def test_app_startup_does_not_create_queue_or_stt_clients(monkeypatch):
     from google.cloud import tasks_v2
-    from onolys_miti.stt.google_chirp import GoogleChirp3
+    from onolys_api.transcription.google_chirp import GoogleChirp3
 
     def forbidden(*args, **kwargs):
         raise AssertionError("startup attempted provider I/O")
@@ -431,16 +432,12 @@ def test_app_startup_does_not_create_queue_or_stt_clients(monkeypatch):
         assert c.get("/v1/me", headers=AUTH).status_code == 200
 
 
-def test_in_memory_queue_detaches_enqueued_payload():
-    from onolys_eval_backend.queue import InMemoryTaskQueue
-
-    queue = InMemoryTaskQueue()
+def test_shared_local_queue_detaches_enqueued_payload():
+    queue = local_queue()
     payload = {"upload_id": "first"}
     queue.enqueue("transcribe", payload, delay_seconds=15)
     payload["upload_id"] = "changed"
-    assert queue.tasks == [
-        {"kind": "transcribe", "payload": {"upload_id": "first"}, "delay_seconds": 15}
-    ]
+    assert queue.transport.pending[0].payload == {"upload_id": "first"}
 
 
 @pytest.mark.parametrize(
@@ -457,7 +454,6 @@ def test_in_memory_queue_detaches_enqueued_payload():
 def test_default_english_maps_to_supported_google_stt_locale_only(
     tmp_path, provider, language, expected
 ):
-    from onolys_engine_core.llm.routes import Preset, RouteRegistry
     from test_app import ENV
 
     from onolys_eval_backend.config import EvalConfig
@@ -469,7 +465,10 @@ def test_default_english_maps_to_supported_google_stt_locale_only(
     services = EvalServices(
         EvalConfig.from_env({**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
     )
-    services.routes = RouteRegistry({}, {"configured-prod": Preset({}, stt="selected")})
+    (tmp_path / "routes.yaml").write_text(
+        "mid: {litellm_id: openai/fixture}\npresets:\n  configured-prod:\n    routes: {}\n    stt: selected\n"
+    )
+    services.routes = load_registry(tmp_path / "routes.yaml", env={})
     assert services.stt_params(language).language == expected
 
 
@@ -507,19 +506,19 @@ def test_endlessly_pending_transcription_stops_at_deadline(services, clock):
     uid = upload(c, "x.mp3", b"ID3abc", "audio/mpeg").json()["upload_id"]
 
     def task():
-        return c.post("/internal/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
+        return c.post("/tasks/transcribe", headers=AUTH, json={"upload_id": uid})
 
     task()  # start
     for _ in range(3):  # fake provider stays pending across fresh deliveries
         clock.advance(60)
         assert task().status_code == 200
-    enqueued = len(services.queue.tasks)
+    enqueued = len(services.enqueued)
     assert services.repository.get_upload(uid)["status"] == "transcribing"
     clock.advance(uploads.TRANSCRIBE_DEADLINE_S)
     assert task().status_code == 200
     saved = services.repository.get_upload(uid)
     assert saved["status"] == "failed" and saved["error"]["code"] == "transcription_timeout"
-    assert len(services.queue.tasks) == enqueued  # the chain ended: nothing re-enqueued
+    assert len(services.enqueued) == enqueued  # the chain ended: nothing re-enqueued
     services.stt.complete = True
     assert task().status_code == 200 and services.repository.get_upload(uid)["status"] == "failed"
 
@@ -566,18 +565,18 @@ def test_direct_audio_upload_signed_url_then_complete_enqueues_transcription(ser
     assert body["status"] == "awaiting_upload" and body["upload"]["method"] == "PUT"
     assert body["upload"]["url"].endswith(f"eval-uploads/{uid}/input.wav")
     assert body["upload"]["headers"]["x-goog-if-generation-match"] == "0"
-    assert services.queue.tasks == []
+    assert services.enqueued == []
     path = f"eval-uploads/{uid}/input.wav"
     # Not uploaded yet.
     assert c.post(f"/v1/uploads/{uid}/complete", headers=AUTH).status_code == 409
     services.audio_bucket.write_bytes(path, b"RIFF\x00\x00\x00\x00WAVEdata", content_type="audio/wav")
     done = c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)
     assert done.status_code == 200 and done.json()["status"] == "transcribing"
-    assert services.queue.tasks == [("transcribe", {"upload_id": uid}, 0)]
+    assert services.enqueued == [("transcribe", {"upload_id": uid}, 0)]
     again = c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)  # idempotent
-    assert again.status_code == 200 and len(services.queue.tasks) == 1
-    assert c.post("/internal/tasks/transcribe", headers=AUTH, json={"upload_id": uid}).status_code == 200
-    assert services.stt.starts[0][0].uri == f"gs://audio-eval-test/{path}"
+    assert again.status_code == 200 and len(services.enqueued) == 1
+    assert c.post("/tasks/transcribe", headers=AUTH, json={"upload_id": uid}).status_code == 200
+    assert services.stt.starts[0][0].uri == services.blobs.uri(path)
 
 
 def test_direct_audio_upload_rejects_wrong_bytes_and_bad_requests(services):
@@ -587,7 +586,7 @@ def test_direct_audio_upload_rejects_wrong_bytes_and_bad_requests(services):
         f"eval-uploads/{uid}/input.wav", b"not audio at all....", content_type="audio/wav"
     )
     assert c.post(f"/v1/uploads/{uid}/complete", headers=AUTH).status_code == 422
-    assert services.repository.get_upload(uid)["status"] == "failed" and services.queue.tasks == []
+    assert services.repository.get_upload(uid)["status"] == "failed" and services.enqueued == []
     for bad in (
         {"filename": "x.exe"},
         {"size": 0},
@@ -655,7 +654,7 @@ def test_direct_completion_retries_failed_enqueue_without_losing_work(services):
         c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)
     services.queue.enqueue = enqueue
     assert c.post(f"/v1/uploads/{uid}/complete", headers=AUTH).status_code == 200
-    assert len(services.queue.tasks) == 1
+    assert len(services.enqueued) == 1
 
 
 def test_direct_completion_recovers_after_accepted_task_record_failure(services):
@@ -672,10 +671,10 @@ def test_direct_completion_recovers_after_accepted_task_record_failure(services)
     services.repository.update_upload = crash_record
     with pytest.raises(RuntimeError, match="record unavailable"):
         c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)
-    assert len(services.queue.tasks) == 1
+    assert len(services.enqueued) == 1
     services.repository.update_upload = update
     assert c.post(f"/v1/uploads/{uid}/complete", headers=AUTH).status_code == 200
-    assert len(services.queue.tasks) == 1
+    assert len(services.enqueued) == 1
 
 
 def test_delayed_second_completion_does_not_regress_finished_transcription(services):
@@ -694,4 +693,4 @@ def test_delayed_second_completion_does_not_regress_finished_transcription(servi
     response = c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)
     assert response.json()["status"] == "ready"
     assert services.repository.get_upload(uid)["status"] == "ready"
-    assert len(services.queue.tasks) == 1
+    assert len(services.enqueued) == 1

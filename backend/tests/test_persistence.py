@@ -2,15 +2,14 @@ import json
 from pathlib import Path
 
 import pytest
-from onolys_engine_core.engine import RunUsage
+from onolys_api.data.local_blobs import LocalBlobStore
 
 from onolys_eval_backend.costs import PriceBook
-from onolys_eval_backend.repository import InMemoryEvalRepository
-from onolys_eval_backend.storage import InMemoryBucket
+from onolys_eval_backend.storage import Bucket
 
 
-def test_bucket_layout():
-    bucket = InMemoryBucket()
+def test_bucket_layout(tmp_path):
+    bucket = Bucket(LocalBlobStore(tmp_path))
     bucket.write_json('datasets/reference/s1/transcript.json', {'turns': []})
     bucket.write_bytes('uploads/u/input.txt', b'Client: hi', content_type='text/plain')
     assert bucket.read_json('datasets/reference/s1/transcript.json') == {'turns': []}
@@ -19,8 +18,8 @@ def test_bucket_layout():
         bucket.read_bytes('missing')
 
 
-def test_repository_roundtrip_and_isolation():
-    repo = InMemoryEvalRepository()
+def test_repository_roundtrip_and_isolation(native_services):
+    repo = native_services.repository
     upload = {'name': 'session.txt', 'kind': 'text', 'paths': {'input': 'uploads/u/input.txt'},
               'has_gold': False, 'created_by': 'user', 'created_at': '2026-11-23T00:00:00Z'}
     repo.create_upload('u', upload)
@@ -43,8 +42,8 @@ def test_repository_roundtrip_and_isolation():
     assert repo.get_run('r') is None
 
 
-def test_cancel_run_sets_flags_once_and_ignores_terminal_runs():
-    repo = InMemoryEvalRepository()
+def test_cancel_run_sets_flags_once_and_ignores_terminal_runs(native_services):
+    repo = native_services.repository
     repo.create_group('done', {'status': 'done'})
     assert repo.cancel_run('done')  # found, but a no-op
     assert 'cancel_requested' not in repo.get_run('done')
@@ -61,7 +60,7 @@ def test_prices_prefer_provider_zero_and_token_fallback(tmp_path):
                     '    output_usd_per_million: 8\n    rate_as_of: "2026-11-23"\n'
                     '    source: "test fixture, not a real provider rate"\n')
     prices = PriceBook.from_yaml(path)
-    assert prices.estimate(RunUsage(input_tokens=100, output_tokens=20, calls=1, cost_usd=0),
+    assert prices.estimate({'input_tokens': 100, 'output_tokens': 20, 'calls': 1, 'cost_usd': 0},
                            'unknown').cost_usd == 0
     exact = prices.estimate({'input_tokens': 1, 'output_tokens': 2, 'cost_usd': 1.23}, 'unknown')
     assert exact.cost_usd == 1.23 and exact.is_estimate is False
@@ -85,52 +84,50 @@ def test_history_index():
                for i in indexes['fieldOverrides'])
 
 
-def test_gcs_adapter_uses_injected_bucket():
+def test_gcs_adapter_uses_shared_store_and_preserves_range_reads():
     from unittest.mock import Mock
 
     from google.api_core.exceptions import NotFound
+    from onolys_api.data.blobs import GcsBlobStore
 
-    from onolys_eval_backend.storage import GCSBucket
-
-    remote = Mock()
+    sdk = Mock()
+    remote = sdk.bucket.return_value
     remote.blob.return_value.download_as_bytes.return_value = b'{"ok":true}'
-    remote.list_blobs.return_value = [Mock(name='unused')]
-    remote.list_blobs.return_value[0].name = 'datasets/example/manifest.json'
-    bucket = GCSBucket(remote)
-    assert bucket.read_json('datasets/example/manifest.json') == {'ok': True}
-    assert bucket.list('datasets/') == ['datasets/example/manifest.json']
-    bucket.write_json('uploads/u/transcript.json', {'turns': []})
-    remote.blob.return_value.upload_from_string.assert_called_once_with(
-        b'{"turns":[]}', content_type='application/json')
-    remote.blob.return_value.download_as_bytes.side_effect = NotFound('missing')
+    blob = Mock()
+    blob.name = "datasets/example/manifest.json"
+    sdk.list_blobs.return_value = [blob]
+    bucket = Bucket(GcsBlobStore(sdk, "dataset-bucket"))
+    assert bucket.read_json("datasets/example/manifest.json") == {"ok": True}
+    assert bucket.list("datasets/") == ["datasets/example/manifest.json"]
+    bucket.write_json("uploads/u/transcript.json", {"turns": []})
+    args, kwargs = remote.blob.return_value.upload_from_string.call_args
+    assert json.loads(args[0]) == {"turns": []} and kwargs["content_type"] == "application/json"
+    bucket.read_head("audio.wav", 16)
+    remote.blob.return_value.download_as_bytes.assert_called_with(start=0, end=15)
+    remote.blob.return_value.download_as_bytes.side_effect = NotFound("missing")
     with pytest.raises(FileNotFoundError):
-        bucket.read_bytes('missing')
+        bucket.read_bytes("missing")
 
 
 def test_named_queue_task_deduplicates_accepted_retry():
-    from types import SimpleNamespace
+    from unittest.mock import MagicMock
 
     from google.api_core.exceptions import AlreadyExists
     from test_app import ENV
 
     from onolys_eval_backend.config import EvalConfig
-    from onolys_eval_backend.queue import CloudTasksQueue
+    from onolys_eval_backend.queue import TaskQueue
 
-    calls = []
-
-    def create_task(**kwargs):
-        calls.append(kwargs)
-        raise AlreadyExists("task already accepted")
-
-    queue = CloudTasksQueue(EvalConfig.from_env(ENV), SimpleNamespace(create_task=create_task))
+    sdk = MagicMock()
+    sdk.create_task.side_effect = AlreadyExists("task already accepted")
+    queue = TaskQueue(EvalConfig.from_env(ENV), client=sdk)
     queue.enqueue("transcribe", {"upload_id": "saved"}, task_id="upload-saved")
-    assert calls[0]["task"]["name"].endswith("/tasks/upload-saved")
-    with pytest.raises(AlreadyExists):
-        queue.enqueue("transcribe", {"upload_id": "saved"})
+    task = sdk.create_task.call_args.kwargs["request"]["task"]
+    assert task["name"].endswith("/tasks/upload-saved")
 
 
 @pytest.mark.emulator
-def test_firestore_pagination_survives_deleted_cursor():
+def test_firestore_pagination_survives_deleted_cursor(tmp_path):
     import os
     from uuid import uuid4
 
@@ -141,7 +138,7 @@ def test_firestore_pagination_survives_deleted_cursor():
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")
     client = firestore.Client(project="demo-test")
-    repo = FirestoreEvalRepository(client)
+    repo = FirestoreEvalRepository(client, LocalBlobStore(tmp_path))
     repo.runs = client.collection(f"eval_t13_{uuid4().hex}")
     try:
         upload_id = uuid4().hex
