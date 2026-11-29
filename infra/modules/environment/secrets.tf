@@ -30,6 +30,15 @@ resource "google_secret_manager_secret_iam_member" "eval_allowed_emails" {
   member    = "serviceAccount:${google_service_account.api.email}"
 }
 
+# The private worker runs the same allowlisted app without any public invoker grant.
+resource "google_secret_manager_secret_iam_member" "eval_worker_allowed_emails" {
+  count     = var.eval_backend_enabled ? 1 : 0
+  project   = var.project
+  secret_id = google_secret_manager_secret.eval_allowed_emails[0].secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.worker.email}"
+}
+
 locals {
   # Keys are the env-var names (known at plan time); values the BASE secret ids (env suffix added below).
   worker_provider_secrets = merge(var.llm_secrets, var.stt_secrets)

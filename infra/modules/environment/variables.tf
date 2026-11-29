@@ -16,12 +16,12 @@ variable "env" {
 }
 
 variable "database_id" {
-  description = "Firestore database id: `staging` for staging, `(default)` for prod."
+  description = "Firestore database id: `staging` for staging, `(default)` for prod and eval."
   type        = string
 }
 
 variable "delete_protection" {
-  description = "Firestore delete protection (on for prod)."
+  description = "Firestore deletion protection; protected databases are abandoned on removal."
   type        = bool
   default     = false
 }
@@ -226,7 +226,7 @@ variable "max_active_runs" {
 }
 
 variable "datasets_bucket" {
-  description = "Datasets bucket name emitted as DATASETS_BUCKET on the eval-backend service (read-only use by the backend)."
+  description = "Read-only dataset bucket for both eval services."
   type        = string
   default     = ""
 }
@@ -235,12 +235,6 @@ variable "eval_max_per_provider" {
   description = "EVAL_MAX_PER_PROVIDER on the eval-backend service: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
   type        = number
   default     = 2
-}
-
-variable "eval_owner_uid" {
-  description = "EVAL_OWNER_UID on the eval-backend service: the single uid every allowlisted eval user acts as."
-  type        = string
-  default     = "eval"
 }
 
 variable "audio_bucket_name" {

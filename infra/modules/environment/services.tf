@@ -13,6 +13,22 @@ locals {
     { name = "ROUTES_FILE", value = "config/${local.runtime_env}/routes.yaml" },
     { name = "DEFAULT_PRESET", value = var.default_preset },
   ]
+  # Both eval services run the same app. Every queued task targets the private worker.
+  eval_runtime_env = [
+    { name = "ENV", value = local.runtime_env },
+    { name = "GCP_PROJECT", value = var.project },
+    { name = "REGION", value = var.region },
+    { name = "AUTH_PROJECT", value = coalesce(var.auth_project, var.project) },
+    { name = "AUDIO_BUCKET", value = google_storage_bucket.audio.name },
+    { name = "DATASETS_BUCKET", value = var.datasets_bucket },
+    { name = "TASKS_QUEUE", value = google_cloud_tasks_queue.steps.name },
+    { name = "TASKS_SA", value = google_service_account.tasks_invoker.email },
+    { name = "WORKER_URL", value = local.worker_url },
+    { name = "SERVICE_URL", value = local.eval_backend_url },
+    { name = "TASKS_OIDC_AUDIENCE", value = local.worker_url },
+    { name = "CORS_ORIGINS", value = join(",", var.eval_cors_origins) },
+    { name = "EVAL_MAX_PER_PROVIDER", value = tostring(var.eval_max_per_provider) },
+  ]
   interview_env = [
     { name = "AI_CAP_DAY", value = tostring(var.ai_cap_day) },
     { name = "AI_MAX_SECONDS", value = tostring(var.ai_max_seconds) },
@@ -219,9 +235,12 @@ resource "google_cloud_run_v2_service" "worker" {
         name  = "GIT_SHA"
         value = var.git_sha
       }
-      env {
-        name  = "SERVICE_MODE"
-        value = "worker"
+      dynamic "env" {
+        for_each = var.eval_mode ? [] : ["worker"]
+        content {
+          name  = "SERVICE_MODE"
+          value = env.value
+        }
       }
       env {
         name = "UID_HMAC_KEY"
@@ -229,6 +248,18 @@ resource "google_cloud_run_v2_service" "worker" {
           secret_key_ref {
             secret  = google_secret_manager_secret.uid_hmac.secret_id
             version = "latest"
+          }
+        }
+      }
+      dynamic "env" {
+        for_each = var.eval_mode ? google_secret_manager_secret.eval_allowed_emails : []
+        content {
+          name = "EVAL_ALLOWED_EMAILS"
+          value_source {
+            secret_key_ref {
+              secret  = env.value.secret_id
+              version = "latest"
+            }
           }
         }
       }
@@ -257,14 +288,14 @@ resource "google_cloud_run_v2_service" "worker" {
         }
       }
       dynamic "env" {
-        for_each = local.llm_env
+        for_each = var.eval_mode ? [] : local.llm_env
         content {
           name  = env.value.name
           value = env.value.value
         }
       }
       dynamic "env" {
-        for_each = local.platform_env
+        for_each = var.eval_mode ? local.eval_runtime_env : local.platform_env
         content {
           name  = env.value.name
           value = env.value.value
@@ -309,6 +340,7 @@ resource "google_cloud_run_v2_service" "worker" {
 
   depends_on = [
     google_secret_manager_secret_iam_member.hmac,
+    google_secret_manager_secret_iam_member.eval_worker_allowed_emails,
     google_secret_manager_secret_iam_member.worker_provider,
     google_secret_manager_secret_iam_member.resend_worker,
     google_project_iam_member.worker_auth_email,
@@ -350,10 +382,6 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         value = var.git_sha
       }
       env {
-        name  = "SERVICE_MODE"
-        value = "api"
-      }
-      env {
         name = "UID_HMAC_KEY"
         value_source {
           secret_key_ref {
@@ -367,30 +395,6 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         value = google_service_account.api.email
       }
       env {
-        name  = "CORS_ORIGINS"
-        value = join(",", var.eval_cors_origins)
-      }
-      env {
-        name  = "SERVICE_URL"
-        value = local.eval_backend_url
-      }
-      env {
-        name  = "TASKS_OIDC_AUDIENCE"
-        value = local.eval_backend_url
-      }
-      env {
-        name  = "DATASETS_BUCKET"
-        value = var.datasets_bucket
-      }
-      env {
-        name  = "EVAL_MAX_PER_PROVIDER"
-        value = tostring(var.eval_max_per_provider)
-      }
-      env {
-        name  = "EVAL_OWNER_UID"
-        value = var.eval_owner_uid
-      }
-      env {
         name = "EVAL_ALLOWED_EMAILS"
         value_source {
           secret_key_ref {
@@ -400,7 +404,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         }
       }
       dynamic "env" {
-        for_each = local.platform_env
+        for_each = local.eval_runtime_env
         content {
           name  = env.value.name
           value = env.value.value

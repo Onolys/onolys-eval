@@ -54,6 +54,10 @@ run "eval_project_with_own_identity" {
     error_message = "Eval must create only its feature-scoped backend and worker."
   }
   assert {
+    condition     = output.database_id == "(default)"
+    error_message = "Eval uses only the default Firestore database."
+  }
+  assert {
     condition     = output.datasets_bucket == "onolys-eval-datasets"
     error_message = "Default eval datasets must use a newly owned bucket, not old live data."
   }

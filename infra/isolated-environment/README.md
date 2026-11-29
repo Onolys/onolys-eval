@@ -1,12 +1,11 @@
 # Isolated environment infrastructure
 
-An additive, parameterized root for the new `onolys-staging` and `onolys-eval` projects.
-Production remains in the existing `infra/` root/state. No migration is automatic.
+The root provisions isolated `onolys-eval` and the retained copied staging configuration.
+Eval uses `(default)` Firestore; staging retains its `staging` database and runtime.
+Examples are in `examples/`; state buckets and credentials are configured separately.
 
-See [setup, imports, state protection and rollout dependencies](../../docs/implementation/isolated-environments.md).
+See [runtime settings and staged rollout](../../docs/implementation/isolated-environments.md).
+No apply, database deletion or deployment is automatic from this source checkout.
 
-- `examples/`: versioned staging/eval variables and backends, plus explicitly legacy production references.
-- `bootstrap/`: reviewed state-bucket creation, using separate administrative state.
-- `tests/`: offline plans with mocked providers.
-
-Do not run a clean apply against existing production or use its backend for this root.
+CI runs formatting, validation and provider-mocked plan assertions. Use Terraform 1.9.8
+and the committed provider lock file. Never use the product's state backend for eval.

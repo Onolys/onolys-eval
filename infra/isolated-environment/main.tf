@@ -76,7 +76,7 @@ module "environment" {
   region               = var.region
   env                  = var.environment
   runtime_env          = "staging"
-  database_id          = var.environment
+  database_id          = var.environment == "eval" ? "(default)" : var.environment
   delete_protection    = true
   audio_bucket_name    = coalesce(var.audio_bucket_name, "${var.project}-audio")
   auth_project         = local.auth_project
@@ -112,4 +112,12 @@ resource "google_storage_bucket_iam_member" "datasets_reader" {
   bucket = google_storage_bucket.datasets[0].name
   role   = "roles/storage.objectViewer"
   member = "serviceAccount:${module.environment.api_sa_email}"
+}
+
+# The eval worker loads the same pinned datasets as the backend.
+resource "google_storage_bucket_iam_member" "datasets_worker_reader" {
+  count  = var.environment == "eval" && var.datasets_source_bucket == "" ? 1 : 0
+  bucket = google_storage_bucket.datasets[0].name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${module.environment.worker_sa_email}"
 }

@@ -1,3 +1,4 @@
+github_repository = "Onolys/onolys-eval"
 environment       = "eval"
 project           = "onolys-eval"
 hosting_site_id   = "onolys-eval-app"
@@ -8,4 +9,4 @@ manage_identity   = true
 # Empty = new project-owned bucket. Content is populated only after validation.
 datasets_bucket_name = "onolys-eval-datasets"
 # To retain the source instead, set datasets_source_bucket explicitly; its owner
-# grants the new eval API SA read access separately. This root never modifies it.
+# grants the eval API and worker SAs read access separately. This root never modifies it.
