@@ -82,7 +82,7 @@ def _create(services, doc, eval_run_id, sid, cell, run_id) -> bool:
         return False
     services.queue.enqueue("cell", {"cell_id": run_id}, task_id=f"{run_id}-attempt-1")
     logger.info("cell_admitted", extra={"json_fields": {
-        "run_id": run_id, "cell_id": run_id, "eval_run_id": eval_run_id}})
+        "run_id": run_id, "eval_run_id": eval_run_id}})
     return True
 
 

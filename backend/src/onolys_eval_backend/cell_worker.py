@@ -113,7 +113,7 @@ class CellWorker:
             cell = await asyncio.to_thread(repo.get_cell, cell_id)
             if cell is None:
                 return "missing"
-            fields = {"run_id": cell_id, "cell_id": cell_id, "eval_run_id": cell.eval_run_id}
+            fields = {"run_id": cell_id, "eval_run_id": cell.eval_run_id}
             logger.info("cell_started", extra={"json_fields": {**fields, "attempt": cell.attempt}})
             try:
                 session = await asyncio.to_thread(repo.get_session, cell.sid)

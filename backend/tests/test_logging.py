@@ -1,4 +1,4 @@
-"""Structured logs: `json_fields` (run_id, cell_id) become top-level JSON keys Cloud Logging indexes."""
+"""Structured logs: `json_fields` (run_id) become top-level JSON keys Cloud Logging indexes."""
 
 import io
 import json
@@ -14,9 +14,9 @@ def test_json_fields_appear_in_the_log_line():
     logger = logging.getLogger("test_logging.fields")
     logger.addHandler(StructuredLogHandler(stream=stream))
     logger.setLevel(logging.INFO)
-    logger.info("cell_started", extra={"json_fields": {"run_id": "r-1", "cell_id": "r-1"}})
+    logger.info("cell_started", extra={"json_fields": {"run_id": "r-1"}})
     line = json.loads(stream.getvalue().splitlines()[-1])  # first line is the library's diagnostic record
-    assert line["run_id"] == "r-1" and line["cell_id"] == "r-1"
+    assert line["run_id"] == "r-1"
     assert line["message"] == "cell_started"
 
 

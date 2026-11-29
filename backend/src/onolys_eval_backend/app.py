@@ -1,6 +1,7 @@
 """Eval app factory: CORS -> user/task auth -> routes, with injectable services."""
 
 import logging
+import sys
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,7 +21,7 @@ def configure_logging() -> None:
     root = logging.getLogger()
     root.setLevel(logging.INFO)
     if not any(isinstance(h, StructuredLogHandler) for h in root.handlers):
-        root.addHandler(StructuredLogHandler())
+        root.addHandler(StructuredLogHandler(stream=sys.stdout))
 
 
 def create_app(
