@@ -1,4 +1,4 @@
-# Voice relay (SP10 R12, D2/D3): same image as the api with SERVICE_MODE=voice, in its own service so a 10-minute
+# Voice relay same image as the api with SERVICE_MODE=voice, in its own service so a 10-minute
 # WebSocket fits (3600 s request timeout) and Vertex rights stay off the API SA. CI owns the image after create.
 
 locals {

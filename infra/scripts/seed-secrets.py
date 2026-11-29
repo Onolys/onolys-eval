@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write secret VALUES into Secret Manager shells created by Terraform (PRD D9: values never enter state).
+"""Write secret VALUES into Secret Manager shells created by Terraform (values never enter Terraform state).
 
 Usage (staging; keys from the environment, never from argv or files in the repo):
   set -a; . ~/.config/onolys/keys.env; set +a

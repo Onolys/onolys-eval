@@ -79,13 +79,13 @@ variable "ai_cap_day" {
 }
 
 variable "default_preset" {
-  description = "Default preset name in the routes file (SP01)."
+  description = "Default preset name in the routes file."
   type        = string
   default     = "default"
 }
 
 variable "git_sha" {
-  description = "Initial GIT_SHA env value; CI overwrites it at deploy (PRD R13/R14)."
+  description = "Initial GIT_SHA env value; CI overwrites it at deploy."
   type        = string
   default     = "unset"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Identity Platform settings the Terraform google provider cannot express (PRD R4), plus extra authorised domains.
+"""Identity Platform settings the Terraform google provider cannot express, plus extra authorised domains.
 
 Usage (ADC, quota project `onolys`):
   python3 infra/scripts/identity-config.py                      # ensure password policy (min 8) + enumeration protection + email action URL
@@ -13,7 +13,7 @@ Idempotent: PATCHes only when the live config differs. Domains are removed ONLY 
 <project>.web.app) are never removed, a host that is also added is kept, and anything else (preview channel hosts,
 console-added domains) is left alone.
 Terraform runs it (with the base domain list) when this file or the lists change
-(terraform_data.identity_policy). Preview channel hosts are added by the SP00 preview workflow with
+(terraform_data.identity_policy). Preview channel hosts are added by the preview workflow with
 --domains-only: the wildcard `onolys-app-staging--pr-*.web.app` is rejected by the API
 (INVALID_AUTHORIZED_DOMAIN), see docs/reference/testing.md "Preview auth domains".
 """

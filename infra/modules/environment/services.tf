@@ -1,4 +1,4 @@
-# Cloud Run shells (PRD R8/R14). The image is owned by CI after first create (ignore_changes).
+# Cloud Run shells. The image is owned by CI after first create (ignore_changes).
 # GIT_SHA and LLM_PROVIDER/LLM_MODEL/LLM_EFFORT are set by the deploy workflows on every deploy. Provider v6 models
 # `env` as a SET, so a single entry cannot be ignored (env[0] is rejected) and ignoring all of env would also hide
 # secret-ref (Resend/provider key) changes. They are therefore variables: pass the live values on plan/apply
@@ -136,7 +136,7 @@ resource "google_cloud_run_v2_service" "api" {
         value = var.email_from
       }
       dynamic "env" {
-        # PRD 07 D2: only once the owner has seeded a secret version; otherwise the api runs and answers 503 email_unavailable.
+        # only once the owner has seeded a secret version; otherwise the api runs and answers 503 email_unavailable.
         for_each = var.resend_secret_wired ? [1] : []
         content {
           name = "RESEND_API_KEY"
@@ -352,7 +352,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
   deletion_protection = false
 
   template {
-    # Same SA as the module's api (identical grants by construction, PRD 03 R4).
+    # Same SA as the module's api (identical grants by construction).
     service_account                  = google_service_account.api.email
     timeout                          = "60s"
     max_instance_request_concurrency = 20
@@ -437,7 +437,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
   ]
 }
 
-# --- invokers (PRD R8) ---
+# --- invokers ---
 moved {
   from = google_cloud_run_v2_service_iam_member.api_public
   to   = google_cloud_run_v2_service_iam_member.api_public[0]
