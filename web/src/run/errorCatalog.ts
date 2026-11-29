@@ -1,5 +1,5 @@
 /** Plain-language catalog for the error CODE stored on a failed unit. Only the code is stored (full messages are never kept: PHI policy), so every explanation is keyed by code.
- * Sources: public API codes (api/src/onolys_api/errors.py, adapters/error_map.py) and eval scheduler codes (backend eval_scheduler.py, eval_view.py). */
+ * Sources: public API codes (api/src/onolys_api/errors.py, adapters/error_map.py) and eval scheduler codes (backend scheduler/, eval_view.py). */
 export interface ErrorEntry { title: string; explanation: string; fix: string }
 export interface ErrorInfo extends ErrorEntry { code: string; known: boolean }
 
@@ -7,17 +7,14 @@ const e = (title: string, explanation: string, fix: string): ErrorEntry => ({ ti
 
 export const ERROR_CATALOG: Readonly<Record<string, ErrorEntry>> = {
   invalid_parameters: e('Invalid parameters',
-    'The engine rejected the parameters this unit was run with. It usually means the run params did not match what the engine accepts (recent example: the one-shot engine rejected an extra stt_run param, fixed in PR #77).',
+    'The engine rejected the selected session parameters.',
     'Check the run config and the engine version, then rerun. If it keeps failing, search the logs for the unit.'),
   provider_unavailable: e('Provider unavailable',
-    'The model provider was failing or busy, so this unit was skipped or could not be started.',
+    'The model provider remained unavailable after its retry attempts.',
     'Wait a few minutes and rerun the failed units.'),
   provider_error: e('Provider error',
     'The model provider returned an error while this unit was running.',
     'Rerun the unit. If it repeats, check the provider status and the unit logs.'),
-  provider_skipped: e('Skipped after provider failures',
-    'This provider failed repeatedly in this run, so its remaining units were skipped.',
-    'Rerun once the provider recovers.'),
   upstream_unavailable: e('Service unavailable',
     'A service this unit depends on was unavailable.',
     'Run again shortly.'),
@@ -54,9 +51,18 @@ export const ERROR_CATALOG: Readonly<Record<string, ErrorEntry>> = {
   enqueue_failed: e('Could not start',
     'The run could not be queued for the worker, so it never started.',
     'Start the run again.'),
-  execution_config_changed: e('Config changed during run',
-    'The engine or model setup changed after this run was saved, so this unit was not run with the saved config.',
-    'Start a new run with the current config.'),
+  configuration_error: e('Configuration unavailable',
+    'The saved model configuration could not be used to run this unit.',
+    'Start a new run. If it repeats, contact the team with the unit id.'),
+  attempts_exhausted: e('Processing attempts exhausted',
+    'The worker could not finish this unit within its allowed processing attempts.',
+    'Start a new run. If it repeats, contact the team with the unit id.'),
+  scheduler_error: e('Could not schedule the unit',
+    'The service could not safely start or check this unit after repeated attempts.',
+    'Start a new run. If it repeats, contact the team with the unit id.'),
+  run_failed: e('Evaluation failed',
+    'The evaluation could not complete this session.',
+    'Try again. If it repeats, contact the team with the unit id.'),
   cancelled: e('Cancelled',
     'The run was cancelled before this unit finished.',
     'Rerun the run if you still need these units.'),

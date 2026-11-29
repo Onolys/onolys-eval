@@ -1,0 +1,7 @@
+# main_therapist_behaviour is one label per utterance with no subtype, so only questions are
+# counted (a question inside a reflection or input utterance is not).
+roles: {therapist: clinician, client: client}
+labels: {question: question}
+labeled: [question]
+label_scheme: "AnnoSUM-MI: AnnoMI question label and expert empathy rating (partial)"
+label_source: AnnoSUM-MI expert annotations (human; no LLM output)

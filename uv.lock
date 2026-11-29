@@ -149,6 +149,15 @@ wheels = [
 ]
 
 [[package]]
+name = "cachetools"
+version = "8.0.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/4a/e1204e16df86b6381abdba73cde2e59cda5fbedb110400f335c5dd86fade/cachetools-8.0.3.tar.gz", hash = "sha256:79245d0d90464e29355f13658cd769e57d98ed06242d3c6fbd71796ca0938ef9", size = 52573, upload-time = "2026-11-25T20:20:22.608Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/31/48/50e8de023394349623d6065fd4a8d2a52cc5cc06d9ac96d0e765a5bf556c/cachetools-8.0.3-py3-none-any.whl", hash = "sha256:08bc12eeb7c7ab68abbe2d64d07fd7923ff532e32ff04ae27d22add1c5e8a5f9", size = 19606, upload-time = "2026-11-25T20:20:21.354Z" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
@@ -438,6 +447,35 @@ requests = [
 ]
 
 [[package]]
+name = "google-cloud-appengine-logging"
+version = "1.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-core", extra = ["grpc"] },
+    { name = "google-auth" },
+    { name = "grpcio" },
+    { name = "proto-plus" },
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ac/34/aec7eca310c84a106a22dfaad076766c2e2ebe0389bdb88270a22c807f9d/google_cloud_appengine_logging-1.11.0.tar.gz", hash = "sha256:ce053792df98fde4790c5f070176088c9ebf0e55a37c754c8f8e11b28ddb4d73", size = 21678, upload-time = "2026-10-01T18:14:43.6Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2f/a8/da5d9865b0e1ce53194eb1052484303f86e94cd87f3b6d49511690f70ea6/google_cloud_appengine_logging-1.11.0-py3-none-any.whl", hash = "sha256:4d70953a0f35d0295256d977e7e3962242674d64c72fcb3e48b10a1cbf4f9b54", size = 20251, upload-time = "2026-10-01T18:08:00.913Z" },
+]
+
+[[package]]
+name = "google-cloud-audit-log"
+version = "0.6.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "googleapis-common-protos" },
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/20/cd/5f73ed48869615dfc041368e9846154d61ab60e399adcd18594b73df3dec/google_cloud_audit_log-0.6.3.tar.gz", hash = "sha256:ea963f8327325d53f660aabe3a67ab3fd5c124b3a9fead46e0d2f8c1a444643d", size = 41012, upload-time = "2026-10-22T23:43:18.511Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/99/0c/d5218347d58348ae15e41fd4efadc4c349eef02484d606e290bfcaa2f65d/google_cloud_audit_log-0.6.3-py3-none-any.whl", hash = "sha256:dcb3ac771b48ed09dfdb77e2a3ad229e0a7fcb209253dde6cca3fd4004695c29", size = 40385, upload-time = "2026-10-22T23:42:49.361Z" },
+]
+
+[[package]]
 name = "google-cloud-core"
 version = "2.8.0"
 source = { registry = "https://pypi.org/simple" }
@@ -465,6 +503,27 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/fd/24/c578fe02430fcaa29dd487595463a4a2b7c7fa8879e24032d3d63f558488/google_cloud_firestore-2.34.1.tar.gz", hash = "sha256:d403b12375e4f68176bb638451417330a7a66d11c9cace98f7778109b884d9ab", size = 672743, upload-time = "2026-10-08T18:12:50.095Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e1/88/e064d77571324edaa78f0523620ad7076a74e5848c05d671fe440f665b67/google_cloud_firestore-2.34.1-py3-none-any.whl", hash = "sha256:6279f049336e49181e8c1d2dbf14e9c0cfb75ddf03c70971adc88fb272cdae29", size = 443943, upload-time = "2026-10-08T18:12:21.536Z" },
+]
+
+[[package]]
+name = "google-cloud-logging"
+version = "3.17.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-core", extra = ["grpc"] },
+    { name = "google-auth" },
+    { name = "google-cloud-appengine-logging" },
+    { name = "google-cloud-audit-log" },
+    { name = "google-cloud-core" },
+    { name = "grpc-google-iam-v1" },
+    { name = "grpcio" },
+    { name = "opentelemetry-api" },
+    { name = "proto-plus" },
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1d/e4/d3e9a809fc57ec1aa1aaf98e5da740e5b02d97070856c9d70f3f9cfb1c35/google_cloud_logging-3.17.1.tar.gz", hash = "sha256:24af44573642b4c3f0154d34511ddac89589824ee802ee743464022845322327", size = 293812, upload-time = "2026-11-22T01:00:10.067Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/42/26/ed9840af0b2e8da5ed8a7cd0f2b422314827df3fbdce3b0c6177f1f13eec/google_cloud_logging-3.17.1-py3-none-any.whl", hash = "sha256:c347426cc8aea05ad5f6fc12ebd013329c3387c378f4669a8e53e1b44f998981", size = 234217, upload-time = "2026-11-22T01:00:08.38Z" },
 ]
 
 [[package]]
@@ -993,32 +1052,40 @@ wheels = [
 [[package]]
 name = "onolys-api"
 version = "0.1.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=api&tag=engine-v0#7b8fbc0324af55b84757d436c0953ccca933ef10" }
+source = { git = "https://github.com/Onolys/onolys?subdirectory=api&rev=6d81bbb1d698c1005d553b3aa778cc7efba0ddae#6d81bbb1d698c1005d553b3aa778cc7efba0ddae" }
 dependencies = [
+    { name = "cachecontrol" },
+    { name = "cachetools" },
     { name = "fastapi" },
     { name = "firebase-admin" },
     { name = "google-auth" },
     { name = "google-cloud-firestore" },
+    { name = "google-cloud-logging" },
+    { name = "google-cloud-speech" },
     { name = "google-cloud-storage" },
     { name = "google-cloud-tasks" },
+    { name = "google-genai" },
     { name = "jsonschema" },
-    { name = "onolys-engine-core" },
-    { name = "onolys-miti", extra = ["stt-google", "voice-gemini"] },
-    { name = "onolys-oneshot" },
+    { name = "onolys-engine" },
     { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "uvicorn" },
 ]
 
 [[package]]
-name = "onolys-engine-core"
+name = "onolys-engine"
 version = "0.1.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fcore&tag=engine-v0#7b8fbc0324af55b84757d436c0953ccca933ef10" }
+source = { git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=6d81bbb1d698c1005d553b3aa778cc7efba0ddae#6d81bbb1d698c1005d553b3aa778cc7efba0ddae" }
 dependencies = [
+    { name = "jinja2" },
     { name = "jsonschema" },
     { name = "litellm" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "rapidfuzz" },
+    { name = "tenacity" },
 ]
 
 [[package]]
@@ -1027,8 +1094,7 @@ version = "0.1.0"
 source = { editable = "core" }
 dependencies = [
     { name = "google-cloud-storage" },
-    { name = "onolys-engine-core" },
-    { name = "onolys-miti" },
+    { name = "onolys-engine" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
@@ -1047,8 +1113,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "google-cloud-storage", specifier = ">=2.18" },
-    { name = "onolys-engine-core", git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fcore&tag=engine-v0" },
-    { name = "onolys-miti", git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fmiti&tag=engine-v0" },
+    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=6d81bbb1d698c1005d553b3aa778cc7efba0ddae" },
     { name = "pdfplumber", marker = "extra == 'convert'", specifier = ">=0.11" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pyyaml", specifier = ">=6" },
@@ -1066,16 +1131,19 @@ name = "onolys-eval-backend"
 version = "0.1.0"
 source = { editable = "backend" }
 dependencies = [
+    { name = "cachecontrol" },
+    { name = "cachetools" },
     { name = "fastapi" },
+    { name = "firebase-admin" },
     { name = "google-auth" },
     { name = "google-cloud-firestore" },
+    { name = "google-cloud-logging" },
     { name = "google-cloud-storage" },
     { name = "google-cloud-tasks" },
     { name = "onolys-api" },
-    { name = "onolys-engine-core" },
+    { name = "onolys-engine" },
     { name = "onolys-eval" },
-    { name = "onolys-miti", extra = ["stt-google"] },
-    { name = "onolys-oneshot" },
+    { name = "pydantic-settings" },
     { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "requests" },
@@ -1087,20 +1155,24 @@ dev = [
     { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "syrupy" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "cachecontrol", specifier = ">=0.14" },
+    { name = "cachetools", specifier = ">=5.5" },
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "firebase-admin", specifier = ">=6.5" },
     { name = "google-auth", specifier = ">=2.35" },
     { name = "google-cloud-firestore", specifier = ">=2.19" },
+    { name = "google-cloud-logging", specifier = ">=3.10" },
     { name = "google-cloud-storage", specifier = ">=2.18" },
     { name = "google-cloud-tasks", specifier = ">=2.16" },
-    { name = "onolys-api", git = "https://github.com/Onolys/onolys?subdirectory=api&tag=engine-v0" },
-    { name = "onolys-engine-core", git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fcore&tag=engine-v0" },
+    { name = "onolys-api", git = "https://github.com/Onolys/onolys?subdirectory=api&rev=6d81bbb1d698c1005d553b3aa778cc7efba0ddae" },
+    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=6d81bbb1d698c1005d553b3aa778cc7efba0ddae" },
     { name = "onolys-eval", editable = "core" },
-    { name = "onolys-miti", extras = ["stt-google"], git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fmiti&tag=engine-v0" },
-    { name = "onolys-oneshot", git = "https://github.com/Onolys/onolys?subdirectory=engines%2Foneshot&tag=engine-v0" },
+    { name = "pydantic-settings", specifier = ">=2.8" },
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "requests", specifier = ">=2.32" },
@@ -1112,35 +1184,7 @@ dev = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
-]
-
-[[package]]
-name = "onolys-miti"
-version = "0.1.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fmiti&tag=engine-v0#7b8fbc0324af55b84757d436c0953ccca933ef10" }
-dependencies = [
-    { name = "jsonschema" },
-    { name = "litellm" },
-    { name = "onolys-engine-core" },
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "rapidfuzz" },
-]
-
-[package.optional-dependencies]
-stt-google = [
-    { name = "google-cloud-speech" },
-]
-voice-gemini = [
-    { name = "google-genai" },
-]
-
-[[package]]
-name = "onolys-oneshot"
-version = "0.1.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=engines%2Foneshot&tag=engine-v0#7b8fbc0324af55b84757d436c0953ccca933ef10" }
-dependencies = [
-    { name = "onolys-engine-core" },
+    { name = "syrupy", specifier = ">=4" },
 ]
 
 [[package]]
@@ -1676,6 +1720,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz", hash = "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b", size = 2734356, upload-time = "2026-10-24T15:04:12.342Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl", hash = "sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4", size = 80571, upload-time = "2026-10-24T15:04:10.371Z" },
+]
+
+[[package]]
+name = "syrupy"
+version = "7.0.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/99/01/37beb5207de6b94d65feadb611b8b52c535d5de3f090e6775c0da5324072/syrupy-7.0.3.tar.gz", hash = "sha256:91f8b02111c3094a9a6a7eb80b6807f35a298f9d3c3d3cbf27d4e2c4c3ff8b1e", size = 123374, upload-time = "2026-11-21T16:07:03.001Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/98/e0/83f27009f6c99a6b61d99c2d311cab080f43917bdad5d0bf974edf754b70/syrupy-7.0.3-py3-none-any.whl", hash = "sha256:020b4688b46887accb7365fdef7983e6a157f1e6984d1e00571d3d40cfebce51", size = 69112, upload-time = "2026-11-21T16:07:01.582Z" },
 ]
 
 [[package]]

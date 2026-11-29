@@ -1,8 +1,8 @@
-import type { CompareOverview } from './compareApi';
+import type { ReportMeta } from './report/types';
 
 export interface FailedCombo { combo_key: string; code: string; runs: number; all: boolean }
 /** Combos with failed runs and the first error code, from the payload's exclusions. `all` = every planned run failed. */
-export function failedCombos(data: Pick<CompareOverview, 'excluded' | 'header'>): FailedCombo[] {
+export function failedCombos(data: Pick<ReportMeta, 'excluded' | 'header'>): FailedCombo[] {
  const perCombo = data.header.sessions * data.header.repeats;
  const found = new Map<string, FailedCombo>();
  for (const item of data.excluded) {

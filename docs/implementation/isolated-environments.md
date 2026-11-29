@@ -1,35 +1,58 @@
-# Isolated eval project (eval sections)
+# Isolated eval project
 
-Copy of the eval parts of `docs/implementation/isolated-environments.md` from `Onolys/onolys` at tag `engine-v0`; synced by hand. Staging and prod sections and relative links to `infra/` stay in the main repo.
+Eval runs in `onolys-eval` (project number `976672392004`), with state at
+`gs://onolys-eval-tfstate/environment`. The Terraform root is
+`infra/isolated-environment/`; use its eval backend and explicit eval variables.
+This repository's Terraform manages only the eval environment; product staging and
+production infrastructure lives in `Onolys/onolys`. The root accepts only project
+`onolys-eval`, and `github_repository` defaults to `Onolys/onolys-eval` so the
+deployer WIF trusts this repository. Operator tfvars must not set `environment`
+(the variable no longer exists).
 
-| Environment | GCP project ID | Project number | Terraform configuration/state |
-|---|---|---|---|
-| eval | `onolys-eval` | `976672392004` | New common root, `gs://onolys-eval-tfstate/environment` |
+`deploy-eval` builds `backend/Dockerfile` once. Both `onolys-worker-eval` and
+`onolys-eval-backend-eval` receive that exact image digest and `GIT_SHA`. The backend
+is public with Firebase sign-in and the email allowlist; the worker accepts only
+its Cloud Tasks invoker through Cloud Run IAM. Every task targets the worker:
+`/tasks/cell`, `/tasks/tick`, `/tasks/delete`, `/tasks/transcribe` and `/tasks/sweep`.
+Cloud Scheduler retains `/tasks/sweep` for bounded stale-work reconciliation.
 
-The eval Hosting site `onolys-eval-staging` and its custom domain `eval.onolys.com` are removed from the legacy root; the domain moves to the isolated eval root (see [Eval own sign-in and eval.onolys.com](#eval-own-sign-in-and-eval-onolyscom)).
+Both services share `ENV=staging` (the product's `ENV` allow-list is local/test/staging/prod, so eval's runtime uses `staging`; its config directory is `config/staging/`), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
+`AUDIO_BUCKET`, `DATASETS_BUCKET`, `TASKS_QUEUE`, `TASKS_SA`, `WORKER_URL`,
+`SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
+`DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and
+`GIT_SHA`. Both mount `EVAL_ALLOWED_EMAILS` and `UID_HMAC_KEY`; only the worker
+mounts provider credentials. Eval uses the SDK's default database. Model selections are immutable cell
+snapshots, rather than worker-only environment overrides.
 
-Eval uses the same module with the public API and voice disabled, and enables the eval backend, worker and eval mode. Runtime config remains `ENV=staging`; Firestore database is `eval`. Its smoke site is `onolys-eval-app`. `auth_project` defaults to the runtime project for both environments: eval signs in through `onolys-eval`, never through prod `onolys`. The root never manages an external identity project (`manage_identity=true` requires `auth_project` = the runtime project); it creates email/password Identity Platform configuration and a Firebase web app in that project. OAuth-provider setup (Google sign-in) and email template policy remain separate reviewed owner operations.
+The owned dataset bucket grants both runtime identities read access. An external
+`datasets_source_bucket` remains outside this state: its owner must grant both
+identities access. No bucket contents or users are copied. Eval signs in through
+its own Firebase project, with verified operator-created users; the public site
+is `onolys-eval-app.web.app` and its custom domain is `eval.onolys.com`.
 
-Eval defaults to a new `onolys-eval-datasets` bucket with read-only access for its backend. It starts empty; dataset upload or copying is a separate validated operation. Alternatively set `datasets_source_bucket` to reference existing data. In that mode this root neither owns the source bucket nor changes its IAM; the source owner must separately grant the new eval API identity read access. No dataset objects or existing bucket policies are copied automatically.
+## Reviewed rollout order
 
-## Eval own sign-in and eval.onolys.com
+1. Product PR #88 is merged; eval pins `onolys-api`/`onolys-engine` to its merge
+   commit on product main (`pyproject.toml`). Merge eval only after its CI passes.
+2. Inspect live eval state and a plan using the eval backend and verified operator
+   variables. Review the `(default)` database replacement, default-database IAM,
+   shared runtime settings and new worker grants. Keep deletion protection enabled.
+   Any existing default database must be inspected and imported into the intended
+   Terraform address before applying; never attempt to recreate one blindly.
+3. After a separately reviewed apply, verify default-database access and the private
+   worker IAM. Dispatch `deploy-eval`; its preflight refuses release until `(default)`
+   exists and both services have the matching runtime contract. Rules and indexes
+   deploy with `firebase deploy --only firestore --project onolys-eval` from this repo.
+4. Confirm both revisions use the same digest/SHA, sign-in works, and one small run
+   for each evaluation completes. The release itself does not delete any database.
+5. Separately review deletion of the old named `eval` database and all its records.
+   The current database resource uses deletion protection and `deletion_policy=ABANDON`:
+   replacing its Terraform address leaves the old database live and untracked; it
+   does **not** delete it. After the healthy default deployment, identify the exact
+   old database, disable protection on that database alone, delete it explicitly,
+   and verify only `(default)` remains. Do not export, copy or map old runs. Preserve
+   protection on `(default)` and re-plan to confirm the final state is clean.
 
-Eval signs in through its own project, like isolated staging: `environment-eval.tfvars.example` sets `auth_project = "onolys-eval"` and `manage_identity = true`. The root then creates, in `onolys-eval`: Identity Platform (email/password, authorized domains `localhost`, `onolys-eval.firebaseapp.com`, `onolys-eval.web.app`, `onolys-eval-app.web.app` and `eval.onolys.com`), a Firebase web app `onolys-eval`, and the Hosting custom domain `eval.onolys.com` on site `onolys-eval-app` (eval only; `count = 0` for staging). The eval backend and worker run with `AUTH_PROJECT=onolys-eval`. Eval has no sign-up: the operator creates users with `infra/scripts/create-test-user.py` (see [eval site](../reference/eval-site.md)); no users are migrated. The eval backend's CORS origins include `https://eval.onolys.com`, the Hosting site and localhost.
-
-Prod (`onolys`) no longer authorizes eval hosts: `eval.onolys.com`, `onolys-eval-staging.web.app` and `onolys-eval-app.web.app` moved from `authorized_domains` to `local.retired_authorized_domains` in `infra/identity.tf`, and `identity-config.py` removes them on the legacy apply. Its `web_env_eval` output was removed; the eval web build values come from the eval root's `web_env` output.
-
-Apply order (a Firebase custom domain belongs to one site only):
-
-Note: Firebase Hosting custom domains are soft-deleted for about 30 days after the legacy destroy. If creating `eval.onolys.com` on `onolys-eval-app` in step 2 fails because the domain is still held, undelete it or wait, or add the domain once in the Hosting console of `onolys-eval` and import it (`google_firebase_hosting_custom_domain.eval[0]`).
-
-1. Legacy root (`infra/`), reviewed targeted apply as described above. It destroys the `onolys-eval-staging` site and its `eval.onolys.com` custom domain and (via the replaced `terraform_data.identity_policy`) removes the three eval hosts from prod's authorized domains. Preview the identity PATCH first: `python3 infra/scripts/identity-config.py --dry-run --domains-only --remove-domain eval.onolys.com --remove-domain onolys-eval-staging.web.app --remove-domain onolys-eval-app.web.app`.
-2. Eval root (`infra/isolated-environment/` with `backend-eval.hcl` and the updated `eval.tfvars`: `auth_project = "onolys-eval"`, `manage_identity = true`). It adds Identity Platform, the web app and the custom domain. Read `terraform output required_dns_updates` and `custom_domain_status`, and `terraform output -json web_env`.
-3. Owner steps below, then dispatch `deploy-eval`.
-
-Owner steps:
-
-- Update the durable operator tfvars `/root/.cache/onolys-terraform/eval.tfvars` (`auth_project`, `manage_identity`) before the eval apply.
-- Set GitHub variables (repo level, or the `staging` environment that deploy-eval uses): `EVAL_VITE_FIREBASE_API_KEY` (= `web_env.VITE_FIREBASE_API_KEY`), `EVAL_VITE_FIREBASE_AUTH_DOMAIN` (must be `onolys-eval.firebaseapp.com`), `EVAL_VITE_FIREBASE_APP_ID` (= `web_env.VITE_FIREBASE_APP_ID`). The existing `EVAL_GCP_PROJECT`, `EVAL_WIF_PROVIDER`, `EVAL_DEPLOYER_SA` and `EVAL_HOSTING_SITE` must be set; `deploy-eval` has no legacy fallback any more. The old `PROD_VITE_FIREBASE_*` values are no longer read by eval.
-- DNS: at Namecheap, repoint `eval.onolys.com` to the records Firebase shows (`required_dns_updates` / Hosting console for `onolys-eval-app`), including the `_acme-challenge` TXT record if listed. Remove the old records for that host first. Expect `OWNERSHIP_ACTIVE`, `HOST_ACTIVE`, `CERT_ACTIVE` in `custom_domain_status`; until then eval is reachable at `https://onolys-eval-app.web.app`.
-- Eval has no Google sign-in, no self sign-up (`disabled_user_signup = true`) and sends no email: the login page hides Google, and accounts are created verified by `infra/scripts/create-test-user.py` (admin API, not subject to the sign-up switch). Authorized domains need no manual step.
-- Allowlisted eval emails (`eval-allowed-emails-eval`) must be addresses of accounts the operator created in `onolys-eval` with `create-test-user.py`.
+The distinction between abandonment and deletion is documented by the
+[Google Terraform provider](https://registry.terraform.io/providers/hashicorp/google/6.50.0/docs/resources/firestore_database).
+No apply, release, live acceptance run or data deletion was performed by this source change.

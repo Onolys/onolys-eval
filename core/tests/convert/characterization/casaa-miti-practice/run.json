@@ -1,0 +1,9 @@
+{
+  "status": 1,
+  "report": [
+    "clean: converted (0 unresolved warnings)",
+    "unknown: unknown-code: t1: UNKNOWN",
+    "unknown: converted (1 unresolved warnings)",
+    "noglobals: globals-missing: empathy"
+  ]
+}

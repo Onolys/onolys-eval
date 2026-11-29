@@ -1,0 +1,29 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "seeker",
+      "role": "client",
+      "text": "Synthetic seeker text. More text."
+    },
+    {
+      "id": "t2",
+      "speaker": "helper",
+      "role": "clinician",
+      "text": "Synthetic one. Synthetic two. Synthetic three. Synthetic four. Synthetic five. Synthetic six."
+    },
+    {
+      "id": "t3",
+      "speaker": "seeker",
+      "role": "client",
+      "text": "Synthetic reply."
+    },
+    {
+      "id": "t4",
+      "speaker": "helper",
+      "role": "clinician",
+      "text": "Synthetic seven. Synthetic eight. Synthetic nine. Synthetic ten. Synthetic eleven."
+    }
+  ]
+}

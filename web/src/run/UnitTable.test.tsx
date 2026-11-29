@@ -5,7 +5,7 @@ import { createEvalApi, type RunDetail, type RunUnit } from '../api';
 import { UnitTable } from './UnitTable';
 
 afterEach(cleanup);
-const base = { run_id: 'r1', status: 'partial', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'd', session_ids: ['s1'] }, engines: ['miti', 'human'], selection: null, combos: null, repeats: 3, total_units: 4, completed_units: 4, done_units: 2, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: null, unpriced_units: 0, engine_versions: {}, engine_git_sha: {}, resolved_presets: {} };
+const base = { run_id: 'r1', status: 'partial', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'd', session_ids: ['s1'] }, engines: ['miti', 'human'], selection: null, combos: null, repeats: 3, total_units: 4, completed_units: 4, done_units: 2, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: null, unpriced_units: 0, engine_versions: {}, engine_git_sha: 'test-sha' };
 const combo = (model: string, tier: string, effort: string) => ({ model, tier, effort });
 const units: RunUnit[] = [
   { unit_id: 'u-b', session_id: 's2', engine: 'miti', combo: combo('claude', 'sonnet', 'high'), repeat: 1, status: 'done', stage: 'saved' },
@@ -52,7 +52,7 @@ it('shows statuses as chips, truncates with a title, tones failed rows, labels h
   show();
   const failed = screen.getAllByRole('row').find(r => r.textContent?.includes('s1'))!;
   expect(failed.className).toContain('ui-row-danger');
-  expect(failed.querySelector('.ui-chip-danger')).toBeTruthy();
+  expect(failed.querySelector('[data-tone="failed"]')).toBeTruthy();
   expect(within(failed).getAllByRole('cell')[2].getAttribute('title')).toBe('gemini');
   const human = screen.getAllByRole('row').find(r => r.textContent?.includes('s3'))!;
   expect(within(human).getByText('Once')).toBeTruthy();
@@ -60,7 +60,7 @@ it('shows statuses as chips, truncates with a title, tones failed rows, labels h
 });
 it('result cell: failed shows an error-code badge; done shows View JSON with no id', () => {
   show();
-    expect(screen.getByText('invalid_parameters').closest('.ui-chip-danger')).toBeTruthy();
+    expect(screen.getByText('invalid_parameters').closest('[data-tone="failed"]')).toBeTruthy();
   const buttons = screen.getAllByRole('button', { name: 'View JSON' });
   expect(buttons).toHaveLength(2);
   for (const b of buttons) expect(b.textContent).not.toMatch(/u-b|human-1/);
@@ -80,7 +80,7 @@ it('View JSON opens a popup that shows the unit id (copyable) and the output', a
 it('has an explainer and a muted footnote, and a fixed-layout table with no scroll wrapper', () => {
   show();
   expect(screen.getByRole('heading', { name: 'Unit progress' })).toBeTruthy();
-  expect(document.querySelector('.run-units .ui-note')?.textContent).toContain('error code');
+  expect(document.querySelector('.run-units p.text-muted-foreground')?.textContent).toContain('error code');
   expect(document.querySelector('.run-units-explainer')?.textContent).toContain('One unit =');
   expect(document.querySelector('.run-units')?.textContent).not.toMatch(/runs done/);
   expect(document.querySelector('.ui-table')).toBeTruthy();

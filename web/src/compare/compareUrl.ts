@@ -1,4 +1,4 @@
-export type CompareTab = 'overview' | 'deep' | 'more' | 'lines';
+export type CompareTab = string;
 export interface CompareUrlState {
  run?: string; view: 'run' | 'compare' | 'history' | 'new'; tab?: CompareTab;
  combos?: string[]; combo?: string; code?: string; metric?: string; session?: string; turn?: string; only?: string;
@@ -10,7 +10,7 @@ export function parseCompareUrl(search: string | URLSearchParams): CompareUrlSta
  const tab = params.get('tab');
  return {
   run, view: run ? params.get('view') === 'compare' ? 'compare' : 'run' : params.get('view') === 'history' ? 'history' : 'new',
-  tab: tab === 'deep' || tab === 'more' || tab === 'lines' ? tab : 'overview',
+  tab: tab || 'overview',
   combos: [...new Set((params.get('combos') || combo || '').split(',').filter(Boolean))],
   ...Object.fromEntries(['combo', 'code', 'metric', 'session', 'turn', 'only'].map(key => [key, params.get(key) || undefined])),
  };

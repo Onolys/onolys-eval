@@ -2,13 +2,13 @@
 
 Pure. Never carries `source` (URLs, hashes) or `parse` warnings. Missing or null counts/globals
 mean "not labeled" and are omitted from the projection. Coverage is derived from the dataset
-converters' own label constants where they exist, so it cannot drift from what gold holds.
+dataset ``mapping.yaml`` ``labeled`` lists (the backend image has no ``datasets/`` folder to
+read them from); a test keeps this table equal to those files.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .. import annomi, annosum, automisc, midas, mitags, welivita
 from ..gold import COUNT_IDS, GLOBAL_IDS, Gold
 
 
@@ -20,19 +20,19 @@ class LabelCoverage:
 
 
 _MITI = LabelCoverage(tuple(COUNT_IDS), tuple(GLOBAL_IDS), True)
+_NO_SEEK = tuple(k for k in COUNT_IDS if k != "seek_collab")
 # Per dataset: what human gold labels. No dataset here has a second human coder.
 LABEL_COVERAGE: dict[str, LabelCoverage] = {
     "casaa-miti421-video2013": _MITI,
     "casaa-miti-practice": _MITI,
-    "mi-tags-sample": LabelCoverage(tuple(mitags._ALWAYS_LABELED), tuple(GLOBAL_IDS), True),
-    "automisc-human": LabelCoverage(tuple(automisc.LABELED), (), True),
-    "welivita-mi": LabelCoverage(tuple(welivita.LABELED), (), True),
-    "annomi": LabelCoverage(tuple(annomi.LABELED), (), True),
-    "annosum-mi": LabelCoverage(tuple(annosum.LABELED), ("empathy",), True),
-    "midas-es": LabelCoverage(tuple(midas.LABELED), (), True),
+    "mi-tags-sample": LabelCoverage(
+        ("gi", "persuade", "question", "sr", "cr", "affirm", "confront"), tuple(GLOBAL_IDS), True),
+    "automisc-human": LabelCoverage(_NO_SEEK, (), True),
+    "welivita-mi": LabelCoverage(_NO_SEEK, (), True),
+    "annomi": LabelCoverage(("gi", "question", "sr", "cr"), (), True),
+    "annosum-mi": LabelCoverage(("question",), ("empathy",), True),
     "hlqc": LabelCoverage((), (), False),
     "phac-en": LabelCoverage((), (), False),
-    "phac-fr": LabelCoverage((), (), False),
 }
 
 

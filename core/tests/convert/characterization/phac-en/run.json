@@ -1,0 +1,11 @@
+{
+  "status": 1,
+  "report": [
+    "alcohol: 3 turns; excluded 5 non-dialogue paragraphs (1 credit, 1 narrator (DR. SYNTH), 2 on-screen cue, 1 stage direction)",
+    "alcohol: excluded narrator (DR. SYNTH): DR. SYNTH: Synthetic narrator explains that this is a reflection....",
+    "smoking: 3 turns; excluded 5 non-dialogue paragraphs (1 credit, 1 narrator (DR. SYNTH), 2 on-screen cue, 1 stage direction)",
+    "smoking: excluded narrator (DR. SYNTH): DR. SYNTH: Synthetic narrator explains that this is a reflection....",
+    "smoking: unlabeled-paragraph: Loose synthetic line.",
+    "2 sessions processed"
+  ]
+}

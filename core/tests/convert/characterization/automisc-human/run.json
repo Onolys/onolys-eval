@@ -1,0 +1,8 @@
+{
+  "status": 1,
+  "report": [
+    "smoking-abc123: role-mismatch: t2: counsellor code on client turn",
+    "smoking-abc123: unknown-code: t3: ZZ",
+    "2 sessions processed"
+  ]
+}

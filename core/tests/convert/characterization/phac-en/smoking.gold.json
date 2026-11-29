@@ -1,0 +1,22 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "phac-en",
+  "session_id": "smoking",
+  "source": {
+    "coded_url": "https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/motivational-interviewing-smoking.html",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "coded_span": null,
+  "counts": {},
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": null,
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "label_source": "no human labels",
+  "label_scheme": "none"
+}

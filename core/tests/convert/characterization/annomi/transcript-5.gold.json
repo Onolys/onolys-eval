@@ -1,0 +1,84 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "annomi",
+  "session_id": "transcript-5",
+  "source": {
+    "coded_url": "https://example.org/AnnoMI-full.csv",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 1,
+    "persuade": null,
+    "persuade_permission": null,
+    "question": 2,
+    "sr": 1,
+    "cr": 1,
+    "affirm": null,
+    "seek_collab": null,
+    "emphasize_autonomy": null,
+    "confront": null
+  },
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t3",
+      "codes": [
+        "sr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t4",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t5",
+      "codes": [
+        "gi",
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t6",
+      "codes": [
+        "cr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t7",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t8",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "quality_label": "high",
+  "label_source": "AnnoMI expert annotators (AnnoMI-full.csv)",
+  "label_scheme": "AnnoMI codes mapped to MITI counts (partial)"
+}

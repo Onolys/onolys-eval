@@ -6,15 +6,6 @@
   --ui-info: #1d4f91; --ui-info-bg: #e8f0fb; --ui-info-border: #c2d6f2;
   --ui-muted-fg: #536160;
 }
-.ui-chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .18rem .6rem; font-size: .8125rem; font-weight: 550; border: 1px solid transparent; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
-.ui-chip svg { width: .95em; height: .95em; flex: none; }
-.ui-chip-success { background: var(--ui-good-bg); color: var(--ui-good); border-color: var(--ui-good-border); }
-.ui-chip-warning { background: var(--ui-fair-bg); color: var(--ui-fair); border-color: var(--ui-fair-border); }
-.ui-chip-danger { background: var(--ui-low-bg); color: var(--ui-low); border-color: var(--ui-low-border); }
-.ui-chip-info { background: var(--ui-info-bg); color: var(--ui-info); border-color: var(--ui-info-border); }
-.ui-chip-neutral { background: var(--secondary, #edf1f1); color: var(--foreground, #171c1c); border-color: var(--border, #d3dbda); }
-.ui-chip-muted { background: var(--muted, #f7f9f9); color: var(--ui-muted-fg); border-color: var(--border, #d3dbda); }
-.ui-chip-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
 
 .ui-stat { display: grid; align-content: start; gap: .1rem; min-width: 0; border: 1px solid var(--border, #d3dbda); border-radius: var(--radius, .5rem); padding: .6rem .75rem; background: var(--muted, #f7f9f9); }
 .ui-stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ui-muted-fg); font-weight: 600; }
@@ -26,8 +17,6 @@
 .ui-summary-value { font-size: 1.75rem; line-height: 1.15; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ui-summary-sub { font-size: .75rem; color: var(--ui-muted-fg); }
 .ui-zero { color: var(--ui-muted-fg); font-weight: 500; }
-
-.ui-note { font-size: .78rem; line-height: 1.45; color: var(--ui-muted-fg); margin: .6rem 0 0; }
 
 .ui-copy { display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .8125rem; font-weight: 550; min-height: 1.85rem; margin: 0; padding: .1rem .6rem; border: 1px solid var(--border-strong, #6e7e7c); border-radius: calc(var(--radius, .5rem) - 2px); background: var(--card, #fff); color: var(--foreground, #171c1c); cursor: pointer; }
 .ui-copy svg { width: 1em; height: 1em; flex: none; }

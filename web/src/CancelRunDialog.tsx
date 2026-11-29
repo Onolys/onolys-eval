@@ -1,8 +1,9 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@onolys/common';
+import { isActiveStatus } from './constants';
 import { ApiError, type EvalApi, type RunDetail, type RunSummary } from './api';
 
-export const isActiveRun = (run: Pick<RunSummary, 'status'>) => run.status === 'queued' || run.status === 'running';
+export const isActiveRun = (run: Pick<RunSummary, 'status'>) => isActiveStatus(run.status);
 export const canCancelRun = (run: RunSummary) => isActiveRun(run) && !run.cancel_requested;
 export const CANCELLATION_NOTE = 'Cancelled — runs already in progress will finish; no new runs start.';
 /** Preserve a successful request while an older status read catches up. */

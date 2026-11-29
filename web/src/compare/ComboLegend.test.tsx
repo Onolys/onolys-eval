@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CompareOverview } from './compareApi';
 import { ComboLegend } from './ComboLegend';
-import overviewFixture from './fixtures/overview.json';
+import { reportFixture } from './testReports';
 afterEach(cleanup);
-const base = overviewFixture as unknown as CompareOverview;
+const base = reportFixture('overview').meta;
 const legend = base.combos.map((combo, index) => ({ combo, letter: String.fromCharCode(65 + index), label: `miti · model-${index} · low` }));
 
 it('lists each combo once with letter tag, label and a deep-dive link', () => {
@@ -22,7 +21,7 @@ it('lists each combo once with letter tag, label and a deep-dive link', () => {
 it('flags a failed combo with its error code and a tinted row', () => {
  render(<ComboLegend legend={legend} failed={[{ combo_key: base.combos[1].combo_key, code: 'invalid_parameters', runs: 4, all: true }]} state={{ view: 'compare', run: 'r1' }} navigate={vi.fn()}/>);
  const items = screen.getAllByRole('listitem');
- expect(within(items[1]).getByText('failed: invalid_parameters').className).toContain('ui-chip-danger');
+ expect(within(items[1]).getByText('failed: invalid_parameters').dataset.tone).toBe('failed');
  expect(items[1].className).toContain('is-failed');
  expect(items[0].className).not.toContain('is-failed');
 });

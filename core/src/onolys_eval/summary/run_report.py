@@ -1,12 +1,7 @@
-"""Engine-keyed parsing of one saved ReportDoc into a typed run projection.
+"""Parse every evaluation's common saved report into a typed projection.
 
-Pure: no I/O, no clock. Parsing is keyed by `RunDoc.eval.engine`, never by sniffing the report
-shape. A run that cannot be read exactly is `unparseable` with a reason code (fail closed): a
-fractional count, a null global score, an unknown engine or a schema mismatch. Nothing is rounded
-or defaulted. Only what the report holds is passed through (counts, globals, global reason and
-evidence, counted instances); tips are ignored. Instance rationale is kept apart from the
-instance (`rationales`) because it feeds the reasoning/popup views only; a rationale withheld
-for tone stays `""`.
+Only exact supported evaluation ids are accepted. Invalid scores fail closed without
+rounding or defaults; counted instances and global reasons feed the drill-down views.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -14,7 +9,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from ..adapters import miti_lean_scores, oneshot_scores
+from ..adapters import report_scores
+from ..constants import EVALUATION_IDS
 
 REASON_UNKNOWN_ENGINE = "unknown_engine"
 REASON_SCHEMA = "schema_mismatch"
@@ -73,16 +69,13 @@ def _exact_int(value: Any) -> int | None:
 
 
 def parse_report(engine: str, report_doc: Mapping[str, Any]) -> ParsedRun:
-    """Parse a ReportDoc (`{"report": {...}}`) for the given `RunDoc.eval.engine`."""
+    """Read a saved report for an exact supported evaluation id."""
+    if engine not in EVALUATION_IDS:
+        return _unparseable(engine, REASON_UNKNOWN_ENGINE)
     try:
-        body = report_doc["report"]
-        if engine == "miti":
-            return _parse_miti(engine, body)
-        if engine.startswith("oneshot:"):
-            return _parse_oneshot(engine, body)
+        return _parse_common(engine, report_doc["report"])
     except (KeyError, TypeError, ValueError, AttributeError, ValidationError):
         return _unparseable(engine, REASON_SCHEMA)
-    return _unparseable(engine, REASON_UNKNOWN_ENGINE)
 
 
 def _scores(engine: str, scores) -> tuple[dict[str, int], dict[str, int]] | ParsedRun:
@@ -103,24 +96,10 @@ def _scores(engine: str, scores) -> tuple[dict[str, int], dict[str, int]] | Pars
     return counts, globals_
 
 
-def _parse_oneshot(engine: str, body: Mapping[str, Any]) -> ParsedRun:
-    # oneshot_scores validates strictly; a null global fails validation, so detect it first to
-    # give the precise reason.
-    if isinstance(body, Mapping) and isinstance(body.get("globals"), Mapping) \
-            and any(v is None for v in body["globals"].values()):
-        return _unparseable(engine, REASON_NULL_GLOBAL)
-    scores = oneshot_scores(body)
-    parsed = _scores(engine, scores)
-    if isinstance(parsed, ParsedRun):
-        return parsed
-    counts, globals_ = parsed
-    return ParsedRun(engine=engine, status="ok", reason=None, counts=counts, globals=globals_)
-
-
-def _parse_miti(engine: str, body: Mapping[str, Any]) -> ParsedRun:
+def _parse_common(engine: str, body: Mapping[str, Any]) -> ParsedRun:
     if any(g["onolys"]["score"] is None for g in body["globals"]):
         return _unparseable(engine, REASON_NULL_GLOBAL)
-    scores = miti_lean_scores(body)
+    scores = report_scores(body)
     parsed = _scores(engine, scores)
     if isinstance(parsed, ParsedRun):
         return parsed

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write secret VALUES into Secret Manager shells created by Terraform (PRD D9: values never enter state).
+"""Write secret VALUES into Secret Manager shells created by Terraform (values never enter Terraform state).
 
-Usage (staging; keys from the environment, never from argv or files in the repo):
+Usage (eval; keys from the environment, never from argv or files in the repo):
   set -a; . ~/.config/onolys/keys.env; set +a
-  python3 infra/scripts/seed-secrets.py --env staging
+  python3 infra/scripts/seed-secrets.py --env eval
   # other provider keys: --map ENVVAR=base-secret-id (repeatable; replaces the default map; written to <base>-{env})
   # eval allowlist:      EVAL_ALLOWED_EMAILS="a@x.com,b@y.com" ... --env eval --allowlist (rotation only)
 
@@ -14,7 +14,7 @@ Idempotent: a new secret version is added only when (a) the secret has no versio
 Special case: `uid-hmac-key-{env}` is random and generated only when it has no version
 (never rotated by re-running). A provider key whose env var is unset keeps its existing
 version; if it has none, the run fails (exit 1). Values are never printed.
-Auth: Application Default Credentials (google-auth), quota project `onolys`.
+Auth: Application Default Credentials (google-auth), quota project `onolys-eval`.
 """
 import argparse
 import base64
@@ -110,8 +110,8 @@ class SecretManager:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--env", required=True, choices=["staging", "prod", "eval"])
-    ap.add_argument("--project", default="onolys")
+    ap.add_argument("--env", required=True, choices=["eval"])
+    ap.add_argument("--project", default="onolys-eval")
     ap.add_argument("--map", action="append", default=[], metavar="ENVVAR=secret-id",
                     help="provider key (repeatable); default GEMINI_API_KEY=gemini-api-key and ANTHROPIC_API_KEY=anthropic-api-key (base id; --env suffix is added)")
     ap.add_argument("--allowlist", action="store_true", help="also seed eval-allowed-emails-{env} from EVAL_ALLOWED_EMAILS")

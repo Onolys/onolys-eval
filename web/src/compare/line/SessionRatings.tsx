@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@onolys/common';
-import { Chip, type ChipTone } from '../../ui/Chip';
+import { Button, NOTE, StatusChip, type ChipTone } from '@onolys/common';
 import { ComboTag } from '../../ui/ComboTag';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { Disclosure } from '../../ui/Disclosure';
-import { Note } from '../../ui/Note';
 import type { CompareLines, CompareReasoning } from '../compareApi';
 import type { CompareTabProps } from '../compareTypes';
 import { ErrorNotice, Snippets } from './lineShared';
@@ -14,7 +12,7 @@ import '../lineView.css';
 export function ratingChip(value: number | undefined, human: number | undefined): { tone: ChipTone; text: string } {
  if (value === undefined || human === undefined) return { tone: 'muted', text: 'n/a' };
  const off = Math.abs(value - human);
- return off === 0 ? { tone: 'success', text: 'exact' } : off === 1 ? { tone: 'warning', text: 'off 1' } : { tone: 'danger', text: 'off 2+' };
+ return off === 0 ? { tone: 'agree', text: 'exact' } : off === 1 ? { tone: 'flagged', text: 'off 1' } : { tone: 'differs', text: 'off 2+' };
 }
 
 function Ratings({ data, api, runId, selected, letter, index }: { data: CompareLines; api: CompareTabProps<CompareLines>['api']; runId: string; selected: string[]; letter: (key: string) => string; index: (key: string) => number }) {
@@ -35,14 +33,14 @@ function Ratings({ data, api, runId, selected, letter, index }: { data: CompareL
    render: metric => {
     const rows = data.globals.combos[key];
     if (!rows?.length) return 'n/a';
-    return <span className="line-ratings-cell"><ComboTag index={index(key)} letter={letter(key)} />{rows.map((row, i) => { const chip = ratingChip(row[metric], data.globals.human[metric]); return <Chip key={i} tone={chip.tone}>{row[metric] ?? 'n/a'} · {chip.text}</Chip>; })}</span>;
+    return <span className="line-ratings-cell"><ComboTag index={index(key)} letter={letter(key)} />{rows.map((row, i) => { const chip = ratingChip(row[metric], data.globals.human[metric]); return <StatusChip key={i} tone={chip.tone}>{row[metric] ?? 'n/a'} · {chip.text}</StatusChip>; })}</span>;
    },
   })),
  ];
  const withReasons = metrics.filter(metric => page?.groups.some(group => group.code === metric && group.snippets.length > 0));
  return <>
   <DataTable rows={metrics} columns={columns} rowKey={metric => metric} ariaLabel="Session global ratings" searchLabel="Search globals" empty="No global ratings saved." />
-  <Note>How to read: Each chip is one repeat, shown in repeat order, with its distance from the human rating: exact, off 1, or off 2+. Reasons are saved output; evidence quotes are verified by the server.</Note>
+  <p className={`${NOTE} mt-2`}>How to read: Each chip is one repeat, shown in repeat order, with its distance from the human rating: exact, off 1, or off 2+. Reasons are saved output; evidence quotes are verified by the server.</p>
   {pending && <p role="status">Loading global reasons…</p>}
   {error !== undefined && <ErrorNotice error={error} retry={() => { setPending(true); setAttempt(n => n + 1); }} />}
   {withReasons.length > 0 && <Disclosure label="Show reasoning">{withReasons.map(metric => <section key={metric}><h4>{metric}</h4>{selected.map(key => { const snippets = page?.groups.filter(group => group.code === metric).flatMap(group => group.snippets.filter(snippet => snippet.combo_key === key)) ?? []; return snippets.length ? <section key={key}><h5>{letter(key)} · {key}</h5><Snippets snippets={snippets} /></section> : null; })}</section>)}</Disclosure>}

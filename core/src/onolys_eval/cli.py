@@ -34,8 +34,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             command.add_argument("--json-out", type=Path, help="Comparison JSON path (outside git)")
     args = parser.parse_args(argv)
     if args.command == "run":
+        from .convert import resolve_sessions
         from .manifest import load_manifest
-        from .publicsets import resolve_sessions
         from .run import run_session
 
         if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.dataset) is None:
@@ -61,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             count = upload_dataset(load_manifest(manifest_path), args.cache)
         except (OSError, ValueError) as error:
             parser.error(str(error))
-        print(f"{args.dataset}: uploaded {count} objects to the private staging bucket")
+        print(f"{args.dataset}: uploaded {count} objects to the private datasets bucket")
         return 0
     if args.command == "convert":
         from .convert import convert_dataset

@@ -2,8 +2,8 @@
 
 The protocol lives in core because the pure summary code is typed against it and must be
 testable with no cloud: the backend implements it over the eval-run `eval_view`/Firestore/GCS, tests
-implement it over synthetic fixtures (`fixtures/compare/fakes.py`). Methods return the plain
-documents (dicts) of the prod pipeline, never storage pointers. An unknown id raises
+run the same implementation over stores seeded from synthetic fixtures
+(`backend/tests/helpers/compare_seed.py`). Methods return the plain eval-owned documents (dicts), never storage pointers. An unknown id raises
 `SourceNotFound`.
 """
 from typing import Any, Protocol, runtime_checkable
@@ -17,9 +17,8 @@ class SourceNotFound(LookupError):
 class EvalRunSource(Protocol):
     def eval_run(self, eval_run_id: str) -> dict[str, Any]:
         """Grouping doc: {eval_run_id, name, dataset_id, status, cancelled_at,
-        sessions[{session_id, uid, dataset_session_id, gold_sha256, transcript_sha256}],
+        sessions[{session_id, dataset_session_id, gold_sha256, transcript_sha256}],
         combos[{combo_key, engine, provider, litellm_id, effort}], repeats,
-        provider_skips[{provider, after_failures, skipped_at}],
         runs[{session_id, run_id, combo_key, repeat, attempt, status, reason}]}."""
 
     def cells(self, eval_run_id: str) -> list[dict[str, Any]]:
@@ -27,14 +26,14 @@ class EvalRunSource(Protocol):
         {sid, dataset_session_id, engine, combo_key, repeat, attempt, run_id, status, started,
         ended, error, run_info{usage, cost_usd_est}, gold_ref}."""
 
-    def run_doc(self, uid: str, sid: str, run_id: str) -> dict[str, Any]:
-        """RunDoc (store form, ISO timestamps) incl. `eval` provenance."""
+    def run_doc(self, sid: str, run_id: str) -> dict[str, Any]:
+        """Eval cell with pinned route, transcript hash and span metadata."""
 
-    def report(self, uid: str, sid: str, run_id: str) -> dict[str, Any]:
-        """ReportDoc with the pointer resolved (`report` always inline)."""
+    def report(self, sid: str, run_id: str) -> dict[str, Any]:
+        """Report envelope with the pointer resolved (`report` always inline)."""
 
-    def transcript(self, uid: str, sid: str) -> dict[str, Any]:
-        """TranscriptDoc with the transcript inline."""
+    def transcript(self, sid: str) -> dict[str, Any]:
+        """Pinned transcript with its canonical hash and content."""
 
     def gold(self, sha256: str) -> dict[str, Any]:
         """Gold JSON stored at eval bucket `gold/<sha256>`."""

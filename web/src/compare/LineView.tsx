@@ -5,10 +5,11 @@ import { LineFilters } from './line/LineFilters';
 import { LaneTable, MAX_LANES } from './line/LaneTable';
 import { LinePopup } from './line/LinePopup';
 import { SessionRatings } from './line/SessionRatings';
+import { LINE_MULTI, LINE_NONE } from '../constants';
 import './lineView.css';
-const category=(value:string[])=>value.length>1?'multi':value[0]??'none';
+const category=(value:string[])=>value.length>1?LINE_MULTI:value[0]??LINE_NONE;
 const same=(a:string[],b:string[])=>a.length===b.length&&a.every(code=>b.includes(code));
-export function LineView({data,overview,state,navigate,legend,api,runId}:CompareTabProps<CompareLines>) {
+export function LineView({data,meta,state,navigate,legend,api,runId}:CompareTabProps<CompareLines>) {
  const [popup,setPopup]=useState<{key:string;data?:CompareTurn;error?:unknown}>();const [attempt,setAttempt]=useState(0);
  const returnFocus=useRef<HTMLElement|null>(null);const triggers=useRef<Record<string,HTMLButtonElement|null>>({});
  const selected=(state.combos?.length?state.combos:data.combos.map(combo=>combo.combo_key)).slice(0,MAX_LANES),keys=JSON.stringify(selected);
@@ -36,14 +37,14 @@ export function LineView({data,overview,state,navigate,legend,api,runId}:Compare
  const isDisagreement=(turnId:string)=>state.combo?laneDisagrees(state.combo,turnId):data.disagreement[turnId];
  const turns=data.turns.filter(turn=>{
   if(state.only==='disagree'&&!isDisagreement(turn.id))return false;
-  if(state.code==='multi'&&state.metric==='multi')return human[turn.id]!==undefined&&([human[turn.id],...(state.combo?lane(state.combo)?.turns[turn.id]??[]:[])].some(row=>category(row)==='multi'));
+  if(state.code===LINE_MULTI&&state.metric===LINE_MULTI)return human[turn.id]!==undefined&&([human[turn.id],...(state.combo?lane(state.combo)?.turns[turn.id]??[]:[])].some(row=>category(row)===LINE_MULTI));
   if(state.code&&(human[turn.id]===undefined||category(human[turn.id])!==state.code))return false;
   if(state.metric){const lanes=state.combo?[state.combo]:selected;if(!lanes.some(key=>lane(key)?.turns[turn.id]?.some(row=>category(row)===state.metric)))return false;}
   return true;
  });
  const active=popup?.key===popupKey?popup:undefined;
  const differingCount=data.turns.filter(turn=>isDisagreement(turn.id)).length;
- return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={data.session_id} sessions={overview.header.line_sessions??[{session_id:data.session_id,matched_lines:null}]} labels={data.session_labels??overview.session_labels} selected={selected} legend={legend} letter={letter} differing={differingCount} change={change}/>
+ return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={data.session_id} sessions={meta.header.line_sessions??[{session_id:data.session_id,matched_lines:null}]} labels={data.session_labels??meta.session_labels} selected={selected} legend={legend} letter={letter} differing={differingCount} change={change}/>
  <LaneTable turns={turns} selected={selected} human={human} lane={lane} letter={letter} index={index} unavailable={laneUnavailable} isDisagreement={id=>Boolean(isDisagreement(id))} inspect={(id,trigger)=>{returnFocus.current=trigger;navigate({...state,view:'compare',run:runId,tab:'lines',turn:id});}} setTrigger={(id,node)=>{triggers.current[id]=node;}}/>{data.dataset_notes.map((note,i)=><p key={i} className="line-verbatim">{note}</p>)}
  <SessionRatings key={`${data.session_id}-${keys}`} data={data} api={api} runId={runId} selected={selected} letter={letter} index={index}/>
  <LinePopup turnId={state.turn} selected={selected} letter={letter} index={index} loaded={active} unavailable={laneUnavailable} retry={()=>setAttempt(n=>n+1)} onClose={()=>navigate({...state,turn:undefined})} returnFocus={returnFocus}/>

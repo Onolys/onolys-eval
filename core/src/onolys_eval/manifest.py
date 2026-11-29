@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import Field, StringConstraints, model_validator
 
-from ._contracts import CodedSpan, Contract, HttpURL, Identifier, Nonempty
+from .contracts import CodedSpan, Contract, HttpURL, Identifier, Nonempty
 
 
 class PDFLayout(Contract):
@@ -66,11 +66,6 @@ class SessionManifest(Contract):
         return self
 
 
-SourceFormat = Literal[
-    "pdf", "mitags_csv", "annomi_csv", "hlqc_zip", "automisc_zip", "welivita_csv", "phac_html",
-    "annosum_csv", "midas_json"]
-
-
 class DatasetManifest(Contract):
     dataset_id: Identifier
     title: Nonempty
@@ -87,12 +82,12 @@ class DatasetManifest(Contract):
     language: Language = "en"
     labels_summary: Nonempty | None = None
     overlaps_with: list[DatasetOverlap] = Field(default_factory=list)
-    # "pdf": per-session coded/uncoded PDFs. Other formats: dataset-level source_files
-    # (CSV/zip) read by that format's converter module.
-    source_format: SourceFormat = "pdf"
+    # Key of ``convert.CONVERTERS``. "pdf": per-session coded/uncoded PDFs. Other formats:
+    # dataset-level source_files (CSV/zip/HTML) read by that format's converter class.
+    source_format: Nonempty = "pdf"
     source_files: list[HttpURL] = Field(default_factory=list)
     # True: the session list is derived from the source file at convert/upload time
-    # (``publicsets.resolve_sessions``) so a thousand-session manifest stays small; the
+    # (``convert.resolve_sessions``) so a thousand-session manifest stays small; the
     # committed YAML then has no ``sessions``. The resolved manifest (and the bucket
     # manifest.json) lists every session and never carries this flag.
     sessions_from_source: bool = Field(default=False, exclude=True)
@@ -100,6 +95,11 @@ class DatasetManifest(Contract):
 
     @model_validator(mode="after")
     def unique_sessions(self):
+        from .convert.base import CONVERTERS  # lazy: the converters import this module
+
+        if self.source_format not in CONVERTERS:
+            raise ValueError(f"Unknown source_format {self.source_format!r}; "
+                             f"known: {sorted(CONVERTERS)}")
         _unique_media(self.source_media)
         if self.sessions_from_source:
             if self.sessions or self.source_format == "pdf":

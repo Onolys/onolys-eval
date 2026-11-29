@@ -3,7 +3,7 @@
 FROM python:3.12-slim-bookworm AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/opt/venv PIP_DISABLE_PIP_VERSION_CHECK=1
-# Engine packages are git sources (Onolys/onolys @ engine-v0), so the build stage needs git + network.
+# Engine/API packages use immutable Onolys/onolys git pins, so builds need git + network.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
@@ -33,4 +33,4 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080 ENV=staging \
 WORKDIR /app
 USER onolys
 EXPOSE 8080
-CMD ["sh", "-c", "exec uvicorn --factory onolys_eval_backend.app:create_app --host 0.0.0.0 --port ${PORT} --no-access-log --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn --factory onolys_eval_backend.app:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]

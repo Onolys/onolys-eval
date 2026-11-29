@@ -1,0 +1,51 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "casaa-miti-practice",
+  "session_id": "unknown",
+  "source": {
+    "coded_url": "https://example.org/coded.pdf",
+    "uncoded_url": "https://example.org/uncoded.pdf",
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 0,
+    "persuade": 0,
+    "persuade_permission": 0,
+    "question": 0,
+    "sr": 0,
+    "cr": 0,
+    "affirm": 0,
+    "seek_collab": 0,
+    "emphasize_autonomy": 0,
+    "confront": 0
+  },
+  "globals": {
+    "cct": 4,
+    "sst": 3,
+    "partnership": 5,
+    "empathy": 5
+  },
+  "summaries": {
+    "technical": 3.5,
+    "relational": 5.0,
+    "pct_cr": null,
+    "reflection_question_ratio": null,
+    "total_mia": 0.0,
+    "total_mina": 0.0
+  },
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": [
+      "unknown-code: t1: UNKNOWN"
+    ]
+  }
+}

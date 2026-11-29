@@ -1,0 +1,66 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "welivita-mi",
+  "session_id": "red-123-somesub",
+  "source": {
+    "coded_url": "https://example.org/MI%20Dataset.csv",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 1,
+    "persuade": 3,
+    "persuade_permission": 1,
+    "question": 1,
+    "sr": 0,
+    "cr": 2,
+    "affirm": 0,
+    "seek_collab": null,
+    "emphasize_autonomy": 0,
+    "confront": 0
+  },
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [
+        "question",
+        "persuade",
+        "persuade_permission"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t3",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t4",
+      "codes": [
+        "cr",
+        "cr",
+        "gi",
+        "persuade",
+        "persuade"
+      ],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": [
+      "unknown-label: t2: 'Mystery'"
+    ]
+  },
+  "label_source": "Welivita & Pu human annotations (final agreed label)",
+  "label_scheme": "Welivita & Pu MI labels mapped to MITI counts (partial)"
+}

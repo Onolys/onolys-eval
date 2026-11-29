@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "I",
+      "role": "clinician",
+      "text": "Synthetic speech"
+    },
+    {
+      "id": "t2",
+      "speaker": "C",
+      "role": "client",
+      "text": "Synthetic answer"
+    }
+  ]
+}

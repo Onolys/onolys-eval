@@ -1,0 +1,21 @@
+# MI-TAGS clinician tags (MITI 4.2, lower-case) -> MITI count.
+roles: {"T": clinician, "C": client}
+labels:
+  giving information: gi
+  persuade: persuade
+  persuade with permission: persuade_permission
+  question: question
+  simple reflection: sr
+  complex reflection: cr
+  affirm: affirm
+  seeking collaboration: seek_collab
+  seek collaboration: seek_collab
+  emphasize autonomy: emphasize_autonomy
+  emphasizing autonomy: emphasize_autonomy
+  confront: confront
+# Structure statements are not counted (the MITI 4.2.1 pack does not code them); client tags
+# are CLEAR tags, not MITI behaviour codes.
+ignored_labels: [structure statement, neutral, change talk, counter-change talk, sustain talk]
+# Always integers; the other counts are integers only when the session has such a tag.
+labeled: [gi, persuade, question, sr, cr, affirm, confront]
+label_scheme: MITI 4.2

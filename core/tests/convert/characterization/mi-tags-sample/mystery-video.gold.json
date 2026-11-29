@@ -1,0 +1,53 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "mi-tags-sample",
+  "session_id": "mystery-video",
+  "source": {
+    "coded_url": "https://example.org/g.csv",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 0,
+    "persuade": 0,
+    "persuade_permission": null,
+    "question": 0,
+    "sr": 0,
+    "cr": 0,
+    "affirm": 0,
+    "seek_collab": null,
+    "emphasize_autonomy": null,
+    "confront": 0
+  },
+  "globals": {
+    "cct": 4,
+    "sst": 2,
+    "partnership": 5,
+    "empathy": 3
+  },
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": [
+      "text-mismatch: Only Text differs from Tagged Text",
+      "unknown-code: t1: Mystery",
+      "unknown-code: t2: Whatever"
+    ]
+  },
+  "label_source": "MI-TAGS sample, annotator A1",
+  "label_scheme": "MITI 4.2"
+}

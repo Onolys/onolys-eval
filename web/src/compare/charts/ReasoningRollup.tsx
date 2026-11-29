@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Disclosure } from '../../ui/Disclosure';
-import { Note } from '../../ui/Note';
-import type { CompareDeepDive, NA, Snippet } from '../compareApi';
+import type { NA, Snippet } from '../compareApi';
 import type { CompareTabProps } from '../compareTypes';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import '../deepDive.css';
+import { NOTE } from '@onolys/common';
 
 interface PanelCache{snippets:Snippet[];notes:{session_id:string;turn_id:string;note:string}[];cursor:string|null|undefined}
 type Cache=Map<string,PanelCache>;
-type Api=CompareTabProps<CompareDeepDive>['api'];
+type Api=CompareTabProps<unknown>['api'];
 const unavailable=(na:NA|undefined)=>`n/a${na?` - ${na.reason}`:''}`;
 function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels}:{labels?:SessionLabels;cache:Cache;code:string;combo?:string;letter:string;count:number|undefined;api:Api;runId:string;selected:string[]}) {
  const cacheKey=`${code}|${combo??'human'}`;
@@ -42,7 +42,7 @@ function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels
 }
 
 /** Reasoning roll-up: collapsed accordion per code (Human count + combo snippets). Panels mount, and fetch, only when a code is expanded. */
-export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];human:CompareDeepDive['counts']['human'];rationaleCounts:CompareDeepDive['rationale_counts'];combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
+export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];human:Record<string,{value:number|null;n:number;na:NA}>;rationaleCounts:Record<string,Record<string,number>>;combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
  // Loaded pages survive collapsing a code; the cache lives in state and is reset when the selected combos change.
  const selectedKey=selected.join(',');
  const [store,setStore]=useState<{key:string;cache:Cache}>(()=>({key:selectedKey,cache:new Map()}));
@@ -50,7 +50,7 @@ export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,r
  if(store.key!==selectedKey){cache=new Map();setStore({key:selectedKey,cache});}
  return <section className="deep-reasoning"><h3 className="deep-section-title">Reasoning roll-up</h3>
   <Disclosure label="Show reasoning roll-up">
-   <Note>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</Note>
+   <p className={`${NOTE} mt-2`}>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</p>
    {codes.map(code=><Disclosure key={code} label={code}><div className="deep-reasoning-columns"><section aria-label={`${code} Human`}><h5>Human</h5><p>Count: {human?.[code]?.value??unavailable(human?.[code]?.na)} · n={human?.[code]?.n??0}</p><ReasoningPanel key={`h-${selected.join(',')}`} code={code} letter="Human" count={undefined} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/></section>{combos.map(key=><ReasoningPanel key={`${key}-${selected.join(',')}`} code={code} combo={key} letter={letter(key)} count={rationaleCounts[code]?.[key]} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/>)}</div></Disclosure>)}
   </Disclosure>
  </section>;

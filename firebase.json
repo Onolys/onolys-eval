@@ -1,7 +1,7 @@
 {
   "hosting": [
     {
-      "target": "eval-staging",
+      "target": "eval",
       "public": "web/dist",
       "ignore": [
         "firebase.json",
@@ -48,13 +48,10 @@
       ]
     }
   ],
-  "firestore": [
-    {
-      "database": "eval",
-      "rules": "firestore.rules",
-      "indexes": "firestore.indexes.json"
-    }
-  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "emulators": {
     "auth": {
       "host": "127.0.0.1",
@@ -62,6 +59,10 @@
     },
     "ui": {
       "enabled": false
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8080
     }
   }
 }

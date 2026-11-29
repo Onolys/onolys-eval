@@ -1,0 +1,29 @@
+{
+  "syn-01": {
+    "body": {
+      "error": {
+        "code": "no_completed_runs",
+        "message": "no completed runs"
+      }
+    },
+    "status": 409
+  },
+  "syn-02": {
+    "body": {
+      "error": {
+        "code": "no_completed_runs",
+        "message": "no completed runs"
+      }
+    },
+    "status": 409
+  },
+  "syn-03": {
+    "body": {
+      "error": {
+        "code": "no_completed_runs",
+        "message": "no completed runs"
+      }
+    },
+    "status": 409
+  }
+}

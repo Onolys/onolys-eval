@@ -4,7 +4,7 @@ Run refs are embedded (no units subcollection). The doc is bounded by `MAX_UNITS
 most 8 attempts, which stays well under Firestore's 1 MiB document limit.
 """
 
-ZERO_USAGE = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "cost_usd": 0.0}
+from onolys_eval_backend.constants import ZERO_USAGE
 
 
 def session_entry(dataset_session_id: str, order: int, transcript_sha256: str) -> dict:
@@ -69,14 +69,11 @@ def build_group_doc(
         "done_units": human_units,
         "failed_units": 0,
         "cancelled_units": 0,
-        "skipped_units": 0,
-        "usage": dict(ZERO_USAGE),
+        "usage": {**ZERO_USAGE, "cost_usd": 0.0},
         "cost_usd_est": 0.0,
         "unpriced_units": 0,
         "tick_seq": 1,
         "last_tick_at": None,
-        "consecutive_failures": {},
-        "provider_skips": {},
         "cells_wait": {},
         "sessions": sessions,
     }

@@ -1,0 +1,29 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic hello"
+    },
+    {
+      "id": "t2",
+      "speaker": "C",
+      "role": "client",
+      "text": "Synthetic reply"
+    },
+    {
+      "id": "t3",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic spaced tag"
+    },
+    {
+      "id": "t4",
+      "speaker": "C",
+      "role": "client",
+      "text": "Synthetic no colon orphan: Synthetic continuation"
+    }
+  ]
+}

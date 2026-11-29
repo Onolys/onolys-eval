@@ -1,77 +1,56 @@
-"""Catalog wire behavior against synthetic metadata and private storage fakes."""
+"""Catalog wire behavior against synthetic metadata and real Firestore and shared local storage."""
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from onolys_engine_core.llm.models import load_models
-from onolys_engine_core.llm.routes import Preset, RouteRegistry, load_registry, resolve_preset
-from test_app import AUTH, ENV, Verifier
+from helpers.app import AUTH, ENV, Verifier
+from helpers.native import manifest
+from helpers.runs import configure_services
+from onolys_engine import Engine, RouteRegistry, load_models, load_registry, resolve_preset
 
 from onolys_eval_backend import create_app
-from onolys_eval_backend.repository import InMemoryEvalRepository
-from onolys_eval_backend.storage import InMemoryBucket
+from onolys_eval_backend.config import EvalConfig
 
 MODELS_YAML = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
 STAGING_ROUTES = Path(__file__).resolve().parents[2] / "config" / "staging" / "routes.yaml"
 
 
-def manifest():
-    return {
-        "dataset_id": "synthetic", "title": "Synthetic", "license_note": "Test only",
-        "source_page": "https://example.org", "miti_version": "4.2.1",
-        "source_media": ["video", "transcript"], "transcript_origin": "human",
-        "labels_summary": "MITI counts", "overlaps_with": [{"dataset_id": "other", "note": "Shared"}],
-        "sessions": [{"session_id": "one", "title": "One",
-                      "coded_url": "https://example.org/coded.pdf",
-                      "uncoded_url": "https://example.org/uncoded.pdf",
-                      "clinician_labels": ["I"], "code_header": "Code",
-                      "change_goal": "Test goal", "change_goal_source": "curated",
-                      "coded_span": {"start_turn": 0, "end_turn": 4}, "notes": "Synthetic"}],
-    }
 
 
 @pytest.fixture
-def services():
-    return SimpleNamespace(
-        audio_bucket=InMemoryBucket(), datasets=InMemoryBucket(), repository=InMemoryEvalRepository(),
-        models=load_models(MODELS_YAML),
-        routes=RouteRegistry({
-            "oneshot": {"litellm_id": "synthetic/model"},
-            "mid": {"litellm_id": "anthropic/claude-sonnet-5-5",
-                    "extra_params": {"reasoning_effort": "low"}},
-        }, {
-            "default": Preset({}), "configured-prod": Preset({}),
-            "test-failure": Preset({}),
-        }),
-    )
+def services(native_services, eval_routes):
+    selected = configure_services(native_services)
+    for path in selected.datasets.list("datasets/"):
+        selected.datasets.delete(path)
+    return selected
 
 
 def client(services=None, **env):
     return TestClient(create_app(
-        {**ENV, **env}, verifier=Verifier({"email": "alice@example.com", "email_verified": True}),
+        EvalConfig(**{**ENV, **env}),
+        verifier=Verifier({"email": "alice@example.com", "email_verified": True}),
         services=services,
     ))
 
 
 def test_options_exact_ids_config_prod_and_mode_defaults(services):
-    c = client(services, PROD_ENGINE="oneshot:miti")
+    c = client(services, PROD_ENGINE="oneshot-single")
     response = c.get("/v1/options?mode=dataset", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
-    assert [e["id"] for e in data["engines"]] == ["human", "miti", "oneshot:miti"]
-    human, lean, oneshot = data["engines"]
+    assert [e["id"] for e in data["engines"]] == ["human", "miti", "oneshot-single", "oneshot-split"]
+    human, lean, oneshot, split = data["engines"]
     assert human["engine"] == "human" and human["prod"] is False
     assert lean["prod"] is False and "(prod)" not in lean["label"]
-    assert oneshot["engine"] == "oneshot" and oneshot["config"] == "miti"
+    assert oneshot["engine"] == "oneshot-single" and split["engine"] == "oneshot-split"
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
     assert oneshot["version"]
-    assert "presets" not in data
     assert data["defaults"] == {
-        "dataset": {"engines": ["human", "oneshot:miti"], "selection": SELECTION,
+        "dataset": {"engines": ["human", "oneshot-single"], "selection": SELECTION,
                     "label": "Claude / claude-sonnet-5-5 / low (prod)"},
-        "upload": {"engines": ["oneshot:miti"], "selection": SELECTION,
+        "upload": {"engines": ["oneshot-single"], "selection": SELECTION,
                    "label": "Claude / claude-sonnet-5-5 / low (prod)"},
     }
 
@@ -90,7 +69,6 @@ def test_options_models_match_models_yaml(services):
     ]
     assert data["models"] == expected
     assert [m["id"] for m in data["models"]] == ["claude", "gemini", "openai"]
-    assert "presets" not in data
 
 
 def test_default_selection_equals_resolved_mid_route_of_staging_config(services):
@@ -108,7 +86,7 @@ def test_default_selection_equals_resolved_mid_route_of_staging_config(services)
 
 def test_default_selection_follows_a_preset_overriding_mid(services):
     services.routes = RouteRegistry(services.routes.raw_routes, {
-        "configured-prod": Preset({"mid": {
+        "configured-prod": replace(services.routes.presets["configured-prod"], routes={"mid": {
             "litellm_id": "gemini/gemini-4-neon", "extra_params": {"reasoning_effort": "high"},
         }}),
     })
@@ -171,7 +149,7 @@ def test_dataset_list_detail_and_gold_presence(services):
     assert session["session_id"] == "one" and session["has_gold"] is True
     assert session["coded_span"] == source["sessions"][0]["coded_span"]
     assert session["change_goal"] == "Test goal"
-    services.datasets._objects.pop("datasets/synthetic/one/gold.json")
+    services.datasets.delete("datasets/synthetic/one/gold.json")
     assert c.get("/v1/datasets/synthetic", headers=AUTH).json()["sessions"][0]["has_gold"] is False
     assert c.get("/v1/datasets/missing", headers=AUTH).status_code == 404
 
@@ -212,9 +190,9 @@ def test_default_composition_is_lazy_but_usable_without_cloud(tmp_path, monkeypa
     assert c.app.state.services is not None
     assert c.get("/v1/datasets").status_code == 401
     assert c.get("/v1/options?mode=dataset", headers=AUTH).status_code == 200
-    registry = c.app.state.services.registry
-    assert c.app.state.services.registry is registry
-    assert registry.get("oneshot").output_schema()["$id"]
+    registry = c.app.state.services.routes
+    assert c.app.state.services.routes is registry
+    assert Engine.load("oneshot-single").output_schema()
 
 
 def test_bucket_failures_never_expose_details(services):
@@ -227,66 +205,21 @@ def test_bucket_failures_never_expose_details(services):
     assert response.json() == {"detail": "Dataset catalog unavailable."}
 
 
-def test_injected_registry_drives_future_engine_options(services):
-    from onolys_engine_core.registry import EngineRegistry
-    from onolys_miti.engine import MitiEngine
-
-    class FutureEngine(MitiEngine):
-        name = "future"
-        version = "future-version"
-
-    services.registry = EngineRegistry()
-    services.registry.register(MitiEngine())
-    services.registry.register(FutureEngine())
-    data = client(services, PROD_ENGINE="future").get("/v1/options", headers=AUTH).json()
-    assert [e["id"] for e in data["engines"]] == ["human", "miti", "future"]
-    assert data["engines"][-1] == {
-        "id": "future", "label": "future (prod)", "engine": "future", "prod": True,
-        "version": "future-version",
-    }
-    assert data["defaults"]["upload"]["engines"] == ["future"]
+def test_all_shipped_engine_options_use_public_protocol_metadata(services):
+    data = client(services).get("/v1/options", headers=AUTH).json()
+    ai = [entry for entry in data["engines"] if entry["engine"] != "human"]
+    assert [entry["id"] for entry in ai] == ["miti", "oneshot-single", "oneshot-split"]
+    for entry in ai:
+        assert entry["version"] == Engine.load(entry["id"]).protocol().version
+        assert entry["engine"] == entry["id"]
 
 
-def test_production_cloud_adapters_use_explicit_project_and_staging_database(monkeypatch):
-    from google.cloud import firestore, storage
-
-    from onolys_eval_backend.config import EvalConfig
-    from onolys_eval_backend.services import EvalServices
-
-    calls = []
-
-    class StorageClient:
-        def __init__(self, **kwargs):
-            calls.append(("storage", kwargs))
-
-        def bucket(self, name):
-            calls.append(("bucket", name))
-            return "bucket-object"
-
-    class FirestoreClient:
-        def __init__(self, **kwargs):
-            calls.append(("firestore", kwargs))
-
-        def collection(self, name):
-            calls.append(("collection", name))
-            return name
-
-    monkeypatch.setattr(storage, "Client", StorageClient)
-    monkeypatch.setattr(firestore, "Client", FirestoreClient)
-    services = EvalServices(EvalConfig.from_env(ENV))
-    assert calls == []
-    assert services.audio_bucket.bucket == "bucket-object"
-    assert services.datasets.bucket == "bucket-object"
-    assert services.repository.uploads == "eval_uploads"
-    assert services.audio_bucket is services.audio_bucket
+def test_native_repository_and_blob_composition_use_explicit_project(services):
+    assert services.repository.client.project == services.config.project == "demo-test"
+    assert services.repository.db.blobs is services.blobs
+    assert services.audio_bucket.blobs is services.blobs
     assert services.repository is services.repository
-    assert calls == [
-        ("storage", {"project": "onolys-test"}), ("bucket", "audio-eval-test"),
-        ("storage", {"project": "onolys-test"}), ("bucket", "datasets-test"),
-        ("firestore", {"project": "onolys-test", "database": "staging"}),
-        ("collection", "eval_uploads"), ("collection", "eval_runs"),
-        ("collection", "eval_slots"),
-    ]
+    assert services.audio_bucket is services.audio_bucket
 
 
 def test_options_storage_failure_and_unavailable_production_choices_are_safe(services):
@@ -322,7 +255,7 @@ def test_catalog_lists_committed_public_datasets(services):
 
     from onolys_eval.manifest import load_manifest
     root = Path(__file__).resolve().parents[2] / "datasets"
-    for ident in ("casaa-miti-practice", "mi-tags-sample", "annomi", "hlqc", "automisc-human", "welivita-mi", "phac-en", "phac-fr"):
+    for ident in ("casaa-miti-practice", "mi-tags-sample", "annomi", "hlqc", "automisc-human", "welivita-mi", "phac-en"):
         manifest = load_manifest(root / ident / "manifest.yaml")
         data = manifest.model_dump(mode="json")
         if manifest.sessions_from_source:
@@ -354,5 +287,3 @@ def test_catalog_lists_committed_public_datasets(services):
     assert rows["phac-en"]["label_scheme"] == "none" and rows["phac-en"]["source_media"] == ["video", "transcript"]
     assert rows["phac-en"]["labels_summary"] == "No human labels (transcript only)"
     assert rows["phac-en"]["language"] == "en" and "Government of Canada" in rows["phac-en"]["license_note"]
-    assert rows["phac-fr"]["session_count"] == 4 and rows["phac-fr"]["language"] == "fr"
-    assert rows["phac-fr"]["overlaps_with"][0]["dataset_id"] == "phac-en"

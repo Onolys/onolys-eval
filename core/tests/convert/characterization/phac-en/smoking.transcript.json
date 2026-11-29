@@ -1,0 +1,23 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "DOCTOR",
+      "role": "clinician",
+      "text": "Synthetic question & more?"
+    },
+    {
+      "id": "t2",
+      "speaker": "PATIENT",
+      "role": "client",
+      "text": "Synthetic answer."
+    },
+    {
+      "id": "t3",
+      "speaker": "DOCTOR",
+      "role": "clinician",
+      "text": "Synthetic wrapped body."
+    }
+  ]
+}

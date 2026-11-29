@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, SlowStartNotice } from '@onolys/common';
 import { ApiError } from './api';
 import { CancelRunDialog, CancellationNote, canCancelRun, isActiveRun, mergeRunStatus } from './CancelRunDialog';
-import { PartialBadge, ProviderSkipNotices, partialStatusText } from './RunStatus';
+import { PartialBadge, partialStatusText } from './RunStatus';
 import { RunConfigDialog, savedConfiguration } from './RunConfigDialog';
 import './runs.css';
 import { CompareLink, type CompareNavigate } from './compare/CompareLink';
@@ -12,12 +12,13 @@ import { UnitTable } from './run/UnitTable';
 import { RunStatusChips } from './run/RunStatusChips';
 import { UsageTiles } from './run/UsageTiles';
 import { AlertsStrip } from './run/AlertsStrip';
+import { TERMINAL_RUN_STATES, isActiveStatus } from './constants';
 import { navigateEval } from './evalNavigation';
 import type { EvalApi, RunDetail, RunSummary } from './api';
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Could not load run. Please try again.';
-const terminal = (status: string) => !['queued', 'running'].includes(status);
-const deletable = (status: string) => ['done', 'partial', 'failed', 'cancelled'].includes(status);
+const terminal = (status: string) => !isActiveStatus(status);
+const deletable = (status: string) => TERMINAL_RUN_STATES.includes(status);
 const statusLabel = (run: RunSummary, cancelRequested = false) => cancelRequested && !terminal(run.status) ? 'cancelling' : partialStatusText(run) ?? (run.status === 'cancelled' ? 'Cancelled — no runs completed' : run.status);
 const dateText = (iso: string) => { const date = new Date(iso); return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(); };
 const localDate = (iso: string) => {
@@ -41,7 +42,7 @@ type HistoryColumn = typeof historyColumns[number];
 function columnValue(run: RunSummary, column: HistoryColumn): string {
   const selected = (key: 'models' | 'tiers' | 'efforts', field: 'model' | 'tier' | 'effort') => {
     const values = [...(run.selection?.[key] ?? []), ...(run.combos ?? []).map(combo => combo[field]),
-      ...[...(run.combo_keys ?? []), ...(run.presets ?? [])].map(preset => comboFields(run, preset)[field])].filter(Boolean);
+      ...(run.combo_keys ?? []).map(preset => comboFields(run, preset)[field])].filter(Boolean);
     return [...new Set(values)].join(', ') || '—';
   };
   switch (column) {
@@ -190,7 +191,7 @@ export function History({ api, onOpen, onRerun, onNavigate = navigateEval }: { a
       <table className="history-table"><thead><tr>{historyColumns.map(column => <th scope="col" key={column} aria-sort={sort?.column === column ? sort.dir : 'none'}><button type="button" className="sort" onClick={() => toggle(column)}>{column}</button></th>)}<th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{visible.map(run => <tr key={run.run_id}>{historyColumns.map(column => <td key={column} data-label={column}>{column === 'Dataset' ? <a href={`?run=${encodeURIComponent(run.run_id)}`} onClick={event => {
           if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onOpen(run.run_id); }
-        }}>{inputName(run)}</a> : column === 'Date' ? <time dateTime={run.created_at}>{dateText(run.created_at)}</time> : column === 'Status' ? <div>{run.status === 'partial' ? <PartialBadge run={run} short /> : <Badge variant="outline" className="max-w-full whitespace-normal">{columnValue(run, column)}</Badge>}{isActiveRun(run) && <p className="text-sm text-muted-foreground">{run.done_units} of {run.total_units} runs done{run.running_units ? `, ${run.running_units} running` : ''}</p>}<CancellationNote run={run} /><ProviderSkipNotices skips={run.provider_skips} short /></div> : columnValue(run, column)}</td>)}
+        }}>{inputName(run)}</a> : column === 'Date' ? <time dateTime={run.created_at}>{dateText(run.created_at)}</time> : column === 'Status' ? <div>{run.status === 'partial' ? <PartialBadge run={run} short /> : <Badge variant="outline" className="max-w-full whitespace-normal">{columnValue(run, column)}</Badge>}{isActiveRun(run) && <p className="text-sm text-muted-foreground">{run.done_units} of {run.total_units} runs done{run.running_units ? `, ${run.running_units} running` : ''}</p>}<CancellationNote run={run} /></div> : columnValue(run, column)}</td>)}
           <td className="history-actions" data-label="Actions"><CompareLink run={run} navigate={onNavigate} /><RunActions run={run} onCancel={(saved, trigger) => { cancelTrigger.current = trigger; setToCancel(saved); }} onRerun={onRerun} onConfig={(saved, trigger) => { configTrigger.current = trigger; setConfiguration(saved); }} onDelete={target => { setDeleteError(''); setToDelete(target); }} /></td></tr>)}</tbody>
       </table>{visible.length === 0 && <p>No runs match these filters.</p>}</>}
     {loading && <p role="status">{exhaustive ? 'Loading full history for search, filters and sorting…' : 'Loading history…'}</p>}<SlowStartNotice pending={loading && !error && !runs?.length} />

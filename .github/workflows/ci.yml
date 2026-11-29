@@ -26,6 +26,23 @@ jobs:
       - name: actionlint (workflows)
         run: bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7 && ./actionlint -color
 
+  eval-infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: infra/isolated-environment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: terraform fmt -check -recursive ..
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - name: Isolated environment plan assertions (mock providers; no cloud access)
+        run: terraform test
+
   eval-core:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,6 +58,7 @@ jobs:
       # convert is needed for tests that generate and parse synthetic PDFs.
       # Package dev dependencies (pytest) are included by default.
       - run: uv sync --frozen --package onolys-eval --extra convert
+      - run: uv run --no-sync --package onolys-eval ruff check core
       # Includes test_repo_guard: no dataset content or oversized files tracked in this public repo.
       - name: Offline unit tests (synthetic fixtures and public-repo guard)
         run: uv run --no-sync --package onolys-eval pytest core/tests -m "not live"
@@ -60,7 +78,44 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: uv sync --frozen --package onolys-eval-backend
       - run: uv run --no-sync --package onolys-eval-backend ruff check backend
-      - run: uv run --no-sync --package onolys-eval-backend pytest backend -m "not live"
+      - run: uv run --no-sync --package onolys-eval-backend pytest backend -m "not live and not emulator"
+
+  eval-backend-emulators:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      MITI_LLM_RECORD: "0"
+      FIREBASE_TOOLS_VERSION: 15.37.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache firebase-tools and emulator jars
+        id: fbcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.firebase-tools
+            ~/.cache/firebase/emulators
+          key: firebase-${{ runner.os }}-${{ env.FIREBASE_TOOLS_VERSION }}-firestore-auth
+      - name: Install firebase-tools (skipped on cache hit)
+        if: steps.fbcache.outputs.cache-hit != 'true'
+        run: npm install --prefix ~/.firebase-tools firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+      - run: echo "$HOME/.firebase-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: uv sync --frozen --package onolys-eval-backend
+      # The marker selects real adapter tests. Auth is ready for the Firebase SDK cutover.
+      - name: Backend integration tests (Firestore and Auth emulators)
+        run: firebase emulators:exec --only firestore,auth --config firebase.json --project demo-test "uv run --no-sync --package onolys-eval-backend pytest backend -m emulator --strict-markers"
 
   eval-image:
     runs-on: ubuntu-latest
@@ -75,7 +130,7 @@ jobs:
         run: |
           docker run --rm --network none --entrypoint python \
             -e LITELLM_LOCAL_MODEL_COST_MAP=True onolys-eval-backend:ci -c \
-            "import onolys_api, onolys_engine_core, onolys_eval, onolys_miti, onolys_oneshot; from onolys_eval_backend.app import create_app; print('import ok')"
+            "import onolys_engine, onolys_eval; from onolys_api import data, auth, tasks, transcription; from onolys_eval_backend.app import create_app; print('import ok')"
 
   eval-web:
     runs-on: ubuntu-latest

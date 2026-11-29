@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic question?"
+    },
+    {
+      "id": "t2",
+      "speaker": "C",
+      "role": "client",
+      "text": "Synthetic answer"
+    },
+    {
+      "id": "t3",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic setup"
+    },
+    {
+      "id": "t4",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic reflection"
+    },
+    {
+      "id": "t5",
+      "speaker": "C",
+      "role": "client",
+      "text": "Synthetic change"
+    },
+    {
+      "id": "t6",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic info"
+    },
+    {
+      "id": "t7",
+      "speaker": "T",
+      "role": "clinician",
+      "text": "Synthetic praise"
+    }
+  ]
+}

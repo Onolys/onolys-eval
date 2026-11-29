@@ -1,10 +1,9 @@
 import { Copy } from 'lucide-react';
 import { useState, type RefObject } from 'react';
-import { Button } from '@onolys/common';
+import { Button, StatusChip } from '@onolys/common';
 import type { RunSummary } from './api';
 import { prettyJson } from './JsonViewer';
 import { AppDialog } from './ui/AppDialog';
-import { Chip } from './ui/Chip';
 import { Disclosure } from './ui/Disclosure';
 import { StatTile } from './ui/StatTile';
 
@@ -15,16 +14,15 @@ export function savedConfiguration(run: RunSummary) {
     change_goal: run.change_goal, language: run.language, coded_span: run.coded_span,
     engines: run.engines, selection: run.selection, combos: run.combos,
     combo_keys: run.combo_keys, combo_labels: run.combo_labels,
-    presets: run.presets, repeats: run.repeats, engine_versions: run.engine_versions,
+    repeats: run.repeats, engine_versions: run.engine_versions,
     engine_git_sha: run.engine_git_sha, base_preset: run.base_preset,
-    resolved_combos: run.resolved_combos, resolved_presets: run.resolved_presets,
+    resolved_combos: run.resolved_combos,
   };
 }
 const dash = '—';
 const versions = (run: RunSummary) => {
-  const sha = typeof run.engine_git_sha === 'string' ? {} : run.engine_git_sha ?? {};
-  const out = Object.entries(run.engine_versions ?? {}).map(([engine, v]) => `${engine} ${v}${sha[engine] ? ` (${sha[engine]})` : ''}`);
-  return out.length ? out.join(' · ') : typeof run.engine_git_sha === 'string' && run.engine_git_sha ? run.engine_git_sha : dash;
+  const out = Object.entries(run.engine_versions ?? {}).map(([engine, v]) => `${engine} ${v}`);
+  return [out.join(' · '), run.engine_git_sha].filter(Boolean).join(' · ') || dash;
 };
 
 function ComboList({ run }: { run: RunSummary }) {
@@ -34,8 +32,8 @@ function ComboList({ run }: { run: RunSummary }) {
     : run.combo_keys.map(key => ({ key, engines: [] as string[], model: run.combo_labels?.[key] ?? key, tier: '', effort: '' }));
   if (!rows.length) return null;
   return <div><h3 className="ui-config-heading">Combos</h3><ul className="ui-config-combos">{rows.map((r, i) => <li key={`${r.key}-${i}`}>
-    {r.engines.map(engine => <Chip key={engine} mono>{engine}</Chip>)}<strong>{r.model}</strong>
-    {r.tier && <Chip tone="info">{r.tier}</Chip>}{r.effort && <Chip tone="info">{r.effort}</Chip>}
+    {r.engines.map(engine => <StatusChip key={engine} className="font-mono">{engine}</StatusChip>)}<strong>{r.model}</strong>
+    {r.tier && <StatusChip tone="neutral">{r.tier}</StatusChip>}{r.effort && <StatusChip tone="neutral">{r.effort}</StatusChip>}
   </li>)}</ul></div>;
 }
 

@@ -15,9 +15,6 @@ source_files:
 - https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/motivational-interviewing-unhealthy-eating.html
 - https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/motivational-interviewing-physical-inactivity.html
 - https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/motivational-interviewing-smoking.html
-overlaps_with:
-- dataset_id: phac-fr
-  note: The same four scenario topics in French, but separately staged (different cast and script, e.g. the smoking patient is male in English and female in French); not a word-for-word translation.
 sessions:
 - session_id: alcohol
   title: 'PHAC scenario: Alcohol use (en)'

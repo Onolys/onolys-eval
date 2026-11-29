@@ -7,21 +7,22 @@ import logging
 import re
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from onolys_engine_core.errors import InputError
+from onolys_api.data.blobs import BlobNotFoundError
+from onolys_engine import InputError
 from pydantic import ConfigDict, Field, StrictInt
 
 from onolys_eval_backend import eval_view
-from onolys_eval_backend.eval_scheduler import ensure_tick
 from onolys_eval_backend.eval_sessions import SessionImportError
 from onolys_eval_backend.matrix import RunTooLarge, SelectionError, combo_key
-from onolys_eval_backend.runs import (
+from onolys_eval_backend.runs.create import create_run
+from onolys_eval_backend.runs.models import (
     RunInputError,
     RunMetadata,
     RunRequest,
     SavedInputUnavailable,
     Selection,
-    create_run,
 )
+from onolys_eval_backend.scheduler.recovery import ensure_tick
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -34,7 +35,6 @@ SUMMARY_FIELDS = (
     "cancelled_at",
     "input",
     "engines",
-    "presets",
     "selection",
     "combos",
     "repeats",
@@ -42,7 +42,6 @@ SUMMARY_FIELDS = (
     "language",
     "coded_span",
     "total_units",
-    "skipped_units",
     "completed_units",
     "done_units",
     "failed_units",
@@ -52,7 +51,6 @@ SUMMARY_FIELDS = (
     "unpriced_units",
     "engine_versions",
     "engine_git_sha",
-    "resolved_presets",
     "resolved_combos",
     "base_preset",
 )
@@ -79,8 +77,6 @@ def run_summary(rid, run):
     error = run.get("error")
     code = error.get("code") if isinstance(error, dict) else None
     out["error"] = {"code": code} if code else None  # code only; never the raw error body
-    out["skipped_units"] = run.get("skipped_units") or 0
-    out["provider_skips"] = eval_view.provider_skips(run)
     if out["resolved_combos"] is None:
         out["resolved_combos"] = (run.get("saved_config") or {}).get("resolved_combos")
     return {
@@ -127,7 +123,7 @@ def run_detail(request: Request, run_id: str):
     try:  # safety net only: a stalled tick chain is restarted; nothing else needs GET to finish
         ensure_tick(services, run_id, run)
     except Exception:
-        logger.exception("tick_reenqueue_failed", extra={"eval_run_id": run_id})
+        logger.exception("tick_reenqueue_failed", extra={"json_fields": {"eval_run_id": run_id}})
     units = eval_view.build_units(services, run)
     # Outputs are fetched through /units/{id}/output; compare has dedicated read routes.
     counts = eval_view.live_counts(units)
@@ -138,7 +134,6 @@ def run_detail(request: Request, run_id: str):
         **summary,
         **counts,
         "units": units,
-        "provider_cooldowns": eval_view.provider_cooldowns(services, run),
     }
 
 
@@ -185,7 +180,6 @@ def rerun(request: Request, run_id: str, body: RerunRequest):
             request.app.state.config,
             selection,
             request.state.user_email,
-            registry=getattr(services, "registry", None) or request.app.state.catalog.registry,
             pinned=saved.get("sessions") or None,
             saved_config=saved.get("saved_config"),
         )
@@ -202,7 +196,7 @@ def rerun(request: Request, run_id: str, body: RerunRequest):
         raise HTTPException(422, str(error)) from None
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
-    except (ValueError, KeyError, FileNotFoundError, InputError):
+    except (ValueError, KeyError, BlobNotFoundError, InputError):
         raise HTTPException(422, "Invalid run selection or saved input.") from None
     except Exception:
         raise HTTPException(503, "Run creation unavailable.") from None

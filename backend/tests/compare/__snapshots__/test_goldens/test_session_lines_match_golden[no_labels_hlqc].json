@@ -1,0 +1,302 @@
+{
+  "syn-01": {
+    "body": {
+      "combos": [
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        }
+      ],
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "done",
+        "runs_done": 8,
+        "runs_total": 8
+      },
+      "dataset_notes": [],
+      "disagreement": {},
+      "eval_run_id": "eval-no_labels_hlqc",
+      "excluded": [],
+      "globals": {
+        "combos": {
+          "miti|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ]
+        },
+        "human": {}
+      },
+      "gold": {
+        "coded_span": {
+          "end_turn": 6,
+          "start_turn": 0
+        },
+        "counts": {},
+        "globals": {},
+        "quality_label": "high",
+        "utterance_codes": null
+      },
+      "has_human": true,
+      "lanes": {},
+      "missing": "human",
+      "session_id": "b7ed33a41e0464056f22300db6516478",
+      "session_labels": {
+        "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
+        "b7ed33a41e0464056f22300db6516478": "syn-01"
+      },
+      "turns": [
+        {
+          "end_ms": 9000,
+          "id": "t1",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 0,
+          "text": "Synthetic clinician turn 1."
+        },
+        {
+          "end_ms": 19000,
+          "id": "t2",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 10000,
+          "text": "Synthetic client turn 2."
+        },
+        {
+          "end_ms": 29000,
+          "id": "t3",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 20000,
+          "text": "Synthetic clinician turn 3."
+        },
+        {
+          "end_ms": 39000,
+          "id": "t4",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 30000,
+          "text": "Synthetic client turn 4."
+        },
+        {
+          "end_ms": 49000,
+          "id": "t5",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 40000,
+          "text": "Synthetic clinician turn 5."
+        },
+        {
+          "end_ms": 59000,
+          "id": "t6",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 50000,
+          "text": "Synthetic client turn 6."
+        }
+      ]
+    },
+    "status": 200
+  },
+  "syn-02": {
+    "body": {
+      "combos": [
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        }
+      ],
+      "coverage": {
+        "cancelled_at": null,
+        "eval_status": "done",
+        "runs_done": 8,
+        "runs_total": 8
+      },
+      "dataset_notes": [],
+      "disagreement": {},
+      "eval_run_id": "eval-no_labels_hlqc",
+      "excluded": [],
+      "globals": {
+        "combos": {
+          "miti|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ]
+        },
+        "human": {}
+      },
+      "gold": {
+        "coded_span": {
+          "end_turn": 6,
+          "start_turn": 0
+        },
+        "counts": {},
+        "globals": {},
+        "quality_label": "low",
+        "utterance_codes": null
+      },
+      "has_human": true,
+      "lanes": {},
+      "missing": "human",
+      "session_id": "0ff1f7071dbecad429064ebf4993ee32",
+      "session_labels": {
+        "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
+        "b7ed33a41e0464056f22300db6516478": "syn-01"
+      },
+      "turns": [
+        {
+          "end_ms": 9000,
+          "id": "t1",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 0,
+          "text": "Synthetic clinician turn 1."
+        },
+        {
+          "end_ms": 19000,
+          "id": "t2",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 10000,
+          "text": "Synthetic client turn 2."
+        },
+        {
+          "end_ms": 29000,
+          "id": "t3",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 20000,
+          "text": "Synthetic clinician turn 3."
+        },
+        {
+          "end_ms": 39000,
+          "id": "t4",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 30000,
+          "text": "Synthetic client turn 4."
+        },
+        {
+          "end_ms": 49000,
+          "id": "t5",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": 40000,
+          "text": "Synthetic clinician turn 5."
+        },
+        {
+          "end_ms": 59000,
+          "id": "t6",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": 50000,
+          "text": "Synthetic client turn 6."
+        }
+      ]
+    },
+    "status": 200
+  }
+}

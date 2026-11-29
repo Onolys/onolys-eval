@@ -13,7 +13,7 @@ const open = () => { const b = screen.getByRole('button', { name: /error details
 it('badge is a danger chip button showing the error code', () => {
   show();
   const b = screen.getByRole('button', { name: /error details/i });
-  expect(b.querySelector('.ui-chip-danger')).toBeTruthy();
+  expect(b.querySelector('[data-tone="failed"]')).toBeTruthy();
   expect(b.textContent).toBe('invalid_parameters');
   expect(screen.queryByRole('dialog')).toBeNull();
 });
@@ -22,12 +22,12 @@ it('known code: popup title with unit id, chips, explanation, fix, copyable ids,
   const d = screen.getByRole('dialog', { name: 'Unit abc123 failed' });
   expect(within(d).getAllByText('invalid_parameters')).toHaveLength(2);
   expect(within(d).getByText('coding')).toBeTruthy();
-  expect(within(d).getByText(/engine rejected the parameters/)).toBeTruthy();
+  expect(within(d).getByText(/engine rejected the selected session parameters/)).toBeTruthy();
   expect(within(d).getByText(/Check the run config/)).toBeTruthy();
   expect(within(d).getByRole('button', { name: 'Copy unit id' })).toBeTruthy();
   expect(within(d).getByRole('button', { name: 'Copy session id' })).toBeTruthy();
   expect(within(d).getByRole('button', { name: 'Copy error code' })).toBeTruthy();
-  expect(d.querySelector('.ui-note')?.textContent).toMatch(/Only the error code is stored/);
+  expect(within(d).getByText(/Only the error code is stored/).className).toContain('text-muted-foreground');
 });
 it('unknown code shows the code and a generic hint', () => {
   show(unit({ error: { code: 'weird_thing' } })); open();

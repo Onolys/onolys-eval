@@ -1,0 +1,5 @@
+# HLQC has no behaviour codes: gold carries the session quality label only.
+roles: {"T": clinician, "C": client}
+labeled: []
+label_scheme: Session quality label (high/low) only
+label_source: HLQC labels.csv (Perez-Rosas et al., 2019)

@@ -1,0 +1,161 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "automisc-human",
+  "session_id": "hlqc-high-001",
+  "source": {
+    "coded_url": "https://example.org/main.zip",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": 1,
+    "persuade": 4,
+    "persuade_permission": 1,
+    "question": 2,
+    "sr": 1,
+    "cr": 1,
+    "affirm": 1,
+    "seek_collab": null,
+    "emphasize_autonomy": 1,
+    "confront": 1
+  },
+  "globals": null,
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t3",
+      "codes": [
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t4",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t5",
+      "codes": [
+        "sr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t6",
+      "codes": [
+        "cr"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t7",
+      "codes": [
+        "affirm"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t8",
+      "codes": [
+        "gi"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t9",
+      "codes": [
+        "persuade_permission"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t10",
+      "codes": [
+        "persuade"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t11",
+      "codes": [
+        "persuade"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t12",
+      "codes": [
+        "emphasize_autonomy"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t13",
+      "codes": [
+        "confront"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t14",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t15",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t16",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t17",
+      "codes": [],
+      "note": null
+    },
+    {
+      "turn_id": "t18",
+      "codes": [
+        "persuade"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t19",
+      "codes": [
+        "persuade"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t20",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "quality_label": "high",
+  "label_source": "AutoMISC manual ground truth (t2_label_GT)",
+  "label_scheme": "MISC 2.5 (human) mapped to MITI counts"
+}

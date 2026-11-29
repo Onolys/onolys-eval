@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/selection_cases.json';
 import type { Selection } from './api';
-import { comboKey, countText, planCount, tooLargeMessage, validateSelection, MAX_UNITS } from './matrix';
+import { comboKey, countText, planCount, tooLargeMessage, validateSelection } from './matrix';
+import { MAX_UNITS } from './constants';
 
 type Case = { name: string; selection: Selection; engines: string[]; sessions: number; repeats: number; expect: { error?: string; combos?: string[]; dropped?: string[]; units?: number } };
 
@@ -18,6 +19,6 @@ describe('client selection planning matches the shared server fixture', () => {
     expect(plan?.units).toBe(c.expect.units);
   });
   it('formats the count text', () => {
-    expect(countText(planCount(2, ['human', 'miti', 'oneshot:miti'], 2, 3))).toBe('26 units = 2 sessions x (1 human + 2 engines x 2 combos x 3 repeats)');
+    expect(countText(planCount(2, ['human', 'miti', 'oneshot-single'], 2, 3))).toBe('26 units = 2 sessions x (1 human + 2 engines x 2 combos x 3 repeats)');
   });
 });

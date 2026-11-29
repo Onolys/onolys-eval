@@ -4,13 +4,14 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from onolys_engine_core.llm.models import find_model
-from onolys_engine_core.llm.routes import resolve_preset
+from onolys_api.data.blobs import BlobNotFoundError
+from onolys_engine import Engine, find_model, resolve_preset
+from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/v1")
-_IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 
 class EngineOption(BaseModel):
@@ -108,22 +109,16 @@ def options(
     config = request.app.state.config
     services = request.app.state.services
     try:
-        registry = getattr(services, "registry", None) or request.app.state.catalog.registry
         engines = []
         if show_human:
             engines.append(EngineOption(id="human", label="Human score", engine="human"))
-        for info in registry.engines():
-            choices = (
-                [(f"{info.name}:{v.id}", v.label, v.id) for v in info.variants]
-                if info.variants else [(info.name, "MITI lean" if info.name == "miti"
-                                       else info.name, None)]
-            )
-            for option_id, label, variant in choices:
-                prod = option_id == config.prod_engine
-                engines.append(EngineOption(
-                    id=option_id, label=label + (" (prod)" if prod else ""), engine=info.name,
-                    config=variant, prod=prod, version=info.version,
-                ))
+        for name in EVALUATION_IDS:
+            protocol = Engine.load(name).protocol()
+            prod = name == config.prod_engine
+            engines.append(EngineOption(
+                id=name, label=name + (" (prod)" if prod else ""), engine=name,
+                prod=prod, version=protocol.version,
+            ))
         models = [ModelOption(
             id=m.id, label=m.label, context_tokens=m.context_tokens,
             max_output_tokens=m.max_output_tokens,
@@ -169,7 +164,7 @@ def datasets(request: Request) -> DatasetListResponse:
         for path in sorted(bucket.list("datasets/")):
             parts = path.split("/")
             if len(parts) == 3 and parts[2] == "manifest.json":
-                if not _IDENTIFIER.fullmatch(parts[1]):
+                if not IDENTIFIER.fullmatch(parts[1]):
                     raise ValueError("Invalid dataset identity")
                 manifest = read_dataset(bucket, parts[1])
                 manifests.append(DatasetMetadata(
@@ -183,7 +178,7 @@ def datasets(request: Request) -> DatasetListResponse:
 
 @router.get("/datasets/{dataset_id}", response_model=DatasetDetail)
 def dataset_detail(request: Request, dataset_id: str) -> DatasetDetail:
-    if not _IDENTIFIER.fullmatch(dataset_id):
+    if not IDENTIFIER.fullmatch(dataset_id):
         raise HTTPException(404, "Dataset not found.")
     try:
         bucket = request.app.state.services.datasets
@@ -194,7 +189,7 @@ def dataset_detail(request: Request, dataset_id: str) -> DatasetDetail:
             has_gold=f"datasets/{dataset_id}/{session.session_id}/gold.json" in objects,
         ) for session in manifest.sessions]
         return DatasetDetail(**manifest.model_dump(exclude={"sessions"}), sessions=sessions)
-    except FileNotFoundError:
+    except BlobNotFoundError:
         raise HTTPException(404, "Dataset not found.") from None
     except Exception:
         raise HTTPException(503, "Dataset catalog unavailable.") from None

@@ -3,9 +3,10 @@ import json
 from copy import deepcopy
 
 import pytest
+from helpers.contract_data import gold_data, manifest_data
+
 from onolys_eval.manifest import DatasetManifest
 from onolys_eval.upload import upload_dataset
-from test_contracts import gold_data, manifest_data
 
 
 class FakeClient:
@@ -53,12 +54,18 @@ def dataset(tmp_path, *, audio=False, second=False):
     return manifest
 
 
+@pytest.fixture(autouse=True)
+def storage_env(monkeypatch):
+    monkeypatch.setenv('GCP_PROJECT', 'eval-project')
+    monkeypatch.setenv('DATASETS_BUCKET', 'eval-datasets')
+
+
 def test_exact_layout_and_rendered_manifest(tmp_path):
     manifest = dataset(tmp_path, audio=True)
     client = FakeClient()
     assert upload_dataset(manifest, tmp_path, client=client) == 6
     prefix = 'datasets/synthetic/'
-    assert client.buckets == ['onolys-eval-data-staging']
+    assert client.buckets == ['eval-datasets']
     assert set(client.objects) == {prefix + name for name in [
         'manifest.json', 'one/transcript.json', 'one/gold.json',
         'one/raw/coded.pdf', 'one/raw/uncoded.pdf', 'one/raw/audio.mp3']}
@@ -97,42 +104,34 @@ def test_upload_cli_dispatches(tmp_path, monkeypatch, capsys):
     assert '33 objects' in capsys.readouterr().out
 
 
-def test_adc_client_uses_staging_project_when_adc_has_no_default_project(tmp_path, monkeypatch):
-    from google.cloud import storage
-
-    monkeypatch.delenv('GCP_PROJECT', raising=False)
-
+@pytest.mark.parametrize('name', ['GCP_PROJECT', 'DATASETS_BUCKET'])
+def test_storage_settings_are_required(tmp_path, monkeypatch, name):
     manifest = dataset(tmp_path)
-    client = FakeClient()
-    projects = []
-
-    def make_client(*, project):
-        projects.append(project)
-        return client
-
-    monkeypatch.setattr(storage, 'Client', make_client)
-    assert upload_dataset(manifest, tmp_path) == 5
-    assert projects == ['onolys']
+    monkeypatch.delenv(name)
+    with pytest.raises(ValueError, match=name):
+        upload_dataset(manifest, tmp_path)
 
 
 def test_upload_publishes_the_derived_session_list(tmp_path):
+    from helpers.raw_welivita import CC, csv_text, dialogue
+
+    from onolys_eval.convert import CONVERTERS
     from onolys_eval.manifest import DatasetManifest
-    from onolys_eval import welivita
-    from test_welivita import CC, _csv_text, dialogue
-    raw = tmp_path / 'ds' / 'raw'
+    raw = tmp_path / 'welivita-mi' / 'raw'
     raw.mkdir(parents=True)
-    (raw / 'MI Dataset.csv').write_text(_csv_text(dialogue(CC)), encoding='utf-8')
-    (raw / 'fetch.json').write_text(json.dumps({'dataset_id': 'ds', 'files': {'MI Dataset.csv': {
+    (raw / 'MI Dataset.csv').write_text(csv_text(dialogue(CC)), encoding='utf-8')
+    (raw / 'fetch.json').write_text(json.dumps({'dataset_id': 'welivita-mi', 'files': {'MI Dataset.csv': {
         'url': 'https://example.org/MI%20Dataset.csv', 'sha256': 'e' * 64,
         'retrieved_at': '2026-11-24T00:00:00+00:00'}}}))
     manifest = DatasetManifest.model_validate({
-        'dataset_id': 'ds', 'title': 't', 'license_note': 'l', 'source_page': 'https://example.org',
+        'dataset_id': 'welivita-mi', 'title': 't', 'license_note': 'l',
+        'source_page': 'https://example.org',
         'miti_version': None, 'source_media': ['transcript'], 'source_format': 'welivita_csv',
         'source_files': ['https://example.org/MI%20Dataset.csv'], 'sessions_from_source': True})
-    assert welivita.convert_welivita_dataset(manifest, tmp_path, None)[0] == 0
+    assert CONVERTERS['welivita_csv']().convert(manifest, tmp_path)[0] == 0
     client = FakeClient()
     assert upload_dataset(manifest, tmp_path, client=client) == 3
-    listed = json.loads(client.objects['datasets/ds/manifest.json'][0])
+    listed = json.loads(client.objects['datasets/welivita-mi/manifest.json'][0])
     assert [s['session_id'] for s in listed['sessions']] == ['counsel-chat-7']
     assert 'sessions_from_source' not in listed
 

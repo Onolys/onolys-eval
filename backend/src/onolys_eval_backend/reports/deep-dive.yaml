@@ -1,0 +1,37 @@
+report: deep-dive
+title: Deep dive
+sections:
+  - id: globals
+    title: Global ratings
+    metrics:
+      - {use: item_miss, with: {items: [globals]}}
+      - global_ratings
+    chart: {use: dots.per_item}
+  - id: miss-buckets
+    title: How far off are the ratings?
+    caption: Share of ratings that match the human exactly, miss by one point, or miss by two or more.
+    metrics:
+      - {use: item_miss, with: {items: [globals]}}
+    chart: {use: bars.grouped, with: {mode: buckets, stack: true}}
+    collapsed: true
+  - id: counts
+    title: Counts
+    metrics:
+      - {use: item_miss, with: {items: [counts]}}
+      - count_bias
+      - count_totals
+    chart: {use: bars.grouped, with: {mode: counts}}
+  - id: lines
+    title: Line-level agreement
+    metrics: [line_detail]
+    chart: {use: table.ranked, with: {per: per_code}}
+  - id: confusion
+    title: Confusion
+    caption: Rows are human codes, columns are the combo's codes; open a cell to see those lines.
+    metrics: [line_detail]
+    chart: {use: heatmap.grid, with: {cell: confusion}}
+    collapsed: true
+  - id: rationales
+    title: Rationales
+    metrics: [rationale_count]
+    chart: {use: bars.grouped}

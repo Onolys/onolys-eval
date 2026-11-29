@@ -1,4 +1,4 @@
-# Synthetic compare fixtures (SP06)
+# Synthetic compare fixtures
 
 All data here is SYNTHETIC, invented for offline tests. No dataset transcript, quote, gold label,
 audio or provider output is copied. Every transcript line reads "Synthetic clinician turn N." or
@@ -7,12 +7,12 @@ audio or provider output is copied. Every transcript line reads "Synthetic clini
 Regenerate: `uv run --no-sync --package onolys-eval python fixtures/compare/builder.py`
 (a test fails if the committed `*.json` drift from `builder.py`).
 
-Each `<scenario>.json` holds one eval run: `eval_run` (grouping doc, SP05 R4 normalized as the
-`EvalRunSource` protocol returns it), `cells` (`eval_view.list_cells` shape), `run_docs`
-(RunDoc store form incl. `eval`), `reports` (ReportDoc, report inline), `transcripts`
-(TranscriptDoc), `gold` (gold.v1 keyed by canonical sha256), `prices`. MITI reports are the
-minimal subset the compare code reads (behaviours, globals, instances), not the full
-`report.schema.json`.
+Each `<scenario>.json` is the native engine x combo grid of one eval run: group fields (`eval_run_id`,
+`name`, `dataset_id`, `status`, `cancelled_at`, `repeats`, `change_goal`, `language`), `engines`,
+`combos` (model, tier, effort, litellm_id), `sessions` (title, coded span, transcript, gold),
+`cells` (one recorded outcome each, with the `engines` that recorded it, report inline) and `prices`.
+MITI reports are the minimal subset the compare code reads (behaviours, globals, instances), not
+the full `report.schema.json`.
 
 | Scenario | Covers |
 |---|---|
@@ -21,7 +21,6 @@ minimal subset the compare code reads (behaviours, globals, instances), not the 
 | lines | multi-code turns on both sides, repeat disagreement, turn outside coded span, withheld rationale, oneshot without lines |
 | twelve_sessions | 12 sessions x 3 combos, one combo failed in one session (11 paired of 12), real zeros, retry, unpriced model |
 | cancelled_partial | cancelled after 4 of 12 sessions, one combo missing in session 4; status partial |
-| provider_skipped | 12 x 3; Gemini combo 5 failed then 7 skipped (`provider_unavailable`), `provider_skips` entry |
 | no_labels_hlqc / no_labels_phac | gold with no counts/globals/line labels (HLQC keeps a quality label) |
 | no_completed | no done run (failed + cancelled) |
 | running | not finished (done, running, queued) |
@@ -31,6 +30,7 @@ uses `builder.scale(n_sessions=499, combos=("A",))` for exactly 499 saved runs, 
 overview stays below 1.5 MB without rationale text, verifies the projection cache hit, and
 prints cold compute time against an advisory 5 second offline budget. Real cold loading
 after deployment remains an owner measurement.
-`fakes.py` has `FakeEvalRunSource` (implements `onolys_eval.summary.source.EvalRunSource`) and
-`FakePriceBook` (mirrors the backend `PriceBook.estimate`; unknown model -> `cost_usd` None).
-Tests import them as `compare.fakes` (see `core/tests/conftest.py`).
+Backend tests seed each scenario into the real stores through `backend/tests/helpers/compare_seed.py`
+(same functions as the scheduler and cell worker) and read it back through the real
+`ServiceEvalRunSource`. Each scenario is an engine x combo grid: `engines` x `combos`, and each entry
+of `cells` lists the `engines` that recorded it.

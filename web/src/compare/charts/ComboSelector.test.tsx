@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CompareOverview } from '../compareApi';
-import overviewFixture from '../fixtures/overview.json';
+import { reportFixture } from '../testReports';
 import { ComboSelector, pairedSessions } from './ComboSelector';
 afterEach(cleanup);
-const overview = () => structuredClone(overviewFixture) as CompareOverview;
 const mk = (key: string, letter: string) => ({ letter, label: `${letter}-label`, combo: { combo_key: key, engine: 'e', model: null, tier: null, effort: null } });
 const legend = [mk('a', 'A'), mk('b', 'B'), mk('c', 'C')];
 const failed = [{ combo_key: 'c', code: 'invalid_parameters', runs: 2, all: true }];
@@ -45,9 +43,10 @@ it('prints a paired chip as text and omits it without data', () => {
   expect(screen.queryByText(/paired/)).toBeNull();
 });
 it('derives paired x of y from the selected non-failed combos count error cells', () => {
-  const ov = overview();
-  const keys = ov.combos.map((c) => c.combo_key);
-  ov.count_error[keys[0]] = { ...ov.count_error[keys[0]], n: 1, of: 2 };
-  expect(pairedSessions(ov, keys)).toEqual({ n: 1, of: 2 });
-  expect(pairedSessions(ov, [])).toBeNull();
+  const report = reportFixture('overview');
+  const keys = report.meta.combos.map((c) => c.combo_key);
+  const rows = report.sections.flatMap(section => section.rows).filter(row => row.metric === 'count_error');
+  rows.find(row => row.combo === keys[0])!.n = 1; rows.find(row => row.combo === keys[0])!.of = 2;
+  expect(pairedSessions(rows, keys)).toEqual({ n: 1, of: 2 });
+  expect(pairedSessions(rows, [])).toBeNull();
 });

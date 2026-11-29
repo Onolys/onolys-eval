@@ -1,0 +1,49 @@
+{
+  "schema": "gold.v1",
+  "dataset_id": "annosum-mi",
+  "session_id": "transcript-7",
+  "source": {
+    "coded_url": "https://example.org/test_dataset_MI_sessions.csv",
+    "uncoded_url": null,
+    "retrieved_at": "2026-11-24T00:00:00+00:00",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "coded_span": null,
+  "counts": {
+    "gi": null,
+    "persuade": null,
+    "persuade_permission": null,
+    "question": 1,
+    "sr": null,
+    "cr": null,
+    "affirm": null,
+    "seek_collab": null,
+    "emphasize_autonomy": null,
+    "confront": null
+  },
+  "globals": {
+    "empathy": 2
+  },
+  "summaries": null,
+  "utterance_codes": [
+    {
+      "turn_id": "t1",
+      "codes": [
+        "question"
+      ],
+      "note": null
+    },
+    {
+      "turn_id": "t2",
+      "codes": [],
+      "note": null
+    }
+  ],
+  "parse": {
+    "method": "auto",
+    "warnings": []
+  },
+  "quality_label": "low",
+  "label_source": "AnnoSUM-MI expert annotations (human; no LLM output)",
+  "label_scheme": "AnnoSUM-MI: AnnoMI question label and expert empathy rating (partial)"
+}

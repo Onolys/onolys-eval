@@ -6,8 +6,8 @@ it('round trips all drill-down state and opaque combo keys', () => {
  expect(parseCompareUrl(url)).toEqual(state);
  expect(new URLSearchParams(url).get('other')).toBe('keep');
 });
-it('accepts a single combo and uses safe defaults for unknown views and tabs', () => {
- expect(parseCompareUrl('?run=r&view=compare&combo=miti%7Cm%2Ft%2Fe&tab=bad')).toMatchObject({run:'r', view:'compare', tab:'overview', combos:['miti|m/t/e'], combo:'miti|m/t/e'});
+it('accepts a single combo and preserves report ids and uses safe defaults for unknown views', () => {
+ expect(parseCompareUrl('?run=r&view=compare&combo=miti%7Cm%2Ft%2Fe&tab=bad')).toMatchObject({run:'r', view:'compare', tab:'bad', combos:['miti|m/t/e'], combo:'miti|m/t/e'});
  expect(parseCompareUrl('?run=r')).toMatchObject({view:'run'});
  expect(parseCompareUrl('?view=history')).toMatchObject({view:'history'});
  expect(parseCompareUrl('?view=bad')).toMatchObject({view:'new'});
@@ -16,4 +16,8 @@ it('clears compare parameters when leaving for a run and deduplicates selections
  const url = buildCompareUrl({run:'r',view:'run'}, '?view=compare&tab=deep&combos=a,b&code=q&other=keep');
  expect(url).toBe('?other=keep&run=r');
  expect(parseCompareUrl('?run=r&view=compare&combos=a,a,b').combos).toEqual(['a','b']);
+});
+
+it.each(['custom-insights','deep-dive','analysis'])('round trips report id %s',tab=>{
+ expect(parseCompareUrl(buildCompareUrl({run:'r',view:'compare',tab})).tab).toBe(tab);
 });

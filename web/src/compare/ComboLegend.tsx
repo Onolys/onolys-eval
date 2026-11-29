@@ -1,10 +1,10 @@
-import { Chip } from '../ui/Chip';
 import { ComboTag } from '../ui/ComboTag';
 import { EvalLink, type CompareNavigate } from './CompareLink';
 import type { ComboLegendEntry } from './compareTypes';
 import type { CompareUrlState } from './compareUrl';
 import type { FailedCombo } from './failedCombos';
 import './comboLegend.css';
+import { StatusChip } from '@onolys/common';
 
 /** Combo identity shown once above the tabs: letter tag, model/engine/tier/effort label, failed flag. The tag links to that combo's deep dive. */
 export function ComboLegend({ legend, failed, state, navigate }: { legend: ComboLegendEntry[]; failed: FailedCombo[]; state: CompareUrlState; navigate: CompareNavigate }) {
@@ -15,7 +15,7 @@ export function ComboLegend({ legend, failed, state, navigate }: { legend: Combo
    return <li key={item.combo.combo_key} className={fail ? 'is-failed' : undefined}>
     {fail ? <ComboTag index={index} letter={item.letter}/> : <EvalLink state={{ ...state, view: 'compare', tab: 'deep', combos: [item.combo.combo_key] }} navigate={navigate}><ComboTag index={index} letter={item.letter}/></EvalLink>}
     <span className="compare-legend-label">{item.label}</span>
-    {fail && <Chip tone="danger">failed: {fail.code}</Chip>}
+    {fail && <StatusChip tone="failed">failed: {fail.code}</StatusChip>}
    </li>;
   })}
  </ul></section>;
