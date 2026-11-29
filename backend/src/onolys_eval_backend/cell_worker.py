@@ -1,6 +1,7 @@
 """Execute leased eval cells through the public engine and one shared LiteLLM Router."""
 
 import asyncio
+import logging
 import math
 from datetime import UTC, datetime, timedelta
 from threading import RLock
@@ -33,6 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from onolys_eval_backend.constants import CELL_LEASE_S, REPORT_PREFIX
 from onolys_eval_backend.eval_sessions import canonical_sha256, read_transcript
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/tasks")
 TRANSIENT_STORAGE = (Aborted, DeadlineExceeded, ServiceUnavailable, TooManyRequests)
 
@@ -111,6 +113,8 @@ class CellWorker:
             cell = await asyncio.to_thread(repo.get_cell, cell_id)
             if cell is None:
                 return "missing"
+            fields = {"run_id": cell_id, "cell_id": cell_id, "eval_run_id": cell.eval_run_id}
+            logger.info("cell_started", extra={"json_fields": {**fields, "attempt": cell.attempt}})
             try:
                 session = await asyncio.to_thread(repo.get_session, cell.sid)
                 if session is None:
@@ -159,6 +163,8 @@ class CellWorker:
             except TRANSIENT_STORAGE:
                 pass  # The bounded sweep recovers an expired lease after an ongoing outage.
             raise
+        logger.info("cell_finished", extra={"json_fields": {
+            **fields, "status": updates["status"], "saved": bool(saved)}})
         return updates["status"] if saved else "stale"
 
 

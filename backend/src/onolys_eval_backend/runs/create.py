@@ -158,7 +158,7 @@ def create_run(
                 "tick_enqueue_failed: %s: %s",
                 type(exc).__name__,
                 str(exc)[:200],
-                extra={"eval_run_id": rid},
+                extra={"json_fields": {"eval_run_id": rid}},
             )
             services.repository.update_run(
                 rid, {"status": "failed", "finished_at": now(), "error": {"code": "enqueue_failed"}}

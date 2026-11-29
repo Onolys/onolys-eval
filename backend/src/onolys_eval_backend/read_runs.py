@@ -123,7 +123,7 @@ def run_detail(request: Request, run_id: str):
     try:  # safety net only: a stalled tick chain is restarted; nothing else needs GET to finish
         ensure_tick(services, run_id, run)
     except Exception:
-        logger.exception("tick_reenqueue_failed", extra={"eval_run_id": run_id})
+        logger.exception("tick_reenqueue_failed", extra={"json_fields": {"eval_run_id": run_id}})
     units = eval_view.build_units(services, run)
     # Outputs are fetched through /units/{id}/output; compare has dedicated read routes.
     counts = eval_view.live_counts(units)

@@ -49,7 +49,9 @@ def run_delete(services, eval_run_id: str, n: int) -> str:
         _delete_all(services, doc)
         repository.delete_run(eval_run_id)  # (4) the group doc, last
     except Exception:
-        logger.exception("eval_run_delete_failed", extra={"eval_run_id": eval_run_id, "n": n})
+        logger.exception(
+            "eval_run_delete_failed", extra={"json_fields": {"eval_run_id": eval_run_id, "n": n}}
+        )
         repository.update_run(eval_run_id, {"delete_error": "internal_error", "delete_n": n})
         if n < MAX_ATTEMPTS:
             services.queue.enqueue(
@@ -57,7 +59,7 @@ def run_delete(services, eval_run_id: str, n: int) -> str:
                 task_id=f"{eval_run_id}-delete-{n + 1}",
             )
         return "failed"
-    logger.info("eval_run_deleted", extra={"eval_run_id": eval_run_id})
+    logger.info("eval_run_deleted", extra={"json_fields": {"eval_run_id": eval_run_id}})
     return "deleted"
 
 
@@ -79,8 +81,8 @@ def delete_run(request: Request, run_id: str, body: dict):
     repository.update_run(run_id, {"status": "deleting", "delete_n": n, "delete_error": None})
     logger.info(
         "eval_run_delete_requested",
-        extra={"eval_run_id": run_id,
-               "email_hash": _email_hash(services, request.state.user_email)},
+        extra={"json_fields": {"eval_run_id": run_id,
+                               "email_hash": _email_hash(services, request.state.user_email)}},
     )
     services.queue.enqueue(
         "delete", {"eval_run_id": run_id, "n": n}, task_id=f"{run_id}-delete-{n}",

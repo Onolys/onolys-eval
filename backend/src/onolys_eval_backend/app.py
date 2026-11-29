@@ -4,6 +4,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from google.cloud.logging.handlers import StructuredLogHandler
 
 from onolys_eval_backend.allowlist import ClaimsVerifier
 from onolys_eval_backend.auth import EvalAuthMiddleware, TokenVerifier
@@ -11,6 +12,15 @@ from onolys_eval_backend.compare.cache import CompareCache
 from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.reports import load_reports
 from onolys_eval_backend.services import EvalServices
+
+
+def configure_logging() -> None:
+    """Emit JSON log lines on stdout, which Cloud Run turns into `jsonPayload` (the `json_fields`
+    passed on a log call, such as `run_id`, become top-level fields)."""
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    if not any(isinstance(h, StructuredLogHandler) for h in root.handlers):
+        root.addHandler(StructuredLogHandler())
 
 
 def create_app(
@@ -35,7 +45,7 @@ def create_app(
 
     if config is None:
         config = EvalConfig()
-    logging.basicConfig(level=logging.INFO)
+    configure_logging()
     app = FastAPI(title="Onolys eval backend", docs_url=None, redoc_url=None, openapi_url=None)
     # Routers access these through request.app.state; construction performs no cloud I/O.
     app.state.config = config

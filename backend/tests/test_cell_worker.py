@@ -22,11 +22,14 @@ def worker(services, **kwargs):
     )
 
 
-def test_real_fixture_engine_finishes_native_cell_once(native_services):
+def test_real_fixture_engine_finishes_native_cell_once(native_services, caplog):
     services = native_services
     cell = create_cell(services)
     executor = worker(services)
-    assert asyncio.run(executor.execute(cell.cell_id)) == "done"
+    with caplog.at_level("INFO"):
+        assert asyncio.run(executor.execute(cell.cell_id)) == "done"
+    logged = [r.json_fields for r in caplog.records if hasattr(r, "json_fields")]
+    assert {f["run_id"] for f in logged} == {cell.cell_id}
     result = services.repository.get_cell(cell.cell_id)
     assert result.status == "done" and result.attempt == 1
     assert result.report or result.report_pointer

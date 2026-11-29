@@ -102,7 +102,9 @@ def run_sweep(services, cursor: str | None = None) -> int:
             else:
                 ensure_tick(services, saved.id, doc)
         except Exception:
-            logger.exception("eval_sweep_group_failed", extra={"eval_run_id": saved.id})
+            logger.exception(
+                "eval_sweep_group_failed", extra={"json_fields": {"eval_run_id": saved.id}}
+            )
     if page.next_cursor:
         epoch = int(utc_now().timestamp() // STALE_TICK_S)
         suffix = hashlib.sha256(page.next_cursor.encode()).hexdigest()[:16]
