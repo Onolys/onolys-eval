@@ -1,27 +1,41 @@
 {
-  "synthetic-s01": {
+  "syn-01": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "done",
-        "runs_done": 12,
-        "runs_total": 12
+        "runs_done": 24,
+        "runs_total": 24
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -29,7 +43,7 @@
       "excluded": [],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -49,7 +63,47 @@
               "sst": 4
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            },
+            {
+              "cct": 5,
+              "empathy": 4,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -106,10 +160,10 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s01",
+      "session_id": "458595c37d2fcdf5115f02bdd7417634",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02"
+        "458595c37d2fcdf5115f02bdd7417634": "syn-01",
+        "786b7c3024c2223635f1d0ad3eee717b": "syn-02"
       },
       "turns": [
         {
@@ -196,29 +250,43 @@
     },
     "status": 200
   },
-  "synthetic-s02": {
+  "syn-02": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
+        },
+        {
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "done",
-        "runs_done": 12,
-        "runs_total": 12
+        "runs_done": 24,
+        "runs_total": 24
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -226,7 +294,7 @@
       "excluded": [],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -246,7 +314,47 @@
               "sst": 3
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            },
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            },
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            },
+            {
+              "cct": 4,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            },
+            {
+              "cct": 5,
+              "empathy": 3,
+              "partnership": 3,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -303,10 +411,10 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s02",
+      "session_id": "786b7c3024c2223635f1d0ad3eee717b",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02"
+        "458595c37d2fcdf5115f02bdd7417634": "syn-01",
+        "786b7c3024c2223635f1d0ad3eee717b": "syn-02"
       },
       "turns": [
         {

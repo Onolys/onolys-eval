@@ -1,73 +1,124 @@
 {
-  "synthetic-s01": {
+  "syn-01": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -75,7 +126,7 @@
               "sst": 4
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -83,7 +134,31 @@
               "sst": 5
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 2,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -128,20 +203,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s01",
+      "session_id": "d2fdecdefeae63be76720a7c96b04633",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -196,75 +271,126 @@
     },
     "status": 200
   },
-  "synthetic-s02": {
+  "syn-02": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -272,7 +398,7 @@
               "sst": 3
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -280,7 +406,31 @@
               "sst": 2
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 4,
+              "sst": 2
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -325,20 +475,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s02",
+      "session_id": "037e2e1e23402a0c408656948c7e8f55",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -393,75 +543,126 @@
     },
     "status": 200
   },
-  "synthetic-s03": {
+  "syn-03": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -469,7 +670,7 @@
               "sst": 5
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 2,
               "empathy": 2,
@@ -477,7 +678,31 @@
               "sst": 4
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 2,
+              "empathy": 2,
+              "partnership": 5,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -522,20 +747,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s03",
+      "session_id": "a6c6292a312bd97fc7eff6080702f65b",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -590,75 +815,126 @@
     },
     "status": 200
   },
-  "synthetic-s04": {
+  "syn-04": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -666,7 +942,7 @@
               "sst": 4
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -674,7 +950,31 @@
               "sst": 5
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 2,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -719,20 +1019,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s04",
+      "session_id": "60e142637c791377cd980eb27f6905de",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -787,76 +1087,127 @@
     },
     "status": 200
   },
-  "synthetic-s05": {
+  "syn-05": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [],
-          "mistral/synthetic-unpriced/low": [
+          "miti|claude/synthetic-large/low": [],
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -864,7 +1215,24 @@
               "sst": 2
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 4,
+              "sst": 2
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -909,20 +1277,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s05",
+      "session_id": "d75a0f2a54627f03c1f123f71aeeff52",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -977,75 +1345,126 @@
     },
     "status": 200
   },
-  "synthetic-s06": {
+  "syn-06": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1053,7 +1472,7 @@
               "sst": 5
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 2,
               "empathy": 2,
@@ -1061,7 +1480,31 @@
               "sst": 4
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 2,
+              "empathy": 2,
+              "partnership": 5,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -1106,20 +1549,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s06",
+      "session_id": "28d61430311c9441e4105a931096dfd8",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -1174,75 +1617,126 @@
     },
     "status": 200
   },
-  "synthetic-s07": {
+  "syn-07": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -1250,7 +1744,7 @@
               "sst": 4
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -1258,7 +1752,31 @@
               "sst": 5
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 2,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1303,20 +1821,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s07",
+      "session_id": "aa41972a6367d7db2297c5e90fa2bdb0",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -1371,75 +1889,126 @@
     },
     "status": 200
   },
-  "synthetic-s08": {
+  "syn-08": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -1447,7 +2016,7 @@
               "sst": 3
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -1455,7 +2024,31 @@
               "sst": 2
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 4,
+              "sst": 2
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -1500,20 +2093,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s08",
+      "session_id": "d4e3bee768af4f914c1b5dde505e4cc4",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -1568,75 +2161,126 @@
     },
     "status": 200
   },
-  "synthetic-s09": {
+  "syn-09": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1644,7 +2288,7 @@
               "sst": 5
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 2,
               "empathy": 2,
@@ -1652,7 +2296,31 @@
               "sst": 4
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 2,
+              "empathy": 2,
+              "partnership": 5,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -1697,20 +2365,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s09",
+      "session_id": "ba356f2d53a84d21188f043dc77bc5af",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -1765,75 +2433,126 @@
     },
     "status": 200
   },
-  "synthetic-s10": {
+  "syn-10": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -1841,7 +2560,7 @@
               "sst": 4
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -1849,7 +2568,31 @@
               "sst": 5
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 2,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1894,20 +2637,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s10",
+      "session_id": "5452c9e39dd5a0027ce0b047dcb21be4",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -1962,75 +2705,126 @@
     },
     "status": 200
   },
-  "synthetic-s11": {
+  "syn-11": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -2038,7 +2832,7 @@
               "sst": 3
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -2046,7 +2840,31 @@
               "sst": 2
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 3,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 5,
+              "empathy": 5,
+              "partnership": 4,
+              "sst": 2
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 5,
               "empathy": 5,
@@ -2091,20 +2909,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s11",
+      "session_id": "388e31c172572c64cd616ac14555f095",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {
@@ -2159,75 +2977,126 @@
     },
     "status": 200
   },
-  "synthetic-s12": {
+  "syn-12": {
     "body": {
       "combos": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "effort": "low",
           "engine": "miti",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "openai/synthetic-mid/low",
+          "combo_key": "miti|openai/synthetic-mid/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "miti|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "miti",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "effort": "low",
           "engine": "oneshot-single",
-          "model": null,
-          "tier": null
+          "model": "claude",
+          "tier": "synthetic-large"
         },
         {
-          "combo_key": "mistral/synthetic-unpriced/low",
+          "combo_key": "oneshot-single|openai/synthetic-mid/low",
           "effort": "low",
-          "engine": "miti",
-          "model": null,
-          "tier": null
+          "engine": "oneshot-single",
+          "model": "openai",
+          "tier": "synthetic-mid"
+        },
+        {
+          "combo_key": "oneshot-single|mistral/synthetic-unpriced/low",
+          "effort": "low",
+          "engine": "oneshot-single",
+          "model": "mistral",
+          "tier": "synthetic-unpriced"
         }
       ],
       "coverage": {
         "cancelled_at": null,
         "eval_status": "partial",
-        "runs_done": 35,
-        "runs_total": 36
+        "runs_done": 70,
+        "runs_total": 72
       },
       "dataset_notes": [],
       "disagreement": {},
       "eval_run_id": "eval-twelve_sessions",
       "excluded": [
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "reason": "failed:invalid_output",
-          "repeat": 1,
-          "session_id": "synthetic-s05"
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
-          "metric": "pct_cr",
-          "reason": "no reflections in this session",
-          "session_id": "synthetic-s03"
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "reason": "failed:invalid_output",
+          "repeat": 0,
+          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s06"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s09"
+          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
         },
         {
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "synthetic-s12"
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "28d61430311c9441e4105a931096dfd8"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+        },
+        {
+          "combo_key": "miti|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+        },
+        {
+          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "metric": "pct_cr",
+          "reason": "no reflections in this session",
+          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
         }
       ],
       "globals": {
         "combos": {
-          "claude/synthetic-large/low": [
+          "miti|claude/synthetic-large/low": [
             {
               "cct": 3,
               "empathy": 3,
@@ -2235,7 +3104,7 @@
               "sst": 5
             }
           ],
-          "mistral/synthetic-unpriced/low": [
+          "miti|mistral/synthetic-unpriced/low": [
             {
               "cct": 2,
               "empathy": 2,
@@ -2243,7 +3112,31 @@
               "sst": 4
             }
           ],
-          "openai/synthetic-mid/low": [
+          "miti|openai/synthetic-mid/low": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 5,
+              "sst": 3
+            }
+          ],
+          "oneshot-single|claude/synthetic-large/low": [
+            {
+              "cct": 3,
+              "empathy": 3,
+              "partnership": 4,
+              "sst": 5
+            }
+          ],
+          "oneshot-single|mistral/synthetic-unpriced/low": [
+            {
+              "cct": 2,
+              "empathy": 2,
+              "partnership": 5,
+              "sst": 4
+            }
+          ],
+          "oneshot-single|openai/synthetic-mid/low": [
             {
               "cct": 4,
               "empathy": 4,
@@ -2288,20 +3181,20 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
-      "session_id": "synthetic-s12",
+      "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2",
       "session_labels": {
-        "synthetic-s01": "syn-01",
-        "synthetic-s02": "syn-02",
-        "synthetic-s03": "syn-03",
-        "synthetic-s04": "syn-04",
-        "synthetic-s05": "syn-05",
-        "synthetic-s06": "syn-06",
-        "synthetic-s07": "syn-07",
-        "synthetic-s08": "syn-08",
-        "synthetic-s09": "syn-09",
-        "synthetic-s10": "syn-10",
-        "synthetic-s11": "syn-11",
-        "synthetic-s12": "syn-12"
+        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
+        "28d61430311c9441e4105a931096dfd8": "syn-06",
+        "388e31c172572c64cd616ac14555f095": "syn-11",
+        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
+        "60e142637c791377cd980eb27f6905de": "syn-04",
+        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
+        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
+        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
+        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
+        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
+        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
+        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
       },
       "turns": [
         {

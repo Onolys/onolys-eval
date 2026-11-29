@@ -1,5 +1,5 @@
 {
-  "synthetic-s01": {
+  "syn-01": {
     "body": {
       "error": {
         "code": "not_finished",
@@ -8,7 +8,7 @@
     },
     "status": 409
   },
-  "synthetic-s02": {
+  "syn-02": {
     "body": {
       "error": {
         "code": "not_finished",
@@ -17,7 +17,7 @@
     },
     "status": 409
   },
-  "synthetic-s03": {
+  "syn-03": {
     "body": {
       "error": {
         "code": "not_finished",
