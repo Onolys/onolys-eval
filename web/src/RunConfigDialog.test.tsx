@@ -8,11 +8,11 @@ import { RunConfigDialog } from './RunConfigDialog';
 afterEach(cleanup);
 const run = (over: Partial<RunSummary> = {}): RunSummary => ({
   run_id: 'run_7f3a', status: 'done', created_at: '2026-11-26T09:00:00Z', name: 'Pilot 4',
-  input: { dataset_id: 'annomi-sample', session_ids: ['gi', 'persuade'] }, engines: ['miti', 'oneshot:miti', 'human'],
+  input: { dataset_id: 'annomi-sample', session_ids: ['gi', 'persuade'] }, engines: ['miti', 'oneshot-single', 'human'],
   selection: null, combos: [{ model: 'claude-sonnet-4.5', tier: 'standard', effort: 'medium' }, { model: 'gpt-5', tier: 'standard', effort: 'high' }],
   combo_keys: ['a', 'b'], combo_labels: {}, repeats: 3, change_goal: 'reduce alcohol use', language: 'en',
   total_units: 4, completed_units: 4, done_units: 4, failed_units: 0, cancelled_units: 0, usage: { input_tokens: 1, output_tokens: 1 }, cost_usd_est: null, unpriced_units: 0,
-  engine_versions: { miti: '4.2.1', 'oneshot:miti': '0.3.0' }, engine_git_sha: { miti: 'abc123' }, resolved_presets: {}, ...over,
+  engine_versions: { miti: '4.2.1', 'oneshot-single': '0.3.0' }, engine_git_sha: 'abc123', ...over,
 });
 const open = (r: RunSummary | null = run(), onClose = vi.fn()) => render(<RunConfigDialog run={r} onClose={onClose} returnFocus={createRef()} />);
 
@@ -44,7 +44,7 @@ it('lists combos with model, tier and effort, without letter tags', () => {
   expect(within(d).queryByText('human')).toBeNull();
 });
 it('shows no combo letters with 1 or 2+ AI engines (they would mismatch the Compare legend)', () => {
-  for (const engines of [['miti', 'human'], ['miti', 'oneshot:miti', 'human']]) {
+  for (const engines of [['miti', 'human'], ['miti', 'oneshot-single', 'human']]) {
     const { unmount } = open(run({ engines }));
     expect(screen.queryAllByRole('img', { name: /^Combo / })).toHaveLength(0);
     unmount();
@@ -57,7 +57,7 @@ it('hides raw JSON until the disclosure is toggled, and omits private refs', () 
   expect(d.textContent).not.toContain('"engines"');
   fireEvent.click(within(d).getByRole('button', { name: 'Show raw JSON' }));
   const json = within(d).getByRole('textbox').textContent!;
-  expect(JSON.parse(json).engine_git_sha).toEqual({ miti: 'abc123' });
+  expect(JSON.parse(json).engine_git_sha).toEqual('abc123');
   expect(json).toContain('<script>x</script>');
   expect(d.textContent).not.toContain('private-location');
   expect(document.querySelector('script')).toBeNull();
@@ -83,7 +83,7 @@ it('closes via Escape', async () => {
   await waitFor(() => expect(onClose).toHaveBeenCalled());
 });
 it('uses an upload label and tolerates missing optional fields', () => {
-  open(run({ input: { upload_id: 'u1' }, change_goal: undefined, language: undefined, engine_versions: {}, engine_git_sha: {}, combos: null, combo_keys: [] }));
+  open(run({ input: { upload_id: 'u1' }, change_goal: undefined, language: undefined, engine_versions: {}, engine_git_sha: '', combos: null, combo_keys: [] }));
   const d = screen.getByRole('dialog');
   expect(within(d).getByText('Uploaded recording')).toBeTruthy();
   expect(within(d).queryByText('Combos')).toBeNull();

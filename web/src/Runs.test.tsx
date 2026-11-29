@@ -4,10 +4,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { History, RunView } from './Runs';
 import { ApiError, createEvalApi, type RunDetail, type RunSummary } from './api';
 afterEach(() => { cleanup(); vi.useRealTimers(); });
-const summary = (): RunSummary => ({ run_id: 'r1', status: 'done', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, engines: ['human', 'miti'], presets: ['default'], selection: null, combos: null, combo_keys: ['preset:default'], combo_labels: { 'preset:default': 'preset: default (legacy)' }, repeats: 3, total_units: 4, completed_units: 4, done_units: 3, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 10, output_tokens: 4 }, cost_usd_est: .012, unpriced_units: 1, engine_versions: { miti: '1.2' }, engine_git_sha: { miti: 'abc123' }, resolved_presets: { default: { model: 'saved-model' } } });
-const detail = (status: RunDetail['status'] = 'done'): RunDetail => ({ ...summary(), status, units: [{ unit_id: 'u1', session_id: 's1', engine: 'miti', preset: 'default', repeat: 0, status: 'done', stage: 'saved' }, { unit_id: 'u3', session_id: 's1', engine: 'miti', preset: 'default', repeat: 2, status: 'failed' }] });
+const summary = (): RunSummary => ({ run_id: 'r1', status: 'done', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, engines: ['human', 'miti'], selection: null, combos: [{ model: 'claude', tier: 'sonnet', effort: 'low' }], combo_keys: ['claude/sonnet/low'], combo_labels: {}, repeats: 3, total_units: 4, completed_units: 4, done_units: 3, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 10, output_tokens: 4 }, cost_usd_est: .012, unpriced_units: 1, engine_versions: { miti: '1.2' }, engine_git_sha: 'abc123', resolved_combos: { 'claude/sonnet/low': { version: 1, route: { litellm_id: 'saved-model' } } } });
+const detail = (status: RunDetail['status'] = 'done'): RunDetail => ({ ...summary(), status, units: [{ unit_id: 'u1', session_id: 's1', engine: 'miti', combo_key: 'claude/sonnet/low', repeat: 0, status: 'done', stage: 'saved' }, { unit_id: 'u3', session_id: 's1', engine: 'miti', combo_key: 'claude/sonnet/low', repeat: 2, status: 'failed' }] });
 it('Provenance shows the saved resolved combos and base preset', async () => {
- const run = { ...detail(), base_preset: 'configured-prod', resolved_combos: { 'claude/claude-sonnet-5-5/low': { litellm_id: 'saved-combo-model' } } };
+ const run = { ...detail(), base_preset: 'configured-prod', resolved_combos: { 'claude/claude-sonnet-5-5/low': { version: 1, route: { litellm_id: 'saved-combo-model' } } } };
  render(<RunView api={{ ...createEvalApi('', vi.fn()), run: vi.fn().mockResolvedValue(run) }} runId="r1" onRerun={vi.fn()} />);
  await act(async () => {});
  fireEvent.click(screen.getByRole('button', { name: 'Config' }));
@@ -96,7 +96,7 @@ it('history opens a shared config modal and rerun only prefills the saved run', 
  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: copy } });
  fireEvent.click(within(dialog).getByRole('button', { name: 'Copy' }));
  await screen.findByText('Copied.');
- expect(JSON.parse(copy.mock.calls[0][0]).engine_git_sha).toEqual({ miti: 'abc123' });
+ expect(JSON.parse(copy.mock.calls[0][0]).engine_git_sha).toEqual('abc123');
  fireEvent.keyDown(dialog, { key: 'Escape' });
  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Actions for saved' })));
  fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for saved' }), { key: 'Enter' });
@@ -207,7 +207,7 @@ it('history uses native run links with ordinary-click SPA navigation', async () 
  expect(screen.queryByRole('columnheader', { name: 'ID' })).toBeNull();
 });
 it('detail names runs and labels unit configuration and repeated attempts in a compact table', async () => {
- const run = { ...detail(), name: 'Morning', combos: [{ model: 'claude', tier: 'sonnet', effort: 'high' }], combo_keys: ['claude/sonnet/high'], units: detail().units.map(unit => ({ ...unit, preset: null, combo: { model: 'claude', tier: 'sonnet', effort: 'high' }, combo_key: 'claude/sonnet/high' })) };
+ const run = { ...detail(), name: 'Morning', combos: [{ model: 'claude', tier: 'sonnet', effort: 'high' }], combo_keys: ['claude/sonnet/high'], units: detail().units.map(unit => ({ ...unit, combo: { model: 'claude', tier: 'sonnet', effort: 'high' }, combo_key: 'claude/sonnet/high' })) };
  render(<RunView api={{ ...createEvalApi('', vi.fn()), run: vi.fn().mockResolvedValue(run) }} runId="r1" onRerun={vi.fn()} />);
  await screen.findByRole('heading', { name: 'Run - Morning' });
  const table = screen.getByRole('table');

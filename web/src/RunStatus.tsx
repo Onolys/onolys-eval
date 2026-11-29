@@ -2,9 +2,6 @@ import { Badge } from '@onolys/common';
 import type { RunSummary } from './api';
 
 export type PartialRunStatus = Pick<RunSummary, 'status' | 'cancelled_at' | 'done_units' | 'total_units' | 'skipped_units'>;
-export type ProviderSkip = { provider: string; after_failures: number };
-const providerNames: Record<string, string> = { gemini: 'Gemini', google: 'Google', openai: 'OpenAI', anthropic: 'Anthropic', azure: 'Azure' };
-export const providerName = (id: string) => Object.hasOwn(providerNames, id) ? providerNames[id] : id;
 const dateText = (iso: string) => { const date = new Date(iso); return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(); };
 export function partialStatusText(run: PartialRunStatus): string | null {
   if (run.status !== 'partial') return null;
@@ -24,8 +21,4 @@ export function PartialBadge({ run, short = false }: { run: PartialRunStatus; sh
   if (!text) return null;
   if (short) return <><Badge variant="outline" data-partial-badge><span aria-hidden="true">◐ </span>Partial</Badge><p className="text-sm text-muted-foreground" data-partial-detail>{text.replace(/^Partial — /, '')}</p></>;
   return <Badge variant="outline" className="max-w-full whitespace-normal" data-partial-badge><span aria-hidden="true">◐ </span>{text}</Badge>;
-}
-export function ProviderSkipNotices({ skips, short = false, icon = true }: { skips?: readonly ProviderSkip[]; short?: boolean; icon?: boolean }) {
-  if (!skips?.length) return null;
-  return <div data-provider-skips>{skips.map(skip => <p key={skip.provider}>{icon && <span aria-hidden="true">⚠ </span>}{providerName(skip.provider)} skipped after {skip.after_failures} failures{!short && ' in a row — provider may be down'}</p>)}</div>;
 }

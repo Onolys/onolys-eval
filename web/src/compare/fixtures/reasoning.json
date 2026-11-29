@@ -15,7 +15,7 @@
     },
     {
       "combo_key": "openai/synthetic-mid/low",
-      "engine": "oneshot:synthetic",
+      "engine": "oneshot-single",
       "model": null,
       "tier": null,
       "effort": "low"

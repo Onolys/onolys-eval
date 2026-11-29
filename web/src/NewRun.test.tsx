@@ -8,7 +8,7 @@ import { createEvalApi, type EvalApi, type Options, type RunSummary, type Upload
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const sonnetLow = { models: ['claude'], tiers: ['claude-sonnet-5-5'], efforts: ['low'] };
 const options: Options = {
-  engines: [{ id: 'human', engine: 'human', label: 'Human score', prod: false }, { id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true }, { id: 'oneshot:miti', engine: 'oneshot', config: 'miti', label: 'One-shot · MITI', prod: false }],
+  engines: [{ id: 'human', engine: 'human', label: 'Human score', prod: false }, { id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true }, { id: 'oneshot-single', engine: 'oneshot-single', label: 'One-shot single', prod: false }, { id: 'oneshot-split', engine: 'oneshot-split', label: 'One-shot split', prod: false }],
   models: Object.entries(fixture.models).map(([id, tiers]) => ({ id, label: id === 'claude' ? 'Claude' : 'Gemini', context_tokens: 1000, max_output_tokens: 100, tiers: Object.entries(tiers).map(([tier, efforts]) => ({ id: tier, efforts, default_effort: 'low' })) })),
   defaults: { dataset: { engines: ['human', 'miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' }, upload: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' } },
 };
@@ -126,7 +126,7 @@ describe('new run', () => {
     expect(screen.getByText('4 units = 2 sessions x (1 human + 1 engines x 1 combos x 1 repeats)')).toBeTruthy();
     expect(screen.getByText('claude/claude-sonnet-5-5/max')).toBeTruthy();
     expect(screen.getByText('skipped: gemini-4-neon has no max')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('One-shot · MITI'));
+    fireEvent.click(screen.getByLabelText('One-shot single'));
     fireEvent.change(screen.getByLabelText('Runs per cell'), { target: { value: '3' } });
     expect(screen.getByText('14 units = 2 sessions x (1 human + 2 engines x 1 combos x 3 repeats)')).toBeTruthy();
   });

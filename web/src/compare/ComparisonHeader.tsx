@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button, StatusChip } from '@onolys/common';
 import type { RunDetail } from '../api';
-import { PartialBadge, ProviderSkipNotices } from '../RunStatus';
+import { PartialBadge } from '../RunStatus';
 import { RunConfigDialog } from '../RunConfigDialog';
 import { Disclosure } from '../ui/Disclosure';
 import { SummaryCard } from '../ui/SummaryCard';
@@ -53,7 +53,6 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
     <h1>Compare - {data.header.name || runId}</h1>
     <PartialBadge run={{ status: cov.eval_status, cancelled_at: cov.cancelled_at, ...data.header.progress }}/>
     {run && <Button type="button" variant="outline" size="sm" onClick={event => { trigger.current = event.currentTarget; setConfig(run); }}>Config</Button>}</div>
-   <ProviderSkipNotices skips={cov.skipped_providers}/>
   </div>
   <div className="compare-cards">
    <SummaryCard title="Sessions" value={data.header.sessions} sub={`${data.header.repeats} attempts each · ${data.combos.length} combos`}/>

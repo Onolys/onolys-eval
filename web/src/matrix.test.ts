@@ -18,6 +18,6 @@ describe('client selection planning matches the shared server fixture', () => {
     expect(plan?.units).toBe(c.expect.units);
   });
   it('formats the count text', () => {
-    expect(countText(planCount(2, ['human', 'miti', 'oneshot:miti'], 2, 3))).toBe('26 units = 2 sessions x (1 human + 2 engines x 2 combos x 3 repeats)');
+    expect(countText(planCount(2, ['human', 'miti', 'oneshot-single'], 2, 3))).toBe('26 units = 2 sessions x (1 human + 2 engines x 2 combos x 3 repeats)');
   });
 });

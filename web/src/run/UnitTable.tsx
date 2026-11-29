@@ -5,15 +5,13 @@ import type { EvalApi, RunDetail, RunUnit } from '../api';
 import { JsonDialog } from '../JsonViewer';
 import { CopyField } from '../ui/CopyField';
 import { DataTable, type Column } from '../ui/DataTable';
-import { describeError } from './errorCatalog';
 import { comboFields } from './comboFields';
 import { UnitErrorBadge } from './UnitErrorDialog';
 import './run.css';
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Could not load run. Please try again.';
-const STATUS_TONE: Record<string, ChipTone> = { done: 'done', failed: 'failed', running: 'progress', queued: 'neutral', waiting: 'neutral', skipped: 'wait', cancelled: 'muted' };
+const STATUS_TONE: Record<string, ChipTone> = { done: 'done', failed: 'failed', running: 'progress', queued: 'neutral', cancelled: 'muted' };
 export const unitErrorCode = (unit: RunUnit) => typeof unit.error === 'string' ? unit.error : unit.error?.code;
-const unitErrorNote = (unit: RunUnit) => typeof unit.error === 'string' ? unit.error : unit.error?.message ?? describeError(unit.error?.code).title;
 
 function UnitOutput({ api, runId, unit }: { api: EvalApi; runId: string; unit: RunUnit }) {
   const [open, setOpen] = useState(false);
@@ -55,10 +53,10 @@ function UnitFilters({ units, modelOf, setFilter }: { units: readonly RunUnit[];
 
 /** Unit progress: searchable, filterable, sortable fixed-layout table. Failed units show an error badge; done units open their output in a popup. */
 export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; run: RunDetail }) {
-  const comboOf = (unit: RunUnit) => unit.combo ?? comboFields(run, unit.combo_key ?? unit.preset);
+  const comboOf = (unit: RunUnit) => unit.combo ?? comboFields(run, unit.combo_key);
   const modelOf = (unit: RunUnit) => comboOf(unit).model || '';
   const attempt = (unit: RunUnit) => unit.engine === 'human' ? 'Once' : unit.repeat == null ? null : `${unit.repeat + 1} / ${run.repeats}`;
-  const result = (unit: RunUnit) => unit.status === 'skipped' ? `n/a${unit.error ? ` — ${unitErrorNote(unit)}` : ''}` : unit.error ? unitErrorCode(unit) || 'unknown' : unit.status === 'done' ? 'Output' : null;
+  const result = (unit: RunUnit) => unit.error ? unitErrorCode(unit) || 'unknown' : unit.status === 'done' ? 'Output' : null;
   const columns: Column<RunUnit>[] = [
     { key: 'session', width: '14%', header: 'Session', value: u => u.session_id },
     { key: 'engine', width: '9%', header: 'Engine', value: u => u.engine },
@@ -68,8 +66,7 @@ export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; ru
     { key: 'attempt', width: '10%', header: 'Attempt', value: attempt, render: u => attempt(u) ?? '—' },
     { key: 'status', width: '13%', header: 'Status', value: u => u.status, render: u => <StatusChip tone={STATUS_TONE[u.status] ?? 'neutral'}>{u.status === 'running' && <Loader2 aria-hidden="true" className="run-spin" />}{u.status}</StatusChip> },
     { key: 'stage', width: '8%', header: 'Stage', priority: 'low', value: u => u.stage || null, render: u => u.stage || '—' },
-    { key: 'result', width: '16%', header: 'Result', value: result, render: u => u.status === 'skipped' ? result(u)
-      : u.error ? <UnitErrorBadge unit={u} code={unitErrorCode(u)} />
+    { key: 'result', width: '16%', header: 'Result', value: result, render: u => u.error ? <UnitErrorBadge unit={u} code={unitErrorCode(u)} />
       : u.status === 'done' ? <UnitOutput api={api} runId={runId} unit={u} /> : '—' },
   ];
   return <section className="run-units" aria-label="Unit progress">

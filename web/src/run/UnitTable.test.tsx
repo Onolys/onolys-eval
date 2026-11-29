@@ -5,7 +5,7 @@ import { createEvalApi, type RunDetail, type RunUnit } from '../api';
 import { UnitTable } from './UnitTable';
 
 afterEach(cleanup);
-const base = { run_id: 'r1', status: 'partial', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'd', session_ids: ['s1'] }, engines: ['miti', 'human'], selection: null, combos: null, repeats: 3, total_units: 4, completed_units: 4, done_units: 2, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: null, unpriced_units: 0, engine_versions: {}, engine_git_sha: {}, resolved_presets: {} };
+const base = { run_id: 'r1', status: 'partial', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'd', session_ids: ['s1'] }, engines: ['miti', 'human'], selection: null, combos: null, repeats: 3, total_units: 4, completed_units: 4, done_units: 2, failed_units: 1, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: null, unpriced_units: 0, engine_versions: {}, engine_git_sha: 'test-sha' };
 const combo = (model: string, tier: string, effort: string) => ({ model, tier, effort });
 const units: RunUnit[] = [
   { unit_id: 'u-b', session_id: 's2', engine: 'miti', combo: combo('claude', 'sonnet', 'high'), repeat: 1, status: 'done', stage: 'saved' },

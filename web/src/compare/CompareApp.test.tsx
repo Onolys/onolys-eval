@@ -26,7 +26,6 @@ it('renders overview header, cohorts and stable letters beyond Z',async()=>{
  expect(screen.getByText('4 globals')).toBeTruthy();
  expect(screen.getByText(/Partial — 11 of 15 runs done, 2 skipped/)).toBeTruthy();
  expect(screen.getByText('3 of 8 runs done, 2 skipped')).toBeTruthy();
- expect(screen.getByText(/Gemini skipped after 5 failures in a row/)).toBeTruthy();
  expect(screen.getByText('s1: cancelled')).toBeTruthy();
  expect(screen.getByRole('link',{name:'Back to run'}).getAttribute('href')).toBe('?run=r1');
  expect(screen.getByText('20 of 20 complete')).toBeTruthy();
