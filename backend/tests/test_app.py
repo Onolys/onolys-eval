@@ -415,7 +415,7 @@ def test_eval_config_defaults_and_overrides():
 
 def test_audio_bucket_fails_closed_without_falling_back_to_datasets():
     config = EvalConfig.from_env(ENV)
-    config = replace(config, settings=replace(config.settings, audio_bucket=""))
+    config = config.model_copy(update={"settings": replace(config.settings, audio_bucket="")})
     assert config.datasets_bucket
     with pytest.raises(ConfigError):
         _ = config.audio_bucket

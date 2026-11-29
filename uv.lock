@@ -149,6 +149,15 @@ wheels = [
 ]
 
 [[package]]
+name = "cachetools"
+version = "8.0.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/4a/e1204e16df86b6381abdba73cde2e59cda5fbedb110400f335c5dd86fade/cachetools-8.0.3.tar.gz", hash = "sha256:79245d0d90464e29355f13658cd769e57d98ed06242d3c6fbd71796ca0938ef9", size = 52573, upload-time = "2026-11-25T20:20:22.608Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/31/48/50e8de023394349623d6065fd4a8d2a52cc5cc06d9ac96d0e765a5bf556c/cachetools-8.0.3-py3-none-any.whl", hash = "sha256:08bc12eeb7c7ab68abbe2d64d07fd7923ff532e32ff04ae27d22add1c5e8a5f9", size = 19606, upload-time = "2026-11-25T20:20:21.354Z" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
@@ -1066,6 +1075,7 @@ name = "onolys-eval-backend"
 version = "0.1.0"
 source = { editable = "backend" }
 dependencies = [
+    { name = "cachetools" },
     { name = "fastapi" },
     { name = "google-auth" },
     { name = "google-cloud-firestore" },
@@ -1076,6 +1086,7 @@ dependencies = [
     { name = "onolys-eval" },
     { name = "onolys-miti", extra = ["stt-google"] },
     { name = "onolys-oneshot" },
+    { name = "pydantic-settings" },
     { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "requests" },
@@ -1092,6 +1103,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cachetools", specifier = ">=5.5" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "google-auth", specifier = ">=2.35" },
     { name = "google-cloud-firestore", specifier = ">=2.19" },
@@ -1102,6 +1114,7 @@ requires-dist = [
     { name = "onolys-eval", editable = "core" },
     { name = "onolys-miti", extras = ["stt-google"], git = "https://github.com/Onolys/onolys?subdirectory=engines%2Fmiti&tag=engine-v0" },
     { name = "onolys-oneshot", git = "https://github.com/Onolys/onolys?subdirectory=engines%2Foneshot&tag=engine-v0" },
+    { name = "pydantic-settings", specifier = ">=2.8" },
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "requests", specifier = ">=2.32" },

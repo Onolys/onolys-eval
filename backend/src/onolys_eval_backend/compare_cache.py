@@ -1,10 +1,11 @@
 """Bounded process-local projection LRU; only active groups expire with the clock."""
-from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from threading import RLock
 from time import monotonic
 from typing import Any
+
+from cachetools import TLRUCache
 
 from onolys_eval_backend.eval_sessions import canonical_sha256
 
@@ -21,7 +22,6 @@ def projection_key(eval_run_id: str, cells: Sequence[Mapping[str, Any]]) -> tupl
 class _Entry:
     value: Any
     status: str
-    created: float
 
 
 class CompareCache:
@@ -29,8 +29,11 @@ class CompareCache:
                  clock: Callable[[], float] = monotonic):
         if max_entries < 1 or ttl <= 0:
             raise ValueError("Cache size and TTL must be positive")
-        self.max_entries, self.ttl, self.clock = max_entries, ttl, clock
-        self._entries: OrderedDict[tuple[str, str], _Entry] = OrderedDict()
+        self._entries: TLRUCache[tuple[str, str], _Entry] = TLRUCache(
+            maxsize=max_entries,
+            ttu=lambda _key, entry, now: float("inf") if entry.status in TERMINAL else now + ttl,
+            timer=clock,
+        )
         self._lock = RLock()
 
     def get(self, eval_run_id: str, cells: Sequence[Mapping[str, Any]], status: str) -> Any:
@@ -39,11 +42,9 @@ class CompareCache:
             entry = self._entries.get(key)
             if entry is None:
                 return None
-            if entry.status != status or (status not in TERMINAL
-                                          and self.clock() - entry.created >= self.ttl):
+            if entry.status != status:
                 del self._entries[key]
                 return None
-            self._entries.move_to_end(key)
             return entry.value
 
     def put(self, eval_run_id: str, cells: Sequence[Mapping[str, Any]], status: str,
@@ -54,6 +55,4 @@ class CompareCache:
             for old in list(self._entries):
                 if old[0] == eval_run_id:
                     del self._entries[old]
-            self._entries[key] = _Entry(value, status, self.clock())
-            while len(self._entries) > self.max_entries:
-                self._entries.popitem(last=False)
+            self._entries[key] = _Entry(value, status)

@@ -76,3 +76,63 @@ def test_missing_database_or_env_fails_closed(name: str) -> None:
     del env[name]
     with pytest.raises(ConfigError, match=name):
         EvalConfig.from_env(env)
+
+
+def test_configuration_uses_validated_settings() -> None:
+    from pydantic_settings import BaseSettings
+
+    assert issubclass(EvalConfig, BaseSettings)
+
+
+def test_explicit_environment_is_isolated_from_process(monkeypatch) -> None:
+    monkeypatch.setenv("EVAL_MAX_PER_PROVIDER", "99")
+    monkeypatch.setenv("TASKS_OIDC_AUDIENCE", "https://ambient.example")
+    config = EvalConfig.from_env(VALUES)
+    assert config.max_per_provider == 2
+    env = dict(VALUES)
+    del env["TASKS_OIDC_AUDIENCE"]
+    assert EvalConfig.from_env(env).task_audience == env["SERVICE_URL"]
+
+
+def test_settings_normalize_allowlist_and_optional_blanks() -> None:
+    config = EvalConfig.from_env({
+        **VALUES,
+        "EVAL_ALLOWED_EMAILS": " Alice@Example.com, ,alice@example.com, Bob@Example.com ",
+        "EVAL_MAX_PER_PROVIDER": "  ",
+        "EVAL_OWNER_UID": " ",
+        "SERVICE_URL": " https://eval.example/// ",
+        "TASKS_OIDC_AUDIENCE": " ",
+    })
+    assert config.allowed_emails == frozenset({"alice@example.com", "bob@example.com"})
+    assert config.max_per_provider == 2
+    assert config.eval_owner_uid == "eval"
+    assert config.service_url == config.task_audience == "https://eval.example"
+
+
+@pytest.mark.parametrize("name, field, minimum", [
+    ("EVAL_MAX_PER_PROVIDER", "max_per_provider", 1),
+    ("EVAL_PROVIDER_FAIL_LIMIT", "provider_fail_limit", 1),
+    ("EVAL_OVERLOAD_MAX_WAIT_S", "overload_max_wait_s", 0),
+    ("EVAL_INTERNAL_RETRIES", "internal_retries", 0),
+])
+def test_settings_validate_numeric_bounds(name, field, minimum) -> None:
+    assert getattr(EvalConfig.from_env({**VALUES, name: str(minimum)}), field) == minimum
+    for bad in (str(minimum - 1), "invalid"):
+        with pytest.raises(ConfigError, match=name):
+            EvalConfig.from_env({**VALUES, name: bad})
+
+
+def test_unknown_lowercase_environment_names_are_ignored() -> None:
+    config = EvalConfig.from_env({
+        **VALUES,
+        "environment": "injected",
+        "settings": "injected",
+        "project": "injected",
+        "prod_engine": "injected",
+        "max_per_provider": "99",
+    })
+    assert config.environment == VALUES["ENV"]
+    assert config.settings.env == VALUES["ENV"]
+    assert config.project == VALUES["GCP_PROJECT"]
+    assert config.prod_engine == config.settings.prod_engine
+    assert config.max_per_provider == 2

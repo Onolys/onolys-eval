@@ -18,6 +18,8 @@ dependencies = [
     "google-cloud-storage>=2.18",
     "google-cloud-firestore>=2.19",
     "pyyaml>=6",
+    "pydantic-settings>=2.8",
+    "cachetools>=5.5",
 ]
 
 [dependency-groups]
