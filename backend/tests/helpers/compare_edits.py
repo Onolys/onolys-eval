@@ -63,18 +63,14 @@ def add_attempt(seeded: Seeded, session: int, engine: str, letter: str, report: 
     outcome = {**spec, "attempt": attempt, "report": report,
                "ended": (when(spec["ended"]) + timedelta(seconds=10)).isoformat()}
     resolved = group["saved_config"]["resolved_combos"]
+    # A cell can only be admitted while the eval run is active, as in production.
+    edit_group(seeded, {"status": "running", "cancel_requested": False})
     cell_id = record_cell(seeded.services, seeded.eval_run_id, sid, plan, attempt, outcome,
-                           resolved)
+                          resolved)
     entry["runs"].append(ref(cell_id, plan, attempt, outcome))
-    edit_group(seeded, {"sessions": group["sessions"]})
+    edit_group(seeded, {"sessions": group["sessions"], "status": group["status"],
+                        "cancel_requested": group.get("cancel_requested", False)})
     return cell_id
-
-
-def delete_seeded(seeded: Seeded) -> None:
-    repository = seeded.services.repository
-    for cell in repository.list_cells(seeded.eval_run_id):
-        repository.delete_cell(cell.cell_id)
-    repository.delete_run(seeded.eval_run_id)
 
 
 def unique_id(scenario: dict) -> str:

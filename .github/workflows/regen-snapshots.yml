@@ -32,7 +32,7 @@ jobs:
       - run: echo "$HOME/.firebase-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - run: uv sync --frozen --package onolys-eval-backend
       - name: Regenerate snapshots
-        run: firebase emulators:exec --only firestore,auth --config firebase.json --project demo-test "uv run --no-sync --package onolys-eval-backend pytest backend -m emulator --strict-markers --snapshot-update backend/tests/test_compare_goldens.py backend/tests/test_reports.py"
+        run: firebase emulators:exec --only firestore,auth --config firebase.json --project demo-test "uv run --no-sync --package onolys-eval-backend pytest -m emulator --strict-markers --snapshot-update backend/tests/test_compare_goldens.py backend/tests/test_reports.py -p no:cacheprovider"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

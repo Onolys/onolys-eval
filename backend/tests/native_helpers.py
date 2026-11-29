@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from compare.data import load_scenario
 from google.cloud import firestore
-from helpers.compare_edits import delete_seeded, unique_id
+from helpers.compare_edits import unique_id
 from helpers.compare_seed import seed
 from onolys_api.data.local_blobs import LocalBlobStore
 from onolys_engine import Route, fixture_transcript
@@ -44,17 +44,27 @@ def firestore_services(root: Path):
     return services, client
 
 
+def remember_documents(repository):
+    """Return a function that deletes every document written after this call, in every collection."""
+    collections = (repository.sessions, repository.cells, repository.runs, repository.uploads)
+    before = {collection.id: {doc.id for doc in collection.stream()} for collection in collections}
+
+    def forget():
+        for collection in collections:
+            for doc in collection.stream():
+                if doc.id not in before[collection.id]:
+                    doc.reference.delete()
+
+    return forget
+
+
 @pytest.fixture
 def native_services(tmp_path):
     services, client = firestore_services(tmp_path)
     repository = services.repository
-    collections = (repository.sessions, repository.cells, repository.runs, repository.uploads)
-    before = {collection.id: {doc.id for doc in collection.stream()} for collection in collections}
+    forget = remember_documents(repository)
     yield services
-    for collection in collections:
-        for doc in collection.stream():
-            if doc.id not in before[collection.id]:
-                doc.reference.delete()
+    forget()
     client.close()
 
 
@@ -66,6 +76,7 @@ class CompareWorld:
 
     def __init__(self, services):
         self.services, self._shared, self._seeded = services, {}, []
+        self._forget = remember_documents(services.repository)
 
     def seed(self, scenario, *, with_gold=True):
         seeded = seed(self.services, scenario, eval_run_id=unique_id(scenario),
@@ -83,11 +94,10 @@ class CompareWorld:
         return self._shared[name, with_gold]
 
     def close(self):
-        for seeded in self._seeded:
-            delete_seeded(seeded)
+        self._forget()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def compare_world(tmp_path_factory):
     services, client = firestore_services(tmp_path_factory.mktemp("compare"))
     world = CompareWorld(services)
