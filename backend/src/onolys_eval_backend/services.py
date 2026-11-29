@@ -77,11 +77,13 @@ class EvalServices:
             return self._worker
 
     def stt_params(self, language):
-        _, key = resolve_preset(
+        _, extra = resolve_preset(
             self.config.default_preset, self.routes, {"DEFAULT_PRESET": self.config.default_preset}
         )
         path = Path(self.config.routes_file).parent / "stt_providers.yaml"
-        params = select_stt(key, language, config=load_stt_config(path if path.is_file() else None))
+        params = select_stt(
+            extra.get("stt"), language, config=load_stt_config(path if path.is_file() else None)
+        )
         if params.provider in {"google", "google_chirp"} and params.language == "en":
             return params.model_copy(update={"language": "en-US"})
         return params
