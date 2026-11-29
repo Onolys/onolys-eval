@@ -1,4 +1,4 @@
-# Synthetic compare fixtures (SP06)
+# Synthetic compare fixtures
 
 All data here is SYNTHETIC, invented for offline tests. No dataset transcript, quote, gold label,
 audio or provider output is copied. Every transcript line reads "Synthetic clinician turn N." or

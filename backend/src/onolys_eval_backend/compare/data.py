@@ -82,7 +82,7 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
     line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))
                      for sid, s in projection.sessions.items() if not s.transcript_changed]
     metrics = compute_metrics(sessions, keys)
-    # Operational metadata comes from saved RunDocs for completed runs, including their
+    # Operational metadata comes from saved run records for completed runs, including their
     # pinned route cost. Failed cells retain the eval run's saved usage/error metadata.
     docs = {r.cell["run_id"]: r.doc for r in projection.runs}
     attempts = []

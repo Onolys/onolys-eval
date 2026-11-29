@@ -30,7 +30,7 @@ def test_common_report_preserves_scores_lines_and_reasons(evaluation, report):
     assert parsed.rationales[0] == ''
 
 
-@pytest.mark.parametrize('evaluation', ['oneshot:miti', 'oneshot:synthetic', 'unknown'])
+@pytest.mark.parametrize('evaluation', ['unknown-engine', 'another-unknown'])
 def test_unknown_ids_are_rejected(evaluation, report):
     assert parse_report(evaluation, report).reason == 'unknown_engine'
 

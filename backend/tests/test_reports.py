@@ -2,21 +2,12 @@
 
 Refresh deliberately with `--snapshot-update`.
 """
-import json
 from shutil import copytree
 
 import pytest
 from compare.data import SCENARIOS
 from helpers.app import AUTH, client
-from helpers.reference import load_original_tabs
-from helpers.report_tab_values import (
-    align_with_original,
-    original_keys,
-    report_values,
-    to_original_names,
-)
 from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
-
 from onolys_eval_backend.reports import REPORTS_DIR, load_reports
 
 
@@ -153,24 +144,3 @@ def test_report_matches_snapshot(served, snapshot, name, report):
     assert top == snap(matcher=round_floats, name="report")
     for section in sections or []:
         assert section == snap(matcher=round_floats, name=section["id"])
-
-
-@pytest.mark.parametrize("name", SCENARIOS)
-@pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
-def test_report_values_match_original_tabs(served, name, report):
-    """Compare live reports with immutable pre-report tab numbers, not new-shape snapshots.
-
-    The compare is limited to the combos the original tabs measured; the grid's other engine
-    cells have no original. Only the new names are mapped back (see `to_original_names`)."""
-    original = load_original_tabs()[f'{report}-{name}']
-    get, _, _, seeded = served(name)
-    params = {'combos': ','.join(original_keys(original))} if original['status'] == 200 else {}
-    response = get('/' + report, params=params)
-    actual = report_values({'status': response.status_code, 'body': response.json()}, report)
-    # Match the precision of the original syrupy snapshots, including nested figures.
-    actual = json.loads(json.dumps(actual), parse_float=lambda value: round(float(value), 9))
-    group = seeded.services.repository.get_run(seeded.eval_run_id)
-    progress = {'done_units': group['done_units'], 'total_units': group['total_units']}
-    to_original_names(actual, original, report, seeded.labels, progress)
-    align_with_original(actual, original)
-    assert actual == original

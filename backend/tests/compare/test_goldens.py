@@ -1,9 +1,7 @@
 """Snapshot goldens: the per-session line payloads served today, on every saved synthetic scenario.
 
 Floats are rounded to a fixed number of places and dict keys are sorted by the snapshot library,
-so the files are stable. Refresh deliberately with `--snapshot-update`. The original tab values
-used by test_reports live in `reference/original_tabs.json.gz`; see `reference/README.md` for their
-historical source and extraction procedure.
+so the files are stable. Refresh deliberately with `--snapshot-update`.
 """
 import pytest
 from compare.data import SCENARIOS
