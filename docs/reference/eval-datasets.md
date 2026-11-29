@@ -1,6 +1,6 @@
 # Evaluation datasets
 
-Metadata, scripts and manifests live in `eval/datasets/<id>/`. The repository is public: dataset content (transcripts, codes, PDFs, CSVs) is never committed. `onolys-eval fetch`, `convert` and `upload` keep it in a private cache outside git and in the private `onolys-eval-data-staging` bucket (`datasets/<id>/<session>/{transcript,gold}.json`, plus the raw coded/uncoded PDFs for PDF datasets). Manifest fields are described in [eval-site.md](eval-site.md#dataset-manifest-original-source-fields). Audio and video are never stored; we keep `transcript.v1` and `gold.v1` only.
+Metadata, scripts and manifests live in `eval/datasets/<id>/`. The repository is public: dataset content (transcripts, codes, PDFs, CSVs) is never committed. `onolys-eval fetch`, `convert` and `upload` keep it in a private cache outside git and in the private datasets bucket (`upload` and `run --source bucket` require `GCP_PROJECT` and `DATASETS_BUCKET`) (`datasets/<id>/<session>/{transcript,gold}.json`, plus the raw coded/uncoded PDFs for PDF datasets). Manifest fields are described in [eval-site.md](eval-site.md#dataset-manifest-original-source-fields). Audio and video are never stored; we keep `transcript.v1` and `gold.v1` only.
 
 Terms: unless noted, reuse terms are not separately confirmed and every dataset is for internal evaluation only. Change goals marked "curated" were written from the transcript and await owner review.
 

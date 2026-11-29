@@ -166,13 +166,13 @@ def test_bucket_source_uses_exact_private_objects(tmp_path, monkeypatch, capsys)
         return Client()
 
     monkeypatch.setattr(storage, 'Client', client)
-    monkeypatch.delenv('GCP_PROJECT', raising=False)
-    monkeypatch.delenv('DATASETS_BUCKET', raising=False)
+    monkeypatch.setenv('GCP_PROJECT', 'eval-project')
+    monkeypatch.setenv('DATASETS_BUCKET', 'eval-datasets')
     for path in session.iterdir():
         path.unlink()
     assert cli.main(['run', 'synthetic', 'one', '--source', 'bucket']) == 0
-    assert projects == ['onolys']
-    assert buckets == ['onolys-eval-data-staging']
+    assert projects == ['eval-project']
+    assert buckets == ['eval-datasets']
     assert set(downloaded) == set(objects)
     assert len(calls) == 2
     assert not list(session.iterdir())

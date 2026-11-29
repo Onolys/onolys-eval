@@ -1,4 +1,4 @@
-"""Publish converted reference datasets to the private staging bucket via ADC."""
+"""Publish converted reference datasets to the private datasets bucket via ADC."""
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -9,18 +9,22 @@ from .fetch import default_cache, require_external_path
 from .gold import load_gold
 from .manifest import DatasetManifest
 
-BUCKET = "onolys-eval-data-staging"
-DEFAULT_PROJECT = "onolys"
+
+def _require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise ValueError(f"{name} is not set")
+    return value
 
 
 def gcp_project() -> str:
-    """GCP project for dataset storage: GCP_PROJECT (set on isolated eval), else legacy."""
-    return os.environ.get("GCP_PROJECT", "").strip() or DEFAULT_PROJECT
+    """GCP project that owns the datasets bucket (GCP_PROJECT)."""
+    return _require_env("GCP_PROJECT")
 
 
 def datasets_bucket() -> str:
-    """Datasets bucket: DATASETS_BUCKET (set on isolated eval), else legacy."""
-    return os.environ.get("DATASETS_BUCKET", "").strip() or BUCKET
+    """Datasets bucket name (DATASETS_BUCKET)."""
+    return _require_env("DATASETS_BUCKET")
 
 
 def upload_dataset(

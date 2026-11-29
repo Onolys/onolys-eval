@@ -54,12 +54,18 @@ def dataset(tmp_path, *, audio=False, second=False):
     return manifest
 
 
+@pytest.fixture(autouse=True)
+def storage_env(monkeypatch):
+    monkeypatch.setenv('GCP_PROJECT', 'eval-project')
+    monkeypatch.setenv('DATASETS_BUCKET', 'eval-datasets')
+
+
 def test_exact_layout_and_rendered_manifest(tmp_path):
     manifest = dataset(tmp_path, audio=True)
     client = FakeClient()
     assert upload_dataset(manifest, tmp_path, client=client) == 6
     prefix = 'datasets/synthetic/'
-    assert client.buckets == ['onolys-eval-data-staging']
+    assert client.buckets == ['eval-datasets']
     assert set(client.objects) == {prefix + name for name in [
         'manifest.json', 'one/transcript.json', 'one/gold.json',
         'one/raw/coded.pdf', 'one/raw/uncoded.pdf', 'one/raw/audio.mp3']}
@@ -98,22 +104,12 @@ def test_upload_cli_dispatches(tmp_path, monkeypatch, capsys):
     assert '33 objects' in capsys.readouterr().out
 
 
-def test_adc_client_uses_staging_project_when_adc_has_no_default_project(tmp_path, monkeypatch):
-    from google.cloud import storage
-
-    monkeypatch.delenv('GCP_PROJECT', raising=False)
-
+@pytest.mark.parametrize('name', ['GCP_PROJECT', 'DATASETS_BUCKET'])
+def test_storage_settings_are_required(tmp_path, monkeypatch, name):
     manifest = dataset(tmp_path)
-    client = FakeClient()
-    projects = []
-
-    def make_client(*, project):
-        projects.append(project)
-        return client
-
-    monkeypatch.setattr(storage, 'Client', make_client)
-    assert upload_dataset(manifest, tmp_path) == 5
-    assert projects == ['onolys']
+    monkeypatch.delenv(name)
+    with pytest.raises(ValueError, match=name):
+        upload_dataset(manifest, tmp_path)
 
 
 def test_upload_publishes_the_derived_session_list(tmp_path):
