@@ -6,7 +6,7 @@ locals {
   firestore_db_resource = "projects/${var.project}/databases/${var.database_id}"
 }
 
-# --- Firestore (native, location is permanent; PITR off, no backups: PRD R5/D7) ---
+# --- Firestore (native, location is permanent; PITR off, no backups) ---
 resource "google_firestore_database" "db" {
   project                           = var.project
   name                              = var.database_id
@@ -17,7 +17,7 @@ resource "google_firestore_database" "db" {
   deletion_policy                   = var.delete_protection ? "ABANDON" : "DELETE"
 }
 
-# --- Audio bucket (PRD R6) ---
+# --- Audio bucket ---
 resource "google_storage_bucket" "audio" {
   project                     = var.project
   name                        = coalesce(var.audio_bucket_name, "onolys-audio-${var.env}")
@@ -55,7 +55,7 @@ resource "google_storage_bucket" "audio" {
   }
 }
 
-# --- Cloud Tasks queue (PRD R7) ---
+# --- Cloud Tasks queue ---
 resource "google_cloud_tasks_queue" "steps" {
   project  = var.project
   location = var.region
@@ -104,7 +104,7 @@ resource "google_cloud_scheduler_job" "sweep" {
   depends_on = [google_cloud_run_v2_service_iam_member.worker_tasks_invoker]
 }
 
-# --- Service accounts (PRD R9) ---
+# --- Service accounts ---
 resource "google_service_account" "api" {
   project      = var.project
   account_id   = "api-${var.env}"
@@ -176,7 +176,7 @@ resource "google_service_account_iam_member" "api_self_token_creator" {
   member             = "serviceAccount:${google_service_account.api.email}"
 }
 
-# api generates verify/reset links (SP07). Start broad, narrow after smoke (PRD 07 Open Questions).
+# api generates verify/reset links. Start broad, narrow after smoke.
 # Gated with the Resend wiring so an environment without email gets no extra IAM.
 resource "google_project_iam_member" "api_firebaseauth_admin" {
   count   = var.resend_secret_wired ? 1 : 0
@@ -239,7 +239,7 @@ resource "google_project_iam_member" "eval_backend_speech_client" {
   member  = "serviceAccount:${google_service_account.api.email}"
 }
 
-# Speech-to-Text service agent reads audio from the bucket (PRD R9, RESOLVED yes).
+# Speech-to-Text service agent reads audio from the bucket.
 resource "google_project_service_identity" "speech" {
   provider = google-beta
   project  = var.project

@@ -99,8 +99,6 @@ module "environment" {
   api_min_instances = var.environment == "prod" ? 1 : 0
   eval_cors_origins = local.eval_cors_origins
   datasets_bucket   = local.datasets_bucket
-  eval_cap_day      = var.environment == "eval" ? 1000000 : 10
-  max_active_runs   = var.environment == "eval" ? 1000 : null
   # Auth email stays off: cross-project email permissions are not granted implicitly.
   resend_secret_wired = var.resend_secret_wired
 

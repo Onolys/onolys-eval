@@ -58,10 +58,7 @@ locals {
     { name = "TASKS_QUEUE", value = google_cloud_tasks_queue.steps.name },
     { name = "TASKS_SA", value = google_service_account.tasks_invoker.email },
     { name = "WORKER_URL", value = local.worker_url },
-    ],
-    var.eval_mode ? [{ name = "EVAL_MODE", value = "true" }] : [],
-    var.max_active_runs != null ? [{ name = "MAX_ACTIVE_RUNS", value = tostring(var.max_active_runs) }] : [],
-  )
+  ])
 }
 
 moved {

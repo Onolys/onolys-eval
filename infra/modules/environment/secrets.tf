@@ -10,7 +10,7 @@ resource "google_secret_manager_secret" "uid_hmac" {
   }
 }
 
-# Eval allowlist (PRD 03-eval-environment R6/R6a): shell only, value copied out of band / seed-secrets.py --allowlist.
+# Eval allowlist: shell only, value copied out of band / seed-secrets.py --allowlist.
 resource "google_secret_manager_secret" "eval_allowed_emails" {
   count     = var.eval_backend_enabled ? 1 : 0
   project   = var.project
@@ -54,7 +54,7 @@ resource "google_secret_manager_secret" "provider" {
   }
 }
 
-# Resend API key shell (SP07 auth emails). The value is seeded by the owner (infra/scripts/seed-secrets.py or console).
+# Resend API key shell (auth emails). The value is seeded by the owner (infra/scripts/seed-secrets.py or console).
 resource "google_secret_manager_secret" "resend" {
   project   = var.project
   secret_id = "resend-api-key-${var.env}"

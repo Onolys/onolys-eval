@@ -1,4 +1,4 @@
-# Failure alerts (PRD R16, D16): two per env, to the owner's email channel.
+# Failure alerts: two per env, to the owner's email channel.
 # Metric always exists; the policies are gated by var.alerts_enabled (prod on, staging behind var.staging_alerts).
 
 resource "google_logging_metric" "api_5xx" {

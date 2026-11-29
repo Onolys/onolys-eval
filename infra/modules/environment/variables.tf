@@ -190,7 +190,7 @@ variable "resend_secret_wired" {
 }
 
 variable "eval_mode" {
-  description = "Adds EVAL_MODE=true to the api and worker env (eval instance only); omitted entirely when false."
+  description = "Eval instance: the worker runs the eval runtime env and eval allowlist, and the audio bucket CORS allows conditional uploads."
   type        = bool
   default     = false
 }
@@ -217,12 +217,6 @@ variable "public_api_enabled" {
   description = "Gates the public api and voice Cloud Run services, their allUsers invokers and the voice SA/IAM (off for eval)."
   type        = bool
   default     = true
-}
-
-variable "max_active_runs" {
-  description = "MAX_ACTIVE_RUNS env on api and worker; emitted only when non-null."
-  type        = number
-  default     = null
 }
 
 variable "datasets_bucket" {
