@@ -148,8 +148,8 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
         if cell["sid"] == original_sid:
             cell["sid"] = uploaded_sid
     for doc in scenario["run_docs"].values():
-        if doc["session_id"] == original_sid:
-            doc["session_id"] = uploaded_sid
+        if doc["sid"] == original_sid:
+            doc["sid"] = uploaded_sid
     # Non-clinician, absent and out-of-span gold IDs do not add matched lines.
     gold = scenario["gold"][first["gold_sha256"]]
     gold["utterance_codes"] += [
@@ -198,7 +198,7 @@ def test_line_matches_drill_uses_matrix_alignment_repeats_and_plan_order(routes)
     assert multi == {"session_ids": [scenario["eval_run"]["sessions"][0]["session_id"]]}
 
 
-def test_line_matches_validates_filters_and_excludes_unavailable_lanes(routes):
+def test_line_matches_validates_filters_and_serves_every_evaluation_lane(routes):
     scenario, _, c, base = routes("lines")
     combo = scenario["eval_run"]["combos"][0]["combo_key"]
     params = {"combo": combo, "code": "question", "metric": "question"}
@@ -206,9 +206,12 @@ def test_line_matches_validates_filters_and_excludes_unavailable_lanes(routes):
     for field in ("combo", "code", "metric"):
         assert c.get(base + "/line-matches", params={**params, field: "unknown"},
                      headers=AUTH).status_code == 422
+    # Every evaluation saves counted instances, so the oneshot combo has a line lane too: only
+    # session 1 has a model "question" line (t9) on a human "question" turn.
     params["combo"] = scenario["eval_run"]["combos"][1]["combo_key"]
-    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {"session_ids": []}
-    # Same no-line behavior when gold rows are missing.
+    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {
+        "session_ids": [scenario["eval_run"]["sessions"][0]["session_id"]]}
+    # No line matches when gold rows are missing.
     scenario, _, c, base = routes("lines")
     for session in scenario["eval_run"]["sessions"]:
         session["gold_sha256"] = None
@@ -236,7 +239,7 @@ def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes)
         gold["utterance_codes"].append({"turn_id": tid, "codes": ["question"],
                                         "note": f"Human note {i}"})
     for doc in scenario["run_docs"].values():
-        if doc["session_id"] == sid:
+        if doc["sid"] == sid:
             doc["coded_span"] = {"start_turn": 1, "end_turn": len(turns)}
     sha = canonical_sha256(gold)
     scenario["gold"][sha] = gold
@@ -326,9 +329,9 @@ def test_unpriced_and_no_usage_are_na_cost(routes):
     scenario, _, c, base = routes()
     a = scenario["eval_run"]["combos"][0]["combo_key"]
     for doc in scenario["run_docs"].values():
-        if doc["eval"]["engine"] == "miti":
-            doc["eval"]["resolved_route"]["litellm_id"] = "unknown"
-            doc["run_info"]["usage"].pop("cost_usd", None)
+        if doc["engine"] == "miti":
+            doc["route_snapshot"]["route"]["litellm_id"] = "unknown"
+            doc["usage"].pop("cost_usd", None)
     data = c.get(reports(base) + "/overview", headers=AUTH).json()
     row = next(r for section in data["sections"] for r in section["rows"]
                if r["metric"] == "ops_cost" and r["combo"] == a)

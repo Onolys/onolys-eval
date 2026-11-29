@@ -208,3 +208,34 @@ def report_values(payload, report):
                     entry[field][row['item']] = dict(**pick(row, 'value', 'n', 'na'),
                                                      **pick(row['extra'], *extras))
     return normalize(out, report)
+
+
+# The original tabs predate the common line-bearing report. They name the oneshot fixture engine
+# `oneshot:synthetic` and had no line lane, rationale counts or line repeat agreement for oneshot
+# runs; every evaluation now saves counted instances, so those three are newly measured for
+# oneshot combos and have no original to compare with.
+RENAMED_ENGINES = {'oneshot:synthetic': 'oneshot-single'}
+
+
+def align_with_original(actual, original):
+    """Make live values and original values comparable where evaluations changed (in place).
+
+    Applies only the engine rename and drops the newly measured oneshot line/rationale
+    values from both sides; every other measurement is still compared exactly.
+    """
+    if actual['status'] != 200:
+        return
+    for combo in original['meta']['combos']:
+        combo['engine'] = RENAMED_ENGINES.get(combo['engine'], combo['engine'])
+    oneshot = {c['combo_key'] for c in actual['meta']['combos'] if c['engine'].startswith('oneshot')}
+    for values in (actual, original):
+        for combo in oneshot:
+            for metric in ('line_accuracy', 'macro_f1'):
+                values.get('quality', {}).get(combo, {}).pop(metric, None)
+            values.get('lines', {}).get('combos', {}).pop(combo, None)
+            values.get('reliability', {}).get(combo, {}).get('repeat_agreement', {}).pop('lines', None)
+            for by_combo in values.get('rationales', {}).values():
+                by_combo.pop(combo, None)
+        rationales = values.get('rationales', {})
+        for item in [item for item, by_combo in rationales.items() if not by_combo]:
+            del rationales[item]

@@ -37,7 +37,7 @@ analysis tab omitted redundant Count-error fields for skipped combos; the canoni
 retains its `off: null`, `n: 0` and exact reason. Old skipped reliability rows carried one
 combo-wide reason plus unmeasured level/repeat placeholders. Reports expose the combo-wide
 reason directly, so those placeholders are omitted on both sides; observed failure/time
-values remain checked. Fields newly introduced by reports (for example the computed mean
+values remain checked. The oneshot engine id is renamed (`oneshot:synthetic` is now `oneshot-single`), and oneshot runs now save counted instances like every evaluation, so their line lane, rationale counts and line repeat agreement are newly measured; `align_with_original` in `../helpers/report_tab_values.py` applies that rename and drops only those values for oneshot combos from both sides. Fields newly introduced by reports (for example the computed mean
 on individual global-rating rows), display wording and layout are covered by the separate
 report snapshots, not by an old-value equivalence claim. Floats use the original nine-place
 snapshot precision.

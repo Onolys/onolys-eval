@@ -94,13 +94,13 @@ def test_cache_ttl_invalidation_order_and_lru():
 
 def test_route_cost_uses_pinned_model_and_reported_zero():
     prices = PriceBook({"model/a": {"input_usd_per_million": 2, "output_usd_per_million": 4}})
-    doc = {"eval": {"resolved_route": {"litellm_id": "model/a"}},
-           "run_info": {"usage": {"input_tokens": 1000000, "output_tokens": 500000}}}
+    doc = {"route_snapshot": {"route": {"litellm_id": "model/a"}},
+           "usage": {"input_tokens": 1000000, "output_tokens": 500000}}
     assert estimate_route_cost(prices, doc).cost_usd == 4
-    doc["run_info"]["usage"]["cost_usd"] = 0
-    doc["eval"]["resolved_route"]["litellm_id"] = "unknown"
+    doc["usage"]["cost_usd"] = 0
+    doc["route_snapshot"]["route"]["litellm_id"] = "unknown"
     assert estimate_route_cost(prices, doc).cost_usd == 0
-    del doc["run_info"]["usage"]["cost_usd"]
+    del doc["usage"]["cost_usd"]
     assert estimate_route_cost(prices, doc).cost_usd is None
 
 
@@ -154,7 +154,7 @@ def test_service_source_normalizes_sp05_group_and_resolves_saved_gold(monkeypatc
     raw = {"name": "saved", "input": {"dataset_id": "annomi"}, "status": "done",
            "sessions": {"s": {"dataset_session_id": "ds", "transcript_sha256": "t"}},
            "combos": [{}], "engines": ["miti"], "repeats": 1,
-           "saved_config": {"resolved_combos": {"ck": {"litellm_id": "provider/model"}}},
+           "saved_config": {"resolved_combos": {"ck": {"route": {"litellm_id": "provider/model"}}}},
            "done_units": 7, "total_units": 9, "skipped_units": 1}
     cell = {"sid": "s", "gold_ref": {"sha256": sha}, "run_id": "run"}
     monkeypatch.setattr(compare_load.eval_view, "list_cells", lambda *args: [cell])
@@ -184,8 +184,8 @@ def test_service_source_separates_engine_cross_product(monkeypatch):
 
     raw = {"status": "done", "sessions": {"s": {}}, "repeats": 1,
            "combos": [{"model": "m", "tier": "t", "effort": "low"}],
-           "engines": ["miti", "oneshot:miti"],
-           "saved_config": {"resolved_combos": {"m/t/low": {"litellm_id": "p/m"}}}}
+           "engines": ["miti", "oneshot-single"],
+           "saved_config": {"resolved_combos": {"m/t/low": {"route": {"litellm_id": "p/m"}}}}}
     monkeypatch.setattr(compare_load.eval_view, "list_cells", lambda *args: [
         {"sid": "s", "engine": e, "combo_key": "m/t/low", "repeat": 1, "attempt": 0,
          "run_id": e, "status": "done"} for e in raw["engines"]])

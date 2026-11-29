@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from helpers.reference import load_original_tabs
-from helpers.report_tab_values import report_values
+from helpers.report_tab_values import align_with_original, report_values
 from helpers.snapshots import CompactJSONSnapshotExtension
 from test_app import AUTH, client
 from test_compare_goldens import SCENARIOS, round_floats
@@ -157,4 +157,6 @@ def test_report_values_match_original_tabs(served, name, report):
     actual = report_values({'status': response.status_code, 'body': response.json()}, report)
     # Match the precision of the original syrupy snapshots, including nested figures.
     actual = json.loads(json.dumps(actual), parse_float=lambda value: round(float(value), 9))
-    assert actual == reference[f'{report}-{name}']
+    original = reference[f'{report}-{name}']
+    align_with_original(actual, original)
+    assert actual == original
