@@ -80,7 +80,7 @@ class ServiceEvalRunSource:
                 "status": doc["status"],
                 "cancelled_at": doc.get("cancelled_at"), "sessions": sessions,
                 "progress": {key: doc.get(key) or 0
-                             for key in ("done_units", "total_units", "skipped_units")},
+                             for key in ("done_units", "total_units")},
                 "combos": list(combos.values()), "repeats": doc["repeats"],
                 "runs": [{**c, "session_id": c["sid"]} for c in cells]}
 

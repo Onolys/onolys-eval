@@ -39,7 +39,7 @@ export interface RunInput {
 export type RunStatus = 'queued' | 'running' | 'done' | 'partial' | 'failed' | 'cancelled' | 'deleting';
 export interface RunSummary extends Omit<RunInput, 'selection'> {
  selection: Selection | null; combos: Combo[] | null; combo_keys: string[]; combo_labels: Record<string, string>;
- run_id: string; status: RunStatus; created_at: string; cancel_requested?: boolean; cancelled_at?: string | null; skipped_units?: number;
+ run_id: string; status: RunStatus; created_at: string; cancel_requested?: boolean; cancelled_at?: string | null;
  total_units: number; running_units?: number; queued_units?: number; completed_units: number; done_units: number; failed_units: number; cancelled_units: number;
  usage: { input_tokens: number; output_tokens: number; cost_usd?: number | null; calls?: number };
  cost_usd_est: number | null; unpriced_units: number; error?: { code: string } | null;

@@ -61,7 +61,7 @@ it.each([{session_id:'s',matched_lines:'5'},{session_id:1,matched_lines:0}])('re
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
  await expect(api.compareReport('r','overview')).rejects.toBeInstanceOf(ComparePayloadError);
 });
-it.each([null, {}, {done_units:'11',total_units:15,skipped_units:2}])('rejects malformed saved progress %j',async progress=>{
+it.each([null, {}, {done_units:'11',total_units:15}])('rejects malformed saved progress %j',async progress=>{
  const report=reportFixture('overview');
  const payload={...report,meta:{...report.meta,header:{...report.meta.header,progress}}};
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));

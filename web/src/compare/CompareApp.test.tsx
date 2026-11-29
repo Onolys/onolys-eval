@@ -16,7 +16,7 @@ const discovered = [{id:'analysis',title:'More analysis'},{id:'deep-dive',title:
 const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string,id:string)=>reportFixture(id as 'overview'))});
 const calls = (client:ReturnType<typeof api>, id:string) => client.compareReport.mock.calls.filter(c=>c[1]===id);
 it('renders overview header, cohorts and stable letters beyond Z',async()=>{
- const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15,skipped_units:2};Object.assign(meta.coverage,{eval_status:'partial',runs_done:3,runs_total:8});meta.excluded=[{session_id:'s1',combo_key:null,reason:'cancelled'}];});
+ const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15};Object.assign(meta.coverage,{eval_status:'partial',runs_done:3,runs_total:8});meta.excluded=[{session_id:'s1',combo_key:null,reason:'cancelled'}];});
  const client={...api(),compareReport:vi.fn().mockResolvedValue(partial)};
  render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
  expect(screen.getByRole('status').textContent).toContain('Loading');
@@ -24,7 +24,7 @@ it('renders overview header, cohorts and stable letters beyond Z',async()=>{
  expect(screen.getByText('2 attempts each · 2 combos')).toBeTruthy();
  expect(screen.getByText('All 10 counts')).toBeTruthy();
  expect(screen.getByText('4 globals')).toBeTruthy();
- expect(screen.getByText(/Partial — 11 of 15 runs done, 2 skipped/)).toBeTruthy();
+ expect(screen.getByText(/Partial — 11 of 15 runs done/)).toBeTruthy();
  expect(screen.getByText('3 of 8 runs done')).toBeTruthy();
  expect(screen.getByText('s1: cancelled')).toBeTruthy();
  expect(screen.getByRole('link',{name:'Back to run'}).getAttribute('href')).toBe('?run=r1');
@@ -82,12 +82,12 @@ it('retries an overview failure and keeps exact saved combo labels with distinct
 });
 it('uses saved progress for the cancelled partial badge while retaining AI coverage',async()=>{
  const cancelled_at='2026-11-25T01:00:00Z';
- const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15,skipped_units:2};Object.assign(meta.coverage,{eval_status:'partial',cancelled_at,runs_done:7,runs_total:10});});
+ const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15};Object.assign(meta.coverage,{eval_status:'partial',cancelled_at,runs_done:7,runs_total:10});});
  const client={...api(),compareReport:vi.fn().mockResolvedValue(partial)};
  const view=render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('heading',{name:'Compare - Synthetic lines'});
  const badge=view.container.querySelector('[data-partial-badge]')!;
- expect(badge.textContent).toContain(`Partial — cancelled at ${new Date(cancelled_at).toLocaleString()}, 11 of 15 runs done, 2 skipped`);
+ expect(badge.textContent).toContain(`Partial — cancelled at ${new Date(cancelled_at).toLocaleString()}, 11 of 15 runs done`);
  expect(screen.getByText('7 of 10 runs done')).toBeTruthy();
 });
 it('rejects malformed report payloads with local Retry and keeps other tabs usable',async()=>{

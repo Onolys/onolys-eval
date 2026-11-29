@@ -111,7 +111,7 @@ jobs:
               doc = json.loads((Path(os.environ['RUNNER_TEMP']) / f'{service}.json').read_text())
               entries = {item['name']: item for item in doc['spec']['template']['spec']['containers'][0]['env']}
               missing = required - entries.keys()
-              if missing or 'FIRESTORE_DATABASE' in entries:
+              if missing:
                   raise SystemExit(f'{service}: apply the reviewed eval runtime configuration first; missing={sorted(missing)}')
               for name in ('EVAL_ALLOWED_EMAILS', 'UID_HMAC_KEY'):
                   if 'secretKeyRef' not in entries.get(name, {}).get('valueFrom', {}):

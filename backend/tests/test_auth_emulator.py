@@ -57,13 +57,11 @@ def emulator_user():
 def _client(project, email, **kwargs):
     return TestClient(create_app({
         "ENV": "staging",
-        "FIRESTORE_DATABASE": "eval",
         "GCP_PROJECT": "different-data-project",
         "AUTH_PROJECT": project,
         "EVAL_ALLOWED_EMAILS": email,
         "DATASETS_BUCKET": "datasets-test",
         "AUDIO_BUCKET": "audio-test",
-        "EVAL_MODE": "true",
         "REGION": "europe-west1",
         "WORKER_URL": "https://worker.example",
         "UID_HMAC_KEY": "test-hmac-key",

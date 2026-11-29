@@ -61,7 +61,7 @@ const popupLane=shape({missing:nullable(string),codes:array(strings),rationales:
 const modelLane=shape({missing:nullable(string),n:number,repeats:number,turns:record(array(strings))});
 const lineLanes:Check=value=>object(value)&&Object.entries(value).every(([key,lane])=>key==='human'?record(strings)(lane):modelLane(lane));
 const common=shape({eval_run_id:string,has_human:boolean,coverage,excluded},{session_labels:record(string)});
-const progress=shape({done_units:number,total_units:number,skipped_units:number});
+const progress=shape({done_units:number,total_units:number});
 
 const projections:Record<'reasoning'|'lines'|'turn',Check>={
  reasoning:shape({groups:array(shape({code:string,snippets:array(snippet)},{human_notes:array(shape({session_id:string,turn_id:string,note:string}))})),next_cursor:nullable(string)}),

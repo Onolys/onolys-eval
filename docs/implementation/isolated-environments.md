@@ -19,8 +19,7 @@ Both services share `ENV=staging`, `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
 `SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
 `DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and
 `GIT_SHA`. Both mount `EVAL_ALLOWED_EMAILS` and `UID_HMAC_KEY`; only the worker
-mounts provider credentials. Eval uses the SDK's default database without a
-`FIRESTORE_DATABASE` environment setting. Model selections are immutable cell
+mounts provider credentials. Eval uses the SDK's default database. Model selections are immutable cell
 snapshots, rather than worker-only environment overrides.
 
 The owned dataset bucket grants both runtime identities read access. An external

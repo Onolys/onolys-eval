@@ -27,7 +27,7 @@ export interface ReportMeta {
   excluded: { session_id: string; combo_key: string | null; reason: string; repeat?: number; metric?: string }[];
   header: {
     name: string | null; dataset_id: string | null; sessions: number; repeats: number;
-    progress: { done_units: number; total_units: number; skipped_units: number };
+    progress: { done_units: number; total_units: number };
     line_sessions?: { session_id: string; matched_lines: number | null }[];
     label_coverage: { counts: string[]; globals: string[]; line_labels: boolean } | null;
     coverage: ReportCoverage;

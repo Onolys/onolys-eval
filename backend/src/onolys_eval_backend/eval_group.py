@@ -69,7 +69,6 @@ def build_group_doc(
         "done_units": human_units,
         "failed_units": 0,
         "cancelled_units": 0,
-        "skipped_units": 0,
         "usage": {**ZERO_USAGE, "cost_usd": 0.0},
         "cost_usd_est": 0.0,
         "unpriced_units": 0,

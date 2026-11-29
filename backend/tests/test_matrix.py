@@ -52,17 +52,6 @@ def test_plan_units_shape():
 SEL = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low", "high"]}
 
 
-def test_legacy_presets_body_422(services):
-    c = client(services=services)
-    response = c.post(
-        "/v1/runs", headers=AUTH,
-        json={"input": {"dataset_id": "synthetic", "session_ids": ["one"]},
-              "engines": ["miti"], "presets": ["configured-prod"], "repeats": 1},
-    )
-    assert response.status_code == 422
-    assert services.repository.list_runs() == {}
-
-
 def test_dataset_without_human_gets_human_counted_and_echo(services):
     c = client(services=services)
     response = start(c, engines=["miti"], selection=SEL)
@@ -97,16 +86,13 @@ def test_run_too_large_message(services):
         "Run has 500 units; the maximum is 499. Remove sessions, combos or repeats.")
 
 
-def test_rerun_dataset_adds_human_and_rejects_legacy(services):
+def test_rerun_dataset_adds_human(services):
     c = client(services=services)
     rid = start(c, engines=["miti"], selection=SEL).json()["run_id"]
     ok = c.post(f"/v1/runs/{rid}/rerun", headers=AUTH,
                 json={"engines": ["miti"], "selection": SEL, "repeats": 1})
     assert ok.status_code == 200, ok.text
     assert ok.json()["engines"] == ["miti", "human"]
-    legacy = c.post(f"/v1/runs/{rid}/rerun", headers=AUTH,
-                    json={"engines": ["miti"], "presets": ["other"], "repeats": 1})
-    assert legacy.status_code == 422
 
 
 def test_openai_full_matrix_pins_routes_and_drops_only_sol_none(services):

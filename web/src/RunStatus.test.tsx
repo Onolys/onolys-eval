@@ -8,7 +8,7 @@ afterEach(cleanup);
 const saved = (patch: Partial<RunDetail> = {}): RunDetail => ({ run_id: 'r1', name: 'Morning', status: 'partial', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, engines: ['miti'], selection: null, combos: null, combo_keys: [], combo_labels: {}, repeats: 1, total_units: 9, completed_units: 8, done_units: 3, failed_units: 2, cancelled_units: 3, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: null, unpriced_units: 0, engine_versions: {}, engine_git_sha: 'test-sha', units: [], ...patch });
 it.each(['detail', 'history'])('%s shows each partial/cancelled variant with API done counters', async page => {
  for (const [patch, expected] of [
-  [{ cancelled_at: '2026-11-23T12:34:00Z', skipped_units: 2 }, `Partial — cancelled at ${new Date('2026-11-23T12:34:00Z').toLocaleString()}, 3 of 9 runs done, 2 skipped`],
+  [{ cancelled_at: '2026-11-23T12:34:00Z' }, `Partial — cancelled at ${new Date('2026-11-23T12:34:00Z').toLocaleString()}, 3 of 9 runs done`],
   [{}, 'Partial — 3 of 9 runs done'],
   [{ status: 'cancelled', done_units: 0 }, 'Cancelled'],
  ] as const) {
@@ -19,15 +19,15 @@ it.each(['detail', 'history'])('%s shows each partial/cancelled variant with API
  }
 });
 it('exports a reusable partial badge, preserves invalid saved timestamps and omits it for complete runs', () => {
- const view = render(<PartialBadge run={saved({ cancelled_at: 'saved-time', skipped_units: 0 })} />);
+ const view = render(<PartialBadge run={saved({ cancelled_at: 'saved-time' })} />);
  expect(screen.getByText('Partial — cancelled at saved-time, 3 of 9 runs done', { exact: false })).toBeTruthy();
  view.rerender(<PartialBadge run={saved({ status: 'done' })} />); expect(document.querySelector('[data-partial-badge]')).toBeNull();
 });
 it('short partial badge is a compact pill with the detail outside it', () => {
- render(<PartialBadge short run={saved({ cancelled_at: 'saved-time', skipped_units: 1 })} />);
+ render(<PartialBadge short run={saved({ cancelled_at: 'saved-time' })} />);
  const badge = document.querySelector('[data-partial-badge]')!;
  expect(badge.textContent).toBe('◐ Partial'); expect(badge.className).not.toContain('whitespace-normal');
- expect(document.querySelector('[data-partial-detail]')?.textContent).toBe('cancelled at saved-time, 3 of 9 runs done, 1 skipped');
+ expect(document.querySelector('[data-partial-detail]')?.textContent).toBe('cancelled at saved-time, 3 of 9 runs done');
 });
 it('shows running units with their stage, queued units without one, and live run progress', async () => {
  const run = saved({ status: 'running', total_units: 3, done_units: 1, running_units: 1, queued_units: 1, units: [

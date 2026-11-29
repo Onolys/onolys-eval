@@ -37,7 +37,7 @@ def test_create_response_shape_and_group_doc_without_run_docs(services):
     assert (doc["total_units"], doc["completed_units"], doc["done_units"]) == (7, 1, 1)
     assert doc["created_by"] == "alice@example.com" and doc["human"] is True
     assert (doc["name"], doc["description"], doc["repeats"]) == ("N", "D", 3)
-    assert (doc["tick_seq"], doc["skipped_units"], doc["cancel_requested"]) == (1, 0, False)
+    assert (doc["tick_seq"], doc["cancel_requested"]) == (1, False)
     assert doc["cells_wait"] == {}
     assert doc["saved_config"]["base_preset"] == "configured-prod"
     assert set(doc["saved_config"]["resolved_combos"]) == {

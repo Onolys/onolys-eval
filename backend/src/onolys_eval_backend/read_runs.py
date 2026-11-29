@@ -41,7 +41,6 @@ SUMMARY_FIELDS = (
     "language",
     "coded_span",
     "total_units",
-    "skipped_units",
     "completed_units",
     "done_units",
     "failed_units",
@@ -77,7 +76,6 @@ def run_summary(rid, run):
     error = run.get("error")
     code = error.get("code") if isinstance(error, dict) else None
     out["error"] = {"code": code} if code else None  # code only; never the raw error body
-    out["skipped_units"] = run.get("skipped_units") or 0
     if out["resolved_combos"] is None:
         out["resolved_combos"] = (run.get("saved_config") or {}).get("resolved_combos")
     return {

@@ -84,7 +84,7 @@ def _record_started(entry, cell, run_id, attempt):
 
 
 def _rollup(doc: dict) -> None:
-    if doc["completed_units"] + doc["skipped_units"] + doc["cancelled_units"] < doc["total_units"]:
+    if doc["completed_units"] + doc["cancelled_units"] < doc["total_units"]:
         return
     # Public counters include the auto-completed Human gold refs. Status describes AI work.
     human = len(doc["sessions"]) if "human" in doc["engines"] else 0
@@ -95,7 +95,7 @@ def _rollup(doc: dict) -> None:
         doc["status"] = "done"
     elif done:
         doc["status"] = "partial"
-    elif doc["cancelled_units"] and not doc["skipped_units"] and not doc["failed_units"]:
+    elif doc["cancelled_units"] and not doc["failed_units"]:
         doc["status"] = "cancelled"  # cancel: no run done, even if in-flight ones failed
     else:
         doc["status"] = "failed"

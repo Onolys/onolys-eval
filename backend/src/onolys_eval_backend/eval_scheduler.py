@@ -174,7 +174,7 @@ def sweep_slots(services, doc: dict, eval_run_id: str) -> None:
 
 _STATE_KEYS = (
     "sessions", "cells_wait", "usage", "cost_usd_est", "unpriced_units", "completed_units",
-    "done_units", "failed_units", "cancelled_units", "skipped_units", "status",
+    "done_units", "failed_units", "cancelled_units", "status",
     )
 
 

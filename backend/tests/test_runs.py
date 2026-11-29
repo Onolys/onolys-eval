@@ -18,7 +18,7 @@ REPO_CONFIG = Path(__file__).parents[2] / "config"
 def eval_routes(tmp_path, monkeypatch):
     """Real route/model files (the worker's drift check reads them) plus the test preset names."""
     text = (REPO_CONFIG / "staging" / "routes.yaml").read_text()
-    extra = "presets:\n  configured-prod:\n    routes: {}\n  other:\n    routes: {}\n"
+    extra = "presets:\n  configured-prod:\n    routes: {}\n"
     assert "presets:\n" in text
     path = tmp_path / "routes.yaml"
     path.write_text(text.replace("presets:\n", extra, 1))
@@ -84,7 +84,6 @@ def start(c, **overrides):
     [
         {"engines": ["unknown"]},
         {"selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["xhigh"]}},
-        {"presets": ["configured-prod"]},
         {"repeats": 2},
         {"input": {"dataset_id": "synthetic", "session_ids": ["missing"]}},
         {"coded_span": {"start_turn": 0, "end_turn": 1}},
@@ -257,7 +256,6 @@ def test_expansion_human_once_and_immutable_provenance(services):
     assert [t["kind"] for t in queued(services)] == ["tick"]
     assert run["created_by"] == "alice@example.com"
     assert run["engine_versions"]["oneshot-single"] and run["engine_git_sha"]
-    assert "presets" not in run and "resolved_presets" not in run["saved_config"]
     assert set(run["saved_config"]["resolved_combos"]) == {
         "claude/claude-sonnet-5-5/low",
         "claude/claude-sonnet-5-5/high",

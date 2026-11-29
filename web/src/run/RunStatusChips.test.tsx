@@ -82,7 +82,7 @@ it('alerts strip is hidden on a clean run', () => {
   expect(view.container.innerHTML).toBe('');
 });
 it('alerts strip shows cancellation, partial completion and run errors', () => {
-  render(<AlertsStrip run={run({ status: 'partial', cancelled_at: '2026-11-23T10:02:00Z', skipped_units: 1, cancel_requested: false })} />);
+  render(<AlertsStrip run={run({ status: 'partial', cancelled_at: '2026-11-23T10:02:00Z', cancel_requested: false })} />);
   expect(document.querySelector('[data-partial-badge]')?.textContent).toContain('Partial —');
   cleanup();
   render(<AlertsStrip run={run({ cancel_requested: true })} />);

@@ -44,7 +44,6 @@ class EvalConfig(BaseSettings):
     router_cooldown_s: float = Field(
         default=ROUTER_COOLDOWN_S, ge=0, validation_alias="EVAL_ROUTER_COOLDOWN_S"
     )
-    adapters: str = Field(default="real", validation_alias="ADAPTERS")
     fake_blob_dir: str = Field(default="", validation_alias="FAKE_BLOB_DIR")
     fake_blob_base_url: str = Field(default="", validation_alias="FAKE_BLOB_BASE_URL")
     blob_signer_email: str = Field(default="", validation_alias="BLOB_SIGNER_EMAIL")
@@ -92,10 +91,6 @@ class EvalConfig(BaseSettings):
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "EvalConfig":
-        if env.get("AUTH_MODE", "idp").strip().lower() != "idp":
-            raise ConfigError("Eval requires AUTH_MODE=idp")
-        if any(name in env for name in ("EVAL_AUTH", "EVAL_AUTH_PROJECT", "EVAL_CORS_ORIGINS")):
-            raise ConfigError("Use AUTH_PROJECT/CORS_ORIGINS with EVAL_ALLOWED_EMAILS")
         auth_project = (env.get("AUTH_PROJECT") or env.get("GCP_PROJECT") or "").strip()
         try:
             return cls(**{

@@ -114,7 +114,7 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
 
     scenario, _, c, base = routes("lines")
     group = scenario["eval_run"]
-    group.update(done_units=11, total_units=15, skipped_units=2)
+    group.update(done_units=11, total_units=15)
     first, second = group["sessions"]
     original_sid = first["session_id"]
     uploaded_sid = "upload-actual-session-id"
@@ -136,7 +136,7 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
     first["gold_sha256"] = sha
     scenario["transcripts"][second["session_id"]]["sha256"] = "changed"
     header = c.get(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
-    assert header["progress"] == {"done_units": 11, "total_units": 15, "skipped_units": 2}
+    assert header["progress"] == {"done_units": 11, "total_units": 15}
     assert header["line_sessions"] == [
         {"session_id": uploaded_sid, "matched_lines": 5},
         {"session_id": second["session_id"], "matched_lines": None}]

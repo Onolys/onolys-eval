@@ -45,9 +45,9 @@ it('shows labels as unavailable and no partial badge for a finished run', () => 
  expect(container.querySelector('[data-partial-badge]')).toBeNull();
 });
 it('shows the partial badge and measured coverage', () => {
- const partial = { ...base, header: { ...base.header, progress: { done_units: 11, total_units: 15, skipped_units: 2 } }, coverage: { ...base.coverage, eval_status: 'partial', runs_done: 3, runs_total: 8 } } as ReportMeta;
+ const partial = { ...base, header: { ...base.header, progress: { done_units: 11, total_units: 15 } }, coverage: { ...base.coverage, eval_status: 'partial', runs_done: 3, runs_total: 8 } } as ReportMeta;
  const { container } = show(partial);
- expect(container.querySelector('[data-partial-badge]')!.textContent).toContain('Partial — 11 of 15 runs done, 2 skipped');
+ expect(container.querySelector('[data-partial-badge]')!.textContent).toContain('Partial — 11 of 15 runs done');
  expect(screen.getByText('3 of 8 runs done')).toBeTruthy();
 });
 it('marks incomplete coverage amber, listing at most three and hiding the rest behind Show all', () => {

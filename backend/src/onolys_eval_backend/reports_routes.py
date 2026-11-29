@@ -17,7 +17,7 @@ def envelope(v):
               "sessions": len(v.sessions), "repeats": group["repeats"],
               "progress": group.get("progress") or {
                   key: group.get(key) or 0
-                  for key in ("done_units", "total_units", "skipped_units")},
+                  for key in ("done_units", "total_units")},
               "line_sessions": [{"session_id": sid, "matched_lines": None
                   if s.transcript_changed else len(_aligned(
                       LineSession(sid, s.gold, s.turns, {}), frozenset(s.gold.counts)))}

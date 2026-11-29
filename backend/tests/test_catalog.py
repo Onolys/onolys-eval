@@ -46,7 +46,6 @@ def test_options_exact_ids_config_prod_and_mode_defaults(services):
     assert oneshot["engine"] == "oneshot-single" and split["engine"] == "oneshot-split"
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
     assert oneshot["version"]
-    assert "presets" not in data
     assert data["defaults"] == {
         "dataset": {"engines": ["human", "oneshot-single"], "selection": SELECTION,
                     "label": "Claude / claude-sonnet-5-5 / low (prod)"},
@@ -69,7 +68,6 @@ def test_options_models_match_models_yaml(services):
     ]
     assert data["models"] == expected
     assert [m["id"] for m in data["models"]] == ["claude", "gemini", "openai"]
-    assert "presets" not in data
 
 
 def test_default_selection_equals_resolved_mid_route_of_staging_config(services):

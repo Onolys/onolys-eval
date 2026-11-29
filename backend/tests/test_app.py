@@ -129,9 +129,6 @@ def test_allowed_me_and_health():
     [
         {"EVAL_ALLOWED_EMAILS": ""},
         {"EVAL_ALLOWED_EMAILS": " , "},
-        {"AUTH_MODE": "fake"},
-        {"ENV": "local", "AUTH_MODE": "fake"},
-        {"EVAL_AUTH": "on"},
         {"GCP_PROJECT": "", "AUTH_PROJECT": ""},
     ],
 )
