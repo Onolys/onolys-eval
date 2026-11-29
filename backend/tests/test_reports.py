@@ -3,13 +3,13 @@
 Refresh deliberately with `--snapshot-update`.
 """
 import json
-from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
 
 import pytest
+from helpers.reference import load_original_tabs
 from helpers.report_tab_values import report_values
-from syrupy.extensions.json import JSONSnapshotExtension
+from helpers.snapshots import CompactJSONSnapshotExtension
 from test_app import AUTH, client
 from test_compare_goldens import SCENARIOS, round_floats
 from test_compare_load import FIXTURES, fakes
@@ -143,7 +143,7 @@ def test_report_matches_snapshot(served, snapshot, name, report):
     """Every shipped report on every saved scenario: status and body (numbers must not move)."""
     get, _, _ = served(name)
     response = get("/" + report)
-    snap = snapshot.use_extension(JSONSnapshotExtension)
+    snap = snapshot.use_extension(CompactJSONSnapshotExtension)
     assert {"status": response.status_code, "body": response.json()} == snap(matcher=round_floats)
 
 
@@ -151,7 +151,7 @@ def test_report_matches_snapshot(served, snapshot, name, report):
 @pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
 def test_report_values_match_original_tabs(served, name, report):
     """Compare live reports with immutable pre-report tab numbers, not new-shape snapshots."""
-    reference = json.loads((Path(__file__).parent / "reference/original_tabs.json").read_text())
+    reference = load_original_tabs()
     get, _, _ = served(name)
     response = get('/' + report)
     actual = report_values({'status': response.status_code, 'body': response.json()}, report)

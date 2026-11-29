@@ -2,7 +2,7 @@
 
 Floats are rounded to a fixed number of places and dict keys are sorted by the snapshot library,
 so the files are stable. Refresh deliberately with `--snapshot-update`. The original tab values
-used by test_reports live in `reference/original_tabs.json`; see `reference/README.md` for their
+used by test_reports live in `reference/original_tabs.json.gz`; see `reference/README.md` for their
 historical source and extraction procedure.
 """
 import json
