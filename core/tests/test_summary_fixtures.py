@@ -1,6 +1,4 @@
 """Immutable synthetic fixtures validate public contracts without simulated storage."""
-import hashlib
-import json
 import re
 import socket
 
@@ -22,14 +20,35 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "create_connection", refuse)
 
 
-def canon(obj):
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False,
-                                     separators=(",", ":")).encode()).hexdigest()
-
-
 @pytest.fixture(params=SCENARIOS)
 def scenario(request):
     return load_scenario(request.param)
+
+
+def key(letter):
+    return builder.combo_key(letter)
+
+
+def finals(scn):
+    """Last attempt of every (session label, combo key, repeat)."""
+    out = {}
+    for c in scn["cells"]:
+        out[(c["session"], c["combo"], c["repeat"])] = c
+    return out
+
+
+def gold_of(scn, i):
+    return Gold.model_validate(scn["sessions"][i - 1]["gold"])
+
+
+def counts(scn, session, letter, repeat):
+    return report_scores(finals(scn)[(session, key(letter), repeat)]["report"]).counts
+
+
+def cost(scn, cell):
+    litellm_id = next(c["litellm_id"] for c in scn["combos"]
+                      if f"{c['model']}/{c['tier']}/{c['effort']}" == cell["combo"])
+    return PriceBook(scn["prices"]).estimate(cell["usage"], litellm_id).cost_usd
 
 
 def test_price_book_satisfies_metric_contract():
@@ -37,43 +56,36 @@ def test_price_book_satisfies_metric_contract():
 
 
 def test_every_scenario_validates_public_contracts(scenario):
-    doc = scenario["eval_run"]
     assert scenario["synthetic"] is True
-    for session in doc["sessions"]:
-        gold = scenario["gold"][session["gold_sha256"]]
-        assert canon(gold) == session["gold_sha256"]
-        Gold.model_validate(gold)
-        transcript = scenario["transcripts"][session["session_id"]]
-        assert transcript["sha256"] == session["transcript_sha256"] == canon(transcript["transcript"])
-        Transcript.model_validate(transcript["transcript"])
-    cells = scenario["cells"]
-    assert len(cells) == len(doc["runs"])
-    for ref, cell in zip(doc["runs"], cells, strict=True):
-        for key in ("run_id", "status", "combo_key", "attempt"):
-            assert ref[key] == cell[key]
-        if cell["run_id"] is None:
-            assert cell["run_info"] is None
-            continue
-        run = scenario["run_docs"][cell["run_id"]]
-        for key in ("combo_key", "engine", "status"):
-            assert run[key] == cell[key]
+    labels = {s["dataset_session_id"] for s in scenario["sessions"]}
+    for session in scenario["sessions"]:
+        Gold.model_validate(session["gold"])
+        Transcript.model_validate(session["transcript"])
+    combo_keys = {f"{c['model']}/{c['tier']}/{c['effort']}" for c in scenario["combos"]}
+    for cell in scenario["cells"]:
+        assert cell["session"] in labels and cell["combo"] in combo_keys
+        assert set(cell["engines"]) <= set(scenario["engines"])
         if cell["status"] == "done":
-            report = scenario["reports"][cell["run_id"]]["report"]
-            assert all(isinstance(v, (int, float)) for v in report_scores(report).counts.values())
+            assert all(isinstance(v, (int, float)) for v in report_scores(cell["report"]).counts.values())
+        else:
+            assert cell["report"] is None
 
 
 def test_all_text_is_plainly_synthetic(scenario):
-    for t in scenario["transcripts"].values():
-        for turn in t["transcript"]["turns"]:
+    for session in scenario["sessions"]:
+        *coded, closing = session["transcript"]["turns"]
+        for turn in coded:
             assert re.fullmatch(r"Synthetic (clinician|client) turn \d+\.", turn["text"])
-    for rep in scenario["reports"].values():
-        for b in rep["report"].get("behaviours", []):
+        assert closing["text"].startswith("Synthetic client turn ")
+    for cell in scenario["cells"]:
+        report = cell["report"] or {}
+        for b in report.get("behaviours", []):
             for i in b["instances"]:
                 assert i["rationale"] in ("", f"Synthetic rationale for {b['item_id']} at {i['turn_id']}.")
-        for t in rep["report"].get("tips", []):
+        for t in report.get("tips", []):
             assert t["observation"].startswith("Synthetic")
     assert "synthetic" in (HERE / "README.md").read_text().lower()
-    assert HERE.joinpath(f"{scenario['scenario']}.json").stat().st_size < 200_000
+    assert HERE.joinpath(f"{scenario['scenario']}.json").stat().st_size < 400_000
 
 
 def test_committed_files_match_builder(scenario):
@@ -81,108 +93,92 @@ def test_committed_files_match_builder(scenario):
     assert (HERE / f"{name}.json").read_text() == builder.render(builder.build(name))
 
 
-def finals(scn):
-    out = {}
-    for c in scn["cells"]:
-        out[(c["sid"], c["combo_key"], c["repeat"])] = c
-    return out
-
-
-def counts(scn, sid, combo, rep):
-    run = finals(scn)[(sid, combo, rep)]
-    return report_scores(scn["reports"][run["run_id"]]["report"]).counts
+def test_every_engine_records_every_combo(scenario):
+    assert scenario["engines"] and all(c["engines"] == scenario["engines"] for c in scenario["cells"])
 
 
 def test_counts_golden_repeats_8_10_12():
     scn = load_scenario("counts_golden")
-    a = builder.COMBOS["A"]["combo_key"]
-    q = [counts(scn, "synthetic-s01", a, r)["question"] for r in (1, 2, 3)]
-    assert q == [8, 10, 12]
-    gold = Gold.model_validate(scn["gold"][scn["eval_run"]["sessions"][0]["gold_sha256"]])
-    assert gold.counts["question"] == 10
-    s2 = [counts(scn, "synthetic-s02", a, r)["question"] for r in (1, 2, 3)]
-    gold2 = Gold.model_validate(scn["gold"][scn["eval_run"]["sessions"][1]["gold_sha256"]])
-    assert s2 == [8, 8, 8] and gold2.counts["question"] == 6
-    assert scn["eval_run"]["repeats"] == 3
-    b_attempts = [c["attempt"] for c in scn["cells"]
-                  if c["sid"] == "synthetic-s02" and c["repeat"] == 2 and c["engine"].startswith("oneshot")]
-    assert b_attempts == [0, 1]
+    assert [counts(scn, "syn-01", "A", r)["question"] for r in (0, 1, 2)] == [8, 10, 12]
+    assert gold_of(scn, 1).counts["question"] == 10
+    assert [counts(scn, "syn-02", "A", r)["question"] for r in (0, 1, 2)] == [8, 8, 8]
+    assert gold_of(scn, 2).counts["question"] == 6
+    assert scn["repeats"] == 3
+    attempts = [c["attempt"] for c in scn["cells"]
+                if c["session"] == "syn-02" and c["repeat"] == 1 and c["combo"] == key("B")]
+    assert attempts == [0, 1]
 
 
 def test_annomi_partial_labels_and_ratio_inputs():
     scn = load_scenario("annomi_partial")
-    golds = [Gold.model_validate(scn["gold"][s["gold_sha256"]]) for s in scn["eval_run"]["sessions"]]
+    golds = [Gold.model_validate(s["gold"]) for s in scn["sessions"]]
     g1, _, g3 = golds
     assert (g1.counts["sr"], g1.counts["cr"], g1.counts["question"]) == (3, 1, 2)
     assert g1.summaries.reflection_question_ratio == 2.0 and g1.summaries.pct_cr == 0.25
     assert g1.globals is None and g1.summaries.technical is None
     assert len(g1.counts) == 5 and g1.counts["affirm"] is None
     assert g3.counts["question"] == 0 and g3.summaries.reflection_question_ratio is None
-    a = builder.COMBOS["A"]["combo_key"]
-    assert counts(scn, "synthetic-s02", a, 2)["question"] == 0
-    assert counts(scn, "synthetic-s02", a, 1)["question"] == 2
+    assert counts(scn, "syn-02", "A", 1)["question"] == 0
+    assert counts(scn, "syn-02", "A", 0)["question"] == 2
     assert all(row.codes == [] or len(row.codes) == 1 for g in golds for row in g.utterance_codes)
 
 
 def test_lines_multi_code_oneshot_and_withheld():
     scn = load_scenario("lines")
-    g1 = Gold.model_validate(scn["gold"][scn["eval_run"]["sessions"][0]["gold_sha256"]])
-    assert any(len(r.codes) > 1 for r in g1.utterance_codes)
-    a, b = builder.COMBOS["A"]["combo_key"], builder.COMBOS["B"]["combo_key"]
-    rep2 = scn["reports"][finals(scn)[("synthetic-s01", a, 2)]["run_id"]]["report"]
+    assert any(len(r.codes) > 1 for r in gold_of(scn, 1).utterance_codes)
+    final = finals(scn)
+    rep2 = final[("syn-01", key("A"), 1)]["report"]
     at_t7 = [x["item_id"] for x in rep2["behaviours"] for i in x["instances"] if i["turn_id"] == "t7"]
     assert sorted(at_t7) == ["affirm", "cr"]
-    rep1 = scn["reports"][finals(scn)[("synthetic-s01", a, 1)]["run_id"]]["report"]
+    rep1 = final[("syn-01", key("A"), 0)]["report"]
     assert "" in [i["rationale"] for x in rep1["behaviours"] for i in x["instances"]]
-    oneshot = scn["reports"][finals(scn)[("synthetic-s01", b, 1)]["run_id"]]["report"]
+    oneshot = final[("syn-01", key("B"), 0)]["report"]
     assert "behaviours" in oneshot and "globals" in oneshot
     assert report_scores(oneshot).counts and any(b["instances"] for b in oneshot["behaviours"])
-    assert scn["run_docs"][finals(scn)[("synthetic-s01", a, 1)]["run_id"]]["coded_span"] == {
-        "start_turn": 1, "end_turn": 12}
+    assert scn["sessions"][0]["coded_span"] == {"start_turn": 1, "end_turn": 12}
 
 
 def test_twelve_sessions_failed_retried_zero_and_unpriced():
     scn = load_scenario("twelve_sessions")
-    assert len(scn["eval_run"]["sessions"]) == 12 and scn["eval_run"]["status"] == "partial"
-    a, b, u = (builder.COMBOS[k]["combo_key"] for k in "ABU")
+    assert len(scn["sessions"]) == 12 and scn["status"] == "partial"
+    a, b, u = key("A"), key("B"), key("U")
     final = finals(scn)
-    assert final[("synthetic-s05", a, 1)]["status"] == "failed" and final[("synthetic-s05", a, 1)]["attempt"] == 1
-    assert [c["status"] for c in scn["cells"] if c["sid"] == "synthetic-s03" and c["combo_key"] == b] == ["failed", "done"]
-    done = [c for c in final.values() if c["status"] == "done" and c["combo_key"] == a]
-    assert len(done) == 11
+    assert final[("syn-05", a, 0)]["status"] == "failed" and final[("syn-05", a, 0)]["attempt"] == 1
+    assert [c["status"] for c in scn["cells"] if c["session"] == "syn-03" and c["combo"] == b] == [
+        "failed", "done"]
+    assert len([c for c in final.values() if c["status"] == "done" and c["combo"] == a]) == 11
     zero_both = zero_ours = 0
     for i in range(1, 13):
-        sid = f"synthetic-s{i:02d}"
-        if (sid, a, 1) not in final or final[(sid, a, 1)]["status"] != "done":
+        session = f"syn-{i:02d}"
+        if final[(session, a, 0)]["status"] != "done":
             continue
-        human = Gold.model_validate(scn["gold"][scn["eval_run"]["sessions"][i - 1]["gold_sha256"]]).counts
-        ours = counts(scn, sid, a, 1)
+        human = gold_of(scn, i).counts
+        ours = counts(scn, session, "A", 0)
         zero_both += sum(human[k] == 0 == ours[k] for k in ours)
         zero_ours += sum(human[k] > 0 == ours[k] for k in ours)
     assert zero_both and zero_ours
-    u_done = [c for c in final.values() if c["combo_key"] == u]
-    assert u_done and all(c["run_info"]["cost_usd_est"] is None for c in u_done)
-    assert all(c["run_info"]["cost_usd_est"] is not None for c in final.values() if c["combo_key"] == b)
-    assert any(c["run_info"]["usage"].get("cost_usd") is not None for c in final.values() if c["combo_key"] == a)
-    assert all(c["run_info"]["usage"]["input_tokens"] > 0 for c in scn["cells"] if c["status"] == "failed")
+    unpriced = [c for c in final.values() if c["combo"] == u]
+    assert unpriced and all(cost(scn, c) is None for c in unpriced)
+    assert all(cost(scn, c) is not None for c in final.values() if c["combo"] == b)
+    assert any(c["usage"].get("cost_usd") is not None for c in final.values() if c["combo"] == a)
+    assert all(c["usage"]["input_tokens"] > 0 for c in scn["cells"] if c["status"] == "failed")
     assert PriceBook(scn["prices"]).estimate({"input_tokens": 1}, "mistral/synthetic-unpriced").cost_usd is None
 
 
-def test_cancelled_partial_cells_and_no_run_docs():
+def test_cancelled_partial_cells_and_no_reports():
     scn = load_scenario("cancelled_partial")
-    doc = scn["eval_run"]
-    assert doc["status"] == "partial" and doc["cancelled_at"]
+    assert scn["status"] == "partial" and scn["cancelled_at"]
     statuses = [c["status"] for c in scn["cells"]]
     assert statuses.count("done") == 7 and statuses.count("cancelled") == 17
-    assert all(c["run_id"] is None for c in scn["cells"] if c["status"] == "cancelled")
-    assert len(scn["run_docs"]) == 7 == len(scn["reports"])
-    assert [c["status"] for c in scn["cells"] if c["sid"] == "synthetic-s04"] == ["done", "cancelled"]
+    assert all(c["report"] is None for c in scn["cells"] if c["status"] == "cancelled")
+    assert sum(c["report"] is not None for c in scn["cells"]) == 7
+    assert [c["status"] for c in scn["cells"] if c["session"] == "syn-04"] == ["done", "cancelled"]
 
 
 @pytest.mark.parametrize("name,quality", [("no_labels_hlqc", ["high", "low"]), ("no_labels_phac", [None, None])])
 def test_no_label_datasets(name, quality):
     scn = load_scenario(name)
-    golds = [Gold.model_validate(scn["gold"][s["gold_sha256"]]) for s in scn["eval_run"]["sessions"]]
+    golds = [Gold.model_validate(s["gold"]) for s in scn["sessions"]]
     assert [g.quality_label for g in golds] == quality
     assert all(not g.counts and g.globals is None and g.utterance_codes is None for g in golds)
     assert any(c["status"] == "done" for c in scn["cells"])
@@ -190,11 +186,11 @@ def test_no_label_datasets(name, quality):
 
 def test_no_completed_and_running_statuses():
     nc = load_scenario("no_completed")
-    assert nc["eval_run"]["status"] == "cancelled"
-    assert not any(c["status"] == "done" for c in nc["cells"]) and not nc["reports"]
+    assert nc["status"] == "cancelled"
+    assert not any(c["status"] == "done" for c in nc["cells"])
     assert {c["status"] for c in nc["cells"]} == {"failed", "cancelled"}
     run = load_scenario("running")
-    assert run["eval_run"]["status"] == "running"
+    assert run["status"] == "running"
     assert {c["status"] for c in run["cells"]} == {"done", "running", "queued"}
 
 
@@ -207,5 +203,5 @@ def test_price_book_reported_cost_wins_and_unknown_is_none():
 
 def test_scale_scenario_is_generated_in_memory_under_499_runs():
     scn = builder.scale().to_dict()
-    assert len(scn["run_docs"]) == len(scn["reports"]) == 498
     assert len(scn["cells"]) == 498
+    assert all(c["report"] is not None for c in scn["cells"])

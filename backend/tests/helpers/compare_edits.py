@@ -73,6 +73,16 @@ def add_attempt(seeded: Seeded, session: int, engine: str, letter: str, report: 
     return cell_id
 
 
+def delete_seeded(seeded: Seeded) -> None:
+    """Remove the eval run, its cells and its imported sessions from the stores."""
+    repository = seeded.services.repository
+    for cell in repository.list_cells(seeded.eval_run_id):
+        repository.delete_cell(cell.cell_id)
+    repository.delete_run(seeded.eval_run_id)
+    for sid in seeded.sids:
+        repository.sessions.document(sid).delete()
+
+
 def unique_id(scenario: dict) -> str:
     return f"{scenario['eval_run_id']}-{uuid4().hex[:8]}"
 

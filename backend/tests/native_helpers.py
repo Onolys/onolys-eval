@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from compare.data import load_scenario
 from google.cloud import firestore
-from helpers.compare_edits import unique_id
+from helpers.compare_edits import delete_seeded, unique_id
 from helpers.compare_seed import seed
 from onolys_api.data.local_blobs import LocalBlobStore
 from onolys_engine import Route, fixture_transcript
@@ -76,9 +76,10 @@ class CompareWorld:
 
     def __init__(self, services):
         self.services, self._shared, self._seeded = services, {}, []
-        self._forget = remember_documents(services.repository)
 
     def seed(self, scenario, *, with_gold=True):
+        # A change goal of its own keeps the imported sessions apart from every other copy.
+        scenario = {**scenario, "change_goal": f"{scenario['change_goal']} {uuid4().hex}"}
         seeded = seed(self.services, scenario, eval_run_id=unique_id(scenario),
                       with_gold=with_gold)
         self._seeded.append(seeded)
@@ -94,7 +95,8 @@ class CompareWorld:
         return self._shared[name, with_gold]
 
     def close(self):
-        self._forget()
+        for seeded in self._seeded:
+            delete_seeded(seeded)
 
 
 @pytest.fixture(scope="module")
