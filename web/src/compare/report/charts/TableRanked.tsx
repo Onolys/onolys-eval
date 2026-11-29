@@ -44,7 +44,7 @@ function ByCombo({ rows, options, combos }: ChartProps<Options>) {
   const dir = options.order === 'desc' ? -1 : 1;
   const sortVal = (r: ComboRow) => { if (failed.has(r.combo)) return Infinity; const c = sortKey ? r.cells.get(sortKey) : undefined; return !c || c.na || c.value === null ? Infinity : c.value * dir; };
   data.sort((a, b) => { const x = sortVal(a), y = sortVal(b); return x === y ? 0 : x < y ? -1 : 1; });
-  const drill = (combo: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep', combos: [combo], combo, metric: undefined, code: undefined, session: undefined, turn: undefined, only: undefined });
+  const drill = (combo: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep-dive', combos: [combo], combo, metric: undefined, code: undefined, session: undefined, turn: undefined, only: undefined });
   const columns: Column<ComboRow>[] = [
     { key: 'combo', header: 'Combo', value: r => comboLetterOf(combos, r.combo), render: r => {
       const tag = <ComboTag index={comboIndex(combos, r.combo)} letter={comboLetterOf(combos, r.combo)} />;

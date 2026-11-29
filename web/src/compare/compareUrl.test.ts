@@ -13,11 +13,11 @@ it('accepts a single combo and preserves report ids and uses safe defaults for u
  expect(parseCompareUrl('?view=bad')).toMatchObject({view:'new'});
 });
 it('clears compare parameters when leaving for a run and deduplicates selections', () => {
- const url = buildCompareUrl({run:'r',view:'run'}, '?view=compare&tab=deep&combos=a,b&code=q&other=keep');
+ const url = buildCompareUrl({run:'r',view:'run'}, '?view=compare&tab=deep-dive&combos=a,b&code=q&other=keep');
  expect(url).toBe('?other=keep&run=r');
  expect(parseCompareUrl('?run=r&view=compare&combos=a,a,b').combos).toEqual(['a','b']);
 });
 
-it.each(['custom-insights','deep-dive','analysis'])('round trips report id %s',tab=>{
+it.each(['custom-insights','deep-dive','more-analysis'])('round trips report id %s',tab=>{
  expect(parseCompareUrl(buildCompareUrl({run:'r',view:'compare',tab})).tab).toBe(tab);
 });

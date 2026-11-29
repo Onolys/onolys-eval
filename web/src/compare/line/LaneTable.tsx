@@ -1,17 +1,17 @@
-import { LINE_NONE } from '../../constants';
+import { LINE_NONE, MAX_COMPARE_COMBOS } from '../../constants';
 import { ComboTag } from '../../ui/ComboTag';
 import type { ModelLane } from '../compareApi';
 import '../lineView.css';
 import { StatusChip, NOTE } from '@onolys/common';
 
 export interface LaneTurn { id: string; speaker: string; is_clinician: boolean; text: string }
-export const MAX_LANES = 3;
+export const MAX_LANES = MAX_COMPARE_COMBOS;
 /** Speaker chip text: a bare id like A/B becomes "Speaker A" so it is never mistaken for a combo tag letter; names/roles pass through. */
 export const speakerLabel = (speaker: string) => (speaker.length <= 2 ? `Speaker ${speaker}` : speaker);
 export const laneLabel = (value: string[]) => value.length ? value.join(', ') : LINE_NONE;
 
 /**
- * Transcript lane table: turn, speaker chip, text, human lane, one column per combo lane (at most 3; the Combo lanes filter picks which).
+ * Transcript lane table: turn, speaker chip, text, human lane, one column per combo lane (at most 4; the Combo lanes filter picks which).
  * Fixed layout (no horizontal scroll); rows stack as cards on narrow screens. Disagreeing rows are amber with a warning mark.
  */
 export function LaneTable({ turns, selected, human, lane, letter, index, unavailable, isDisagreement, inspect, setTrigger }: {

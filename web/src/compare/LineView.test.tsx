@@ -20,7 +20,7 @@ function props() {
  const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
- const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue([{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'analysis',title:'More analysis'}]),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
+ const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
  return {data,report,get meta(){return report.meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
 }
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{
@@ -37,14 +37,14 @@ it('opens URL popup, preserves rationale and repeats, Escape restores focus',asy
  expect(within(dialog).getByText(/Saved text/)).toHaveProperty('textContent','Saved text.\n  Spaces preserved.');expect(within(dialog).getByText('2 of 3 repeats agree')).toBeTruthy();expect(within(dialog).getByText('Human note.')).toBeTruthy();
  fireEvent.keyDown(dialog,{key:'Escape'});expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({turn:undefined}));view.rerender(<LineView {...p}/>);await waitFor(()=>expect(document.activeElement).toBe(trigger));
 });
-it('caps lanes at three combo columns with ComboTag headers; the combo filter picks extras',()=>{
+it('caps lanes at four combo columns with ComboTag headers; the combo filter picks extras',()=>{
  const p=props(),first=p.data.combos[0],lane=p.data.lanes[first.combo_key];p.data.combos=Array.from({length:6},(_,i)=>({...first,combo_key:`c${i}`}));p.legend=p.data.combos.map((combo,i)=>({combo,letter:String.fromCharCode(65+i),label:combo.combo_key}));for(const combo of p.data.combos)p.data.lanes[combo.combo_key]=structuredClone(lane);
  const view=render(<LineView {...p}/>);const heads=[...view.container.querySelectorAll('thead th')].slice(4);
- expect(heads.map(h=>h.getAttribute('aria-label')??h.querySelector('[role=img]')?.getAttribute('aria-label'))).toEqual(['Combo A','Combo B','Combo C']);
- const row=view.container.querySelector('[data-turn="t3"]') as HTMLElement;expect(row.querySelectorAll('td[data-label^="Combo "]')).toHaveLength(3);expect(within(row).queryByRole('button',{name:/agree/})).toBeNull();
+ expect(heads.map(h=>h.getAttribute('aria-label')??h.querySelector('[role=img]')?.getAttribute('aria-label'))).toEqual(['Combo A','Combo B','Combo C','Combo D']);
+ const row=view.container.querySelector('[data-turn="t3"]') as HTMLElement;expect(row.querySelectorAll('td[data-label^="Combo "]')).toHaveLength(4);expect(within(row).queryByRole('button',{name:/agree/})).toBeNull();
  const boxes=within(screen.getByRole('group',{name:/Combo lanes/})).getAllByRole('checkbox') as HTMLInputElement[];
- expect(boxes.filter(b=>b.checked)).toHaveLength(3);expect(boxes.filter(b=>!b.checked).every(b=>b.disabled)).toBe(true);
- fireEvent.click(boxes[0]);expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({combos:['c1','c2']}));
+ expect(boxes.filter(b=>b.checked)).toHaveLength(4);expect(boxes.filter(b=>!b.checked).every(b=>b.disabled)).toBe(true);
+ fireEvent.click(boxes[0]);expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({combos:['c1','c2','c3']}));
 });
 it('uses legend index for ComboTag in headers, popup and ratings when selection order differs from the legend',async()=>{
  const p=props(),[a,b]=p.data.combos.map(c=>c.combo_key);const popup=await p.api.compareTurn();popup.combos[b]={missing:null,codes:[['sr']],rationales:[],agree:{k:1,r:1}};
@@ -158,16 +158,15 @@ function fourCombos() {
  setCountError(p.report,Object.fromEntries(keys.map(key=>[key,{}])));
  return p;
 }
-it('sends only the shown lanes (at most three) so server disagreement ignores hidden combos',async()=>{
+it('sends the shared four-combo default selection to the line endpoint',async()=>{
  const p=fourCombos();render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',only:'disagree'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Combo');
- expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2']}),expect.any(AbortSignal));
- expect(p.api.compareLines).not.toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:expect.arrayContaining(['c3'])}),expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3']}),expect.any(AbortSignal));
 });
-it('swaps a navigated combo outside the first three into the shown lanes and selects it',async()=>{
+it('keeps the shared selection when navigating to a particular combo',async()=>{
  const p=fourCombos();render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',combo:'c3'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Combo');
- expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c3'],combo:'c3'}),expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3'],combo:'c3'}),expect.any(AbortSignal));
  expect((screen.getByLabelText('Combo') as HTMLSelectElement).value).toBe('c3');
 });
 
@@ -179,14 +178,14 @@ it('renders popup codes as chips; combo codes disagreeing with the human code ar
  expect(cr).toHaveLength(1);expect((cr[0] as HTMLElement).dataset.tone==='differs').toBe(true);expect(cr[0].textContent).toBe('cr');
  expect(dialog.querySelectorAll('.line-dialog-heading').length).toBeGreaterThanOrEqual(2);expect(dialog.querySelector('h3:not(.line-dialog-heading)')).toBeNull();
 });
-it('defaults lanes to the best three by count error, never a failed combo, when nothing is selected',async()=>{
+it('uses all four combos by default when their count fits the shared limit',async()=>{
  const p=fourCombos();const err=(value:number|null)=>({value,na:value===null?{reason:'failed'}:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(null)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Combo');
- expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c1','c2','c0']}),expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3']}),expect.any(AbortSignal));
 });
-it('keeps an explicit combo selection over the best-three default',async()=>{
+it('keeps an explicit combo selection over the shared default',async()=>{
  const p=fourCombos();const err=(value:number)=>({value,na:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(1)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',combos:['c0','c1']}} navigate={p.navigate}/>);

@@ -108,13 +108,13 @@ it('loads a report through the authenticated request with the combos filter and 
 });
 
 it('discovers report ids and titles through the authenticated transport',async()=>{
- const reports=[{id:'custom-insights',title:'Custom insights'}];
- const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({reports}))),api=createEvalApi('https://eval',fetcher),signal=new AbortController().signal;
+ const reports={evaluation:'miti',tabs:[{id:'custom-insights',title:'Custom insights'}],codes:[{id:'gi',label:'Giving information',definition:'Providing information.'}]};
+ const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify(reports))),api=createEvalApi('https://eval',fetcher),signal=new AbortController().signal;
  expect(await api.compareReports('r/1',signal)).toEqual(reports);
  expect(fetcher.mock.calls[0][0]).toBe('https://eval/v1/eval-runs/r%2F1/reports');
  expect(fetcher.mock.calls[0][1].signal).toBe(signal);
 });
-it.each([null,{}, {reports:{}}, {reports:[{id:'custom',title:1}]}])('rejects malformed discovery payload %j',async payload=>{
+it.each([null,{}, {evaluation:'miti',tabs:{} ,codes:[]}, {evaluation:'miti',tabs:[{id:'custom',title:1}],codes:[]}, {evaluation:'miti',tabs:[],codes:[{id:'gi',label:'Giving information',definition:1}]} , {reports:[]}])('rejects malformed discovery payload %j',async payload=>{
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
  await expect(api.compareReports('r')).rejects.toBeInstanceOf(ComparePayloadError);
 });

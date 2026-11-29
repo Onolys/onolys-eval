@@ -25,7 +25,7 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
   const kindOf = (id: string) => rows.find(r => r[by] === id)?.extra.kind as string | undefined;
   const humanOf = (id: string) => (rows.find(r => r[by] === id)?.extra.human ?? undefined) as Human | undefined;
   const showHuman = ids.some(id => humanOf(id));
-  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep', combos: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
+  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep-dive', combos: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
   const open = (combo: string, id: string): CompareUrlState => (by === 'session'
     ? { run: runId, view: 'compare', tab: 'lines', session: id } : drill(combo, id));
   if (!ids.length) return <p className="chart-empty">No results available</p>;

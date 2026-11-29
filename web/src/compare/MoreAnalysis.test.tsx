@@ -9,7 +9,7 @@ import { reportFixture } from './testReports';
 afterEach(cleanup);
 function show(data = reportFixture('analysis')) {
  const navigate = vi.fn();
- const view = render(<MoreAnalysis data={data} meta={data.meta} state={parseCompareUrl('?run=r1&view=compare&tab=more')} navigate={navigate} legend={legendOf(data)} api={createEvalApi('',vi.fn())} runId="r1"/>);
+ const view = render(<MoreAnalysis data={data} meta={data.meta} state={parseCompareUrl('?run=r1&view=compare&tab=more-analysis')} navigate={navigate} legend={legendOf(data)} api={createEvalApi('',vi.fn())} runId="r1"/>);
  return {navigate,view};
 }
 it('shows verdict, cost against count error and reliability by default; the rest sits behind verb toggles', () => {

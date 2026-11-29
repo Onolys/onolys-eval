@@ -13,7 +13,7 @@ it('draws items by combo, grouped, with the best cell marked and links into Deep
   expect(within(table).getByText('R:Q')).toBeTruthy();
   expect(table.querySelector('.is-best')).toBeTruthy();
   fireEvent.click(within(table).getByRole('link', { name: 'sr, A: open Deep dive' }));
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ tab: 'deep', combos: ['claude/synthetic-large/low'], metric: 'sr' }));
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ tab: 'deep-dive', combos: ['claude/synthetic-large/low'], metric: 'sr' }));
 });
 it('table twin is the flat row list', () => {
   const { section } = showSection('overview', 'heatmap');
