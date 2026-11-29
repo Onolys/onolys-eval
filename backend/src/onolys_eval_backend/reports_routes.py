@@ -5,16 +5,9 @@ import binascii
 import json
 
 from fastapi import APIRouter, Query, Request
-from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.lines import (
-    DATASET_NOTES,
-    LineSession,
-    aligned,
-    label,
-    line_cohort,
-    turn_agreement,
-)
+from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
+from onolys_eval.metrics.lines import DATASET_NOTES, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
@@ -66,26 +59,10 @@ def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metr
                  combos: str | None = None):
     """Bounded session IDs for a confusion cell, or the aggregate multi bucket."""
     v = load_view(request, eval_run_id, combos)
-    allowed = (*COUNT_IDS, "none", "multi")
+    allowed = (*COUNT_IDS, NONE, "multi")
     if combo not in v.keys or code not in allowed or metric not in allowed:
         fail(422, "invalid_filter")
-    codes, active, paired = line_cohort(v)
-    labeled = [s for s in paired if s.human.utterance_codes is not None]
-    if combo not in active or any(not r.has_lines for s in labeled
-                                 for r in s.runs.get(combo, ())):
-        return {"session_ids": []}
-    universe = frozenset(codes)
-    matched = []
-    for session in labeled:
-        for tid, human in aligned(session, universe):
-            row = label(human)
-            labels = [(row, label(r.turn_codes.get(tid, frozenset()) & universe))
-                      for r in session.runs.get(combo, ())]
-            if any((a is None or b is None) if code == metric == "multi" else
-                   (a == code and b == metric) for a, b in labels):
-                matched.append(session.session_id)
-                break
-    return {"session_ids": matched}
+    return {"session_ids": confusion_cell_sessions(v, combo, code, metric)}
 
 
 def _snippet(run, instance):
@@ -169,6 +146,10 @@ def reasoning(request: Request, eval_run_id: str, combos: str | None = None,
     return {**v.common, "groups": list(grouped.values()), "next_cursor": next_cursor}
 
 
+def _engines(v):
+    return {c["combo_key"]: c["engine"] for c in v.combos}
+
+
 def _session(v, sid):
     if sid not in v.projection.sessions:
         fail(404, "not_found")
@@ -182,35 +163,13 @@ def _session(v, sid):
     return s, turns
 
 
-def _lanes(v, s, turns):
-    universe = set(s.human.counts)
-    aligned = {t.id for t in turns if t.is_clinician}
-    human = {row.turn_id: row for row in s.human.utterance_codes or ()
-             if row.turn_id in aligned}
-    lanes = {"human": {tid: sorted(set(row.codes) & universe) for tid, row in human.items()}}
-    disagreement = dict.fromkeys((t.id for t in turns), False)
-    for key in v.keys:
-        runs = s.runs.get(key, ())
-        no_lines = any(not r.has_lines for r in runs) or next(
-            c for c in v.combos if c["combo_key"] == key)["engine"] != DEFAULT_EVALUATION
-        lane = {"missing": "no line-level output" if no_lines else None,
-                "n": int(bool(runs)), "repeats": len(runs), "turns": {}}
-        if not no_lines:
-            for t in turns:
-                sets = [sorted(r.turn_codes.get(t.id, frozenset()) & universe) for r in runs]
-                lane["turns"][t.id] = sets
-                if t.id in human and any(set(x) != set(human[t.id].codes) & universe for x in sets):
-                    disagreement[t.id] = True
-        lanes[key] = lane
-    return lanes, disagreement
-
-
 @compare_router.get("/sessions/{sid}/lines")
 def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
     v = load_view(request, eval_run_id, combos)
     s, turns = _session(v, sid)
     missing = "human" if s.human.utterance_codes is None else None
-    lanes, disagreement = _lanes(v, s, turns) if not missing else ({}, {})
+    lanes, disagreement = ({}, {}) if missing else session_lanes(
+        s.human, s.runs, _engines(v), v.keys, turns)
     return {**v.common, "session_id": sid, "turns": [t.to_dict() for t in turns],
             "gold": s.human.to_dict(), "missing": missing, "lanes": lanes,
             "disagreement": disagreement,
@@ -229,21 +188,15 @@ def turn_popup(request: Request, eval_run_id: str, sid: str, turn_id: str,
     if turn is None:
         fail(404, "not_found")
     human = next((row for row in s.human.utterance_codes or () if row.turn_id == turn_id), None)
+    engines = _engines(v)
     combos_out = {}
     for key in v.keys:
         loaded = [r for r in v.projection.runs if r.cell["sid"] == sid
                   and r.cell["combo_key"] == key and r.parsed.status == "ok"]
-        runs = [r.parsed for r in loaded]
-        no_lines = any(not r.has_lines for r in runs) or next(
-            c for c in v.combos if c["combo_key"] == key)["engine"] != DEFAULT_EVALUATION
-        combos_out[key] = {"missing": "no line-level output" if no_lines else None,
-            "codes": [sorted(r.turn_codes.get(turn_id, frozenset()) & set(s.human.counts))
-                      for r in runs]
-                     if not no_lines else [],
+        combos_out[key] = {
+            **turn_lane(human, s.human.counts, [r.parsed for r in loaded], engines[key], turn_id),
             "rationales": [_snippet(r, i) for r in loaded for i in r.parsed.instances
-                           if i.turn_id == turn_id],
-            "agree": turn_agreement(human.codes, runs, turn_id, list(s.human.counts))
-                     if human and not no_lines else None}
+                           if i.turn_id == turn_id]}
     return {**v.common, "session_id": sid, "turn_id": turn_id, "text": turn.text,
             "human": {"codes": list(human.codes), "note": human.note} if human else None,
             "combos": combos_out if s.human.utterance_codes is not None else {},

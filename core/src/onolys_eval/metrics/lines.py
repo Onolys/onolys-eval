@@ -12,6 +12,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..constants import DEFAULT_EVALUATION
 from ..gold import COUNT_IDS
 from ..summary.gold_view import GoldProjection
 from ..summary.projections import ParsedRun, TurnView
@@ -70,6 +71,19 @@ def label(codes: Collection[str]) -> str | None:
     return next(iter(codes)) if len(codes) == 1 else None
 
 
+def confusion_cell(gold: Collection[str], pred: Collection[str]) -> tuple[str, str] | None:
+    """Confusion (human row, combo column) for one line; None when either side has several labels."""
+    row, col = label(gold), label(pred)
+    return None if row is None or col is None else (row, col)
+
+
+def no_line_output(runs: Sequence[ParsedRun], engine: str | None = None) -> bool:
+    """True when line-level scoring does not apply: a run has no line output, or (when the
+    combo's `engine` is given) the engine is not the one that codes lines."""
+    return any(not r.has_lines for r in runs) or (
+        engine is not None and engine != DEFAULT_EVALUATION)
+
+
 def _score_repeat(aligned, run: ParsedRun, universe: frozenset[str], order: Sequence[str]):
     tp, fp, fn = dict.fromkeys(order, 0), dict.fromkeys(order, 0), dict.fromkeys(order, 0)
     confusion: dict[str, dict[str, int]] = {}
@@ -81,10 +95,11 @@ def _score_repeat(aligned, run: ParsedRun, universe: frozenset[str], order: Sequ
             tp[code] += code in gold and code in pred
             fp[code] += code not in gold and code in pred
             fn[code] += code in gold and code not in pred
-        row, col = label(gold), label(pred)
-        if row is None or col is None:
+        cell = confusion_cell(gold, pred)
+        if cell is None:
             multi += 1
         else:
+            row, col = cell
             confusion.setdefault(row, {}).setdefault(col, 0)
             confusion[row][col] += 1
     prf = {}
@@ -127,7 +142,7 @@ def compute_line_metrics(sessions: Sequence[LineSession], combos: Sequence[str],
         cl = out.combos[combo] = ComboLines()
         runs_of = {s.session_id: [r for r in s.runs.get(combo, ()) if r.status == "ok"]
                    for s in labeled}
-        if any(r.has_lines is False for rs in runs_of.values() for r in rs):
+        if no_line_output([r for rs in runs_of.values() for r in rs]):
             cl.lane = NO_LINE_OUTPUT
             continue
         scored = [(s, _session_score(aligned(s, universe), runs_of[s.session_id], universe, order))
