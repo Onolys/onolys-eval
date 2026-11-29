@@ -62,11 +62,12 @@ def upload_dataset(
             if not path.is_file():
                 raise ValueError(f"Missing converted/reference asset: {path}; run fetch and convert first")
             assets.append((prefix + session.session_id + "/" + filename, path, content_type))
+    project, bucket_name = gcp_project(), datasets_bucket()
     if client is None:
         from google.cloud import storage
 
-        client = storage.Client(project=gcp_project())
-    bucket = client.bucket(datasets_bucket())
+        client = storage.Client(project=project)
+    bucket = client.bucket(bucket_name)
 
     def put(asset):
         name, path, content_type = asset

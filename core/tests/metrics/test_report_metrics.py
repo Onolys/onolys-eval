@@ -3,6 +3,7 @@ import pytest
 from helpers.session_inputs import ZERO, human, run
 
 from onolys_eval.gold import GLOBAL_IDS
+from onolys_eval.metrics import report_metrics  # noqa: F401  (registers the metrics)
 from onolys_eval.metrics.agreement import SessionInput, compute_metrics
 
 
