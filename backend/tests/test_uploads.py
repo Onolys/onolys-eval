@@ -515,7 +515,7 @@ def test_endlessly_pending_transcription_stops_at_deadline(services, clock):
         assert task().status_code == 200
     enqueued = len(services.enqueued)
     assert services.repository.get_upload(uid)["status"] == "transcribing"
-    clock.advance(uploads.TRANSCRIBE_DEADLINE_S)
+    clock.advance(uploads.TRANSCRIBE_DEADLINE_S - 180)  # exactly the budget: still pending expires
     assert task().status_code == 200
     saved = services.repository.get_upload(uid)
     assert saved["status"] == "failed" and saved["error"]["code"] == "transcription_timeout"

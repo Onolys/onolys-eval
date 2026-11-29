@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from onolys_api.transcription.chain import SttEnqueueError
 from test_app import AUTH, client
 from test_uploads import transcript, upload
 
@@ -22,19 +23,17 @@ def task(c, uid):
 
 @pytest.mark.parametrize("route", ["read", "task"])
 def test_stale_timeout_preserves_completed_upload(services, monkeypatch, route):
-    from onolys_eval_backend import uploads
-
     c, uid = pending(services)
     services.repository.update_upload(uid, {
         "transcribing_since": (datetime.now(UTC) - timedelta(hours=3)).isoformat(),
     })
-    expired = uploads._transcribe_expired
+    transition = services.repository.transition_upload
 
-    def completion_wins(saved):
+    def completion_wins(*args, **kwargs):
         services.repository.update_upload(uid, {"status": "ready", "clinician_speaker": "T"})
-        return expired(saved)
+        return transition(*args, **kwargs)
 
-    monkeypatch.setattr(uploads, "_transcribe_expired", completion_wins)
+    monkeypatch.setattr(services.repository, "transition_upload", completion_wins)
     response = c.get(f"/v1/uploads/{uid}", headers=AUTH) if route == "read" else task(c, uid)
     assert response.status_code == 200
     assert services.repository.get_upload(uid)["status"] == "ready"
@@ -229,7 +228,7 @@ def test_start_lease_deferral_queue_failure_stays_retryable(services):
         raise RuntimeError("queue temporarily unavailable")
 
     services.queue.enqueue = unavailable
-    with pytest.raises(RuntimeError, match="queue temporarily unavailable"):
+    with pytest.raises(SttEnqueueError):
         task(c, uid)
     assert services.repository.get_upload(uid)["status"] == "transcribing"
     assert services.stt.starts == []

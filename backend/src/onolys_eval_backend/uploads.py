@@ -2,13 +2,15 @@
 
 import asyncio
 import json
-from datetime import UTC, datetime, timedelta
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
-from onolys_api.transcription import AudioRef, SttParams, poll_stt
+from onolys_api.transcription import AudioRef, SttCompletion, SttParams
+from onolys_api.transcription.chain import SttEnqueueError, SttJob, SttPollChain
 from onolys_api.transcription.transcript import (
     TranscriptInputError,
     inferred_clinician_speaker,
@@ -30,7 +32,6 @@ from onolys_eval_backend.constants import (
     MAX_MULTIPART_AUDIO_BYTES,
     MAX_TRANSCRIPT_BYTES,
     SIGNED_URL_TTL_S,
-    STT_START_LEASE_S,
     TRANSCRIBE_DEADLINE_S,
     UPLOADS_PREFIX,
 )
@@ -64,14 +65,15 @@ async def read_upload(request, upload_id):
     return saved
 
 
-def _transcribe_expired(saved):
-    """Persisted poll budget: measured from when transcription was queued."""
-    since = saved.get("transcribing_since") or saved.get("created_at")
-    try:
-        started = datetime.fromisoformat(since)
-    except (TypeError, ValueError):
-        return False
-    return _now() - started > timedelta(seconds=TRANSCRIBE_DEADLINE_S)
+def _job(saved) -> SttJob:
+    """The persisted STT job: the time budget starts when transcription was queued."""
+    until = saved.get("stt_start_until")
+    return SttJob(
+        queued_at=datetime.fromisoformat(saved.get("transcribing_since") or saved["created_at"]),
+        handle=saved.get("stt_handle"),
+        start_owner=saved.get("stt_start_owner"),
+        start_until=datetime.fromisoformat(until) if until else None,
+    )
 
 
 TRANSCRIBE_TIMEOUT = {
@@ -80,16 +82,14 @@ TRANSCRIBE_TIMEOUT = {
 }
 
 
-def _transcribe_match(saved):
-    return {key: saved.get(key) for key in (
-        "stt_handle", "transcribing_since", "created_at", "stt_start_owner", "stt_start_until",
-    )}
-
-
-async def _transcribe_transition(services, uid, saved, updates):
+async def _transition(services, uid, job, updates):
+    """Apply `updates` only while the stored STT fields still equal `job`."""
+    match = {
+        "stt_handle": job.handle, "stt_start_owner": job.start_owner,
+        "stt_start_until": job.start_until.isoformat() if job.start_until else None,
+    }
     return await asyncio.to_thread(
-        services.repository.transition_upload, uid, "transcribing", updates,
-        match=_transcribe_match(saved),
+        services.repository.transition_upload, uid, "transcribing", updates, match=match
     )
 
 
@@ -463,11 +463,11 @@ async def complete_audio_upload(upload_id: str, request: Request):
 @router.get("/v1/uploads/{upload_id}")
 async def get_upload(upload_id: str, request: Request):
     saved = await read_upload(request, upload_id)
-    if saved["status"] == "transcribing" and _transcribe_expired(saved):
+    if saved["status"] == "transcribing" and (
+        _now() - _job(saved).queued_at
+    ).total_seconds() > TRANSCRIBE_DEADLINE_S:
         # Reconcile a chain whose last poll was lost: the budget, not a task, ends it.
-        changed = await _transcribe_transition(
-            bundle(request), upload_id, saved, TRANSCRIBE_TIMEOUT
-        )
+        changed = await _transition(bundle(request), upload_id, _job(saved), TRANSCRIBE_TIMEOUT)
         saved = ({**saved, **TRANSCRIBE_TIMEOUT} if changed
                  else await read_upload(request, upload_id))
     return response(upload_id, saved)
@@ -520,6 +520,27 @@ async def pick_speaker(upload_id: str, request: Request):
     error(409, "speaker_conflict", "The speaker choice changed. Reload the upload and try again.")
 
 
+async def _finish_transcription(services, uid, job, saved, complete: SttCompletion):
+    transcript = validate_transcript_input(complete.transcript.model_dump(mode="json"))
+    validate_span(transcript, saved.get("coded_span"))
+    if saved["has_gold"]:
+        validate_gold(Gold.model_validate(await asyncio.to_thread(
+            services.audio_bucket.read_json, saved["gold_path"]
+        )), transcript)
+    metadata = transcript_metadata(transcript)
+    await asyncio.to_thread(
+        services.audio_bucket.write_json,
+        path := f"{UPLOADS_PREFIX}/{uid}/transcripts/{uuid4().hex}.json",
+        transcript.model_dump(mode="json"),
+    )
+    changed = await _transition(
+        services, uid, job,
+        {**metadata, "transcript_path": path, "stt_run": complete.run.model_dump(mode="json")},
+    )
+    if not changed:
+        await _discard_candidate(services.audio_bucket, path)
+
+
 async def dispatch_transcribe(services, body: dict):
     """Resume the persisted upload operation; each delivery performs at most one poll."""
     uid = body.get("upload_id") if isinstance(body, dict) else None
@@ -530,94 +551,58 @@ async def dispatch_transcribe(services, body: dict):
     saved = await asyncio.to_thread(services.repository.get_upload, uid)
     if saved is None or saved["status"] != "transcribing":
         return {"status": "ok"}
-    if _transcribe_expired(saved):
-        await _transcribe_transition(services, uid, saved, TRANSCRIBE_TIMEOUT)
-        return {"status": "ok"}
-    until = saved.get("stt_start_until")
-    if not saved.get("stt_handle") and until is not None and datetime.fromisoformat(until) > _now():
-        # A dead submitter is recovered only after its claim expires, under a fresh task name.
-        import math
+    job = current = _job(saved)
 
-        delay = max(1, math.ceil((datetime.fromisoformat(until) - _now()).total_seconds()))
-        await asyncio.to_thread(
-            services.queue.enqueue, "transcribe", {"upload_id": uid, "n": n},
-            delay_seconds=delay,
-            task_id=f"upload-{uid}-recover-{saved['stt_start_owner']}",
+    async def claim_start(stored, owner, until):
+        nonlocal current
+        claimed = await _transition(
+            services, uid, stored,
+            {"stt_start_owner": owner, "stt_start_until": until.isoformat()},
         )
-        return {"status": "ok"}
-    delivery_failed = False
+        if claimed:
+            current = replace(stored, start_owner=owner, start_until=until)
+        return claimed
 
-    async def enqueue_next():
-        nonlocal delivery_failed
-        try:
-            await asyncio.to_thread(
-                services.queue.enqueue, "transcribe", {"upload_id": uid, "n": n + 1},
-                delay_seconds=15, task_id=f"upload-{uid}-poll-{n + 1}",
-            )
-        except Exception:
-            delivery_failed = True
-            raise
+    async def publish_handle(stored, handle):
+        nonlocal current
+        published = await _transition(
+            services, uid, stored, {"stt_handle": handle, "stt_start_until": None}
+        )
+        if published:
+            current = replace(stored, handle=handle, start_until=None)
+        return published
+
+    async def enqueue(next_n, delay_s, name):
+        await asyncio.to_thread(
+            services.queue.enqueue, "transcribe", {"upload_id": uid, "n": next_n},
+            delay_seconds=delay_s, task_id=f"upload-{uid}-{name}",
+        )
 
     try:
         params = SttParams.model_validate(saved["stt_params"])
         adapter = services.stt_factory(params.provider)
-        handle = saved.get("stt_handle")
-        if not handle:
-            claim = {
-                "stt_start_owner": uuid4().hex,
-                "stt_start_until": (_now() + timedelta(seconds=STT_START_LEASE_S)).isoformat(),
-            }
-            if not await _transcribe_transition(services, uid, saved, claim):
-                return {"status": "ok"}
-            saved = {**saved, **claim}
-            handle = await adapter.start(
-                AudioRef(uri=services.blobs.uri(saved["input_path"]), mime=saved["content_type"]),
-                params,
-            )
-            updates = {"stt_handle": handle, "stt_start_until": None}
-            if not await _transcribe_transition(services, uid, saved, updates):
-                return {"status": "ok"}
-            saved = {**saved, **updates}
-        else:
-            since = datetime.fromisoformat(saved.get("transcribing_since") or saved["created_at"])
-            complete = await poll_stt(
-                adapter, handle, elapsed_s=(_now() - since).total_seconds(),
-                budget_s=TRANSCRIBE_DEADLINE_S, enqueue_next=enqueue_next,
-            )
-            if complete is None:
-                if _transcribe_expired(saved):
-                    await _transcribe_transition(services, uid, saved, TRANSCRIBE_TIMEOUT)
-                return {"status": "ok"}
-            transcript = validate_transcript_input(complete.transcript.model_dump(mode="json"))
-            validate_span(transcript, saved.get("coded_span"))
-            if saved["has_gold"]:
-                validate_gold(Gold.model_validate(await asyncio.to_thread(
-                    services.audio_bucket.read_json, saved["gold_path"]
-                )), transcript)
-            metadata = transcript_metadata(transcript)
-            await asyncio.to_thread(
-                services.audio_bucket.write_json,
-                path := f"eval-uploads/{uid}/transcripts/{uuid4().hex}.json",
-                transcript.model_dump(mode="json"),
-            )
-            changed = await _transcribe_transition(
-                services, uid, saved,
-                {**metadata, "transcript_path": path,
-                 "stt_run": complete.run.model_dump(mode="json")},
-            )
-            if not changed:
-                await _discard_candidate(services.audio_bucket, path)
-            return {"status": "ok"}
+
+        async def start():
+            uri = services.blobs.uri(saved["input_path"])
+            audio = AudioRef(uri=uri, mime=saved["content_type"])
+            return await adapter.start(audio, params)
+
+        chain = SttPollChain(
+            adapter, budget_s=TRANSCRIBE_DEADLINE_S, claim_start=claim_start,
+            publish_handle=publish_handle, enqueue=enqueue, now=_now,
+        )
+        delivery = await chain.deliver(job, n, start)
+        if delivery.state == "expired":
+            await _transition(services, uid, current, TRANSCRIBE_TIMEOUT)
+        elif delivery.state == "done":
+            await _finish_transcription(services, uid, current, saved, delivery.completion)
+    except SttEnqueueError:
+        raise  # Delivery stays retryable; it must not become a provider failure.
     except Exception:
-        if delivery_failed:
-            raise  # Delivery stays retryable; it must not become a provider failure.
-        await _transcribe_transition(services, uid, saved, {
+        await _transition(services, uid, current, {
             "status": "failed",
             "error": {"code": "transcription_failed", "message": "Transcription failed."},
         })
-        return {"status": "ok"}
-    # The provider handle is durable before the initial poll is scheduled.
-    await enqueue_next()
     return {"status": "ok"}
 
 
