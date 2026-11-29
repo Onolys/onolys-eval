@@ -1,10 +1,9 @@
-"""Offline fakes for the compare calculations: a scenario-backed EvalRunSource and a price book.
+"""Offline scenario-backed EvalRunSource for the compare tests.
 
 Stdlib only, so core and backend tests can both import it. Scenario files are
 `fixtures/compare/<name>.json`, produced by `builder.py`.
 """
 import json
-from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,31 +19,6 @@ class SourceNotFound(LookupError):
 
 def load_scenario(name: str, root: Path | None = None) -> dict:
     return json.loads(((root or HERE) / f"{name}.json").read_text())
-
-
-@dataclass(frozen=True)
-class FakeCost:
-    cost_usd: float | None
-    is_estimate: bool = True
-
-
-class FakePriceBook:
-    """Mirrors `onolys_eval_backend.costs.PriceBook.estimate`: reported `cost_usd` wins (even 0),
-    an unknown model gives `cost_usd=None`, never 0."""
-
-    def __init__(self, models: dict[str, dict]):
-        self.models = dict(models)
-
-    def estimate(self, usage, model: str) -> FakeCost:
-        usage = usage or {}
-        if usage.get("cost_usd") is not None:
-            return FakeCost(float(usage["cost_usd"]), False)
-        entry = self.models.get(model) or {}
-        if entry.get("input_usd_per_million") is None or entry.get("output_usd_per_million") is None:
-            return FakeCost(None)
-        cost = (usage.get("input_tokens", 0) * entry["input_usd_per_million"]
-                + usage.get("output_tokens", 0) * entry["output_usd_per_million"]) / 1_000_000
-        return FakeCost(cost)
 
 
 class FakeEvalRunSource:

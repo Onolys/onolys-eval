@@ -30,6 +30,5 @@ uses `builder.scale(n_sessions=499, combos=("A",))` for exactly 499 saved runs, 
 overview stays below 1.5 MB without rationale text, verifies the projection cache hit, and
 prints cold compute time against an advisory 5 second offline budget. Real cold loading
 after deployment remains an owner measurement.
-`fakes.py` has `FakeEvalRunSource` (implements `onolys_eval.summary.source.EvalRunSource`) and
-`FakePriceBook` (mirrors the backend `PriceBook.estimate`; unknown model -> `cost_usd` None).
-Tests import them as `compare.fakes` (see `core/tests/conftest.py`).
+`fakes.py` has `FakeEvalRunSource` (implements `onolys_eval.summary.source.EvalRunSource`).
+Backend tests load it from this folder; they price runs with the real backend `PriceBook`.
