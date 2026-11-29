@@ -149,3 +149,32 @@ def test_real_router_failure_is_terminal_without_scheduler_retry_state(native_se
     assert executor.llm_router is shared
     assert asyncio.run(executor.execute(cell.cell_id)) == "terminal"
     assert services.repository.get_cell(cell.cell_id).attempt == 1
+
+
+@pytest.mark.parametrize("parent_status", [None, "done", "partial", "failed", "cancelled", "deleting"])
+def test_completion_cannot_write_after_parent_is_missing_or_inactive(native_services, parent_status):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    now = datetime.now(UTC)
+    assert repo.claim_cell(cell.cell_id, "worker", now, now + timedelta(minutes=15)) == "claimed"
+    before = repo.get_cell(cell.cell_id).model_dump()
+    if parent_status is None:
+        repo.delete_run(cell.eval_run_id)
+    else:
+        repo.update_run(cell.eval_run_id, {"status": parent_status})
+    assert not repo.finish_cell(cell.cell_id, "worker", 1, {
+        "status": "done", "report": {"retained": "paid output"},
+    })
+    assert repo.get_cell(cell.cell_id).model_dump() == before
+
+
+def test_live_completion_keeps_report_after_parent_cancellation_request(native_services):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    now = datetime.now(UTC)
+    assert repo.claim_cell(cell.cell_id, "worker", now, now + timedelta(minutes=15)) == "claimed"
+    assert repo.cancel_run(cell.eval_run_id)
+    report = {"retained": "paid output"}
+    assert repo.finish_cell(cell.cell_id, "worker", 1, {"status": "done", "report": report})
+    saved = repo.get_cell(cell.cell_id)
+    assert saved.status == "done" and saved.report == report

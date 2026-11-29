@@ -135,6 +135,10 @@ def finish_cell(
         if not snap.exists:
             return False
         cell = EvalCell.model_validate(snap.to_dict())
+        parent = (db.client.collection(RUNS_COLLECTION).document(cell.eval_run_id)
+                  .get(transaction=txn).to_dict() or {})
+        if parent.get("status") not in ACTIVE_RUN_STATES:
+            return False
         if (cell.status != "running" or cell.lease_owner != owner or cell.attempt != attempt
                 or not cell.lease_until or cell.lease_until <= stamp):
             return False
