@@ -24,3 +24,12 @@ packages = ["src/onolys_eval"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Long lines are left to the formatter-free style used so far; the rest of the backend rules apply.
+ignore = ["E501"]

@@ -58,6 +58,7 @@ jobs:
       # convert is needed for tests that generate and parse synthetic PDFs.
       # Package dev dependencies (pytest) are included by default.
       - run: uv sync --frozen --package onolys-eval --extra convert
+      - run: uv run --no-sync --package onolys-eval ruff check core
       # Includes test_repo_guard: no dataset content or oversized files tracked in this public repo.
       - name: Offline unit tests (synthetic fixtures and public-repo guard)
         run: uv run --no-sync --package onolys-eval pytest core/tests -m "not live"
