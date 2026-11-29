@@ -45,9 +45,12 @@ resource "google_storage_bucket" "audio" {
   }
 
   cors {
-    origin          = var.cors_origins
-    method          = ["PUT", "HEAD"]
-    response_header = ["Content-Type", "x-goog-content-length-range"]
+    origin = var.cors_origins
+    method = ["PUT", "HEAD"]
+    response_header = concat(
+      ["Content-Type", "x-goog-content-length-range"],
+      var.eval_mode ? ["x-goog-if-generation-match"] : [],
+    )
     max_age_seconds = 3600
   }
 }

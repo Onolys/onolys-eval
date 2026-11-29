@@ -81,7 +81,7 @@ module "environment" {
   audio_bucket_name    = coalesce(var.audio_bucket_name, "${var.project}-audio")
   auth_project         = local.auth_project
   speech_object_prefix = var.environment == "eval" ? "eval-uploads/" : null
-  cors_origins         = [local.site_origin, "http://localhost:5173"]
+  cors_origins         = var.environment == "eval" ? local.eval_cors_origins : [local.site_origin, "http://localhost:5173"]
   app_base_url         = var.app_base_url
   worker_concurrency   = 2
   worker_max_instances = var.environment == "eval" ? 4 : 3
