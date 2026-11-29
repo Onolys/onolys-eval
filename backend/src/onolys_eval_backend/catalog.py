@@ -4,6 +4,7 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_engine import Engine, find_model, resolve_preset
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
@@ -188,7 +189,7 @@ def dataset_detail(request: Request, dataset_id: str) -> DatasetDetail:
             has_gold=f"datasets/{dataset_id}/{session.session_id}/gold.json" in objects,
         ) for session in manifest.sessions]
         return DatasetDetail(**manifest.model_dump(exclude={"sessions"}), sessions=sessions)
-    except FileNotFoundError:
+    except BlobNotFoundError:
         raise HTTPException(404, "Dataset not found.") from None
     except Exception:
         raise HTTPException(503, "Dataset catalog unavailable.") from None

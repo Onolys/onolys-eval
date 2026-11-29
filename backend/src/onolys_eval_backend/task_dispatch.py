@@ -7,7 +7,6 @@ from fastapi import HTTPException
 from google.api_core.exceptions import GoogleAPICallError
 
 from onolys_eval_backend.cell_worker import CellTask
-from onolys_eval_backend.queue import TaskQueue
 
 
 def bind_local_tasks(services):
@@ -15,8 +14,8 @@ def bind_local_tasks(services):
     from onolys_eval_backend.eval_scheduler import dispatch_sweep, dispatch_tick
     from onolys_eval_backend.uploads import dispatch_transcribe
 
-    queue = getattr(services, "queue", None)
-    if not isinstance(queue, TaskQueue):
+    bind = getattr(getattr(services, "queue", None), "bind", None)
+    if bind is None:
         return
     handlers = {
         "cell": lambda body: services.worker.execute(CellTask.model_validate(body).cell_id),
@@ -37,4 +36,4 @@ def bind_local_tasks(services):
         except GoogleAPICallError:
             return 503
 
-    queue.bind(deliver)
+    bind(deliver)

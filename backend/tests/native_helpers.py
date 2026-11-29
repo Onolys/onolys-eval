@@ -38,7 +38,7 @@ def firestore_services(root: Path):
         "ROUTES_FILE": str(Path(__file__).parents[2] / "config/staging/routes.yaml"),
     }
     services = EvalServices(
-        EvalConfig.from_env(env), blobs=blobs, repository=repository,
+        EvalConfig(**env), blobs=blobs, repository=repository,
         datasets=Bucket(LocalBlobStore(root / "datasets")),
     )
     return services, client

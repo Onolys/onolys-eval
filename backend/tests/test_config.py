@@ -1,7 +1,7 @@
 """Explicit native settings validate deployments without product service requirements."""
 
 import pytest
-from onolys_engine import ConfigError
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
 from onolys_eval_backend.config import EvalConfig
@@ -20,7 +20,7 @@ VALUES = {
 
 
 def test_native_settings_use_worker_audience_without_product_credentials():
-    config = EvalConfig.from_env(VALUES)
+    config = EvalConfig(**VALUES)
     assert isinstance(config, BaseSettings)
     assert config.task_audience == VALUES["WORKER_URL"]
     assert config.auth_project == VALUES["AUTH_PROJECT"]
@@ -34,21 +34,35 @@ def test_native_settings_use_worker_audience_without_product_credentials():
 ])
 def test_missing_cloud_setting_fails_closed(name):
     env = {key: value for key, value in VALUES.items() if key != name}
-    with pytest.raises(ConfigError, match=name):
-        EvalConfig.from_env(env)
+    with pytest.raises(ValidationError, match=name):
+        EvalConfig(**env)
 
 
-def test_explicit_environment_does_not_take_ambient_values(monkeypatch):
-    monkeypatch.setenv("EVAL_MAX_PER_PROVIDER", "99")
-    monkeypatch.setenv("WORKER_URL", "https://ambient.example")
-    config = EvalConfig.from_env(VALUES)
-    assert config.max_per_provider == 2 and config.worker_url == VALUES["WORKER_URL"]
-    with pytest.raises(ConfigError, match="WORKER_URL"):
-        EvalConfig.from_env({key: value for key, value in VALUES.items() if key != "WORKER_URL"})
+def test_reads_the_environment_and_keyword_arguments_win(monkeypatch):
+    for name, value in VALUES.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("EVAL_MAX_PER_PROVIDER", "3")
+    monkeypatch.setenv("TASKS_OIDC_AUDIENCE", "")  # empty counts as unset
+    config = EvalConfig()
+    assert config.max_per_provider == 3 and config.task_audience == VALUES["WORKER_URL"]
+    assert config.cors_origins == ("https://eval.example",)
+    assert EvalConfig(EVAL_MAX_PER_PROVIDER="4").max_per_provider == 4
+    monkeypatch.delenv("WORKER_URL")
+    with pytest.raises(ValidationError, match="WORKER_URL"):
+        EvalConfig()
+
+
+def test_project_names_fall_back_to_each_other():
+    without = {k: v for k, v in VALUES.items() if k not in {"GCP_PROJECT", "AUTH_PROJECT"}}
+    assert EvalConfig(**without, GCP_PROJECT="data").auth_project == "data"
+    config = EvalConfig(**without, AUTH_PROJECT="idp")
+    assert config.project == "idp" and config.auth_project == "idp"
+    config = EvalConfig(**without, GCP_PROJECT="data", AUTH_PROJECT=" ")
+    assert config.project == config.auth_project == "data"
 
 
 def test_normalizes_allowlist_and_endpoint_slashes():
-    config = EvalConfig.from_env({
+    config = EvalConfig(**{
         **VALUES, "EVAL_ALLOWED_EMAILS": " Alice@Example.com, ,alice@example.com, Bob@Example.com ",
         "EVAL_MAX_PER_PROVIDER": " ", "WORKER_URL": " https://worker.example/// ",
     })
@@ -64,10 +78,10 @@ def test_normalizes_allowlist_and_endpoint_slashes():
     ("EVAL_ROUTER_COOLDOWN_S", "router_cooldown_s", 0),
 ])
 def test_settings_validate_numeric_bounds(name, field, minimum):
-    assert getattr(EvalConfig.from_env({**VALUES, name: str(minimum)}), field) == minimum
+    assert getattr(EvalConfig(**{**VALUES, name: str(minimum)}), field) == minimum
     for bad in (str(minimum - 1), "invalid"):
-        with pytest.raises(ConfigError, match=name):
-            EvalConfig.from_env({**VALUES, name: bad})
+        with pytest.raises(ValidationError, match=name):
+            EvalConfig(**{**VALUES, name: bad})
 
 
 def test_local_blob_directory_uses_supported_shared_factory(tmp_path):
@@ -75,7 +89,7 @@ def test_local_blob_directory_uses_supported_shared_factory(tmp_path):
 
     from onolys_eval_backend.services import EvalServices
 
-    config = EvalConfig.from_env({
+    config = EvalConfig(**{
         **VALUES, "ENV": "local", "AUDIO_BUCKET": "", "FAKE_BLOB_DIR": str(tmp_path),
     })
     services = EvalServices(config)
@@ -85,6 +99,6 @@ def test_local_blob_directory_uses_supported_shared_factory(tmp_path):
 
 
 def test_audit_secret_is_available_without_printing_its_value():
-    config = EvalConfig.from_env(VALUES)
+    config = EvalConfig(**VALUES)
     assert config.uid_hmac_key.get_secret_value() == VALUES["UID_HMAC_KEY"]
     assert VALUES["UID_HMAC_KEY"] not in repr(config)

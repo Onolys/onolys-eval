@@ -1,12 +1,9 @@
 """Eval app factory: CORS -> user/task auth -> routes, with injectable services."""
 
 import logging
-import os
-from collections.abc import Mapping
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from onolys_engine import ConfigError
 
 from onolys_eval_backend.allowlist import ClaimsVerifier
 from onolys_eval_backend.auth import EvalAuthMiddleware, TokenVerifier
@@ -16,15 +13,8 @@ from onolys_eval_backend.reports import load_reports
 from onolys_eval_backend.services import EvalServices
 
 
-def parse_cors_origins(raw: str) -> list[str]:
-    origins = [origin.strip() for origin in raw.split(",") if origin.strip()]
-    if any("*" in origin or origin == "null" for origin in origins):
-        raise ConfigError("CORS_ORIGINS must list exact origins (no wildcards)")
-    return origins
-
-
 def create_app(
-    env: Mapping[str, str] | None = None,
+    config: EvalConfig | None = None,
     verifier: ClaimsVerifier | None = None,
     *,
     task_verifier: TokenVerifier | None = None,
@@ -41,10 +31,9 @@ def create_app(
     from onolys_eval_backend.uploads import install_error_handler
     from onolys_eval_backend.uploads import router as uploads_router
 
-    env = os.environ if env is None else env
-    config = EvalConfig.from_env(env)
+    if config is None:
+        config = EvalConfig()
     logging.basicConfig(level=logging.INFO)
-    origins = parse_cors_origins(env.get("CORS_ORIGINS", ""))
     app = FastAPI(title="Onolys eval backend", docs_url=None, redoc_url=None, openapi_url=None)
     # Routers access these through request.app.state; construction performs no cloud I/O.
     app.state.config = config
@@ -79,7 +68,7 @@ def create_app(
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins,
+        allow_origins=list(config.cors_origins),
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["authorization", "content-type"],
         allow_credentials=False,

@@ -2,9 +2,10 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from firebase_admin.auth import CertificateFetchError, InvalidIdTokenError
 from google.auth import exceptions
-from onolys_engine import ConfigError
+from onolys_api.auth import EmailNotVerified, GoogleInvokerVerifier, InvalidToken
+from onolys_api.errors import ApiError
+from pydantic import ValidationError
 
 from onolys_eval_backend import create_app
 from onolys_eval_backend.config import EvalConfig
@@ -42,21 +43,23 @@ class Verifier:
 
     def verify(self, token):
         if token != "valid":
-            raise exceptions.GoogleAuthError("Invalid task token")
-        return self.claims
+            raise InvalidToken
+        return ENV["TASKS_SA"]
 
     def verify_claims(self, token):
         if token != "valid":
-            raise InvalidIdTokenError("Invalid user token")
+            raise InvalidToken
+        if self.claims.get("email_verified") is not True:
+            raise EmailNotVerified
         return self.claims
 
 
-def client(*, claims=None, task_claims=None, **kwargs):
+def client(*, claims=None, **kwargs):
     return TestClient(
         create_app(
-            ENV,
+            EvalConfig(**ENV),
             verifier=Verifier(claims or {"email": "alice@example.com", "email_verified": True}),
-            task_verifier=Verifier(TASK_CLAIMS if task_claims is None else task_claims),
+            task_verifier=Verifier(TASK_CLAIMS),
             **kwargs,
         )
     )
@@ -95,16 +98,16 @@ def test_invalid_token_is_401():
 def test_cert_outage_is_503():
     class Down:
         def verify_claims(self, token):
-            raise CertificateFetchError("Signing keys unavailable", ValueError("offline"))
+            raise ApiError.of(503, "upstream_unavailable", "Service temporarily unavailable.")
 
-    app = create_app(ENV, verifier=Down(), task_verifier=Verifier(TASK_CLAIMS))
+    app = create_app(EvalConfig(**ENV), verifier=Down(), task_verifier=Verifier(TASK_CLAIMS))
     assert TestClient(app).get("/v1/me", headers=AUTH).status_code == 503
 
 
 def test_email_is_matched_case_insensitively_and_recorded():
     seen = []
     app = create_app(
-        ENV,
+        EvalConfig(**ENV),
         verifier=Verifier({"email": " ALICE@example.com ", "email_verified": True}),
         task_verifier=Verifier(TASK_CLAIMS),
     )
@@ -133,19 +136,19 @@ def test_allowed_me_and_health():
     ],
 )
 def test_unsafe_auth_config_fails_at_creation(env):
-    with pytest.raises(ConfigError):
-        create_app({**ENV, **env})
+    with pytest.raises(ValidationError):
+        create_app(EvalConfig(**{**ENV, **env}))
 
 
 def test_auth_is_always_on_even_locally():
-    app = create_app({**ENV, "ENV": "local"}, verifier=Verifier({}))
+    app = create_app(EvalConfig(**{**ENV, "ENV": "local"}), verifier=Verifier({}))
     assert TestClient(app).get("/v1/me").status_code == 401
     assert app.state.config.allowed_emails == frozenset({"alice@example.com"})
 
 
 def test_auth_project_falls_back_to_gcp_project():
-    assert create_app(ENV).state.config.auth_project == "onolys-test"
-    assert create_app({**ENV, "AUTH_PROJECT": "idp-proj"}).state.config.auth_project == "idp-proj"
+    assert create_app(EvalConfig(**ENV)).state.config.auth_project == "onolys-test"
+    assert create_app(EvalConfig(**{**ENV, "AUTH_PROJECT": "idp-proj"})).state.config.auth_project == "idp-proj"
 
 
 @pytest.mark.parametrize("route", ["unit", "transcribe", "unknown"])
@@ -154,23 +157,6 @@ def test_internal_requires_token_even_with_cloudtasks_headers(route):
         f"/tasks/{route}", headers={"X-CloudTasks-TaskName": "trusted-looking"}
     )
     assert response.status_code == 401
-
-
-@pytest.mark.parametrize(
-    "claims",
-    [
-        {**TASK_CLAIMS, "iss": "https://evil.example"},
-        {**TASK_CLAIMS, "aud": "another-service"},
-        {**TASK_CLAIMS, "email": "other@test.iam.gserviceaccount.com"},
-        {**TASK_CLAIMS, "email_verified": False},
-        {**TASK_CLAIMS, "email_verified": "true"},
-        {"email": "alice@example.com", "email_verified": True},
-    ],
-)
-def test_internal_checks_all_identity_claims(claims):
-    response = client(task_claims=claims).post("/tasks/tick", headers=AUTH)
-    assert response.status_code == 403
-    assert response.json()["error"]["code"] == "forbidden"
 
 
 def test_internal_invalid_token():
@@ -212,13 +198,13 @@ def test_cors_outermost_for_preflight_and_denials():
 
 @pytest.mark.parametrize("origin", ["*", "https://*.example", "null"])
 def test_unsafe_cors_rejected(origin):
-    with pytest.raises(ConfigError):
-        create_app({**ENV, "CORS_ORIGINS": origin})
+    with pytest.raises(ValidationError):
+        create_app(EvalConfig(**{**ENV, "CORS_ORIGINS": origin}))
 
 
 def test_config_and_injected_services():
     services = object()
-    app = create_app(ENV, services=services)
+    app = create_app(EvalConfig(**ENV), services=services)
     config = app.state.config
     assert isinstance(config, EvalConfig)
     assert config.datasets_bucket == ENV["DATASETS_BUCKET"]
@@ -247,8 +233,8 @@ def test_config_and_injected_services():
     ],
 )
 def test_missing_required_config_fails(field):
-    with pytest.raises(ConfigError):
-        create_app({**ENV, field: " "})
+    with pytest.raises(ValidationError):
+        create_app(EvalConfig(**{**ENV, field: " "}))
 
 
 @pytest.fixture(scope="module")
@@ -283,46 +269,39 @@ def task_keys():
     return mint, cert
 
 
-def test_task_verifier_retains_google_signature_and_claim_validation(task_keys):
+def test_task_gate_checks_google_signature_and_claims(task_keys):
     import json
     from types import SimpleNamespace
-
-    from onolys_eval_backend.auth import TaskOidcVerifier
 
     mint, cert = task_keys
 
     def request(url, **kwargs):
         return SimpleNamespace(status=200, data=json.dumps({"current": cert}).encode())
 
-    verifier = TaskOidcVerifier(ENV["WORKER_URL"], request=request)
-    assert verifier.verify(mint())["email"] == ENV["TASKS_SA"]
-    for overrides in ({"aud": "another-service"}, {"iss": "another-issuer"}, {"iat": 1, "exp": 2}):
-        with pytest.raises((ValueError, exceptions.GoogleAuthError)):
-            verifier.verify(mint(**overrides))
-    with pytest.raises((ValueError, exceptions.GoogleAuthError)):
-        verifier.verify(mint("unknown-key"))
-    header_and_payload, signature = mint().rsplit(".", 1)
-    tampered = ("A" if signature[0] != "A" else "B") + signature[1:]
-    with pytest.raises((ValueError, exceptions.GoogleAuthError)):
-        verifier.verify(f"{header_and_payload}.{tampered}")
+    verifier = GoogleInvokerVerifier(ENV["WORKER_URL"], ENV["TASKS_SA"], request=request)
+    with TestClient(create_app(EvalConfig(**ENV), task_verifier=verifier)) as c:
+        def post(token):
+            return c.post("/tasks/tick", headers={"Authorization": f"Bearer {token}"})
+
+        assert post(mint()).status_code == 422  # authenticated, then the route rejects the body
+        for overrides in (
+            {"aud": "another-service"}, {"iss": "another-issuer"}, {"iat": 1, "exp": 2},
+            {"email": "other@test.iam.gserviceaccount.com"}, {"email_verified": False},
+        ):
+            assert post(mint(**overrides)).status_code == 401
+        assert post(mint("unknown-key")).status_code == 401
+        header_and_payload, signature = mint().rsplit(".", 1)
+        tampered = ("A" if signature[0] != "A" else "B") + signature[1:]
+        assert post(f"{header_and_payload}.{tampered}").status_code == 401
 
 
-def test_task_verifier_upstream_failure_is_not_an_auth_bypass(task_keys):
-    from onolys_eval_backend.auth import TaskOidcVerifier
-
+def test_task_gate_upstream_failure_is_not_an_auth_bypass(task_keys):
     def unavailable(*args, **kwargs):
         raise exceptions.TransportError("certificate service unavailable")
 
-    verifier = TaskOidcVerifier(ENV["WORKER_URL"], request=unavailable)
-    with pytest.raises(exceptions.TransportError):
-        verifier.verify(task_keys[0]())
-
-    class Unavailable:
-        def verify(self, token):
-            raise exceptions.TransportError("certificate service unavailable")
-
-    with TestClient(create_app(ENV, task_verifier=Unavailable())) as c:
-        response = c.post("/tasks/tick", headers=AUTH)
+    verifier = GoogleInvokerVerifier(ENV["WORKER_URL"], ENV["TASKS_SA"], request=unavailable)
+    with TestClient(create_app(EvalConfig(**ENV), task_verifier=verifier)) as c:
+        response = c.post("/tasks/tick", headers={"Authorization": f"Bearer {task_keys[0]()}"})
         assert response.status_code == 503
         assert response.json()["error"]["code"] == "upstream_unavailable"
 
@@ -340,12 +319,12 @@ def test_task_verification_runs_outside_event_loop():
         class Verifier:
             def verify(self, token):
                 assert threading.get_ident() != loop_thread
-                return TASK_CLAIMS
+                return ENV["TASKS_SA"]
 
         async def app(scope, receive, send):
             reached.append(True)
 
-        middleware = EvalAuthMiddleware(app, EvalConfig.from_env(ENV), task_verifier=Verifier())
+        middleware = EvalAuthMiddleware(app, EvalConfig(**ENV), task_verifier=Verifier())
         await middleware(
             {
                 "type": "http",
@@ -361,7 +340,7 @@ def test_task_verification_runs_outside_event_loop():
 
 
 def test_explicit_task_audience_configuration():
-    app = create_app({**ENV, "TASKS_OIDC_AUDIENCE": "https://explicit-audience.example"})
+    app = create_app(EvalConfig(**{**ENV, "TASKS_OIDC_AUDIENCE": "https://explicit-audience.example"}))
     assert app.state.config.task_audience == "https://explicit-audience.example"
 
 
@@ -373,11 +352,11 @@ def test_allowlist_middleware_refuses_empty_set():
 
 
 def test_eval_config_defaults_and_overrides():
-    config = EvalConfig.from_env(ENV)
+    config = EvalConfig(**ENV)
     assert (config.max_per_provider, config.internal_retries) == (2, 1)
     assert (config.router_allowed_fails, config.router_cooldown_s) == (5, 30)
     assert config.audio_bucket == ENV["AUDIO_BUCKET"]
-    over = EvalConfig.from_env({
+    over = EvalConfig(**{
         **ENV, "EVAL_MAX_PER_PROVIDER": "3", "EVAL_INTERNAL_RETRIES": "0",
         "EVAL_ROUTER_ALLOWED_FAILS": "2", "EVAL_ROUTER_COOLDOWN_S": "60",
     })
@@ -386,20 +365,20 @@ def test_eval_config_defaults_and_overrides():
 
 
 def test_audio_bucket_fails_closed_without_falling_back_to_datasets():
-    with pytest.raises(ConfigError, match="AUDIO_BUCKET"):
-        EvalConfig.from_env({**ENV, "AUDIO_BUCKET": ""})
+    with pytest.raises(ValidationError, match="AUDIO_BUCKET"):
+        EvalConfig(**{**ENV, "AUDIO_BUCKET": ""})
 
 
 @pytest.mark.parametrize("bad", ["0", "x"])
 def test_eval_config_bad_numbers_fail(bad):
-    with pytest.raises(ConfigError):
-        EvalConfig.from_env({**ENV, "EVAL_MAX_PER_PROVIDER": bad})
+    with pytest.raises(ValidationError):
+        EvalConfig(**{**ENV, "EVAL_MAX_PER_PROVIDER": bad})
 
 
 def test_app_constructs_without_provider_credentials(monkeypatch):
     for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(name, raising=False)
-    assert create_app(ENV).state.config.auth_project == ENV["GCP_PROJECT"]
+    assert create_app(EvalConfig(**ENV)).state.config.auth_project == ENV["GCP_PROJECT"]
 
 
 def test_services_accept_native_store_and_shared_blob_injection(tmp_path):
@@ -408,6 +387,6 @@ def test_services_accept_native_store_and_shared_blob_injection(tmp_path):
     from onolys_eval_backend.services import EvalServices
 
     blobs, repository, queue = LocalBlobStore(tmp_path), object(), object()
-    services = EvalServices(EvalConfig.from_env(ENV), blobs=blobs, repository=repository, queue=queue)
+    services = EvalServices(EvalConfig(**ENV), blobs=blobs, repository=repository, queue=queue)
     assert services.blobs is blobs and services.queue is queue
     assert services.repository is repository

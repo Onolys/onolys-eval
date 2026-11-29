@@ -1,24 +1,39 @@
-"""Validated eval settings, supplied explicitly by the service environment."""
+"""Validated eval settings, read from the service environment."""
 
-from collections.abc import Mapping
+from typing import Annotated
 
-from onolys_engine import ConfigError
 from onolys_eval.constants import DEFAULT_EVALUATION
-from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_core import PydanticUseDefault
-from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from onolys_eval_backend.constants import CELL_TIMEOUT_S, ROUTER_ALLOWED_FAILS, ROUTER_COOLDOWN_S
 
+_FALLBACKS = {
+    "AUTH_PROJECT": "GCP_PROJECT", "GCP_PROJECT": "AUTH_PROJECT",
+    "TASKS_OIDC_AUDIENCE": "WORKER_URL",
+}
+
 
 class EvalConfig(BaseSettings):
+    """Read from the service environment; keyword arguments (tests) win over it.
+
+    Empty environment variables count as unset. `AUTH_PROJECT` and `GCP_PROJECT` fall back to each
+    other, and `TASKS_OIDC_AUDIENCE` to `WORKER_URL`.
+    """
+
     model_config = SettingsConfigDict(
         frozen=True, populate_by_name=True, extra="ignore", str_strip_whitespace=True,
-        hide_input_in_errors=True,
+        hide_input_in_errors=True, env_ignore_empty=True,
     )
 
     auth_project: str = Field(min_length=1, validation_alias="AUTH_PROJECT")
-    allowed_emails: frozenset[str] = Field(min_length=1, validation_alias="EVAL_ALLOWED_EMAILS")
+    allowed_emails: Annotated[frozenset[str], NoDecode] = Field(
+        min_length=1, validation_alias="EVAL_ALLOWED_EMAILS"
+    )
+    cors_origins: Annotated[tuple[str, ...], NoDecode] = Field(
+        default=(), validation_alias="CORS_ORIGINS"
+    )
     environment: str = Field(min_length=1, validation_alias="ENV")
     project: str = Field(min_length=1, validation_alias="GCP_PROJECT")
     region: str = Field(min_length=1, validation_alias="REGION")
@@ -49,33 +64,42 @@ class EvalConfig(BaseSettings):
     fake_blob_base_url: str = Field(default="", validation_alias="FAKE_BLOB_BASE_URL")
     blob_signer_email: str = Field(default="", validation_alias="BLOB_SIGNER_EMAIL")
 
+    @model_validator(mode="before")
+    @classmethod
+    def fall_back(cls, data):
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        for name, fallback in _FALLBACKS.items():
+            if not str(data.get(name) or "").strip() and data.get(fallback) is not None:
+                data[name] = data[fallback]
+        return data
+
     @model_validator(mode="after")
     def cloud_requires_audio_bucket(self):
-        if self.environment not in {"local", "test"} and not self.audio_bucket:
+        if not self.is_local and not self.audio_bucket:
             raise ValueError("AUDIO_BUCKET is required")
         return self
 
     @property
-    def env(self) -> str:
-        return self.environment
-
-    @property
-    def gcp_project(self) -> str:
-        return self.project
-
-    @classmethod
-    def settings_customise_sources(
-        cls, settings_cls: type[BaseSettings], init_settings: PydanticBaseSettingsSource,
-        env_settings: PydanticBaseSettingsSource, dotenv_settings: PydanticBaseSettingsSource,
-        file_secret_settings: PydanticBaseSettingsSource,
-    ) -> tuple[PydanticBaseSettingsSource, ...]:
-        return (init_settings,)
+    def is_local(self) -> bool:
+        """Local dev and tests use in-process queues and a local blob folder."""
+        return self.environment in {"local", "test"}
 
     @field_validator("allowed_emails", mode="before")
     @classmethod
     def parse_allowlist(cls, value):
         if isinstance(value, str):
             return frozenset(e.strip().lower() for e in value.split(",") if e.strip())
+        return value
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value):
+        if isinstance(value, str):
+            value = tuple(origin.strip() for origin in value.split(",") if origin.strip())
+        if any("*" in origin or origin == "null" for origin in value):
+            raise ValueError("CORS_ORIGINS must list exact origins (no wildcards)")
         return value
 
     @field_validator("max_per_provider", "internal_retries", mode="before")
@@ -89,17 +113,3 @@ class EvalConfig(BaseSettings):
     @classmethod
     def normalize_url(cls, value):
         return value.rstrip("/")
-
-    @classmethod
-    def from_env(cls, env: Mapping[str, str]) -> "EvalConfig":
-        auth_project = (env.get("AUTH_PROJECT") or env.get("GCP_PROJECT") or "").strip()
-        try:
-            return cls(**{
-                **{name: value for name, value in env.items() if name.isupper()},
-                "AUTH_PROJECT": auth_project,
-                "GCP_PROJECT": (env.get("GCP_PROJECT") or auth_project).strip(),
-                "TASKS_OIDC_AUDIENCE": env.get("TASKS_OIDC_AUDIENCE", "").strip()
-                or env.get("WORKER_URL", "").strip(),
-            })
-        except ValidationError as error:
-            raise ConfigError(str(error)) from None

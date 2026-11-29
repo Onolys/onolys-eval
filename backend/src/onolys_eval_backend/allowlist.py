@@ -11,7 +11,8 @@ import json
 import logging
 from typing import Any, Protocol
 
-from firebase_admin.auth import CertificateFetchError, InvalidIdTokenError
+from onolys_api.auth import EmailNotVerified, InvalidToken
+from onolys_api.errors import ApiError
 
 log = logging.getLogger("onolys_eval_backend.allowlist")
 
@@ -63,14 +64,17 @@ class AllowlistMiddleware:
             return await deny(send, 401, "unauthenticated", "Authentication required.")
         try:
             claims = await asyncio.to_thread(self.verifier.verify_claims, token)
-        except (ValueError, InvalidIdTokenError):
+        except EmailNotVerified:
+            log.info("eval auth denied: email not verified")
+            return await deny(send, 403, "email_unverified", "Not allowed.")
+        except InvalidToken:
             log.info("eval auth denied: invalid token")
             return await deny(send, 401, "unauthenticated", "Authentication required.")
-        except CertificateFetchError:
+        except ApiError:  # the verifier raises only 503, when the signing keys are unreachable
             log.warning("eval auth: signing keys unavailable")
             return await deny(send, 503, "upstream_unavailable", "Service temporarily unavailable.")
         email = claims.get("email")
-        if claims.get("email_verified") is not True or not isinstance(email, str) or not email:
+        if not isinstance(email, str) or not email:
             log.info("eval auth denied: email not verified")
             return await deny(send, 403, "email_unverified", "Not allowed.")
         email = email.strip().lower()

@@ -5,7 +5,7 @@ from functools import cached_property
 from pathlib import Path
 from threading import Lock
 
-from onolys_api.data.blobs import GcsBlobStore, build_blobs
+from onolys_api.data.blobs import build_blobs
 from onolys_api.transcription.providers import FixtureStt, RealStt, load_stt_config, select_stt
 from onolys_engine import load_models, load_registry, models_path, resolve_preset
 
@@ -36,14 +36,18 @@ class EvalServices:
 
     @cached_property
     def blobs(self):
-        return build_blobs(self.config)
+        config = self.config
+        return build_blobs(
+            bucket=config.audio_bucket, project=config.project,
+            signer_email=config.blob_signer_email, local=config.is_local,
+            local_root=config.fake_blob_dir, local_base_url=config.fake_blob_base_url,
+        )
 
     @cached_property
     def datasets(self):
-        from google.cloud import storage
-
-        return Bucket(GcsBlobStore(storage.Client(project=self.config.project),
-                                   self.config.datasets_bucket))
+        return Bucket(build_blobs(
+            bucket=self.config.datasets_bucket, project=self.config.project
+        ))
 
     @cached_property
     def audio_bucket(self):

@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from google.api_core.exceptions import ServiceUnavailable
 from onolys_api.transcription import SttParams
+from onolys_api.transcription.chain import SttEnqueueError
 
 from onolys_eval_backend.task_dispatch import bind_local_tasks
 from onolys_eval_backend.uploads import dispatch_transcribe
@@ -70,7 +71,7 @@ def test_enqueue_outage_preserves_handle_for_retry(native_services, monkeypatch)
         raise ServiceUnavailable("queue unavailable")
 
     monkeypatch.setattr(services.queue, "enqueue", unavailable)
-    with pytest.raises(ServiceUnavailable):
+    with pytest.raises(SttEnqueueError):
         asyncio.run(dispatch_transcribe(services, {"upload_id": uid}))
     saved = services.repository.get_upload(uid)
     assert saved["status"] == "transcribing" and saved["stt_handle"]
