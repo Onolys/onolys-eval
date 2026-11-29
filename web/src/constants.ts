@@ -6,3 +6,7 @@ export const isActiveStatus = (status: string) => ACTIVE_RUN_STATES.includes(sta
 
 /** Largest run the server accepts (units = sessions x combos x repeats); mirrors backend matrix.py. */
 export const MAX_UNITS = 499;
+
+/** Line-view bucket ids for empty / multi-code label sets; mirror core `metrics/lines.py` NONE / MULTI. */
+export const LINE_NONE = 'none';
+export const LINE_MULTI = 'multi';

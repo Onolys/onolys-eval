@@ -5,8 +5,9 @@ import { LineFilters } from './line/LineFilters';
 import { LaneTable, MAX_LANES } from './line/LaneTable';
 import { LinePopup } from './line/LinePopup';
 import { SessionRatings } from './line/SessionRatings';
+import { LINE_MULTI, LINE_NONE } from '../constants';
 import './lineView.css';
-const category=(value:string[])=>value.length>1?'multi':value[0]??'none';
+const category=(value:string[])=>value.length>1?LINE_MULTI:value[0]??LINE_NONE;
 const same=(a:string[],b:string[])=>a.length===b.length&&a.every(code=>b.includes(code));
 export function LineView({data,meta,state,navigate,legend,api,runId}:CompareTabProps<CompareLines>) {
  const [popup,setPopup]=useState<{key:string;data?:CompareTurn;error?:unknown}>();const [attempt,setAttempt]=useState(0);
@@ -36,7 +37,7 @@ export function LineView({data,meta,state,navigate,legend,api,runId}:CompareTabP
  const isDisagreement=(turnId:string)=>state.combo?laneDisagrees(state.combo,turnId):data.disagreement[turnId];
  const turns=data.turns.filter(turn=>{
   if(state.only==='disagree'&&!isDisagreement(turn.id))return false;
-  if(state.code==='multi'&&state.metric==='multi')return human[turn.id]!==undefined&&([human[turn.id],...(state.combo?lane(state.combo)?.turns[turn.id]??[]:[])].some(row=>category(row)==='multi'));
+  if(state.code===LINE_MULTI&&state.metric===LINE_MULTI)return human[turn.id]!==undefined&&([human[turn.id],...(state.combo?lane(state.combo)?.turns[turn.id]??[]:[])].some(row=>category(row)===LINE_MULTI));
   if(state.code&&(human[turn.id]===undefined||category(human[turn.id])!==state.code))return false;
   if(state.metric){const lanes=state.combo?[state.combo]:selected;if(!lanes.some(key=>lane(key)?.turns[turn.id]?.some(row=>category(row)===state.metric)))return false;}
   return true;

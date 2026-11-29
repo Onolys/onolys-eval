@@ -7,6 +7,7 @@ import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, round2,
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
 import { StatusChip } from '@onolys/common';
+import { LINE_MULTI } from '../../../constants';
 
 interface Options { rows?: 'item' | 'session'; cols?: 'combo'; cell?: 'confusion' }
 const GROUPS: { title: string; kinds: string[] }[] = [
@@ -91,7 +92,7 @@ function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
       {humans.map(h => { const total = preds.reduce((s, c) => s + (conf[h][c] ?? 0), 0);
         return <div key={h} role="row" className="chart-conf-row"><span role="rowheader" className="chart-conf-head chart-conf-rowhead">{h}</span>{preds.map(p => { const v = round2(conf[h][p] ?? 0);
           return <span key={p} role="cell" className="chart-conf-cell"><button type="button" data-confusion-value={v} disabled={v === 0} style={shade(v, total, h === p)} aria-label={`Human ${h}, ${letter} ${p}: ${v}`} onClick={() => go(h, p)}>{v}</button></span>; })}</div>; })}
-      <div role="row" className="chart-conf-row"><span role="rowheader" className="chart-conf-head chart-conf-rowhead">multi (multiple codes on either side)</span><span role="cell" className="chart-conf-cell"><button type="button" data-confusion-multi data-confusion-value={round2(multi)} disabled={!multi} aria-label={`Multi-code lines, ${letter}: ${round2(multi)}`} onClick={() => go('multi', 'multi')}>{round2(multi)}</button></span></div>
+      <div role="row" className="chart-conf-row"><span role="rowheader" className="chart-conf-head chart-conf-rowhead">multi (multiple codes on either side)</span><span role="cell" className="chart-conf-cell"><button type="button" data-confusion-multi data-confusion-value={round2(multi)} disabled={!multi} aria-label={`Multi-code lines, ${letter}: ${round2(multi)}`} onClick={() => go(LINE_MULTI, LINE_MULTI)}>{round2(multi)}</button></span></div>
     </div>
     <StatusChip tone="neutral">Multi-code lines are kept in their own row so totals match.</StatusChip>
   </div>;

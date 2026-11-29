@@ -3,8 +3,9 @@ import type { ComboLegendEntry } from '../compareTypes';
 import { MAX_LANES } from './LaneTable';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import { StatusChip } from '@onolys/common';
+import { LINE_MULTI, LINE_NONE } from '../../constants';
 
-export const LINE_CODES = ['affirm', 'confront', 'cr', 'emphasize_autonomy', 'gi', 'persuade', 'persuade_permission', 'question', 'seek_collab', 'sr', 'none', 'multi'];
+export const LINE_CODES = ['affirm', 'confront', 'cr', 'emphasize_autonomy', 'gi', 'persuade', 'persuade_permission', 'question', 'seek_collab', 'sr', LINE_NONE, LINE_MULTI];
 
 export interface LineSessionOption { session_id: string; matched_lines: number | null }
 

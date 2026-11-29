@@ -94,7 +94,7 @@ def _scores(services, cell):
         if report is not None:
             return report_scores(report).model_dump(mode="json"), []
     except (KeyError, ValueError, TypeError):
-        logger.warning("scores_unavailable", extra={"json_fields": {"cell_id": cell["run_id"]}})
+        logger.warning("scores_unavailable", extra={"json_fields": {"run_id": cell["run_id"]}})
     return None, ["Scores unavailable: the report could not be scored."]
 
 
