@@ -13,8 +13,8 @@ Copied per repo: the eval repo and onolys-common keep their own copies, synced b
    - Don't: split by technical layer (`services/`, `models/`, `utils/`).
 
 2. **Fewer files: one per feature.** (Flag)
-   - Do: keep a feature in one file; split once it passes about 300 lines. `audio/validate.py` stays one file until then.
-   - Don't: treat 300 as a hard limit or add a CI gate. It is guidance only.
+   - Do: keep a feature in one file; split once it passes about 500 lines. `audio/validate.py` stays one file until then.
+   - Don't: treat 500 as a hard limit or add a CI gate. It is guidance only.
 
 3. **Libraries plus YAML; the runner loops the list.** (Block)
    - Do: write steps as library functions, list them in YAML, resolve by `@step` name.
