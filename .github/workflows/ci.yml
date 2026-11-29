@@ -112,7 +112,7 @@ jobs:
         run: |
           docker run --rm --network none --entrypoint python \
             -e LITELLM_LOCAL_MODEL_COST_MAP=True onolys-eval-backend:ci -c \
-            "import onolys_api, onolys_engine_core, onolys_eval, onolys_miti, onolys_oneshot; from onolys_eval_backend.app import create_app; print('import ok')"
+            "import onolys_engine, onolys_eval; from onolys_api import data, auth, tasks, transcription; from onolys_eval_backend.app import create_app; print('import ok')"
 
   eval-web:
     runs-on: ubuntu-latest

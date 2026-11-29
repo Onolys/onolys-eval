@@ -3,7 +3,7 @@ name = "onolys-eval"
 version = "0.1.0"
 description = "Dataset evaluation tools for MITI 4.2.1 coding"
 requires-python = ">=3.12,<3.13"
-dependencies = ["onolys-engine-core", "onolys-miti", "pyyaml>=6", "pydantic>=2.7", "google-cloud-storage>=2.18"]
+dependencies = ["onolys-engine", "pyyaml>=6", "pydantic>=2.7", "google-cloud-storage>=2.18"]
 
 [project.optional-dependencies]
 convert = ["pdfplumber>=0.11"]

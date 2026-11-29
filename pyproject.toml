@@ -3,11 +3,11 @@
 [tool.uv.workspace]
 members = ["core", "backend"]
 
-# Engine packages come from the public Onolys/onolys repo at a pinned tag. uv does not honour
-# a git dependency's own [tool.uv.sources] transitively, so all four are listed explicitly.
+# Both public packages use one immutable product revision. uv does not honour a git
+# dependency's own [tool.uv.sources] transitively, so both subdirectories are explicit.
+# Review pin from product PR #88; replace with its immutable merged release revision
+# when that dependency lands. The existing engine-v1 tag stays unchanged.
 [tool.uv.sources]
-onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", tag = "engine-v0" }
-onolys-engine-core = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/core", tag = "engine-v0" }
-onolys-miti = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/miti", tag = "engine-v0" }
-onolys-oneshot = { git = "https://github.com/Onolys/onolys", subdirectory = "engines/oneshot", tag = "engine-v0" }
+onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "566d9d3e7620d6326e415b8be70dbe70913e8592" }
+onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "566d9d3e7620d6326e415b8be70dbe70913e8592" }
 onolys-eval = { workspace = true }
