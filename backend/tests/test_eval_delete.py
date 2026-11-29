@@ -57,7 +57,7 @@ def test_accepted_delete_is_queued_and_logged_without_email(native_services, cap
     log = next(record for record in caplog.records if record.message == "eval_run_delete_requested")
     expected = hmac.new(s.config.uid_hmac_key.get_secret_value().encode(), b"alice@example.com",
                         hashlib.sha256).hexdigest()[:16]
-    assert log.email_hash == expected and "alice@example.com" not in caplog.text
+    assert log.json_fields["email_hash"] == expected and "alice@example.com" not in caplog.text
 
 
 def test_delete_removes_only_its_cells_and_outputs_preserving_inputs(native_services):
