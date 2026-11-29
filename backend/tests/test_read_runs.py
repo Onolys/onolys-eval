@@ -1,12 +1,11 @@
-"""Read side on the prod pipeline: RunDocs, ReportDocs and gold behind the legacy
-shapes. No units subcollection; scores are computed on read. Synthetic fixtures only."""
+"""Native cell read paths, hash-pinned references and private storage boundaries."""
 
 import hashlib
 from copy import deepcopy
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from onolys_api.repo.models import ReportDoc, RunDoc, utcnow
+from onolys_api.data.blobs import pack
 from onolys_eval.metrics.agreement import Scores
 from onolys_eval.metrics.formulas import compute_summaries
 from test_app import AUTH, client
@@ -14,10 +13,12 @@ from test_runs import SEL2, start
 from test_uploads import gold
 
 from onolys_eval_backend import eval_view
+from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
 
 pytest_plugins = ["test_runs"]
+pytestmark = pytest.mark.emulator
 
-UID = "eval-owner"
+
 LOW = "claude/claude-sonnet-5-5/low"
 MED, HIGH = "claude/claude-sonnet-5-5/medium", "claude/claude-sonnet-5-5/high"
 
@@ -57,28 +58,35 @@ def put_run(
     services, rid, sid, combo_key, repeat=0, attempt=0, *, status="done", report=None,
     error=None, usage=None, stage=None, ref_status=None, engine="miti", record=True,
 ):
-    """What the scheduler + prod worker leave behind: a RunDoc, maybe a ReportDoc, a group ref."""
+    """Persist through the same native create, claim and finish transactions as the worker."""
     run_id = hashlib.sha256(f"{rid}|{sid}|{combo_key}|{repeat}|{attempt}".encode()).hexdigest()[:32]
-    now = utcnow()
-    services.repo.create_run(
-        UID, sid, run_id,
-        RunDoc(
-            change_goal="g", clinician_speaker="c", language="en", transcript_sha256="x" * 64,
-            uid=UID, session_id=sid, run_id=run_id, status=status, stage=stage, error=error,
-            started=now, ended=None if status in ("pending", "running") else now + timedelta(seconds=7),
-            run_info={"usage": usage} if usage else None,
-        ),
+    repo = services.repository
+    doc = repo.get_run(rid)
+    cell = EvalCell(
+        cell_id=run_id, eval_run_id=rid, sid=sid, engine=engine, combo_key=combo_key,
+        repeat=repeat, git_sha=doc["engine_git_sha"],
+        route_snapshot=RouteSnapshot.model_validate(doc["saved_config"]["resolved_combos"][combo_key]),
     )
-    if report is not None:
-        services.repo.put_report(UID, sid, run_id, ReportDoc(version=1, run_id=run_id, report=report))
+    assert repo.create_cell(cell)
+    now = datetime.now(UTC)
+    if status != "pending":
+        assert repo.claim_cell(run_id, "test-worker", now, now + timedelta(minutes=15)) == "claimed"
+        if stage:
+            repo.cells.document(run_id).update({"run_info": {"stage": stage}})
+        if status != "running":
+            pointer = pack(services.blobs, f"eval-reports/{run_id}/report.json", report) if report else None
+            assert repo.finish_cell(run_id, "test-worker", 1, {
+                "status": status, "report": None if pointer else report,
+                "report_pointer": pointer.model_dump() if pointer else None,
+                "usage": usage or {}, "error": {"code": error} if error else None,
+            })
     if record:
-        doc = services.repository.get_run(rid)
         doc["sessions"][sid]["runs"].append({
             "run_id": run_id, "combo_key": combo_key, "engine": engine, "repeat": repeat,
             "attempt": attempt, "status": ref_status or status,
             **({"error": error} if error else {}),
         })
-        services.repository.update_run(rid, {"sessions": doc["sessions"]})
+        repo.update_run(rid, {"sessions": doc["sessions"]})
     return run_id
 
 
@@ -107,42 +115,10 @@ def test_combo_run_summary_exposes_resolved_combos_and_base_preset(services):
     assert detail(c, rid)["resolved_combos"] == saved["saved_config"]["resolved_combos"]
 
 
-def test_summary_and_detail_carry_new_group_fields(services):
-    c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
-    services.repository.update_run(rid, {
-        "cancelled_at": "2026-11-24T10:00:00+00:00", "skipped_units": 2,
-        "provider_skips": {"gemini": {"after_failures": 3, "skipped_cells": 4,
-                                     "skipped_at": "2026-11-24T10:01:00+00:00"}},
-    })
-    expected = [{"provider": "gemini", "after_failures": 3, "skipped_cells": 4,
-                 "skipped_at": "2026-11-24T10:01:00+00:00"}]
-    (summary,) = c.get("/v1/runs", headers=AUTH).json()["runs"]
-    assert summary["cancelled_at"] == "2026-11-24T10:00:00+00:00"
-    assert summary["skipped_units"] == 2 and summary["provider_skips"] == expected
-    body = detail(c, rid)
-    assert body["provider_skips"] == expected and body["skipped_units"] == 2
 
 
-def test_missing_new_fields_are_tolerated(services):
-    services.repository.create_group(
-        "old", {"created_at": "2026-01-01T00:00:00+00:00", "input": {}, "engines": [],
-                "sessions": {}})
-    c = client(services=services)
-    (summary,) = c.get("/v1/runs", headers=AUTH).json()["runs"]
-    assert summary["cancelled_at"] is None and summary["skipped_units"] == 0
-    assert summary["provider_skips"] == []
 
 
-def test_provider_cooldowns_come_from_slots_docs(services):
-    c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
-    repo = services.repository
-    assert detail(c, rid)["provider_cooldowns"] == []  # no field on the slots doc
-    assert repo.claim_slot("anthropic", "r1", rid, 2)
-    repo._slots["anthropic"]["cooldown_until"] = "2026-11-24T12:00:00+00:00"
-    assert detail(c, rid)["provider_cooldowns"] == [
-        {"provider": "anthropic", "cooldown_until": "2026-11-24T12:00:00+00:00"}]
 
 
 def test_unit_shape_ids_and_never_inline_output(services):
@@ -185,8 +161,8 @@ def test_large_report_is_resolved_through_its_blob_pointer(services):
     rid, by = make_run(c, engines=["miti"])
     report = {**lean_report(scores()), "pad": "x" * 600_000}
     run_id = put_run(services, rid, by["one"], LOW, report=report)
-    stored = services.repo.get_report(UID, by["one"], run_id, resolve=False)
-    assert stored.pointer is not None and stored.report is None
+    stored = services.repository.get_cell(run_id)
+    assert stored.report_pointer is not None and stored.report is None
     assert c.get(f"/v1/runs/{rid}/units/{run_id}/output", headers=AUTH).json() == report
 
 
@@ -211,21 +187,6 @@ def two_session_services(services):
     services.datasets.write_json("datasets/synthetic/two/transcript.json", other)
 
 
-def test_final_attempt_is_highest_and_earlier_failures_stay_listed(services):
-    services.datasets.write_json("datasets/synthetic/one/gold.json", gold_with(question=2))
-    c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
-    sid = by["one"]
-    first = put_run(services, rid, sid, LOW, attempt=0, status="failed", error="internal_error")
-    second = done(services, rid, sid, LOW, scores(question=2), attempt=1)
-    body = detail(c, rid)
-    ai = units_of(body, engine="miti")
-    assert [(u["unit_id"], u["attempt"], u["status"]) for u in ai] == [
-        (first, 0, "failed"), (second, 1, "done")]
-    assert [u["final"] for u in ai] == [False, True]
-    cells = eval_view.list_cells(c.app.state.services, rid)
-    assert [(x["attempt"], x["status"], x["run_id"]) for x in cells] == [
-        (0, "failed", first), (1, "done", second)]
 
 
 def test_live_status_then_final_status_without_any_earlier_get(services):
@@ -236,28 +197,15 @@ def test_live_status_then_final_status_without_any_earlier_get(services):
     live = units_of(detail(c, rid), engine="miti")[0]
     assert live["status"] == "running" and live["stage"] == "evaluating"
     # The worker finishes; the scheduler has not ticked: the group ref still says running.
-    services.repo.update_run(UID, sid, run_id, {"status": "done", "stage": None, "ended": utcnow()})
-    services.repo.put_report(UID, sid, run_id, ReportDoc(
-        version=1, run_id=run_id, report=lean_report(scores(question=3))))
+    assert services.repository.finish_cell(run_id, "test-worker", 1, {
+        "status": "done", "report": lean_report(scores(question=3)),
+    })
     assert services.repository.get_run(rid)["sessions"][sid]["runs"][0]["status"] == "running"
     final = detail(c, rid)
     assert units_of(final, engine="miti")[0]["status"] == "done"
     assert units_of(final, engine="miti")[0]["scores"]["counts"]["question"] == 3
 
 
-def test_running_unit_shows_live_stage_from_prod_session_step(services):
-    """The worker records the live stage on the prod session (`step`), never on the RunDoc."""
-    c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
-    sid = by["one"]
-    put_run(services, rid, sid, LOW, status="running")  # RunDoc.stage stays None, as in prod
-    services.repo.update_session(UID, sid, {"step": "code"})
-    unit = units_of(detail(c, rid), engine="miti")[0]
-    assert unit["status"] == "running" and unit["stage"] == "coding"
-    services.repo.update_session(UID, sid, {"step": "assemble"})
-    assert units_of(detail(c, rid), engine="miti")[0]["stage"] == "assembling"
-    services.repo.update_session(UID, sid, {"step": None})
-    assert units_of(detail(c, rid), engine="miti")[0]["stage"] == "starting"
 
 
 def test_created_but_not_started_unit_stays_queued_without_stage(services):
@@ -283,35 +231,20 @@ def test_run_detail_reports_running_and_queued_counts_and_flips_queued_group(ser
     assert body["status"] == "running"  # a unit is running: never "queued"
 
 
-def test_waiting_skipped_and_unstarted_cells(services):
-    c = client(services=services)
-    rid, by = make_run(c, engines=["miti"], selection=SEL2)
-    sid = by["one"]
-    high = "claude/claude-sonnet-5-5/high"
-    put_run(services, rid, sid, LOW, status="failed", error="rate_limited", ref_status="waiting")
-    body = detail(c, rid)
-    by_combo = {u["combo_key"]: u for u in units_of(body, engine="miti")}
-    assert by_combo[LOW]["status"] == "waiting" and by_combo[high]["status"] == "queued"
-    assert by_combo[high]["run_id"] is None
-    services.repository.update_run(rid, {"provider_skips": {"anthropic": {"skipped_cells": 1}}})
-    again = {u["combo_key"]: u for u in units_of(detail(c, rid), engine="miti")}
-    assert again[high]["status"] == "skipped"
-    out = c.get(f"/v1/runs/{rid}/units/{again[high]['unit_id']}/output", headers=AUTH)
-    assert out.status_code == 404
 
 
-def test_drift_failed_cell_without_run_id_is_listed(services):
+def test_scheduler_failed_cell_without_run_id_is_listed(services):
     c = client(services=services)
     rid, by = make_run(c, engines=["miti"])
     sid = by["one"]
     doc = services.repository.get_run(rid)
     doc["sessions"][sid]["runs"].append({
         "run_id": None, "combo_key": LOW, "engine": "miti", "repeat": 0, "attempt": 0,
-        "status": "failed", "error": "execution_config_changed"})
+        "status": "failed", "error": "scheduler_error"})
     services.repository.update_run(rid, {"sessions": doc["sessions"]})
     (unit,) = units_of(detail(c, rid), engine="miti")
     assert unit["status"] == "failed" and unit["run_id"] is None
-    assert unit["error"] == {"code": "execution_config_changed"}
+    assert unit["error"] == {"code": "scheduler_error"}
 
 
 def test_done_run_with_unreadable_report_is_listed_without_scores(services):
@@ -450,3 +383,19 @@ def test_detail_defers_compare_to_dedicated_routes(services):
     c = client(services=services)
     rid, _ = make_run(c)
     assert "compare" not in detail(c, rid)
+
+
+def test_storage_retry_keeps_one_unit_and_exposes_native_attempt(services):
+    c = client(services=services)
+    rid, by = make_run(c, engines=["miti"])
+    run_id = put_run(services, rid, by["one"], LOW, status="running")
+    assert services.repository.retry_cell(run_id, "test-worker", 1)
+    now = datetime.now(UTC)
+    assert services.repository.claim_cell(run_id, "retry-worker", now,
+                                          now + timedelta(minutes=15)) == "claimed"
+    assert services.repository.finish_cell(run_id, "retry-worker", 2, {
+        "status": "done", "report": lean_report(scores(question=2)),
+    })
+    [unit] = units_of(detail(c, rid), engine="miti")
+    assert unit["unit_id"] == run_id and unit["attempt"] == 1 and unit["final"] is True
+    assert unit["scores"]["counts"]["question"] == 2
