@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from onolys_eval_backend.compare_cache import CompareCache
+from onolys_eval_backend.compare.cache import CompareCache
 
 
 def test_active_and_terminal_entries_share_recency_and_capacity():

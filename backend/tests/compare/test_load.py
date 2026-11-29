@@ -16,15 +16,11 @@ from onolys_eval.metrics.operations import final_attempts
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
-from onolys_eval_backend.compare_cache import CompareCache
-from onolys_eval_backend.compare_load import (
-    CompareError,
-    CompareLoader,
-    GoldHashMismatch,
-    ReadLimitExceeded,
-    ServiceEvalRunSource,
-    load_compare_data,
-)
+from onolys_eval_backend.compare.cache import CompareCache
+from onolys_eval_backend.compare.data import load_compare_data
+from onolys_eval_backend.compare.errors import CompareError, GoldHashMismatch, ReadLimitExceeded
+from onolys_eval_backend.compare.loader import CompareLoader
+from onolys_eval_backend.compare.source import ServiceEvalRunSource
 from onolys_eval_backend.costs import PriceBook, estimate_route_cost
 
 

@@ -3,13 +3,11 @@
 import json
 from copy import deepcopy
 
-from test_app import AUTH, client
-from test_runs import SEL1, SEL2, queued, start
+from helpers.app import AUTH, client
+from helpers.runs import SEL1, SEL2, queued, start
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
-
-pytest_plugins = ["test_runs"]
 
 
 def rerun(c, rid, **changes):
@@ -76,8 +74,8 @@ def test_human_auto_added_only_when_every_session_has_gold(services):
 
 
 def _two_sessions(services):
-    from test_catalog import manifest
-    from test_uploads import transcript
+    from helpers.native import manifest
+    from helpers.uploads import transcript
 
     m = manifest()
     m["sessions"][0]["coded_span"]["end_turn"] = 2

@@ -7,6 +7,7 @@ from shutil import copytree
 
 import pytest
 from compare.data import SCENARIOS
+from helpers.app import AUTH, client
 from helpers.reference import load_original_tabs
 from helpers.report_tab_values import (
     align_with_original,
@@ -14,9 +15,7 @@ from helpers.report_tab_values import (
     report_values,
     to_original_names,
 )
-from helpers.snapshots import CompactJSONSnapshotExtension
-from test_app import AUTH, client
-from test_compare_goldens import round_floats
+from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
 
 from onolys_eval_backend.reports import REPORTS_DIR, load_reports
 

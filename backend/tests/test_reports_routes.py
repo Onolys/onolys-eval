@@ -1,6 +1,7 @@
 """Compare route contract and privacy tests over synthetic scenarios in the real stores."""
 import pytest
 from compare.data import load_scenario
+from helpers.app import AUTH, client
 from helpers.compare_edits import (
     RecordingSource,
     add_attempt,
@@ -10,10 +11,9 @@ from helpers.compare_edits import (
     edit_group,
     edit_report,
 )
-from test_app import AUTH, client
 
-from onolys_eval_backend import compare_routes
-from onolys_eval_backend.compare_load import ServiceEvalRunSource
+from onolys_eval_backend.compare import request as compare_request
+from onolys_eval_backend.compare.source import ServiceEvalRunSource
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def routes(compare_world, isolated_world, monkeypatch):
             seeded = compare_world.shared(name, with_gold=with_gold)
         source = RecordingSource(ServiceEvalRunSource(seeded.services))
         if record:
-            monkeypatch.setattr(compare_routes, "ServiceEvalRunSource", lambda services: source)
+            monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services: source)
         c = client(services=seeded.services)
         return seeded, source, c, f"/v1/eval-runs/{seeded.eval_run_id}/compare"
     return make

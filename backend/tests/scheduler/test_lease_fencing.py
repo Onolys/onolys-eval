@@ -5,8 +5,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from helpers.scheduler import finish, group, tick
 
-from onolys_eval_backend import eval_scheduler as sched
+from onolys_eval_backend.scheduler import admission
+from onolys_eval_backend.scheduler import tick as tick_module
 from onolys_eval_backend.scheduler.plan import plan_cells, run_id_for
+from onolys_eval_backend.scheduler.tick import run_tick
 
 pytestmark = pytest.mark.emulator
 
@@ -14,14 +16,14 @@ pytestmark = pytest.mark.emulator
 def test_slow_tick_excludes_next_delivery_without_losing_created_refs(native_services, monkeypatch):
     s = native_services
     rid = group(s, ("miti",), sessions=2)
-    create = sched._create
+    create = admission._create
     overlaps = []
 
     def slow(*args):
-        overlaps.append(sched.run_tick(s, rid, 2))
+        overlaps.append(run_tick(s, rid, 2))
         return create(*args)
 
-    monkeypatch.setattr(sched, "_create", slow)
+    monkeypatch.setattr(admission, "_create", slow)
     tick(s, rid)
     assert overlaps == ["busy", "busy"]
     saved = s.repository.get_run(rid)
@@ -35,14 +37,14 @@ def test_slow_tick_excludes_next_delivery_without_losing_created_refs(native_ser
 def test_cancel_between_idle_sessions_prevents_later_start(native_services, monkeypatch):
     s = native_services
     rid = group(s, ("miti",), sessions=2)
-    create = sched._create
+    create = admission._create
 
     def cancel_after_first(*args):
         result = create(*args)
         s.repository.cancel_run(rid)
         return result
 
-    monkeypatch.setattr(sched, "_create", cancel_after_first)
+    monkeypatch.setattr(admission, "_create", cancel_after_first)
     tick(s, rid)
     assert len(s.repository.list_cells(rid)) == 1
     assert s.repository.get_run(rid)["cancelled_units"] == 1
@@ -80,7 +82,7 @@ def test_expired_owner_cannot_save_release_or_admit(native_services):
 def test_creation_before_group_save_is_adopted_without_new_cell(native_services, monkeypatch):
     s = native_services
     rid = group(s, ("miti",))
-    save = sched._save
+    save = tick_module._save
     count = [0]
 
     def crash_after_admission(*args):
@@ -89,7 +91,7 @@ def test_creation_before_group_save_is_adopted_without_new_cell(native_services,
             raise RuntimeError("Synthetic process interruption")
         return save(*args)
 
-    monkeypatch.setattr(sched, "_save", crash_after_admission)
+    monkeypatch.setattr(tick_module, "_save", crash_after_admission)
     with pytest.raises(RuntimeError):
         tick(s, rid)
     assert len(s.repository.list_cells(rid)) == 1
@@ -98,7 +100,7 @@ def test_creation_before_group_save_is_adopted_without_new_cell(native_services,
     assert entry["active_run_id"] is None
     expected = run_id_for(rid, sid, plan_cells(saved)[0], 0)
     assert s.repository.get_cell(expected) is not None
-    monkeypatch.setattr(sched, "_save", save)
+    monkeypatch.setattr(tick_module, "_save", save)
     tick(s, rid)
     assert len(s.repository.list_cells(rid)) == 1
     assert s.repository.get_run(rid)["sessions"][sid]["active_run_id"] == expected

@@ -16,7 +16,7 @@ from onolys_engine import Route, fixture_transcript
 from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
 from onolys_eval_backend.eval_sessions import SessionSource, ensure_session
-from onolys_eval_backend.repository import FirestoreEvalRepository
+from onolys_eval_backend.repository.firestore import FirestoreEvalRepository
 from onolys_eval_backend.services import EvalServices
 from onolys_eval_backend.storage import Bucket
 
@@ -35,7 +35,7 @@ def firestore_services(root: Path):
         "TASKS_QUEUE": "eval", "TASKS_SA": "tasks@demo-test.iam.gserviceaccount.com",
         "SERVICE_URL": "https://backend.example", "WORKER_URL": "https://worker.example",
         "DEFAULT_PRESET": "configured-prod",
-        "ROUTES_FILE": str(Path(__file__).parents[2] / "config/staging/routes.yaml"),
+        "ROUTES_FILE": str(Path(__file__).parents[3] / "config/staging/routes.yaml"),
     }
     services = EvalServices(
         EvalConfig(**env), blobs=blobs, repository=repository,

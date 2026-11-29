@@ -2,11 +2,11 @@
 from time import perf_counter
 
 from compare import builder
+from helpers.app import AUTH, client
 from helpers.compare_edits import RecordingSource
-from test_app import AUTH, client
 
-from onolys_eval_backend import compare_routes
-from onolys_eval_backend.compare_load import ServiceEvalRunSource
+from onolys_eval_backend.compare import request as compare_request
+from onolys_eval_backend.compare.source import ServiceEvalRunSource
 
 
 def test_499_runs_payload_cache_and_cold_timing(isolated_world, monkeypatch):
@@ -14,7 +14,7 @@ def test_499_runs_payload_cache_and_cold_timing(isolated_world, monkeypatch):
     assert len(scenario["cells"]) == 499
     seeded = isolated_world.seed(scenario)
     source = RecordingSource(ServiceEvalRunSource(seeded.services))
-    monkeypatch.setattr(compare_routes, "ServiceEvalRunSource", lambda services: source)
+    monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services: source)
     c = client(services=seeded.services)
     path = f"/v1/eval-runs/{seeded.eval_run_id}/reports/overview"
     started = perf_counter()

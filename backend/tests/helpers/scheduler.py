@@ -4,14 +4,14 @@ import json
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from native_helpers import source
+from helpers.native import source
 from onolys_eval.constants import EVALUATION_IDS
 
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
-from onolys_eval_backend.eval_scheduler import run_tick
 from onolys_eval_backend.eval_sessions import ensure_session
 from onolys_eval_backend.matrix import combo_key
 from onolys_eval_backend.scheduler.routes import route_snapshot
+from onolys_eval_backend.scheduler.tick import run_tick
 
 
 def group(services, engines=EVALUATION_IDS, *, sessions=1, repeats=1):

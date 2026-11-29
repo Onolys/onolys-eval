@@ -1,7 +1,7 @@
 # Compare response fixtures
 
-`reasoning.json`, `lines.json`, `turn.json` are actual `compare_routes.py` responses, generated offline from
-`fixtures/compare/lines.json` using `backend/tests/test_compare_routes.py`'s `routes` fixture and its fake saved-document source.
+`reasoning.json`, `lines.json`, `turn.json` are actual `reports_routes.py` compare responses, generated offline from
+`fixtures/compare/lines.json` using `backend/tests/test_reports_routes.py`'s `routes` fixture and its fake saved-document source.
 
 `report-overview.json`, `report-deep-dive.json`, `report-analysis.json` are the matching
 `GET /v1/eval-runs/{id}/reports/{report}` responses (`{title, sections, meta}`) from the same

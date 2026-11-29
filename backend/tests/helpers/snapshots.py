@@ -3,6 +3,10 @@
 import json
 
 from syrupy.extensions.json import JSONSnapshotExtension
+from syrupy.matchers import path_type
+
+FLOAT_PLACES = 9
+round_floats = path_type(types=(float,), replacer=lambda data, _: round(data, FLOAT_PLACES))
 
 
 class CompactJSONSnapshotExtension(JSONSnapshotExtension):

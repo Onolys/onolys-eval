@@ -7,12 +7,9 @@ historical source and extraction procedure.
 """
 import pytest
 from compare.data import SCENARIOS
+from helpers.app import AUTH, client
+from helpers.snapshots import round_floats
 from syrupy.extensions.json import JSONSnapshotExtension
-from syrupy.matchers import path_type
-from test_app import AUTH, client
-
-FLOAT_PLACES = 9
-round_floats = path_type(types=(float,), replacer=lambda data, _: round(data, FLOAT_PLACES))
 
 
 @pytest.fixture

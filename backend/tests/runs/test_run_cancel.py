@@ -1,8 +1,8 @@
 """Cancellation stops new native cells while keeping paid inflight completions."""
 
 import pytest
+from helpers.app import AUTH, client
 from helpers.scheduler import group, provider, tick
-from test_app import AUTH, client
 
 pytestmark = pytest.mark.emulator
 

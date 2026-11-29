@@ -3,11 +3,9 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from helpers.app import AUTH, client
+from helpers.uploads import transcript, upload
 from onolys_api.transcription.chain import SttEnqueueError
-from test_app import AUTH, client
-from test_uploads import transcript, upload
-
-pytest_plugins = ["test_uploads"]
 
 
 def pending(services):
@@ -155,7 +153,7 @@ def test_successful_poll_and_speaker_choice_publish_distinct_immutable_transcrip
 
 
 def test_invalid_direct_completion_losing_transition_preserves_ready_upload(services):
-    from test_uploads import start_direct
+    from helpers.uploads import start_direct
 
     c = client(services=services)
     uid = start_direct(c).json()["upload_id"]
@@ -179,7 +177,7 @@ def test_firestore_upload_field_comparisons_are_atomic(tmp_path):
 
     from google.cloud import firestore
 
-    from onolys_eval_backend.repository import FirestoreEvalRepository
+    from onolys_eval_backend.repository.firestore import FirestoreEvalRepository
 
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")

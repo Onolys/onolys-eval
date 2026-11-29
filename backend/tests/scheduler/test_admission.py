@@ -3,7 +3,7 @@
 import pytest
 from helpers.scheduler import finish, group, provider, tick
 
-from onolys_eval_backend import eval_scheduler as sched
+from onolys_eval_backend.scheduler.tick import run_tick
 
 pytestmark = pytest.mark.emulator
 
@@ -47,10 +47,10 @@ def test_each_session_runs_serially_and_usage_is_folded_once(native_services):
 def test_duplicate_and_stale_ticks_do_not_admit_twice(native_services):
     s = native_services
     rid = group(s, ("miti",))
-    assert sched.run_tick(s, rid, 1) == "ran"
+    assert run_tick(s, rid, 1) == "ran"
     snapshot = s.repository.get_run(rid)
-    assert sched.run_tick(s, rid, 1) == "noop"
-    assert sched.run_tick(s, rid, 0) == "noop"
+    assert run_tick(s, rid, 1) == "noop"
+    assert run_tick(s, rid, 0) == "noop"
     assert s.repository.get_run(rid) == snapshot
     assert len(s.repository.list_cells(rid)) == 1
 

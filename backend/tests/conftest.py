@@ -1,9 +1,11 @@
 """Shared native eval integration fixtures."""
 
 import pytest
-from native_helpers import compare_world, isolated_world, native_services  # noqa: F401
+from helpers.native import compare_world, isolated_world, native_services  # noqa: F401
 
 from onolys_eval_backend.config import EvalConfig
+
+pytest_plugins = ["helpers.runs"]
 
 
 @pytest.fixture(autouse=True)

@@ -5,14 +5,14 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from helpers.native import create_cell
 from helpers.scheduler import group, reply, tick
-from native_helpers import create_cell
 from onolys_engine import FixtureClient, fixture_client
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.summary.run_report import parse_report
 
 from onolys_eval_backend.cell_worker import CellWorker
-from onolys_eval_backend.scheduler.recovery import _recover_cell, run_sweep
+from onolys_eval_backend.scheduler.recovery import recover_cell, run_sweep
 
 pytestmark = pytest.mark.emulator
 
@@ -80,7 +80,7 @@ def test_expired_cell_lease_gets_a_new_queue_identity(native_services):
         cell.cell_id, "crashed", now - timedelta(seconds=10), now - timedelta(seconds=1)
     ) == "claimed"
     services.queue.enqueue("cell", {"cell_id": cell.cell_id}, task_id=f"{cell.cell_id}-attempt-1")
-    _recover_cell(services, services.repository.get_cell(cell.cell_id))
+    recover_cell(services, services.repository.get_cell(cell.cell_id))
     tasks = services.queue.transport.pending
     assert len(tasks) == 2
     assert tasks[1].task_id.startswith(f"{cell.cell_id}-attempt-2-recover-")

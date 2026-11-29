@@ -3,8 +3,8 @@
 import pytest
 from helpers.scheduler import finish, group, tick
 
-from onolys_eval_backend import eval_scheduler as sched
 from onolys_eval_backend.constants import HANDLER_ERROR_LIMIT
+from onolys_eval_backend.scheduler import tick as tick_module
 
 pytestmark = pytest.mark.emulator
 
@@ -40,17 +40,17 @@ def test_terminal_fold_failure_does_not_block_other_sessions(native_services, mo
     cells = s.repository.list_cells(rid)
     for cell in cells:
         finish(s, cell, usage={"calls": 1, "cost_usd": .1})
-    fold = sched._fold_session
+    fold = tick_module.fold_session
 
     def broken(services, doc, sid, *args):
         if sid == cells[0].sid:
             raise ValueError("Synthetic projection problem")
         return fold(services, doc, sid, *args)
 
-    monkeypatch.setattr(sched, "_fold_session", broken)
+    monkeypatch.setattr(tick_module, "fold_session", broken)
     tick(s, rid)
     assert s.repository.get_run(rid)["done_units"] == 1
-    monkeypatch.setattr(sched, "_fold_session", fold)
+    monkeypatch.setattr(tick_module, "fold_session", fold)
     tick(s, rid)
     saved = s.repository.get_run(rid)
     assert saved["status"] == "done" and saved["done_units"] == 2

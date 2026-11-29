@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from native_helpers import manifest
+from helpers.app import AUTH, ENV, Verifier
+from helpers.native import manifest
+from helpers.runs import configure_services
 from onolys_engine import Engine, RouteRegistry, load_models, load_registry, resolve_preset
-from test_app import AUTH, ENV, Verifier
-from test_runs import configure_services
 
 from onolys_eval_backend import create_app
 from onolys_eval_backend.config import EvalConfig
@@ -17,7 +17,6 @@ MODELS_YAML = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
 STAGING_ROUTES = Path(__file__).resolve().parents[2] / "config" / "staging" / "routes.yaml"
 
 
-pytest_plugins = ["test_runs"]
 
 
 @pytest.fixture

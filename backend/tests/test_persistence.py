@@ -114,7 +114,7 @@ def test_named_queue_task_deduplicates_accepted_retry():
     from unittest.mock import MagicMock
 
     from google.api_core.exceptions import AlreadyExists
-    from test_app import ENV
+    from helpers.app import ENV
 
     from onolys_eval_backend.config import EvalConfig
     from onolys_eval_backend.queue import TaskQueue
@@ -134,7 +134,7 @@ def test_firestore_pagination_survives_deleted_cursor(tmp_path):
 
     from google.cloud import firestore
 
-    from onolys_eval_backend.repository import FirestoreEvalRepository
+    from onolys_eval_backend.repository.firestore import FirestoreEvalRepository
 
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")

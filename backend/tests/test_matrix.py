@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 import pytest
-from test_app import AUTH, client
-from test_runs import eval_routes, queued, services, start
+from helpers.app import AUTH, client
+from helpers.runs import eval_routes, queued, services, start
 
 from onolys_eval_backend.matrix import RunTooLarge, SelectionError, plan_units, validate_selection
 

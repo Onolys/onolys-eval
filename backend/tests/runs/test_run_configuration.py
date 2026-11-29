@@ -3,11 +3,9 @@
 from dataclasses import replace
 
 import pytest
-from test_app import AUTH, client
-from test_read_runs import detail
-from test_runs import SEL1, queued, start
-
-pytest_plugins = ["test_runs"]
+from helpers.app import AUTH, client
+from helpers.read_runs import detail
+from helpers.runs import SEL1, queued, start
 
 
 def rerun(c, rid, **changes):

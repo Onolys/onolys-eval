@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from native_helpers import create_cell
+from helpers.native import create_cell
 from onolys_engine import Engine, fixture_client
 
 from onolys_eval_backend.cell_worker import CellWorker

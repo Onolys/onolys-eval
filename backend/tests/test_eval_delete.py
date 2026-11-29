@@ -4,8 +4,8 @@ import hashlib
 import hmac
 
 import pytest
+from helpers.app import AUTH, client
 from helpers.scheduler import finish, group, provider, tick
-from test_app import AUTH, client
 
 from onolys_eval_backend.eval_delete import run_delete
 

@@ -5,8 +5,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from helpers.scheduler import group, provider, tick
 
-from onolys_eval_backend import eval_scheduler as sched
 from onolys_eval_backend.scheduler import recovery
+from onolys_eval_backend.scheduler.tasks import dispatch_tick
+from onolys_eval_backend.scheduler.tick import run_tick
 
 pytestmark = pytest.mark.emulator
 
@@ -17,7 +18,7 @@ def test_busy_delivery_queues_recovery_beyond_the_current_lease(native_services)
     now = datetime.now(UTC)
     assert s.repository.claim_tick(rid, 1, now.isoformat(), "slow-owner",
                                     (now + timedelta(minutes=2)).isoformat()) == "claimed"
-    assert sched.run_tick(s, rid, 2) == "busy"
+    assert run_tick(s, rid, 2) == "busy"
     task = s.queue.transport.pending[-1]
     assert task.kind == "tick" and task.payload["recover"] is True
     assert task.payload["resume_key"] == "slow-owner"
@@ -29,7 +30,7 @@ def test_recovery_resolves_latest_sequence_and_uses_a_distinct_successor(native_
     s = native_services
     rid = group(s, ("miti",))
     tick(s, rid)
-    assert sched.dispatch_tick(s, {"eval_run_id": rid, "n": 1,
+    assert dispatch_tick(s, {"eval_run_id": rid, "n": 1,
                                    "recover": True, "resume_key": "crash"}) == {"status": "ok"}
     assert any(task.task_id == f"{rid}-tick-3-resume-crash" for task in s.queue.transport.pending)
     assert len(s.repository.list_cells(rid)) == 1
@@ -63,13 +64,13 @@ def test_stalled_pending_cell_requeues_in_new_epoch(native_services, monkeypatch
     tick(s, rid)
     cell = s.repository.list_cells(rid)[0]
     stamp = cell.created_at + timedelta(minutes=2)
-    monkeypatch.setattr(recovery, "_now", lambda: stamp)
-    recovery._recover_cell(s, cell)
+    monkeypatch.setattr(recovery, "utc_now", lambda: stamp)
+    recovery.recover_cell(s, cell)
     first = s.queue.transport.pending[-1].task_id
-    recovery._recover_cell(s, cell)
+    recovery.recover_cell(s, cell)
     assert sum(task.task_id == first for task in s.queue.transport.pending) == 1
-    monkeypatch.setattr(recovery, "_now", lambda: stamp + timedelta(minutes=2))
-    recovery._recover_cell(s, cell)
+    monkeypatch.setattr(recovery, "utc_now", lambda: stamp + timedelta(minutes=2))
+    recovery.recover_cell(s, cell)
     assert s.queue.transport.pending[-1].task_id != first
     assert s.queue.transport.pending[-1].payload == {"cell_id": cell.cell_id}
 
@@ -104,12 +105,12 @@ def test_watchdog_recovery_uses_fresh_successor_identity(native_services):
     task = s.queue.transport.pending[-1]
     assert task.payload["recover"] is True
     assert task.payload["resume_key"].startswith("watchdog-")
-    sched.dispatch_tick(s, task.payload)
+    dispatch_tick(s, task.payload)
     assert s.queue.transport.pending[-1].task_id.endswith("-resume-" + task.payload["resume_key"])
 
 
 def test_scheduler_sweep_accepts_no_request_body(native_services):
-    from test_app import AUTH, client
+    from helpers.app import AUTH, client
 
     c = client(services=native_services)
     assert c.post("/tasks/sweep").status_code == 401

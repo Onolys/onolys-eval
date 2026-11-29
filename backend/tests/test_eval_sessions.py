@@ -4,7 +4,7 @@ import json
 from dataclasses import replace
 
 import pytest
-from native_helpers import source
+from helpers.native import source
 
 from onolys_eval_backend.eval_sessions import (
     SessionImportError,
