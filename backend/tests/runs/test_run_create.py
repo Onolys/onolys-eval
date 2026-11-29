@@ -1,4 +1,4 @@
-"""Eval run create/rerun on the grouping doc: no RunDocs at create time."""
+"""Eval run create/rerun on the grouping doc: no cell docs at create time."""
 
 import json
 from copy import deepcopy
@@ -43,7 +43,7 @@ def test_create_response_shape_and_group_doc_without_run_docs(services):
     ((sid, entry),) = doc["sessions"].items()
     assert len(sid) == 32 and entry["dataset_session_id"] == "one" and entry["runs"] == []
     assert (entry["order"], entry["cursor"], entry["active_run_id"]) == (0, 0, None)
-    assert services.repository.list_cells(rid) == []  # no RunDoc at create time
+    assert services.repository.list_cells(rid) == []  # no cell doc at create time
     assert services.repository.get_session(sid).dataset_session_id == "one"
     assert queued(services) == [
         {"kind": "tick", "payload": {"eval_run_id": rid, "n": 1}, "delay_seconds": 0}

@@ -47,7 +47,8 @@ def _git_sha():
 def create_run(
     services, config, body, created_by, *, pinned=None, saved_config=None
 ):
-    """Create the eval run's grouping doc and enqueue tick 1. No RunDoc is created.
+    """Create the eval run's grouping doc and enqueue tick 1.
+    No per-cell docs are created here; the scheduler admits them.
 
     Sessions and complete execution routes are pinned once. Reruns reuse the saved
     immutable snapshots after verifying their transcript content.

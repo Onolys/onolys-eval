@@ -2,7 +2,7 @@
 
 Pure. Only the saved TranscriptDoc's turns inside the run's pinned `coded_span`, with
 `is_clinician`. No storage pointers, no audio refs, no invented fields. A transcript whose
-`sha256` differs from `RunDoc.transcript_sha256` raises `TranscriptChanged` (the API maps it to
+`sha256` differs from the cell doc's `transcript_sha256` raises `TranscriptChanged` (the API maps it to
 409 `transcript_changed`).
 """
 from collections.abc import Mapping
