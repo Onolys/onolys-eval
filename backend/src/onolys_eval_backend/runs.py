@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
-from onolys_engine import Engine, InputError
+from onolys_engine import Engine, InputError, InvalidCodedSpan, SessionTooLong
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from onolys_eval_backend.catalog import _IDENTIFIER, read_dataset
@@ -352,7 +352,7 @@ def post_run(request: Request, body: RunRequest):
         raise HTTPException(422, str(error)) from None
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
-    except (ValueError, FileNotFoundError, InputError):
+    except (ValueError, FileNotFoundError, InputError, InvalidCodedSpan, SessionTooLong):
         raise HTTPException(422, "Invalid run selection or input.") from None
     except Exception:
         raise HTTPException(503, "Run creation unavailable.") from None

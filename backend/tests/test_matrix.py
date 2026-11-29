@@ -123,6 +123,7 @@ def test_openai_full_matrix_pins_routes_and_drops_only_sol_none(services):
     resolved = doc["saved_config"]["resolved_combos"]
     assert len(resolved) == 17
     for key, item in resolved.items():
-        assert item["litellm_id"].startswith("openai/gpt-6")
-        assert item["context_tokens"] == 1050000
-        assert item["effort"] == key.rsplit("/", 1)[1]
+        route = item["route"]
+        assert route["litellm_id"].startswith("openai/gpt-6")
+        assert route["context_tokens"] == 1050000
+        assert route["extra_params"]["reasoning_effort"] == key.rsplit("/", 1)[1]

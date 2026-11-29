@@ -120,7 +120,7 @@ class FirestoreEvalRepository:
         if limit < 1:
             raise ValueError('limit must be positive')
         page = query_unowned(
-            self.db, RUNS_COLLECTION, _Record, order=(("created_at", "DESCENDING"),), limit=limit
+            self.db, self.runs.id, _Record, order=(("created_at", "DESCENDING"),), limit=limit
         )
         return {doc.id: doc.model_dump(mode="json", exclude={"id"}) for doc in page.items}
 
@@ -132,7 +132,7 @@ class FirestoreEvalRepository:
             "__name__": self.runs.document(after[1]),
         }
         page = query_unowned(
-            self.db, RUNS_COLLECTION, _Record,
+            self.db, self.runs.id, _Record,
             order=(("created_at", "DESCENDING"), ("__name__", "DESCENDING")),
             limit=limit, cursor=cursor,
         )
@@ -281,7 +281,7 @@ class FirestoreEvalRepository:
 
     def list_cells(self, eval_run_id: str) -> list[EvalCell]:
         return query_unowned(
-            self.db, CELLS_COLLECTION, EvalCell, where=(("eval_run_id", "==", eval_run_id),)
+            self.db, self.cells.id, EvalCell, where=(("eval_run_id", "==", eval_run_id),)
         ).items
 
     def claim_cell(self, cell_id: str, owner: str, now: datetime, until: datetime) -> str:
@@ -308,7 +308,7 @@ class FirestoreEvalRepository:
 
     def list_active_runs(self, limit: int = 100, cursor: str | None = None):
         return query_unowned(
-            self.db, RUNS_COLLECTION, _Record,
+            self.db, self.runs.id, _Record,
             where=(("status", "in", sorted({*ACTIVE_RUN_STATES, "deleting"})),),
             order=(("__name__", "ASCENDING"),), limit=limit, cursor=cursor,
         )

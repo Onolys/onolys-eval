@@ -30,7 +30,7 @@ def test_real_fixture_engine_finishes_native_cell_once(native_services):
     result = services.repository.get_cell(cell.cell_id)
     assert result.status == "done" and result.attempt == 1
     assert result.report or result.report_pointer
-    assert services.repository.get_report(cell.cell_id)["run_info"]["code_version"] == "test-sha"
+    assert services.repository.get_report(cell.cell_id)["run_info"]["evaluation"]["code_version"] == "test-sha"
     assert result.usage["calls"] > 0 and result.timing["elapsed_s"] >= 0
     assert result.lease_owner is None and result.lease_until is None
     assert asyncio.run(executor.execute(cell.cell_id)) == "terminal"

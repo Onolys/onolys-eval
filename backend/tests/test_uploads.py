@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
@@ -563,7 +564,7 @@ def test_direct_audio_upload_signed_url_then_complete_enqueues_transcription(ser
     body = started.json()
     uid = body["upload_id"]
     assert body["status"] == "awaiting_upload" and body["upload"]["method"] == "PUT"
-    assert body["upload"]["url"].endswith(f"eval-uploads/{uid}/input.wav")
+    assert urlsplit(body["upload"]["url"]).path.endswith(f"eval-uploads/{uid}/input.wav")
     assert body["upload"]["headers"]["x-goog-if-generation-match"] == "0"
     assert services.enqueued == []
     path = f"eval-uploads/{uid}/input.wav"
