@@ -69,7 +69,7 @@ def test_run_cli_table_json_and_forwarded_context(tmp_path, monkeypatch, capsys)
     assert text.splitlines()[1].split() == ['code', 'gold', 'ours', 'diff']
     assert next(line for line in text.splitlines() if line.startswith('cr ')).split() == [
         'cr', '3', '1.5', '-1.5']
-    assert 'cct (global)' in text and 'globals within 1: 3/4' in text
+    assert 'cct (global)' in text
     assert 'count MAE 0.45' in text
     payload = json.loads(output.read_text())
     assert payload['schema'] == 'compare.v1'

@@ -43,7 +43,7 @@ def test_summary_recomputation_uses_pack_on_both_sides_without_mutation():
     assert gold.summaries["pct_cr"] == 999
 
 
-def test_aggregate_mae_bias_and_inclusive_within_one():
+def test_aggregate_mae_and_bias():
     baseline = scores(counts={"question": 2, "sr": 1, "cr": 3})
     first = compare(baseline, scores(counts={"question": 5, "sr": 1, "cr": 3},
                                      globals={"cct": 2, "empathy": 1}))
@@ -53,10 +53,7 @@ def test_aggregate_mae_bias_and_inclusive_within_one():
     assert result["n"] == 2
     assert result["counts"]["question"] == {"mae": 2, "mean_bias": 1, "n": 2}
     assert result["globals"]["cct"] == {
-        "mae": 1.5, "mean_bias": .5, "n": 2,
-        "within_1": {"n": 1, "total": 2, "fraction": .5}}
-    assert result["globals"]["partnership"]["within_1"]["fraction"] == 1
-    assert result["globals"]["empathy"]["within_1"]["fraction"] == .5
+        "mae": 1.5, "mean_bias": .5, "n": 2}
     assert result["summaries"]["technical"] == {"mae": .75, "mean_bias": .25, "n": 2}
     assert json.loads(json.dumps(result, allow_nan=False)) == result
 
@@ -84,8 +81,7 @@ def test_empty_aggregate_has_stable_keys_and_zero_samples():
     assert set(result["counts"]) == set(COUNT_IDS)
     assert set(result["globals"]) == set(GLOBAL_IDS)
     assert result["globals"]["cct"] == {
-        "mae": None, "mean_bias": None, "n": 0,
-        "within_1": {"n": 0, "total": 0, "fraction": None}}
+        "mae": None, "mean_bias": None, "n": 0}
     assert result["summaries"]["pct_cr"]["n"] == 0
 
 
@@ -163,12 +159,11 @@ def test_aggregate_mae_ignores_missing_and_reports_n_per_field():
     assert agg["counts"]["question"] == {"mae": 2.0, "mean_bias": 2.0, "n": 2}
     assert agg["counts"]["gi"]["n"] == 1
     assert agg["globals"]["cct"]["n"] == 1
-    assert agg["globals"]["cct"]["within_1"]["total"] == 1
 
 
-def test_summarize_comparison_mae_and_within_one():
+def test_summarize_comparison_mae():
     from onolys_eval.metrics.comparison import summarize_comparison
     comparison = {"counts": {"a": {"abs_diff": 1}, "b": {"abs_diff": 3}, "c": {"abs_diff": None}},
                   "globals": {"x": {"abs_diff": 1}, "y": {"abs_diff": 2}, "z": {"abs_diff": None}}}
-    assert summarize_comparison(comparison) == (2.0, 2, 1, 2)
-    assert summarize_comparison({"counts": {}, "globals": {}}) == (None, 0, 0, 0)
+    assert summarize_comparison(comparison) == (2.0, 2)
+    assert summarize_comparison({"counts": {}, "globals": {}}) == (None, 0)

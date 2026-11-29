@@ -80,20 +80,10 @@ class ErrorMetrics(TypedDict):
     n: int
 
 
-class WithinOne(TypedDict):
-    n: int
-    total: int
-    fraction: float | None
-
-
-class GlobalMetrics(ErrorMetrics):
-    within_1: WithinOne
-
-
 class Aggregate(TypedDict):
     n: int
     counts: dict[str, ErrorMetrics]
-    globals: dict[str, GlobalMetrics]
+    globals: dict[str, ErrorMetrics]
     summaries: dict[str, ErrorMetrics]
 
 
@@ -144,13 +134,11 @@ def _errors(rows: Iterable[Difference]) -> ErrorMetrics:
                         mean_bias=sum(diffs) / n if n else None, n=n)
 
 
-def summarize_comparison(comparison: SessionComparison) -> tuple[float | None, int, int, int]:
-    """(count MAE, counts compared, globals within 1, globals compared) of one comparison."""
+def summarize_comparison(comparison: SessionComparison) -> tuple[float | None, int]:
+    """Count MAE and number of compared counts for one comparison."""
     count_diffs = [r["abs_diff"] for r in comparison["counts"].values() if r["abs_diff"] is not None]
-    global_diffs = [r["abs_diff"] for r in comparison["globals"].values()
-                    if r["abs_diff"] is not None]
     mae = sum(count_diffs) / len(count_diffs) if count_diffs else None
-    return mae, len(count_diffs), sum(diff <= 1 for diff in global_diffs), len(global_diffs)
+    return mae, len(count_diffs)
 
 
 def aggregate(comparisons: Iterable[SessionComparison]) -> Aggregate:
@@ -160,13 +148,7 @@ def aggregate(comparisons: Iterable[SessionComparison]) -> Aggregate:
               for key in COUNT_IDS}
     summaries = {key: _errors(session["summaries"][key] for session in sessions)
                  for key, _ in SUMMARY_FORMULAS}
-    globals_ = {}
-    for key in GLOBAL_IDS:
-        rows = [session["globals"][key] for session in sessions]
-        errors = _errors(rows)
-        within = sum(row["abs_diff"] <= 1 for row in rows if row["abs_diff"] is not None)
-        globals_[key] = GlobalMetrics(
-            **errors, within_1=WithinOne(n=within, total=errors["n"],
-                                        fraction=within / errors["n"] if errors["n"] else None))
+    globals_ = {key: _errors(session["globals"][key] for session in sessions)
+                for key in GLOBAL_IDS}
     return Aggregate(n=len(sessions), counts=counts, globals=globals_, summaries=summaries)
 

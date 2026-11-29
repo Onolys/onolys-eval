@@ -93,10 +93,6 @@ def _rows(cmp: Mapping[str, Any], metric: str) -> Mapping[str, Any]:
     return cmp[section][metric]
 
 
-def _bucket(abs_diff: float) -> str:
-    return "same" if abs_diff == 0 else "off1" if abs_diff <= 1 else "off2plus"
-
-
 def compute_metrics(sessions: Sequence[SessionInput], combos: Sequence[str]) -> Metrics:
     """Session-balanced metrics over the requested `combos` (cohort is computed over that set)."""
     out = Metrics()
@@ -159,7 +155,7 @@ def compute_metrics(sessions: Sequence[SessionInput], combos: Sequence[str]) -> 
 
 
 def _cell(metric, combo, defined, comparisons, labeled) -> dict[str, Any]:
-    misses, biases, means, repeat_values, shares = [], [], [], [], []
+    misses, biases, means, repeat_values = [], [], [], []
     repeats = 0
     for sid in defined:
         rows = [_rows(c, metric) for c in comparisons[sid][combo]]
@@ -168,9 +164,6 @@ def _cell(metric, combo, defined, comparisons, labeled) -> dict[str, Any]:
         biases.append(mean([r["diff"] for r in rows]))
         means.append(mean([r["ours"] for r in rows]))
         repeat_values += [r["ours"] for r in rows]
-        if metric in GLOBAL_IDS:
-            shares.append({b: sum(_bucket(r["abs_diff"]) == b for r in rows) / len(rows)
-                           for b in ("same", "off1", "off2plus")})
     if not misses:
         return _na_cell(_UNDEFINED_REASON.get(metric, NO_PAIRED), of=len(labeled))
     off, tol = mean(misses), _tolerance(metric)
@@ -179,10 +172,6 @@ def _cell(metric, combo, defined, comparisons, labeled) -> dict[str, Any]:
             "within_tolerance": None if tol is None else off <= tol, "best": False, "na": None,
             "observed": {"min": min(repeat_values), "max": max(repeat_values),
                          "n": len(repeat_values)}}
-    if shares:
-        buckets = {b: mean([s[b] for s in shares]) for b in ("same", "off1", "off2plus")}
-        cell["buckets"] = buckets
-        cell["within_1"] = buckets["same"] + buckets["off1"]
     return cell
 
 
