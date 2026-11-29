@@ -1,5 +1,4 @@
-"""Smoke test: the synthetic compare fixtures load through the fake source, validate against the
-real contracts, cover every compare scenario, and need no network."""
+"""Immutable synthetic fixtures validate public contracts without simulated storage."""
 import hashlib
 import json
 import re
@@ -7,19 +6,12 @@ import socket
 
 import pytest
 from compare import builder
-from compare.fakes import (
-    HERE,
-    SCENARIOS,
-    FakeEvalRunSource,
-    FakePriceBook,
-    SourceNotFound,
-    load_scenario,
-)
+from compare.data import HERE, SCENARIOS, load_scenario
 from onolys_engine import Transcript
 from onolys_eval.adapters import report_scores
 from onolys_eval.gold import Gold
-from onolys_eval.summary.source import EvalRunSource, PriceLookup
-from onolys_eval.summary.source import SourceNotFound as CoreNotFound
+from onolys_eval.metrics.prices import PriceBook
+from onolys_eval.summary.source import PriceLookup
 
 
 @pytest.fixture(autouse=True)
@@ -40,49 +32,34 @@ def scenario(request):
     return load_scenario(request.param)
 
 
-def source_for(*names):
-    return FakeEvalRunSource.from_names(*names)
+def test_price_book_satisfies_metric_contract():
+    assert isinstance(PriceBook({}), PriceLookup)
 
 
-def test_fake_satisfies_protocols_and_not_found():
-    src = source_for("counts_golden")
-    assert isinstance(src, EvalRunSource)
-    assert isinstance(FakePriceBook({}), PriceLookup)
-    assert issubclass(SourceNotFound, LookupError) and issubclass(CoreNotFound, LookupError)
-    with pytest.raises(SourceNotFound):
-        src.eval_run("nope")
-    with pytest.raises(SourceNotFound):
-        src.gold("0" * 64)
-
-
-def test_every_scenario_loads_through_the_fake_source(scenario):
-    src = FakeEvalRunSource(scenario)
-    doc = src.eval_run(scenario["eval_run"]["eval_run_id"])
+def test_every_scenario_validates_public_contracts(scenario):
+    doc = scenario["eval_run"]
     assert scenario["synthetic"] is True
-    for s in doc["sessions"]:
-        gold = src.gold(s["gold_sha256"])
-        assert canon(gold) == s["gold_sha256"]
+    for session in doc["sessions"]:
+        gold = scenario["gold"][session["gold_sha256"]]
+        assert canon(gold) == session["gold_sha256"]
         Gold.model_validate(gold)
-        t = src.transcript(s["session_id"])
-        assert t["sha256"] == s["transcript_sha256"] == canon(t["transcript"])
-        Transcript.model_validate(t["transcript"])
-    cells = src.cells(doc["eval_run_id"])
+        transcript = scenario["transcripts"][session["session_id"]]
+        assert transcript["sha256"] == session["transcript_sha256"] == canon(transcript["transcript"])
+        Transcript.model_validate(transcript["transcript"])
+    cells = scenario["cells"]
     assert len(cells) == len(doc["runs"])
     for ref, cell in zip(doc["runs"], cells, strict=True):
-        assert (ref["run_id"], ref["status"], ref["combo_key"], ref["attempt"]) == (
-            cell["run_id"], cell["status"], cell["combo_key"], cell["attempt"])
+        for key in ("run_id", "status", "combo_key", "attempt"):
+            assert ref[key] == cell[key]
         if cell["run_id"] is None:
             assert cell["run_info"] is None
             continue
-        run = src.run_doc(cell["sid"], cell["run_id"])
-        assert run["combo_key"] == cell["combo_key"]
-        assert run["engine"] == cell["engine"]
-        assert run["status"] == cell["status"]
+        run = scenario["run_docs"][cell["run_id"]]
+        for key in ("combo_key", "engine", "status"):
+            assert run[key] == cell[key]
         if cell["status"] == "done":
-            report = src.report(cell["sid"], cell["run_id"])["report"]
+            report = scenario["reports"][cell["run_id"]]["report"]
             assert all(isinstance(v, (int, float)) for v in report_scores(report).counts.values())
-    assert src.calls and all(c[0] in {"eval_run", "cells", "run_doc", "report", "transcript", "gold"}
-                             for c in src.calls)
 
 
 def test_all_text_is_plainly_synthetic(scenario):
@@ -188,7 +165,7 @@ def test_twelve_sessions_failed_retried_zero_and_unpriced():
     assert all(c["run_info"]["cost_usd_est"] is not None for c in final.values() if c["combo_key"] == b)
     assert any(c["run_info"]["usage"].get("cost_usd") is not None for c in final.values() if c["combo_key"] == a)
     assert all(c["run_info"]["usage"]["input_tokens"] > 0 for c in scn["cells"] if c["status"] == "failed")
-    assert FakePriceBook(scn["prices"]).estimate({"input_tokens": 1}, "mistral/synthetic-unpriced").cost_usd is None
+    assert PriceBook(scn["prices"]).estimate({"input_tokens": 1}, "mistral/synthetic-unpriced").cost_usd is None
 
 
 def test_cancelled_partial_cells_and_no_run_docs():
@@ -235,8 +212,8 @@ def test_no_completed_and_running_statuses():
     assert {c["status"] for c in run["cells"]} == {"done", "running", "queued"}
 
 
-def test_fake_price_book_reported_cost_wins_and_unknown_is_none():
-    book = FakePriceBook(builder.PRICES)
+def test_price_book_reported_cost_wins_and_unknown_is_none():
+    book = PriceBook(builder.PRICES)
     assert book.estimate({"input_tokens": 1_000_000, "output_tokens": 0}, "openai/synthetic-mid").cost_usd == 1.0
     assert book.estimate({"cost_usd": 0.0, "input_tokens": 9}, "openai/synthetic-mid").cost_usd == 0.0
     assert book.estimate({"input_tokens": 5}, "nope/none").cost_usd is None
@@ -245,4 +222,4 @@ def test_fake_price_book_reported_cost_wins_and_unknown_is_none():
 def test_scale_scenario_is_generated_in_memory_under_499_runs():
     scn = builder.scale().to_dict()
     assert len(scn["run_docs"]) == len(scn["reports"]) == 498
-    FakeEvalRunSource(scn).cells("eval-scale")
+    assert len(scn["cells"]) == 498

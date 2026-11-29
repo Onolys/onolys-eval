@@ -1,13 +1,14 @@
 """Selection, cost, time, coverage, excluded and status gating. Offline, pure."""
-from compare.fakes import FakePriceBook, load_scenario
+from compare.data import load_scenario
 from onolys_eval.metrics import operations as ops
 from onolys_eval.metrics.agreement import Metrics, _na_cell
+from onolys_eval.metrics.prices import PriceBook
 from onolys_eval.summary.run_report import ParsedRun
 
 
 def scenario(name):
     s = load_scenario(name)
-    return s["eval_run"], s["cells"], FakePriceBook(s["prices"])
+    return s["eval_run"], s["cells"], PriceBook(s["prices"])
 
 
 def cell(combo="c", sid="s1", repeat=1, attempt=0, status="done", started="2026-01-01T00:00:00Z",
@@ -38,16 +39,16 @@ def test_time_mean_and_retried_runs_footnote():
     cells = [cell(attempt=0, status="failed", ended="2026-01-01T00:00:10Z"),
              cell(attempt=1, ended="2026-01-01T00:01:00Z"),
              cell(sid="s2", ended="2026-01-01T00:03:00Z")]
-    out = ops.operational(cells, [{"combo_key": "c", "litellm_id": "m"}], FakePriceBook({}))["c"]
+    out = ops.operational(cells, [{"combo_key": "c", "litellm_id": "m"}], PriceBook({}))["c"]
     assert out["time"] == {"mean_seconds": 120.0, "n": 2, "retried_runs": 1}
 
 
 def test_time_missing_timestamps_not_counted():
     cells = [cell(status="failed", ended=None), cell(sid="s2")]
-    t = ops.operational(cells, [{"combo_key": "c", "litellm_id": "m"}], FakePriceBook({}))["c"]["time"]
+    t = ops.operational(cells, [{"combo_key": "c", "litellm_id": "m"}], PriceBook({}))["c"]["time"]
     assert t["n"] == 1 and t["mean_seconds"] == 60.0
     none = ops.operational([cell(ended=None)], [{"combo_key": "c", "litellm_id": "m"}],
-                           FakePriceBook({}))["c"]["time"]
+                           PriceBook({}))["c"]["time"]
     assert none["mean_seconds"] is None and none["n"] == 0
 
 
@@ -66,7 +67,7 @@ def test_failed_runs_still_cost_and_reported_cost_wins():
              cell(sid="s2", status="failed", error={"code": "invalid_output"},
                   usage={"input_tokens": 1_000_000, "output_tokens": 0}),
              cell(sid="s3", usage={"cost_usd": 0.5, "input_tokens": 9})]
-    book = FakePriceBook({"m": {"input_usd_per_million": 2.0, "output_usd_per_million": 4.0}})
+    book = PriceBook({"m": {"input_usd_per_million": 2.0, "output_usd_per_million": 4.0}})
     out = ops.operational(cells, [{"combo_key": "c", "litellm_id": "m"}], book)["c"]
     assert out["cost"]["total_usd"] == 4.5 and out["cost"]["n"] == 3
     assert out["failures"] == [{"code": "invalid_output", "count": 1}]
@@ -75,7 +76,7 @@ def test_failed_runs_still_cost_and_reported_cost_wins():
 def test_failures_include_unparseable_not_skipped():
     _, cells, _ = scenario("provider_skipped")
     eval_run = load_scenario("provider_skipped")["eval_run"]
-    out = ops.operational(ops.final_attempts(cells), eval_run["combos"], FakePriceBook({}),
+    out = ops.operational(ops.final_attempts(cells), eval_run["combos"], PriceBook({}),
                           unparseable={("synthetic-s01", "claude/synthetic-large/low", 1)})
     assert out["gemini/synthetic-small/low"]["failures"] == [{"code": "provider_error", "count": 5}]
     assert out["claude/synthetic-large/low"]["failures"] == [{"code": "unparseable", "count": 1}]

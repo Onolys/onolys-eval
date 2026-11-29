@@ -11,7 +11,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from compare.fakes import SCENARIOS, FakePriceBook
+from onolys_eval.metrics.prices import PriceBook
+
+from compare.data import SCENARIOS
 
 BASE = datetime(2026, 11, 20, 10, 0, tzinfo=UTC)
 COUNT_IDS = ("gi", "persuade", "persuade_permission", "question", "sr", "cr", "affirm",
@@ -33,7 +35,7 @@ COMBOS = {
     "U": {"combo_key": "mistral/synthetic-unpriced/low", "engine": "miti",
           "provider": "mistral", "litellm_id": "mistral/synthetic-unpriced", "effort": "low"},
 }
-PRICE_BOOK = FakePriceBook(PRICES)
+PRICE_BOOK = PriceBook(PRICES)
 
 
 def iso(dt):

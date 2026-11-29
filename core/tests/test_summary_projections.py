@@ -2,7 +2,7 @@
 import copy
 
 import pytest
-from compare.fakes import FakeEvalRunSource
+from compare.data import load_scenario
 from onolys_eval.summary.projections import (
     TranscriptChanged,
     label_coverage,
@@ -13,22 +13,22 @@ from onolys_eval.summary.projections import (
 
 
 def _src(name):
-    return FakeEvalRunSource.from_names(name)
+    return load_scenario(name)
 
 
 def _run(src, eval_run_id, engine):
-    for r in src.eval_run(eval_run_id)["runs"]:
+    for r in src["eval_run"]["runs"]:
         if r["status"] != "done":
             continue
-        doc = src.run_doc(r["session_id"], r["run_id"])
+        doc = src["run_docs"][r["run_id"]]
         if doc["engine"].startswith(engine):
-            return doc, src.report(r["session_id"], r["run_id"])
+            return doc, src["reports"][r["run_id"]]
     raise AssertionError(engine)
 
 
 def test_miti_report_counts_globals_lines_and_reasons():
     src = _src("lines")
-    eid = next(iter(src._by_id))
+    eid = src["eval_run"]["eval_run_id"]
     doc, rep = _run(src, eid, "miti")
     run = parse_report(doc["engine"], rep)
     assert run.status == "ok" and run.reason is None and run.has_lines
@@ -47,7 +47,7 @@ def test_miti_report_counts_globals_lines_and_reasons():
 
 def test_withheld_rationale_kept_empty_and_separate():
     src = _src("lines")
-    _doc, rep = _run(src, next(iter(src._by_id)), "miti")
+    _doc, rep = _run(src, src["eval_run"]["eval_run_id"], "miti")
     run = parse_report("miti", rep)
     assert not hasattr(run.instances[0], "rationale")
     assert "" in run.rationales.values()  # withheld stays "", never filled
@@ -56,7 +56,7 @@ def test_withheld_rationale_kept_empty_and_separate():
 
 def test_oneshot_uses_common_scores_lines_and_reasons():
     src = _src("lines")
-    doc, rep = _run(src, next(iter(src._by_id)), "oneshot")
+    doc, rep = _run(src, src["eval_run"]["eval_run_id"], "oneshot")
     run = parse_report(doc["engine"], rep)
     assert run.status == "ok" and run.has_lines
     assert run.instances and run.turn_codes and run.global_reasons
@@ -65,7 +65,7 @@ def test_oneshot_uses_common_scores_lines_and_reasons():
 
 def test_engine_routing_is_by_engine_not_shape():
     src = _src("lines")
-    eid = next(iter(src._by_id))
+    eid = src["eval_run"]["eval_run_id"]
     _, miti_rep = _run(src, eid, "miti")
     _, one_rep = _run(src, eid, "oneshot")
     assert parse_report("oneshot:synthetic", miti_rep).status == "unparseable"
@@ -76,7 +76,7 @@ def test_engine_routing_is_by_engine_not_shape():
 
 def _miti():
     src = _src("lines")
-    return _run(src, next(iter(src._by_id)), "miti")[1]
+    return _run(src, src["eval_run"]["eval_run_id"], "miti")[1]
 
 
 def test_fail_closed_non_integer_count():
@@ -99,9 +99,8 @@ def test_fail_closed_null_global_and_schema_mismatch():
 
 def test_gold_projection_allowed_fields_only():
     src = _src("annomi_partial")
-    eid = next(iter(src._by_id))
-    sess = src.eval_run(eid)["sessions"][0]
-    g = project_gold(src.gold(sess["gold_sha256"]))
+    sess = src["eval_run"]["sessions"][0]
+    g = project_gold(src["gold"][sess["gold_sha256"]])
     d = g.to_dict()
     assert set(d) == {"coded_span", "counts", "globals", "quality_label", "utterance_codes"}
     assert "source" not in d and "parse" not in d
@@ -114,8 +113,8 @@ def test_gold_projection_allowed_fields_only():
 
 def test_gold_projection_no_labels_hlqc():
     src = _src("no_labels_hlqc")
-    sess = src.eval_run(next(iter(src._by_id)))["sessions"][0]
-    g = project_gold(src.gold(sess["gold_sha256"]))
+    sess = src["eval_run"]["sessions"][0]
+    g = project_gold(src["gold"][sess["gold_sha256"]])
     assert g.counts == {} and g.globals == {} and g.utterance_codes is None
     assert g.quality_label in ("high", "low")
 
@@ -143,11 +142,10 @@ def test_label_coverage_matches_the_dataset_mappings():
 
 def _tx(name="lines"):
     src = _src(name)
-    eid = next(iter(src._by_id))
-    sess = src.eval_run(eid)["sessions"][0]
-    run = next(r for r in src.eval_run(eid)["runs"] if r["session_id"] == sess["session_id"]
+    sess = src["eval_run"]["sessions"][0]
+    run = next(r for r in src["eval_run"]["runs"] if r["session_id"] == sess["session_id"]
                and r["status"] == "done")
-    return src.run_doc(sess["session_id"], run["run_id"]), src.transcript(sess["session_id"])
+    return src["run_docs"][run["run_id"]], src["transcripts"][sess["session_id"]]
 
 
 def test_transcript_projected_to_coded_span_with_is_clinician():
@@ -178,7 +176,7 @@ def test_transcript_time_span_and_no_span():
 
 def test_multi_code_turn_maps_to_all_owning_codes():
     src = _src("lines")
-    sc = next(iter(src._by_id.values()))
+    sc = src
     rep = sc["reports"]["run-s01-A2-a0"]
     run = parse_report("miti", rep)
     assert len(run.turn_codes["t7"]) >= 2
