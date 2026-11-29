@@ -1075,8 +1075,10 @@ name = "onolys-eval-backend"
 version = "0.1.0"
 source = { editable = "backend" }
 dependencies = [
+    { name = "cachecontrol" },
     { name = "cachetools" },
     { name = "fastapi" },
+    { name = "firebase-admin" },
     { name = "google-auth" },
     { name = "google-cloud-firestore" },
     { name = "google-cloud-storage" },
@@ -1103,8 +1105,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cachecontrol", specifier = ">=0.14" },
     { name = "cachetools", specifier = ">=5.5" },
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "firebase-admin", specifier = ">=6.5" },
     { name = "google-auth", specifier = ">=2.35" },
     { name = "google-cloud-firestore", specifier = ">=2.19" },
     { name = "google-cloud-storage", specifier = ">=2.18" },

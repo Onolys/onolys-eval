@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
-from onolys_api.auth.idtoken import EmailNotVerified, InvalidToken
-from onolys_api.errors import ApiError
+from firebase_admin.auth import CertificateFetchError, InvalidIdTokenError
+from google.auth import exceptions
 from onolys_engine_core.errors import ConfigError
 
 from onolys_eval_backend import create_app
@@ -46,14 +46,13 @@ class Verifier:
 
     def verify(self, token):
         if token != "valid":
-            raise InvalidToken
+            raise exceptions.GoogleAuthError("Invalid task token")
         return self.claims
 
     def verify_claims(self, token):
-        claims = self.verify(token)
-        if claims.get("email_verified") is not True:
-            raise EmailNotVerified  # the prod verifier checks this itself
-        return claims
+        if token != "valid":
+            raise InvalidIdTokenError("Invalid user token")
+        return self.claims
 
 
 def client(*, claims=None, task_claims=None, **kwargs):
@@ -100,7 +99,7 @@ def test_invalid_token_is_401():
 def test_cert_outage_is_503():
     class Down:
         def verify_claims(self, token):
-            raise ApiError.of(503, "upstream_unavailable", "x")
+            raise CertificateFetchError("Signing keys unavailable", ValueError("offline"))
 
     app = create_app(ENV, verifier=Down(), task_verifier=Verifier(TASK_CLAIMS))
     assert TestClient(app).get("/v1/me", headers=AUTH).status_code == 503
@@ -290,58 +289,48 @@ def task_keys():
     return mint, cert
 
 
-def test_task_verifier_caches_refreshes_and_retains_google_validation(task_keys):
+def test_task_verifier_retains_google_signature_and_claim_validation(task_keys):
     import json
     from types import SimpleNamespace
 
     from onolys_eval_backend.auth import TaskOidcVerifier
 
     mint, cert = task_keys
-    calls = []
-    now = [0.0]
-    certs = {"current": cert}
 
     def request(url, **kwargs):
-        calls.append((url, kwargs))
-        return SimpleNamespace(status=200, data=json.dumps(certs).encode())
+        return SimpleNamespace(status=200, data=json.dumps({"current": cert}).encode())
 
-    verifier = TaskOidcVerifier(ENV["SERVICE_URL"], request=request, clock=lambda: now[0])
-    for _ in range(3):
-        assert verifier.verify(mint())["email"] == ENV["TASKS_SA"]
-    assert len(calls) == 1
-    assert calls[0][1] == {"method": "GET", "timeout": 5}
-    certs["next"] = cert
-    now[0] = 31
-    assert verifier.verify(mint("next"))["email_verified"] is True
-    assert len(calls) == 2
+    verifier = TaskOidcVerifier(ENV["SERVICE_URL"], request=request)
+    assert verifier.verify(mint())["email"] == ENV["TASKS_SA"]
     for overrides in ({"aud": "another-service"}, {"iss": "another-issuer"}, {"iat": 1, "exp": 2}):
-        with pytest.raises(InvalidToken):
+        with pytest.raises((ValueError, exceptions.GoogleAuthError)):
             verifier.verify(mint(**overrides))
+    with pytest.raises((ValueError, exceptions.GoogleAuthError)):
+        verifier.verify(mint("unknown-key"))
+    header_and_payload, signature = mint().rsplit(".", 1)
+    tampered = ("A" if signature[0] != "A" else "B") + signature[1:]
+    with pytest.raises((ValueError, exceptions.GoogleAuthError)):
+        verifier.verify(f"{header_and_payload}.{tampered}")
 
 
 def test_task_verifier_upstream_failure_is_not_an_auth_bypass(task_keys):
-    from google.auth.exceptions import TransportError
-
-    from onolys_eval_backend.auth import TaskOidcVerifier, UpstreamUnavailable
-
-    calls = []
+    from onolys_eval_backend.auth import TaskOidcVerifier
 
     def unavailable(*args, **kwargs):
-        calls.append(1)
-        raise TransportError("certificate service unavailable")
+        raise exceptions.TransportError("certificate service unavailable")
 
-    verifier = TaskOidcVerifier(ENV["SERVICE_URL"], request=unavailable, clock=lambda: 0)
-    for _ in range(3):
-        with pytest.raises(UpstreamUnavailable):
-            verifier.verify(task_keys[0]())
-    assert len(calls) == 1
+    verifier = TaskOidcVerifier(ENV["SERVICE_URL"], request=unavailable)
+    with pytest.raises(exceptions.TransportError):
+        verifier.verify(task_keys[0]())
 
     class Unavailable:
         def verify(self, token):
-            raise UpstreamUnavailable
+            raise exceptions.TransportError("certificate service unavailable")
 
     with TestClient(create_app(ENV, task_verifier=Unavailable())) as c:
-        assert c.post("/internal/tasks/tick", headers=AUTH).status_code == 503
+        response = c.post("/internal/tasks/tick", headers=AUTH)
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "upstream_unavailable"
 
 
 def test_task_verification_runs_outside_event_loop():
