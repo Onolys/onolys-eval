@@ -7,7 +7,7 @@ import json
 from fastapi import APIRouter, Query, Request
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
-from onolys_eval.metrics.lines import DATASET_NOTES, NONE, LineSession, aligned
+from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
@@ -59,7 +59,7 @@ def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metr
                  combos: str | None = None):
     """Bounded session IDs for a confusion cell, or the aggregate multi bucket."""
     v = load_view(request, eval_run_id, combos)
-    allowed = (*COUNT_IDS, NONE, "multi")
+    allowed = (*COUNT_IDS, NONE, MULTI)
     if combo not in v.keys or code not in allowed or metric not in allowed:
         fail(422, "invalid_filter")
     return {"session_ids": confusion_cell_sessions(v, combo, code, metric)}

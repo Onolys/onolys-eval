@@ -20,6 +20,7 @@ from .registry import MetricResult, Row, metric
 
 NO_LINE_OUTPUT = "no line-level output"
 NONE = "none"
+MULTI = "multi"
 MISSING_HUMAN = "human"
 _ANNOMI_NOTE = ("AnnoMI codes are per utterance and several annotators may disagree; gold takes "
                 "the majority vote per utterance, so line labels are coarser than MITI coding.")

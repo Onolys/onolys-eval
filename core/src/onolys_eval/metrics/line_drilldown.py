@@ -5,6 +5,7 @@ from typing import Any
 
 from ..summary.projections import ParsedRun, TurnView
 from .lines import (
+    MULTI,
     NO_LINE_OUTPUT,
     aligned,
     confusion_cell,
@@ -12,8 +13,6 @@ from .lines import (
     no_line_output,
     turn_agreement,
 )
-
-MULTI = "multi"
 
 
 def confusion_cell_sessions(data, combo: str, code: str, metric: str) -> list[str]:
