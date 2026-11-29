@@ -18,8 +18,8 @@
 **/.git
 **/.worktrees
 **/datasets
-**/uploads
-**/runs
+/uploads
+/runs
 **/.env
 **/.env.*
 **/tests
