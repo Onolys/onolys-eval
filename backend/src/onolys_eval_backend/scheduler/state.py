@@ -1,7 +1,7 @@
 """Group rollups and cancellation account for each terminal cell once."""
 from onolys_eval_backend.constants import TERMINAL_CELL_STATES as RUN_TERMINAL
-from onolys_eval_backend.scheduler.plan import _cell_refs, cell_key
-from onolys_eval_backend.scheduler.recovery import _now
+from onolys_eval_backend.scheduler.plan import cell_key, cell_refs
+from onolys_eval_backend.scheduler.recovery import utc_now
 
 
 def _advance(entry: dict, cells: list[dict]) -> None:
@@ -13,13 +13,13 @@ def _advance(entry: dict, cells: list[dict]) -> None:
         entry["state"] = "done"
 
 
-def _fail_cell(doc: dict, entry: dict, cell: dict, cells: list[dict], code: str) -> None:
+def fail_cell(doc: dict, entry: dict, cell: dict, cells: list[dict], code: str) -> None:
     """Fail one cell after its bounded scheduler error budget."""
     ref = next((r for r in entry["runs"] if r["run_id"] == entry["active_run_id"]), None) \
         if entry["active_run_id"] else None
     if ref is None:
         ref = {"run_id": None, "combo_key": cell["combo_key"], "engine": cell["engine"],
-               "repeat": cell["repeat"], "attempt": len(_cell_refs(entry, cell))}
+               "repeat": cell["repeat"], "attempt": len(cell_refs(entry, cell))}
         entry["runs"].append(ref)
     ref.update(status="failed", error=code)
     entry["active_run_id"] = None
@@ -48,7 +48,7 @@ def _cost(services, run, litellm_id: str) -> tuple[float, bool]:
     return (estimate.cost_usd or 0.0), estimate.cost_usd is None
 
 
-def _fold_session(services, doc: dict, sid: str, cells: list[dict], run=None) -> None:
+def fold_session(services, doc: dict, sid: str, cells: list[dict], run=None) -> None:
     """Account for one terminal native cell exactly once under the group lease."""
     entry = doc["sessions"][sid]
     run = run or services.repository.get_cell(entry["active_run_id"])
@@ -74,7 +74,7 @@ def _fold_session(services, doc: dict, sid: str, cells: list[dict], run=None) ->
     _advance(entry, cells)
 
 
-def _record_started(entry, cell, run_id, attempt):
+def record_started(entry, cell, run_id, attempt):
     entry["runs"].append({
         "run_id": run_id, "combo_key": cell["combo_key"], "engine": cell["engine"],
         "repeat": cell["repeat"], "attempt": attempt, "status": "running",
@@ -83,7 +83,7 @@ def _record_started(entry, cell, run_id, attempt):
     entry["state"] = "running"
 
 
-def _rollup(doc: dict) -> None:
+def rollup(doc: dict) -> None:
     if doc["completed_units"] + doc["cancelled_units"] < doc["total_units"]:
         return
     # Public counters include the auto-completed Human gold refs. Status describes AI work.
@@ -99,10 +99,10 @@ def _rollup(doc: dict) -> None:
         doc["status"] = "cancelled"  # cancel: no run done, even if in-flight ones failed
     else:
         doc["status"] = "failed"
-    doc["finished_at"] = _now().isoformat()
+    doc["finished_at"] = utc_now().isoformat()
 
 
-def _cancel_cells(doc: dict, cells: list[dict]) -> None:
+def cancel_cells(doc: dict, cells: list[dict]) -> None:
     """Cancel only work that has not started; preserve every in-flight result."""
     for sid, entry in doc["sessions"].items():
         if sid in doc.get("_unreadable_sessions", set()):
@@ -122,3 +122,10 @@ def _cancel_cells(doc: dict, cells: list[dict]) -> None:
             doc["cancelled_units"] += 1
         if not entry["active_run_id"]:
             _advance(entry, cells)
+
+
+STATE_KEYS = (
+    "sessions", "cells_wait", "usage", "cost_usd_est", "unpriced_units", "completed_units",
+    "done_units", "failed_units", "cancelled_units", "status",
+    )
+

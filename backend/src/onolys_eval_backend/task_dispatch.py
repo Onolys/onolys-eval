@@ -11,8 +11,8 @@ from onolys_eval_backend.cell_worker import CellTask
 
 def bind_local_tasks(services):
     from onolys_eval_backend.eval_delete import dispatch_delete
-    from onolys_eval_backend.eval_scheduler import dispatch_sweep, dispatch_tick
-    from onolys_eval_backend.uploads import dispatch_transcribe
+    from onolys_eval_backend.scheduler.tasks import dispatch_sweep, dispatch_tick
+    from onolys_eval_backend.uploads.transcribe import dispatch_transcribe
 
     bind = getattr(getattr(services, "queue", None), "bind", None)
     if bind is None:

@@ -16,21 +16,21 @@ from onolys_eval_backend.constants import (
 logger = logging.getLogger(__name__)
 
 
-def _now() -> datetime:
+def utc_now() -> datetime:
     """Tests replace this (fake clock)."""
     return datetime.now(UTC)
 
 
-def _parse(stamp: str | None) -> datetime | None:
+def parse_stamp(stamp: str | None) -> datetime | None:
     try:
         return datetime.fromisoformat(stamp) if stamp else None
     except ValueError:
         return None
 
 
-def _recover_cell(services, cell):
+def recover_cell(services, cell):
     """A consumed task name cannot repair a crash; each stale lease gets a new name."""
-    now = _now()
+    now = utc_now()
     expired = cell.status == "running" and cell.lease_until and cell.lease_until <= now
     stalled = cell.status == "pending" and (now - cell.created_at).total_seconds() >= STALE_TICK_S
     if expired or stalled:
@@ -41,15 +41,15 @@ def _recover_cell(services, cell):
         )
 
 
-def _defer_busy_tick(services, eval_run_id, doc):
+def defer_busy_tick(services, eval_run_id, doc):
     """Durably continue past the queue's two-attempt budget before acknowledging busy work.
 
     One named timer per live owner fires after its lease, even if that owner dies. If a
     successor arrives before its predecessor claimed ownership, use a short timed probe.
     Recovery resolves the CURRENT sequence on delivery, avoiding an already-consumed task id.
     """
-    now = _now()
-    lease = _parse(doc.get("tick_lease_until"))
+    now = utc_now()
+    lease = parse_stamp(doc.get("tick_lease_until"))
     if doc.get("tick_owner") and lease and lease > now:
         delay = math.ceil((lease - now).total_seconds()) + 1
         suffix = doc["tick_owner"]
@@ -70,12 +70,12 @@ def ensure_tick(services, eval_run_id: str, doc: dict) -> bool:
         return False
     last = doc.get("last_tick_at") or doc.get("created_at")
     try:
-        age = (_now() - datetime.fromisoformat(last)).total_seconds()
+        age = (utc_now() - datetime.fromisoformat(last)).total_seconds()
     except (TypeError, ValueError):
         return False
     if age < STALE_TICK_S:
         return False
-    epoch = int(_now().timestamp() // STALE_TICK_S)
+    epoch = int(utc_now().timestamp() // STALE_TICK_S)
     services.queue.enqueue(
         "tick", {"eval_run_id": eval_run_id, "n": doc["tick_seq"],
                  "recover": True, "resume_key": f"watchdog-{epoch}"},
@@ -104,7 +104,7 @@ def run_sweep(services, cursor: str | None = None) -> int:
         except Exception:
             logger.exception("eval_sweep_group_failed", extra={"eval_run_id": saved.id})
     if page.next_cursor:
-        epoch = int(_now().timestamp() // STALE_TICK_S)
+        epoch = int(utc_now().timestamp() // STALE_TICK_S)
         suffix = hashlib.sha256(page.next_cursor.encode()).hexdigest()[:16]
         services.queue.enqueue(
             "sweep", {"cursor": page.next_cursor}, task_id=f"eval-sweep-{epoch}-{suffix}",

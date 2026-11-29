@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from onolys_eval_backend.allowlist import ClaimsVerifier
 from onolys_eval_backend.auth import EvalAuthMiddleware, TokenVerifier
-from onolys_eval_backend.compare_cache import CompareCache
+from onolys_eval_backend.compare.cache import CompareCache
 from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.reports import load_reports
 from onolys_eval_backend.services import EvalServices
@@ -22,14 +22,16 @@ def create_app(
 ) -> FastAPI:
     from onolys_eval_backend.catalog import router as catalog_router
     from onolys_eval_backend.cell_worker import router as worker_router
-    from onolys_eval_backend.compare_routes import router as compare_router
     from onolys_eval_backend.eval_delete import router as delete_router
-    from onolys_eval_backend.eval_scheduler import router as scheduler_router
     from onolys_eval_backend.read_runs import router as read_runs_router
-    from onolys_eval_backend.reports_routes import router as reports_router
-    from onolys_eval_backend.runs import router as runs_router
-    from onolys_eval_backend.uploads import install_error_handler
-    from onolys_eval_backend.uploads import router as uploads_router
+    from onolys_eval_backend.reports_routes import compare_router, reports_router
+    from onolys_eval_backend.runs.routes import router as runs_router
+    from onolys_eval_backend.scheduler.tasks import router as scheduler_router
+    from onolys_eval_backend.uploads.audio import router as audio_upload_router
+    from onolys_eval_backend.uploads.common import install_error_handler
+    from onolys_eval_backend.uploads.direct import router as direct_upload_router
+    from onolys_eval_backend.uploads.status import router as upload_status_router
+    from onolys_eval_backend.uploads.transcribe import router as transcribe_router
 
     if config is None:
         config = EvalConfig()
@@ -44,7 +46,10 @@ def create_app(
     app.include_router(compare_router)
     app.include_router(reports_router)
     app.include_router(catalog_router)
-    app.include_router(uploads_router)
+    app.include_router(direct_upload_router)
+    app.include_router(audio_upload_router)
+    app.include_router(upload_status_router)
+    app.include_router(transcribe_router)
     app.include_router(runs_router)
     app.include_router(read_runs_router)
     app.include_router(scheduler_router)

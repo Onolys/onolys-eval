@@ -11,7 +11,7 @@ from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/v1")
-_IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 
 class EngineOption(BaseModel):
@@ -164,7 +164,7 @@ def datasets(request: Request) -> DatasetListResponse:
         for path in sorted(bucket.list("datasets/")):
             parts = path.split("/")
             if len(parts) == 3 and parts[2] == "manifest.json":
-                if not _IDENTIFIER.fullmatch(parts[1]):
+                if not IDENTIFIER.fullmatch(parts[1]):
                     raise ValueError("Invalid dataset identity")
                 manifest = read_dataset(bucket, parts[1])
                 manifests.append(DatasetMetadata(
@@ -178,7 +178,7 @@ def datasets(request: Request) -> DatasetListResponse:
 
 @router.get("/datasets/{dataset_id}", response_model=DatasetDetail)
 def dataset_detail(request: Request, dataset_id: str) -> DatasetDetail:
-    if not _IDENTIFIER.fullmatch(dataset_id):
+    if not IDENTIFIER.fullmatch(dataset_id):
         raise HTTPException(404, "Dataset not found.")
     try:
         bucket = request.app.state.services.datasets

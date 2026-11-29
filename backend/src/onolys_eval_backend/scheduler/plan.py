@@ -31,7 +31,7 @@ def provider_of(doc: dict, cell: dict) -> str:
     return route["litellm_id"].split("/")[0]
 
 
-def _cell_refs(entry: dict, cell: dict) -> list[dict]:
+def cell_refs(entry: dict, cell: dict) -> list[dict]:
     return [
         r for r in entry["runs"]
         if r["combo_key"] == cell["combo_key"] and r["repeat"] == cell["repeat"]

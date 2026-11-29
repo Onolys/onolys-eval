@@ -23,7 +23,6 @@ class PriceBook(TokenPriceBook):
         return cls(data.get('models', {}))
 
 
-
 def estimate_route_cost(prices: PriceBook, run_doc: Mapping) -> CostEstimate:
     """Price saved cell usage with its pinned route; provider cost (even 0) wins."""
     usage = run_doc.get('usage') or {}
