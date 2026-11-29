@@ -12,11 +12,12 @@ import { UnitTable } from './run/UnitTable';
 import { RunStatusChips } from './run/RunStatusChips';
 import { UsageTiles } from './run/UsageTiles';
 import { AlertsStrip } from './run/AlertsStrip';
+import { isActiveStatus } from './constants';
 import { navigateEval } from './evalNavigation';
 import type { EvalApi, RunDetail, RunSummary } from './api';
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Could not load run. Please try again.';
-const terminal = (status: string) => !['queued', 'running'].includes(status);
+const terminal = (status: string) => !isActiveStatus(status);
 const deletable = (status: string) => ['done', 'partial', 'failed', 'cancelled'].includes(status);
 const statusLabel = (run: RunSummary, cancelRequested = false) => cancelRequested && !terminal(run.status) ? 'cancelling' : partialStatusText(run) ?? (run.status === 'cancelled' ? 'Cancelled — no runs completed' : run.status);
 const dateText = (iso: string) => { const date = new Date(iso); return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(); };

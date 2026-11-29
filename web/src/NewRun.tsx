@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button, Checkbox, Input, Select, SlowStartNotice, Textarea } from '@onolys/common';
 import { sourceLine, originalMedia } from './sourceMedia';
 import type { CodedSpan, Dataset, DatasetMetadata, EvalApi, Mode, Options, RunInput, RunSummary, Selection, Upload, UploadInput } from './api';
-import { MAX_UNITS, countText, effortsFor, modelMap, planCount, skippedText, tiersFor, tooLargeMessage, validateSelection, comboKey } from './matrix';
+import { MAX_UNITS } from './constants';
+import { countText, effortsFor, modelMap, planCount, skippedText, tiersFor, tooLargeMessage, validateSelection, comboKey } from './matrix';
 
 const emptySelection: Selection = { models: [], tiers: [], efforts: [] };
 const message = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.';

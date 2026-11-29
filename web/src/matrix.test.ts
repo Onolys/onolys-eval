@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/selection_cases.json';
 import type { Selection } from './api';
-import { comboKey, countText, planCount, tooLargeMessage, validateSelection, MAX_UNITS } from './matrix';
+import { comboKey, countText, planCount, tooLargeMessage, validateSelection } from './matrix';
+import { MAX_UNITS } from './constants';
 
 type Case = { name: string; selection: Selection; engines: string[]; sessions: number; repeats: number; expect: { error?: string; combos?: string[]; dropped?: string[]; units?: number } };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { RunSummary } from '../api';
+import { isActiveStatus } from '../constants';
 import { Disclosure } from '../ui/Disclosure';
 import { StatTile } from '../ui/StatTile';
 import './run.css';
@@ -14,7 +15,7 @@ const dateText = (iso: string) => { const date = new Date(iso); return Number.is
 
 /** Input/output tokens, est. cost (unpriced detail in a popover) and started/elapsed, plus the muted STT caveat. */
 export function UsageTiles({ run, now: fixedNow }: { run: RunSummary; now?: number }) {
-  const active = run.status === 'queued' || run.status === 'running';
+  const active = isActiveStatus(run.status);
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     if (!active || fixedNow !== undefined) return;
