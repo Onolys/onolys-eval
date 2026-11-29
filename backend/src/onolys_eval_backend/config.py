@@ -51,17 +51,14 @@ class EvalConfig(BaseSettings):
 
     @model_validator(mode="after")
     def cloud_requires_audio_bucket(self):
-        if self.environment not in {"local", "test"} and not self.audio_bucket:
+        if not self.is_local and not self.audio_bucket:
             raise ValueError("AUDIO_BUCKET is required")
         return self
 
     @property
-    def env(self) -> str:
-        return self.environment
-
-    @property
-    def gcp_project(self) -> str:
-        return self.project
+    def is_local(self) -> bool:
+        """Local dev and tests use in-process queues and a local blob folder."""
+        return self.environment in {"local", "test"}
 
     @classmethod
     def settings_customise_sources(

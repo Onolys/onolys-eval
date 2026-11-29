@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_api.data.local_blobs import LocalBlobStore
 
 from onolys_eval_backend.costs import PriceBook
@@ -14,8 +15,8 @@ def test_bucket_layout(tmp_path):
     bucket.write_bytes('uploads/u/input.txt', b'Client: hi', content_type='text/plain')
     assert bucket.read_json('datasets/reference/s1/transcript.json') == {'turns': []}
     assert bucket.list('datasets/') == ['datasets/reference/s1/transcript.json']
-    with pytest.raises(FileNotFoundError):
-        bucket.read_bytes('missing')
+    with pytest.raises(BlobNotFoundError):
+        bucket.read_json('missing')
 
 
 def test_repository_roundtrip_and_isolation(native_services):
@@ -105,8 +106,8 @@ def test_gcs_adapter_uses_shared_store_and_preserves_range_reads():
     bucket.read_head("audio.wav", 16)
     remote.blob.return_value.download_as_bytes.assert_called_with(start=0, end=15)
     remote.blob.return_value.download_as_bytes.side_effect = NotFound("missing")
-    with pytest.raises(FileNotFoundError):
-        bucket.read_bytes("missing")
+    with pytest.raises(BlobNotFoundError):
+        bucket.read_head("missing", 16)
 
 
 def test_named_queue_task_deduplicates_accepted_retry():
@@ -120,7 +121,7 @@ def test_named_queue_task_deduplicates_accepted_retry():
 
     sdk = MagicMock()
     sdk.create_task.side_effect = AlreadyExists("task already accepted")
-    queue = TaskQueue(EvalConfig.from_env(ENV), client=sdk)
+    queue = TaskQueue(EvalConfig(**ENV), client=sdk)
     queue.enqueue("transcribe", {"upload_id": "saved"}, task_id="upload-saved")
     task = sdk.create_task.call_args.kwargs["request"]["task"]
     assert task["name"].endswith("/tasks/upload-saved")

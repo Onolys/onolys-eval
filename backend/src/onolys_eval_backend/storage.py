@@ -9,17 +9,11 @@ class Bucket:
     def __init__(self, blobs: BlobStore):
         self.blobs = blobs
 
-    def read_bytes(self, path):
-        try:
-            return self.blobs.get_bytes(path)
-        except BlobNotFoundError as error:
-            raise FileNotFoundError(path) from error
-
     def write_bytes(self, path, data, *, content_type):
         self.blobs.put_bytes(path, data, content_type)
 
     def read_json(self, path):
-        return json.loads(self.read_bytes(path))
+        return json.loads(self.blobs.get_bytes(path))
 
     def write_json(self, path, data):
         self.write_bytes(
@@ -44,8 +38,8 @@ class Bucket:
                 return (self.blobs.client.bucket(self.blobs.bucket).blob(path)
                         .download_as_bytes(start=0, end=n - 1))
             except NotFound as error:
-                raise FileNotFoundError(path) from error
-        return self.read_bytes(path)[:n]
+                raise BlobNotFoundError(path) from error
+        return self.blobs.get_bytes(path)[:n]
 
     def signed_upload_url(self, path, content_type, *, expires_s, max_bytes):
         upload = self.blobs.signed_upload(

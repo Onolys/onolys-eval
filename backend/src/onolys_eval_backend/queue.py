@@ -27,7 +27,7 @@ class TaskQueue:
     def __init__(self, config, *, client=None, dispatcher=None):
         self._dispatcher = dispatcher
         self.transport: Queue[EvalTask]
-        if config.environment in {"local", "test"}:
+        if config.is_local:
             self.transport = InProcessQueue[EvalTask](
                 self._dispatch, auto=config.environment == "local",
                 task_name_fn=lambda task: task.task_id,

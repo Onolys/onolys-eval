@@ -7,6 +7,7 @@ import logging
 import re
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_engine import InputError
 from pydantic import ConfigDict, Field, StrictInt
 
@@ -195,7 +196,7 @@ def rerun(request: Request, run_id: str, body: RerunRequest):
         raise HTTPException(422, str(error)) from None
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
-    except (ValueError, KeyError, FileNotFoundError, InputError):
+    except (ValueError, KeyError, BlobNotFoundError, InputError):
         raise HTTPException(422, "Invalid run selection or saved input.") from None
     except Exception:
         raise HTTPException(503, "Run creation unavailable.") from None

@@ -353,7 +353,7 @@ def post_run(request: Request, body: RunRequest):
         raise HTTPException(422, str(error)) from None
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
-    except (ValueError, FileNotFoundError, InputError, InvalidCodedSpan, SessionTooLong):
+    except (ValueError, BlobNotFoundError, InputError, InvalidCodedSpan, SessionTooLong):
         raise HTTPException(422, "Invalid run selection or input.") from None
     except Exception:
         raise HTTPException(503, "Run creation unavailable.") from None

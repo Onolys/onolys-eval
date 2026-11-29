@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass
 from typing import Literal
 
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_api.data.models import Doc
 from onolys_api.transcription.transcript import (
     inferred_clinician_speaker,
@@ -95,7 +96,7 @@ def ensure_session(services, source: SessionSource) -> str:
     if source.gold_path:
         try:
             gold = Gold.model_validate(reader.read_json(source.gold_path))
-        except FileNotFoundError:
+        except BlobNotFoundError:
             gold = None
         if gold is not None:
             if source.dataset_id and (
