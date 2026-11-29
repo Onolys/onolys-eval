@@ -49,6 +49,7 @@ class Bucket:
 
     def signed_upload_url(self, path, content_type, *, expires_s, max_bytes):
         upload = self.blobs.signed_upload(
-            path, content_type, max_bytes=max_bytes, expires_in=expires_s
+            path, content_type, max_bytes=max_bytes, expires_in=expires_s,
+            min_bytes=1, create_only=True,
         )
         return {"url": upload.url, "method": upload.method, "headers": upload.headers}
