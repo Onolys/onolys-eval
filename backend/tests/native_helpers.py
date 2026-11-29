@@ -26,7 +26,7 @@ def native_services(tmp_path):
     client = firestore.Client(project="demo-test")
     repository = FirestoreEvalRepository(client, blobs)
     collections = (repository.sessions, repository.cells, repository.runs, repository.uploads)
-    before = {collection.path: {doc.id for doc in collection.stream()} for collection in collections}
+    before = {collection.id: {doc.id for doc in collection.stream()} for collection in collections}
     env = {
         "ENV": "test", "GCP_PROJECT": "demo-test", "REGION": "europe-west1",
         "AUTH_PROJECT": "demo-test", "EVAL_ALLOWED_EMAILS": "allowed@example.test",
@@ -43,7 +43,7 @@ def native_services(tmp_path):
     yield services
     for collection in collections:
         for doc in collection.stream():
-            if doc.id not in before[collection.path]:
+            if doc.id not in before[collection.id]:
                 doc.reference.delete()
     client.close()
 
