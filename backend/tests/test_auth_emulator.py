@@ -12,6 +12,7 @@ from firebase_admin import auth
 from onolys_api.auth import GoogleInvokerVerifier
 
 from onolys_eval_backend import create_app
+from onolys_eval_backend.config import EvalConfig
 
 pytestmark = pytest.mark.emulator
 
@@ -55,7 +56,7 @@ def emulator_user():
 
 
 def _client(project, email, **kwargs):
-    return TestClient(create_app({
+    return TestClient(create_app(EvalConfig(**{
         "ENV": "staging",
         "GCP_PROJECT": "different-data-project",
         "AUTH_PROJECT": project,
@@ -70,7 +71,7 @@ def _client(project, email, **kwargs):
         "SERVICE_URL": "https://eval.example",
         "DEFAULT_PRESET": "configured-prod",
         "ROUTES_FILE": "/config/routes.yaml",
-    }, **kwargs))
+    }), **kwargs))
 
 
 def test_verified_allowed_firebase_user_can_access_public_api(emulator_user):

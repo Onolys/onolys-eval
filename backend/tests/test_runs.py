@@ -234,7 +234,7 @@ def test_firestore_batch_capacity_checked_before_writes(services):
     )
     before = services.datasets.list("")
     with pytest.raises(ValueError, match="maximum is 499"):
-        create_run(services, EvalConfig.from_env(ENV), body, "alice@example.com")
+        create_run(services, EvalConfig(**ENV), body, "alice@example.com")
     assert services.repository.list_runs() == {} and services.datasets.list("") == before
 
 

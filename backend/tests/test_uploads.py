@@ -10,6 +10,7 @@ from onolys_api.transcription import SttCompletion, SttParams, SttRun
 from onolys_engine import Transcript, load_registry
 from test_app import AUTH, client
 
+from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.queue import TaskQueue
 
 
@@ -35,9 +36,7 @@ def transcript(roles=True):
 def local_queue():
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
-
-    return TaskQueue(EvalConfig.from_env({**ENV, "ENV": "test", "AUDIO_BUCKET": ""}))
+    return TaskQueue(EvalConfig(**{**ENV, "ENV": "test", "AUDIO_BUCKET": ""}))
 
 
 class Stt:
@@ -215,10 +214,8 @@ def test_cloud_queue_oidc_json_deadline_and_schedule():
 
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
-
     sdk = MagicMock()
-    queue = TaskQueue(EvalConfig.from_env(ENV), client=sdk)
+    queue = TaskQueue(EvalConfig(**ENV), client=sdk)
     before = datetime.now(UTC).timestamp()
     queue.enqueue("transcribe", {"upload_id": "one"}, delay_seconds=15)
     after = datetime.now(UTC).timestamp()
@@ -239,11 +236,9 @@ def _queue_calls(tasks_queue):
 
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
-
     sdk = MagicMock()
     sdk.queue_path.return_value = f"projects/onolys-test/locations/europe-west1/queues/{tasks_queue}"
-    config = EvalConfig.from_env({**ENV, "TASKS_QUEUE": tasks_queue})
+    config = EvalConfig(**{**ENV, "TASKS_QUEUE": tasks_queue})
     queue = TaskQueue(config, client=sdk)
     queue.enqueue("tick", {"eval_run_id": "r", "n": 1}, task_id="r-tick-1")
     return sdk.create_task.call_args.kwargs["request"], config
@@ -326,7 +321,7 @@ def test_queue_failure_retries_persisted_stt_handle(services):
     from onolys_eval_backend import create_app
 
     c = TestClient(
-        create_app(ENV, services=services, task_verifier=Verifier(TASK_CLAIMS)),
+        create_app(EvalConfig(**ENV), services=services, task_verifier=Verifier(TASK_CLAIMS)),
         raise_server_exceptions=False,
     )
     path = "/tasks/transcribe"
@@ -352,7 +347,6 @@ def test_missing_upload_and_transcribing_pick(services):
 def test_production_stt_params_match_configured_preset_and_language(tmp_path):
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
     from onolys_eval_backend.services import EvalServices
 
     (tmp_path / "stt_providers.yaml").write_text("""default: fallback
@@ -361,7 +355,7 @@ providers:
   configured: {provider: google, model: configured-chirp, options: {location: eu}}
 """)
     services = EvalServices(
-        EvalConfig.from_env({**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
+        EvalConfig(**{**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
     )
     (tmp_path / "routes.yaml").write_text(
         "mid: {litellm_id: openai/fixture}\npresets:\n  configured-prod:\n    routes: {}\n    stt: configured\n"
@@ -376,11 +370,10 @@ providers:
 def test_services_allow_explicit_queue_and_stt_factory_injection():
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
     from onolys_eval_backend.services import EvalServices
 
     queue, factory = local_queue(), lambda provider: Stt()
-    services = EvalServices(EvalConfig.from_env(ENV), queue=queue, stt_factory=factory)
+    services = EvalServices(EvalConfig(**ENV), queue=queue, stt_factory=factory)
     assert services.queue is queue and services.stt_factory is factory
 
 
@@ -457,14 +450,13 @@ def test_default_english_maps_to_supported_google_stt_locale_only(
 ):
     from test_app import ENV
 
-    from onolys_eval_backend.config import EvalConfig
     from onolys_eval_backend.services import EvalServices
 
     (tmp_path / "stt_providers.yaml").write_text(
         f"default: selected\nproviders:\n  selected: {{provider: {provider}, model: chirp_3}}\n"
     )
     services = EvalServices(
-        EvalConfig.from_env({**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
+        EvalConfig(**{**ENV, "ROUTES_FILE": str(tmp_path / "routes.yaml")})
     )
     (tmp_path / "routes.yaml").write_text(
         "mid: {litellm_id: openai/fixture}\npresets:\n  configured-prod:\n    routes: {}\n    stt: selected\n"
@@ -615,8 +607,7 @@ def test_slow_storage_does_not_block_other_requests(services):
         return original(*args, **kwargs)
 
     services.audio_bucket.write_bytes = slow
-    app = create_app(
-        ENV, services=services, task_verifier=Verifier(TASK_CLAIMS),
+    app = create_app(EvalConfig(**ENV), services=services, task_verifier=Verifier(TASK_CLAIMS),
         verifier=Verifier({"email": "alice@example.com", "email_verified": True}),
     )
     import asyncio

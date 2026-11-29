@@ -37,7 +37,7 @@ def native_services(tmp_path):
         "ROUTES_FILE": str(Path(__file__).parents[2] / "config/staging/routes.yaml"),
     }
     services = EvalServices(
-        EvalConfig.from_env(env), blobs=blobs, repository=repository,
+        EvalConfig(**env), blobs=blobs, repository=repository,
         datasets=Bucket(LocalBlobStore(tmp_path / "datasets")),
     )
     yield services
