@@ -6,7 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCENARIOS = (
     "counts_golden", "annomi_partial", "lines", "twelve_sessions", "cancelled_partial",
-    "provider_skipped", "no_labels_hlqc", "no_labels_phac", "no_completed", "running",
+    "no_labels_hlqc", "no_labels_phac", "no_completed", "running",
 )
 
 

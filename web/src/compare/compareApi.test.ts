@@ -89,7 +89,7 @@ it.each([
  ['section rows',(r:ReturnType<typeof reportFixture>)=>{(r.sections[0] as unknown as {rows:object}).rows={};}],
  ['meta combos',(r:ReturnType<typeof reportFixture>)=>{(r.meta as unknown as {combos:object}).combos={};}],
  ['session labels',(r:ReturnType<typeof reportFixture>)=>{(r.meta as unknown as {session_labels:object}).session_labels={a:1};}],
- ['coverage providers',(r:ReturnType<typeof reportFixture>)=>{(r.meta.coverage as unknown as {skipped_providers:object[]}).skipped_providers=[{}];}],
+ ['coverage runs',(r:ReturnType<typeof reportFixture>)=>{(r.meta.coverage as unknown as {runs_done:string}).runs_done='8';}],
 ])('rejects a report with a malformed %s',async(_what,mutate)=>{
  const report=reportFixture('overview');mutate(report);
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(report))));

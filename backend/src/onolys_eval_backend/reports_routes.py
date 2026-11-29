@@ -41,5 +41,4 @@ def get_report(request: Request, eval_run_id: str, report_id: str, combos: str |
         fail(404, "not_found")
     data = load_view(request, eval_run_id, combos)
     return {**evaluate(report, data, data.keys),
-            "meta": {**envelope(data), "skipped_combos": sorted(data.skipped),
-                     "cohorts": data.metrics.cohorts}}
+            "meta": {**envelope(data), "cohorts": data.metrics.cohorts}}

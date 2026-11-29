@@ -21,7 +21,6 @@ minimal subset the compare code reads (behaviours, globals, instances), not the 
 | lines | multi-code turns on both sides, repeat disagreement, turn outside coded span, withheld rationale, oneshot without lines |
 | twelve_sessions | 12 sessions x 3 combos, one combo failed in one session (11 paired of 12), real zeros, retry, unpriced model |
 | cancelled_partial | cancelled after 4 of 12 sessions, one combo missing in session 4; status partial |
-| provider_skipped | 12 x 3; Gemini combo 5 failed then 7 skipped (`provider_unavailable`), `provider_skips` entry |
 | no_labels_hlqc / no_labels_phac | gold with no counts/globals/line labels (HLQC keeps a quality label) |
 | no_completed | no done run (failed + cancelled) |
 | running | not finished (done, running, queued) |

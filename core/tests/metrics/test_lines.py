@@ -90,10 +90,10 @@ def test_dataset_notes_annomi_and_agreement():
     assert turn_agreement({"question"}, rs, "t1", L) == {"k": 1, "r": 3}
 
 
-def _data(line_sessions, keys, skipped=()):
+def _data(line_sessions, keys):
     from types import SimpleNamespace
-    result = compute_line_metrics(line_sessions, [k for k in keys if k not in skipped], L)
-    return SimpleNamespace(keys=keys, skipped=set(skipped), line_result=result)
+    result = compute_line_metrics(line_sessions, keys, L)
+    return SimpleNamespace(keys=keys, line_result=result)
 
 
 def test_registered_line_metrics_rows_best_and_na_reasons():
@@ -102,12 +102,11 @@ def test_registered_line_metrics_rows_best_and_na_reasons():
     good = run({"t1": ["question"], "t3": ["sr"]})
     bad = run({"t1": ["cr"], "t3": ["cr"]})
     data = _data([sess("s", h, turns(4), good=[good], bad=[bad], none=[run({}, "oneshot")])],
-                 ["good", "bad", "none", "skip"], skipped=("skip",))
+                 ["good", "bad", "none"])
     rows = {r.combo: r for r in run_metric("line_accuracy", data, data.keys).rows}
     assert rows["good"].value == 1.0 and rows["good"].best and rows["good"].n == 1
     assert rows["bad"].value == 0.0 and not rows["bad"].best
     assert rows["none"].na == {"reason": NO_LINE_OUTPUT} and rows["none"].n == 0
-    assert rows["skip"].na == {"reason": "skipped: provider unavailable"}
     assert run_metric("macro_f1", data, data.keys).rows[0].value == pytest.approx(
         compute_line_metrics([sess("s", h, turns(4), good=[good])], ["good"], L)
         .combos["good"].macro_f1)

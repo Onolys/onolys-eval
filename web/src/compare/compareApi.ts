@@ -4,8 +4,7 @@ import type { Report } from './report/types';
 export const COMPARE_PREFIX = '/eval-runs';
 export type NA = { reason: string } | null;
 export interface CompareCoverage {
- eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number; runs_skipped: number;
- skipped_providers: {provider:string;after_failures:number}[];
+ eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number;
 }
 export interface CompareCombo {combo_key:string;engine:string;model:string|null;tier:string|null;effort:string|null}
 export interface CompareCommon {
@@ -52,7 +51,7 @@ const record=(check:Check):Check=>value=>object(value)&&Object.values(value).eve
 const shape=(required:Record<string,Check>,optional:Record<string,Check>={}):Check=>value=>object(value)&&Object.entries(required).every(([key,check])=>check(value[key]))&&Object.entries(optional).every(([key,check])=>value[key]===undefined||check(value[key]));
 const strings=array(string), numericRecord=record(number);
 const na=nullable(shape({reason:string}));
-const coverage=shape({eval_status:string,cancelled_at:nullable(string),runs_done:number,runs_total:number,runs_skipped:number,skipped_providers:array(shape({provider:string,after_failures:number}))});
+const coverage=shape({eval_status:string,cancelled_at:nullable(string),runs_done:number,runs_total:number});
 const combo=shape({combo_key:string,engine:string,model:nullable(string),tier:nullable(string),effort:nullable(string)});
 const excluded=array(shape({session_id:string,combo_key:nullable(string),reason:string},{repeat:number,metric:string}));
 const cohorts=record(shape({paired:number,of:number}));
@@ -77,7 +76,7 @@ const projections:Record<'reasoning'|'lines'|'turn',Check>={
 const reportRow=shape({metric:string,combo:string,item:nullable(string),session:nullable(string),value:nullable(number),n:number,of:number,repeats:number,na,best:boolean,extra:object});
 const reportMeta=shape({
  header:shape({name:nullable(string),dataset_id:nullable(string),sessions:number,repeats:number,progress,label_coverage:nullable(shape({counts:strings,globals:strings,line_labels:boolean})),coverage},{line_sessions:array(shape({session_id:string,matched_lines:nullable(number)}))}),
- skipped_combos:strings,cohorts,
+ cohorts,
 });
 const reportShape=shape({title:string,sections:array(shape({id:string,title:string,caption:string,chart:shape({use:string,with:object}),collapsed:boolean,rows:array(reportRow),cohort:nullable(shape({paired:number,of:number})),notes:strings})),meta:value=>common(value)&&reportMeta(value)&&object(value)&&array(combo)(value.combos)});
 function checked<T>(value:unknown,kind:keyof typeof projections):T {

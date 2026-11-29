@@ -179,20 +179,6 @@ def test_cancelled_partial_cells_and_no_run_docs():
     assert [c["status"] for c in scn["cells"] if c["sid"] == "synthetic-s04"] == ["done", "cancelled"]
 
 
-def test_provider_skipped_gemini_five_failed_then_skipped():
-    scn = load_scenario("provider_skipped")
-    doc = scn["eval_run"]
-    assert doc["status"] == "partial" and len(doc["sessions"]) == 12 and len(doc["combos"]) == 3
-    assert doc["provider_skips"] == [{"provider": "gemini", "after_failures": 5,
-                                      "skipped_at": "2026-11-20T13:00:00Z"}]
-    gem = [c for c in scn["cells"] if c["combo_key"].startswith("gemini/")]
-    assert [c["status"] for c in gem] == ["failed"] * 5 + ["skipped"] * 7
-    skipped_refs = [r for r in doc["runs"] if r["status"] == "skipped"]
-    assert len(skipped_refs) == 7 and {r["reason"] for r in skipped_refs} == {"provider_unavailable"}
-    assert all(c["run_id"] is None for c in gem if c["status"] == "skipped")
-    assert sum(c["status"] == "done" for c in scn["cells"]) == 24
-
-
 @pytest.mark.parametrize("name,quality", [("no_labels_hlqc", ["high", "low"]), ("no_labels_phac", [None, None])])
 def test_no_label_datasets(name, quality):
     scn = load_scenario(name)

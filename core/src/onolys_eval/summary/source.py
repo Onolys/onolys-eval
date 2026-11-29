@@ -19,7 +19,6 @@ class EvalRunSource(Protocol):
         """Grouping doc: {eval_run_id, name, dataset_id, status, cancelled_at,
         sessions[{session_id, dataset_session_id, gold_sha256, transcript_sha256}],
         combos[{combo_key, engine, provider, litellm_id, effort}], repeats,
-        provider_skips[{provider, after_failures, skipped_at}],
         runs[{session_id, run_id, combo_key, repeat, attempt, status, reason}]}."""
 
     def cells(self, eval_run_id: str) -> list[dict[str, Any]]:

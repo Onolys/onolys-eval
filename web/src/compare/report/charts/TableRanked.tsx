@@ -23,19 +23,19 @@ function fmt(row: ReportRow): string {
 const colKey = (row: ReportRow) => `${row.metric}|${row.item ?? ''}`;
 interface ComboRow { combo: string; cells: Map<string, ReportRow> }
 
-function Cell({ row, hideBest }: { row: ReportRow | undefined; hideBest: boolean }) {
+function Cell({ row }: { row: ReportRow | undefined }) {
   if (!row) return <span className="chart-na-text">n/a</span>;
   if (row.na) return <><span className="chart-na-text">n/a</span><small>{row.na.reason}</small></>;
   const fails = row.metric === 'ops_failures' ? failureList(row) : [];
   return <>
     {row.metric === 'ops_failures' ? (fails.length ? fails.map(f => <span key={f.code} className="chart-code" title={`${f.count} × ${f.code}`}>{f.count} × {f.code}</span>) : <span>0</span>) : <span>{fmt(row)}</span>}
-    {row.best && !hideBest && <span className="chart-best">★ best</span>}
+    {row.best && <span className="chart-best">★ best</span>}
     <small>{row.of > 0 ? `${row.n} of ${row.of} paired` : `n=${row.n}`}</small>
   </>;
 }
 
 function ByCombo({ rows, options, combos }: ChartProps<Options>) {
-  const { failed, skipped, navigate, state, runId } = useReportContext();
+  const { failed, navigate, state, runId } = useReportContext();
   const cols = uniq(rows.filter(r => r.combo).map(colKey));
   const head = new Map(rows.map(r => [colKey(r), r]));
   const keys = uniq(rows.map(r => r.combo).filter(Boolean));
@@ -50,12 +50,12 @@ function ByCombo({ rows, options, combos }: ChartProps<Options>) {
       const tag = <ComboTag index={comboIndex(combos, r.combo)} letter={comboLetterOf(combos, r.combo)} />;
       const fail = failed.get(r.combo);
       return <>{fail ? tag : <EvalLink state={drill(r.combo)} navigate={navigate}>{tag}</EvalLink>}<small className="chart-label" title={comboLabelOf(combos, r.combo)}>{comboLabelOf(combos, r.combo)}</small>
-        {fail && <StatusChip tone="failed">failed</StatusChip>}{skipped.has(r.combo) && <StatusChip tone="muted">skipped</StatusChip>}</>;
+        {fail && <StatusChip tone="failed">failed</StatusChip>}</>;
     } },
     ...cols.map((c): Column<ComboRow> => {
       const first = head.get(c)!;
       return { key: c, header: metricLabel(first), value: r => { const x = r.cells.get(c); return !x || x.na ? null : x.metric === 'ops_failures' ? failureList(x).reduce((n, f) => n + f.count, 0) : x.value; },
-        render: r => failed.has(r.combo) ? <span className="chart-na-text" title="n/a: all runs failed">—</span> : <Cell row={r.cells.get(c)} hideBest={skipped.has(r.combo)} /> };
+        render: r => failed.has(r.combo) ? <span className="chart-na-text" title="n/a: all runs failed">—</span> : <Cell row={r.cells.get(c)} /> };
     }),
   ];
   return <DataTable rows={data} columns={columns} rowKey={r => r.combo} rowTone={r => (failed.has(r.combo) ? 'danger' : undefined)} searchLabel="Search combos" ariaLabel="Ranked combos" />;

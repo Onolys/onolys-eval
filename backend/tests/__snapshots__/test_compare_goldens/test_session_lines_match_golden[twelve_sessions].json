@@ -28,9 +28,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -227,9 +225,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -426,9 +422,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -625,9 +619,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -824,9 +816,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -1016,9 +1006,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -1215,9 +1203,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -1414,9 +1400,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -1613,9 +1597,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -1812,9 +1794,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -2011,9 +1991,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -2210,9 +2188,7 @@
         "cancelled_at": null,
         "eval_status": "partial",
         "runs_done": 35,
-        "runs_skipped": 0,
-        "runs_total": 36,
-        "skipped_providers": []
+        "runs_total": 36
       },
       "dataset_notes": [],
       "disagreement": {},

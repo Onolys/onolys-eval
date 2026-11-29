@@ -79,4 +79,3 @@ def test_terminal_router_failure_advances_without_repeating_paid_cell(native_ser
     saved = s.repository.get_run(rid)
     assert saved["status"] == "partial"
     assert (saved["done_units"], saved["failed_units"]) == (1, 1)
-    assert "provider_skips" not in saved and "provider_cooldowns" not in saved

@@ -33,7 +33,7 @@ it('renders four summary cards from the payload', () => {
  expect(within(labels).getByText('All 10 counts')).toBeTruthy();
  expect(within(labels).getByText('4 globals')).toBeTruthy();
  const coverage = screen.getByText('Coverage').closest('.ui-summary') as HTMLElement;
- expect(within(coverage).getByText('8 of 8 runs done, 0 skipped')).toBeTruthy();
+ expect(within(coverage).getByText('8 of 8 runs done')).toBeTruthy();
  expect(within(coverage).getByText('20 of 20 complete').dataset.tone).toBe('done');
  const excluded = screen.getByText('Excluded').closest('.ui-summary') as HTMLElement;
  expect(within(excluded).getByText('0')).toBeTruthy();
@@ -45,10 +45,10 @@ it('shows labels as unavailable and no partial badge for a finished run', () => 
  expect(container.querySelector('[data-partial-badge]')).toBeNull();
 });
 it('shows the partial badge and measured coverage', () => {
- const partial = { ...base, header: { ...base.header, progress: { done_units: 11, total_units: 15, skipped_units: 2 } }, coverage: { ...base.coverage, eval_status: 'partial', runs_done: 3, runs_total: 8, runs_skipped: 2, skipped_providers: [{ provider: 'gemini', after_failures: 5 }] } } as ReportMeta;
+ const partial = { ...base, header: { ...base.header, progress: { done_units: 11, total_units: 15, skipped_units: 2 } }, coverage: { ...base.coverage, eval_status: 'partial', runs_done: 3, runs_total: 8 } } as ReportMeta;
  const { container } = show(partial);
  expect(container.querySelector('[data-partial-badge]')!.textContent).toContain('Partial — 11 of 15 runs done, 2 skipped');
- expect(screen.getByText('3 of 8 runs done, 2 skipped')).toBeTruthy();
+ expect(screen.getByText('3 of 8 runs done')).toBeTruthy();
 });
 it('marks incomplete coverage amber, listing at most three and hiding the rest behind Show all', () => {
  show(incomplete(5));

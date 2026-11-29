@@ -57,7 +57,7 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
   <div className="compare-cards">
    <SummaryCard title="Sessions" value={data.header.sessions} sub={`${data.header.repeats} attempts each · ${data.combos.length} combos`}/>
    <SummaryCard title="Human labels" value={<span className="compare-chips"><Labels data={data}/></span>}/>
-   <SummaryCard title="Coverage" value={<CoverageChips cohorts={cohorts ?? data.cohorts}/>} sub={`${cov.runs_done} of ${cov.runs_total} runs done, ${cov.runs_skipped} skipped`}/>
+   <SummaryCard title="Coverage" value={<CoverageChips cohorts={cohorts ?? data.cohorts}/>} sub={`${cov.runs_done} of ${cov.runs_total} runs done`}/>
    <SummaryCard title="Excluded" value={total} sub={<>{excludedItems.length > 0 && <span className="compare-chips">{excludedItems.map(item => <StatusChip key={item.key} tone={item.tone}>{item.text}</StatusChip>)}</span>}<span>{sub}</span></>}/>
   </div>
   <RunConfigDialog run={config} returnFocus={trigger} onClose={() => setConfig(null)}/>

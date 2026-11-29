@@ -88,7 +88,7 @@ class Scenario:
         self.combos = list(combos)
         self.cancelled_at, self.description = cancelled_at, description
         self.sessions, self.cells, self.run_docs, self.reports = {}, [], {}, {}
-        self.gold, self.transcripts, self.provider_skips = {}, {}, []
+        self.gold, self.transcripts = {}, {}
         self._order = {}
 
     # -- sessions -----------------------------------------------------------------------------
@@ -230,7 +230,7 @@ class Scenario:
                          "cancelled_at": self.cancelled_at, "repeats": self.repeats,
                          "change_goal": "Synthetic change goal.", "language": "en",
                          "combos": [COMBOS[c] for c in self.combos], "sessions": sessions,
-                         "provider_skips": self.provider_skips, "runs": runs},
+                         "runs": runs},
             "cells": cells, "run_docs": self.run_docs, "reports": self.reports,
             "transcripts": self.transcripts, "gold": self.gold, "prices": PRICES,
         }
@@ -372,22 +372,6 @@ def cancelled_partial():
     return sc
 
 
-def provider_skipped():
-    sc = Scenario("provider_skipped", "casaa-miti421-video2013", status="partial",
-                  combos=("A", "B", "C"),
-                  description="12 sessions x 3 combos. Gemini combo C: sessions 1-5 failed "
-                  "(provider_error), sessions 6-12 skipped (provider_unavailable) after 5 "
-                  "failures in a row. A and B complete on all 12.")
-    fill(sc, range(1, 13), ("A", "B"))
-    for i in range(1, 6):
-        sc.add_run(i, "C", 1, 0, status="failed", error="provider_error")
-    for i in range(6, 13):
-        sc.add_placeholder(i, "C", "skipped", "provider_unavailable")
-    sc.provider_skips = [{"provider": "gemini", "after_failures": 5,
-                          "skipped_at": "2026-11-20T13:00:00Z"}]
-    return sc
-
-
 def _no_labels(name, dataset, quality):
     sc = Scenario(name, dataset, combos=("A", "B"),
                   description=f"{dataset}: gold has no counts, globals or line labels"
@@ -441,7 +425,6 @@ def scale(n_sessions=166, combos=("A", "B", "C")):
 BUILDERS = {
     "counts_golden": counts_golden, "annomi_partial": annomi_partial, "lines": lines,
     "twelve_sessions": twelve_sessions, "cancelled_partial": cancelled_partial,
-    "provider_skipped": provider_skipped,
     "no_labels_hlqc": lambda: _no_labels("no_labels_hlqc", "hlqc", True),
     "no_labels_phac": lambda: _no_labels("no_labels_phac", "phac-en", False),
     "no_completed": no_completed, "running": running,

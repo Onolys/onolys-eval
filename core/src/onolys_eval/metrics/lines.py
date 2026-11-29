@@ -158,11 +158,11 @@ def turn_agreement(human_codes: Collection[str], runs: Sequence[ParsedRun], turn
 
 
 def line_cohort(data) -> tuple[list[str], list[str], list[LineSession]]:
-    """Codes any session labels, active (non-skipped) combos, and sessions paired on all of them."""
+    """Codes any session labels, the selected combos, and sessions paired on all of them."""
     codes = [k for k in COUNT_IDS if any(k in s.human.counts for s in data.sessions)]
-    active = [k for k in data.keys if k not in data.skipped]
-    paired = [s for s in data.line_sessions if all(s.runs.get(k) for k in active)]
-    return codes, active, paired
+    keys = list(data.keys)
+    paired = [s for s in data.line_sessions if all(s.runs.get(k) for k in keys)]
+    return codes, keys, paired
 
 
 def line_result(data) -> LineMetrics:
@@ -175,12 +175,10 @@ def _line_rows(metric_id: str, field_name: str, data, combos: Sequence[str]) -> 
     result = data.line_result
     rows = []
     for key in combos:
-        skipped = key in data.skipped
         line = result.combos.get(key)
-        value = None if skipped or line is None else getattr(line, field_name)
-        reason = "skipped: provider unavailable" if skipped else (
-            "no human line labels" if result.missing else
-            (line.lane if line else None) or "no aligned clinician turns")
+        value = None if line is None else getattr(line, field_name)
+        reason = ("no human line labels" if result.missing else
+                  (line.lane if line else None) or "no aligned clinician turns")
         rows.append(Row(metric_id, key, value=value,
                         n=line.sessions if value is not None else 0,
                         repeats=line.repeats if line else 0,
@@ -209,10 +207,9 @@ def line_detail(data, combos: Sequence[str], **opts) -> MetricResult:
     rows = []
     for key in combos:
         line = result.combos.get(key)
-        reason = ("skipped: provider unavailable" if key in data.skipped else
-                  "no human line labels" if result.missing else
+        reason = ("no human line labels" if result.missing else
                   (line.lane if line else None) or "no aligned clinician turns")
-        value = None if key in data.skipped or line is None else line.line_accuracy
+        value = None if line is None else line.line_accuracy
         extra = {} if line is None else {
             "lane": line.lane, "aligned": line.aligned, "per_code": line.per_code,
             "macro_f1": line.macro_f1, "confusion": line.confusion, "multi": line.multi}

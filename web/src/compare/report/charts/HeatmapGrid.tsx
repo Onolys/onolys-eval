@@ -16,7 +16,7 @@ const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.le
 type Human = { values?: { session_id: string; value: number }[] };
 
 function Grid({ rows, options, combos }: ChartProps<Options>) {
-  const { failed, skipped, navigate, state, runId, labels } = useReportContext();
+  const { failed, navigate, state, runId, labels } = useReportContext();
   const by = options.rows === 'session' ? 'session' : 'item';
   const ids = uniq(rows.map(r => r[by]).filter((v): v is string => Boolean(v)));
   const cols = combos.filter(c => rows.some(r => r.combo === c.combo.combo_key));
@@ -36,7 +36,7 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
       <thead><tr><th className="chart-row-label" scope="col">{by === 'session' ? 'Session' : 'Metric'}</th>{showHuman && <th scope="col">Human</th>}
         {cols.map(c => { const key = c.combo.combo_key, fail = failed.get(key);
           return <th scope="col" key={key} className={fail ? 'is-failed' : undefined}>{fail || by === 'session' ? c.letter : <EvalLink state={drill(key)} navigate={navigate}>{c.letter}</EvalLink>}
-            {fail && <small>failed</small>}{!fail && skipped.has(key) && <small>skipped</small>}</th>; })}</tr></thead>
+            {fail && <small>failed</small>}</th>; })}</tr></thead>
       <tbody>{groups.map(g => [
         g.title ? <tr key={`g-${g.title}`} className="chart-group"><th scope="rowgroup" colSpan={cols.length + 1 + (showHuman ? 1 : 0)}>{g.title}</th></tr> : null,
         ...g.ids.map(id => {
@@ -47,7 +47,7 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
             {cols.map(c => {
               const key = c.combo.combo_key, r = cell(id, key), bad = failed.has(key);
               if (!r) return <td key={key} className="chart-cell">n/a</td>;
-              const best = r.best && !skipped.has(key) && !bad && !r.na, within = r.extra.within_tolerance === true && kindOf(id) !== 'ratio' && !r.na && !bad;
+              const best = r.best && !bad && !r.na, within = r.extra.within_tolerance === true && kindOf(id) !== 'ratio' && !r.na && !bad;
               const bias = !bad && !r.na && num(r.extra.bias) !== null ? signed(num(r.extra.bias)!) : null;
               const next = open(key, id), href = buildCompareUrl(next, window.location.search);
               return <td key={key} title={best ? 'Best in row' : r.of ? `paired ${r.n} of ${r.of} · ${r.repeats} repeats` : undefined} className={`chart-cell${within ? ' within-tolerance' : ''}${best ? ' is-best' : ''}${bad ? ' is-failed' : ''}`}>

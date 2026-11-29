@@ -25,9 +25,7 @@
     "eval_status": "done",
     "cancelled_at": null,
     "runs_done": 8,
-    "runs_total": 8,
-    "runs_skipped": 0,
-    "skipped_providers": []
+    "runs_total": 8
   },
   "excluded": [],
   "groups": [

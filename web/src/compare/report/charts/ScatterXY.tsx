@@ -12,8 +12,8 @@ type Options = { x?: 'turns' | 'words' };
 const W = 640, H = 340;
 
 function Frontier({ rows, combos }: ChartProps<Options>) {
-  const { failed, skipped } = useReportContext();
-  const name = (k: string) => `${comboLetterOf(combos, k)}${skipped.has(k) ? ' (skipped)' : ''}`;
+  const { failed } = useReportContext();
+  const name = (k: string) => comboLetterOf(combos, k);
   const status = (r: ReportRow) => r.extra.status as string;
   const all = rows.filter(r => r.metric === 'frontier');
   const plotted = all.filter(r => (status(r) === 'points' || status(r) === 'dominated') && r.value !== null && !failed.has(r.combo));
@@ -45,7 +45,7 @@ function Frontier({ rows, combos }: ChartProps<Options>) {
 }
 
 function ErrorVsLength({ rows, combos, options }: ChartProps<Options>) {
-  const { failed, skipped, labels } = useReportContext();
+  const { failed, labels } = useReportContext();
   const [axis, setAxis] = useState<'turns' | 'words'>(options.x ?? 'turns');
   const pts = rows.filter(r => r.metric === 'error_vs_length' && r.value !== null && !failed.has(r.combo));
   const at = (r: ReportRow) => num(r.extra[axis]) ?? 0;
@@ -57,7 +57,7 @@ function ErrorVsLength({ rows, combos, options }: ChartProps<Options>) {
   const x = linearScale({ domain: [Math.max(0, minX - pad), maxX + pad], range: [box.left, box.left + box.width] });
   const y = linearScale({ domain: [0, maxY * 1.15], range: [box.top + box.height, box.top] });
   const yTicks = y.ticks(5);
-  const nm = (k: string) => `${comboLetterOf(combos, k)}${skipped.has(k) ? ' (skipped)' : ''}`;
+  const nm = (k: string) => comboLetterOf(combos, k);
   return <>
     <div className="chart-toggles" role="group" aria-label="Length axis">{(['turns', 'words'] as const).map(a => <button type="button" key={a} className="chart-toggle" aria-pressed={axis === a} onClick={() => setAxis(a)}>{a === 'turns' ? 'Turns' : 'Words'}</button>)}</div>
     {pts.length ? <svg viewBox={`0 0 ${W} 300`} role="img" aria-label="Error vs length scatter" className="chart-svg">

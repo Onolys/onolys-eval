@@ -11,10 +11,9 @@ from typing import Any
 
 from ..summary.projections import ParsedRun
 from ..summary.source import PriceLookup
-from .agreement import NO_PAIRED, Metrics, _na_cell
-from .registry import MetricResult, Row, mark_best_cells, metric
+from .agreement import NO_PAIRED
+from .registry import MetricResult, Row, metric
 
-SKIPPED_REASON = "skipped: provider unavailable"
 NOT_FINISHED = "not_finished"
 NO_COMPLETED_RUNS = "no_completed_runs"
 _UNFINISHED = frozenset({"queued", "running", "deleting"})
@@ -81,7 +80,7 @@ def operational(cells: Sequence[Mapping[str, Any]], combos: Sequence[Mapping[str
     time: mean `ended - started` over final done/failed runs with both set; `retried_runs` counts
     (session, repeat) cells that needed more than one attempt. cost: sum over final done/failed
     runs that have usage; one unpriced run makes it n/a "no price for <model>". failures: final
-    failed runs by error code plus unparseable done runs; skipped runs are not failures."""
+    failed runs by error code plus unparseable done runs."""
     attempts: dict[CellKey, int] = {}
     for c in cells:
         attempts[_key(c)] = attempts.get(_key(c), 0) + 1
@@ -119,8 +118,6 @@ def _reason(c: Mapping[str, Any], unparseable: Collection[CellKey]) -> str | Non
         return f"failed:{_error_code(c)}"
     if status == "cancelled":
         return "cancelled"
-    if status == "skipped":
-        return "provider_unavailable"
     return "not_started" if status in _NOT_STARTED else f"failed:{status}"
 
 
@@ -142,26 +139,7 @@ def coverage(eval_run: Mapping[str, Any], final: Sequence[Mapping[str, Any]],
         "eval_status": eval_run["status"],
         "cancelled_at": eval_run.get("cancelled_at"),
         "runs_done": sum(1 for c in final if c["status"] == "done" and _key(c) not in unparseable),
-        "runs_total": len(final),
-        "runs_skipped": sum(1 for c in final if c["status"] == "skipped"),
-        "skipped_providers": [{"provider": p["provider"], "after_failures": p["after_failures"]}
-                              for p in eval_run.get("provider_skips") or []]}
-
-
-def skipped_combo_keys(eval_run: Mapping[str, Any]) -> set[str]:
-    """Combos whose provider was skipped by the breaker."""
-    providers = {p["provider"] for p in eval_run.get("provider_skips") or []}
-    return {c["combo_key"] for c in eval_run.get("combos", []) if c["provider"] in providers}
-
-
-def mark_skipped(metrics: Metrics, combo_keys: Iterable[str]) -> Metrics:
-    """Set every metric cell of the skipped combos to n/a (never 0), in place; recompute `best`."""
-    keys = list(combo_keys)
-    for row in metrics.cells.values():
-        for ck in keys:
-            row[ck] = _na_cell(SKIPPED_REASON)
-        mark_best_cells(row, "lower", "off")
-    return metrics
+        "runs_total": len(final)}
 
 
 def gate(eval_run: Mapping[str, Any], cells: Sequence[Mapping[str, Any]]) -> str | None:
@@ -178,8 +156,7 @@ def _valid(cell: Mapping[str, Any], field: str) -> bool:
 
 
 def frontier(errors: Mapping[str, Mapping[str, Any]],
-             operations: Mapping[str, Mapping[str, Any]], *, skipped_combos: Collection[str] = ()
-             ) -> dict[str, Any]:
+             operations: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     """Pareto frontier of mean cost per run and Count error; ties remain on the frontier.
 
     Only points on the frontier are returned in `points`. `dominated` contains the other
@@ -187,10 +164,9 @@ def frontier(errors: Mapping[str, Mapping[str, Any]],
     """
     points, unpriced, unavailable = [], [], []
     for combo, error in errors.items():
-        if combo in skipped_combos or not _valid(error, "off"):
+        if not _valid(error, "off"):
             unavailable.append({"combo_key": combo, "n": 0, "na": {
-                "reason": SKIPPED_REASON if combo in skipped_combos else
-                (error.get("na") or {}).get("reason", NO_PAIRED)}})
+                "reason": (error.get("na") or {}).get("reason", NO_PAIRED)}})
             continue
         cost = operations.get(combo, {}).get("cost", {})
         point = {"combo_key": combo, "count_error": error["off"], "n": error["n"]}
@@ -210,8 +186,8 @@ def frontier(errors: Mapping[str, Mapping[str, Any]],
 
 
 def _operational_values(data) -> dict[str, dict[str, float | None]]:
-    """Observed failures, cost and time per combo; skipped, wholly failed and unmeasured combos
-    are left out so they can never win."""
+    """Observed failures, cost and time per combo; wholly failed and unmeasured combos are left
+    out so they can never win."""
     final = final_attempts(data.projection.attempts)
     finished = {c["combo_key"] for c in final if c["status"] in ("done", "failed")}
     succeeded = {c["combo_key"] for c in final if c["status"] == "done"}
@@ -221,7 +197,7 @@ def _operational_values(data) -> dict[str, dict[str, float | None]]:
         "cost": data.ops[key]["cost"]["per_run_usd"]
                 if data.ops[key]["cost"]["n"] and not data.ops[key]["cost"]["na"] else None,
         "time": data.ops[key]["time"]["mean_seconds"] if data.ops[key]["time"]["n"] else None}
-        for key in data.keys if key not in data.skipped and key not in failed_only}
+        for key in data.keys if key not in failed_only}
 
 
 def _operational_rows(name: str, data, combos: Sequence[str]) -> MetricResult:
@@ -231,7 +207,7 @@ def _operational_rows(name: str, data, combos: Sequence[str]) -> MetricResult:
         value = values.get(key, {}).get(name)
         cell = data.ops[key][name] if key in data.ops else None
         n = int(value is not None)
-        reason = SKIPPED_REASON if key in data.skipped else "no observed value"
+        reason = "no observed value"
         if key in values and name in ("cost", "time"):
             n = cell["n"]
             reason = (cell.get("na") or {}).get("reason", reason)

@@ -385,21 +385,18 @@ def _count_error(sess, combos, comparisons, paired_ids) -> dict[str, dict[str, A
 @register_metric("globals_within_1", better="higher")
 def globals_within_1(data, combos: Sequence[str], **opts) -> MetricResult:
     """Share of global ratings within one point of the human's (session-balanced)."""
-    active = [k for k in data.keys if k not in data.skipped]
-    paired = [s for s in data.sessions if s.human.globals and all(s.runs.get(k) for k in active)]
+    paired = [s for s in data.sessions if s.human.globals and all(s.runs.get(k) for k in data.keys)]
     rows = []
     for key in combos:
-        skipped = key in data.skipped
         shares, repeats = [], 0
-        if not skipped:
-            for session in paired:
-                runs = session.runs[key]
-                repeats = max(repeats, len(runs))
-                shares.append(sum(abs(run.globals[name] - human) <= 1
-                                  for name, human in session.human.globals.items()
-                                  for run in runs) / (len(session.human.globals) * len(runs)))
-        reason = "skipped: provider unavailable" if skipped else "not labeled in this dataset"
-        if not paired and any(s.human.globals for s in data.sessions) and not skipped:
+        for session in paired:
+            runs = session.runs[key]
+            repeats = max(repeats, len(runs))
+            shares.append(sum(abs(run.globals[name] - human) <= 1
+                              for name, human in session.human.globals.items()
+                              for run in runs) / (len(session.human.globals) * len(runs)))
+        reason = "not labeled in this dataset"
+        if not paired and any(s.human.globals for s in data.sessions):
             reason = "no paired sessions"
         value = sum(shares) / len(shares) if shares else None
         rows.append(Row("globals_within_1", key, value=value, n=len(shares), repeats=repeats,
@@ -410,14 +407,13 @@ def globals_within_1(data, combos: Sequence[str], **opts) -> MetricResult:
 def count_bias_pct(data) -> dict[str, dict[str, dict[str, Any]]]:
     """Per count code and combo: signed bias as a percent of the paired sessions' human mean."""
     out: dict[str, dict[str, dict[str, Any]]] = {}
-    paired_keys = [k for k in data.keys if k not in data.skipped]
     for name in COUNT_IDS:
         out[name] = {}
         for key in data.keys:
             cell = data.metrics.cells[name][key]
             # Bias percent uses the same paired sessions as the underlying cell.
             paired = [s for s in data.sessions
-                      if name in s.human.counts and all(s.runs.get(k) for k in paired_keys)]
+                      if name in s.human.counts and all(s.runs.get(k) for k in data.keys)]
             human = sum(s.human.counts[name] for s in paired) / len(paired) if paired else 0
             out[name][key] = {"value": cell["bias"] / human * 100
                               if cell["bias"] is not None and human else None,
@@ -517,7 +513,7 @@ def global_ratings(data, combos: Sequence[str], **opts) -> MetricResult:
     rows = []
     for s in data.sessions:
         for key in combos:
-            runs = s.runs.get(key, ()) if key not in data.skipped else ()
+            runs = s.runs.get(key, ())
             for name in GLOBAL_IDS:
                 values = [r.globals[name] for r in runs]
                 rows.append(Row("global_ratings", key, item=name, session=s.session_id,
@@ -534,7 +530,7 @@ def count_totals(data, combos: Sequence[str], **opts) -> MetricResult:
     rows = []
     for s in data.sessions:
         for key in combos:
-            runs = s.runs.get(key, ()) if key not in data.skipped else ()
+            runs = s.runs.get(key, ())
             totals = [sum(r.counts.values()) for r in runs]
             rows.append(Row("count_totals", key, session=s.session_id,
                             value=_mean(totals) if totals else None, n=int(bool(runs)),

@@ -102,9 +102,7 @@
    "cancelled_at": null,
    "eval_status": "done",
    "runs_done": 8,
-   "runs_skipped": 0,
-   "runs_total": 8,
-   "skipped_providers": []
+   "runs_total": 8
   },
   "eval_run_id": "eval-lines",
   "excluded": [],
@@ -114,9 +112,7 @@
     "cancelled_at": null,
     "eval_status": "done",
     "runs_done": 8,
-    "runs_skipped": 0,
-    "runs_total": 8,
-    "skipped_providers": []
+    "runs_total": 8
    },
    "dataset_id": "casaa-miti421-video2013",
    "label_coverage": {
@@ -162,8 +158,7 @@
   "session_labels": {
    "synthetic-s01": "syn-01",
    "synthetic-s02": "syn-02"
-  },
-  "skipped_combos": []
+  }
  },
  "sections": [
   {

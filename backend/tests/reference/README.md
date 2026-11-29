@@ -11,7 +11,7 @@ Source: `d7e337d329f30aec20e99a71486b15ae842ef2ad`, committed
 2026-11-28 at 15:32:06 UTC (the original characterization commit, before metrics/report
 replacement). The source paths are
 `backend/tests/__snapshots__/test_compare_goldens/test_payload_matches_golden[<tab>-<scenario>].json`.
-Each of the 10 actually captured scenarios has all three tabs: 24 successful payloads and
+Each of the 10 actually captured scenarios (the live fixtures now cover the 9 that remain) has all three tabs: 24 successful payloads and
 6 error payloads (`running` and `no_completed`). The PRD's proposed 14 scenarios were not
 all captured; this reference makes no claim about uncaptured cases or real eval runs.
 
@@ -32,12 +32,11 @@ tab. It includes:
   reason; run coverage and the overview header remain checked too. Report item cohorts
   must also agree with the response metadata.
 
-Only ordering and the effective skipped-combo N/A representation are normalized. The old
-analysis tab omitted redundant Count-error fields for skipped combos; the canonical cell
-retains its `off: null`, `n: 0` and exact reason. Old skipped reliability rows carried one
-combo-wide reason plus unmeasured level/repeat placeholders. Reports expose the combo-wide
-reason directly, so those placeholders are omitted on both sides; observed failure/time
-values remain checked. The oneshot engine id is renamed (`oneshot:synthetic` is now `oneshot-single`), and oneshot runs now save counted instances like every evaluation, so their line lane, rationale counts and line repeat agreement are newly measured; `align_with_original` in `../helpers/report_tab_values.py` applies that rename and drops only those values for oneshot combos from both sides. Fields newly introduced by reports (for example the computed mean
+Only ordering is normalized. The original tabs also carried the old skipped-provider
+feature's fields (`runs_skipped`, `skipped_providers`, `skipped_combos`); that feature no
+longer exists, so `align_with_original` drops those fields from the original before comparing.
+The `provider_skipped` scenario was removed with it; its entries stay in the file because the
+file is immutable, and no test reads them. The oneshot engine id is renamed (`oneshot:synthetic` is now `oneshot-single`), and oneshot runs now save counted instances like every evaluation, so their line lane, rationale counts and line repeat agreement are newly measured; `align_with_original` in `../helpers/report_tab_values.py` applies that rename and drops only those values for oneshot combos from both sides. Fields newly introduced by reports (for example the computed mean
 on individual global-rating rows), display wording and layout are covered by the separate
 report snapshots, not by an old-value equivalence claim. Floats use the original nine-place
 snapshot precision.

@@ -32,8 +32,8 @@ def session(sid="s1", *, human=None, **runs):
     return SessionInput(sid, human or GoldProjection(None, ZERO, G3, None, None), runs)
 
 
-def data(sessions=(), combos=("A",), *, line_sessions=(), ops=None, skipped=()):
-    return SimpleNamespace(sessions=sessions, line_sessions=line_sessions, skipped=set(skipped),
+def data(sessions=(), combos=("A",), *, line_sessions=(), ops=None):
+    return SimpleNamespace(sessions=sessions, line_sessions=line_sessions,
                            metrics=compute_metrics(sessions, combos),
                            ops=ops or {})
 
@@ -117,24 +117,19 @@ def test_grid_and_length_rows_retain_observed_values():
     assert observed_range([]) == {"min": None, "max": None, "n": 0}
 
 
-def test_verdict_never_names_na_or_skipped_winner_and_claims_are_grounded():
+def test_verdict_never_names_na_winner_and_claims_are_grounded():
     payload = {"count_error": {
         "safe": {"off": 2.5, "n": 1, "na": None},
-        "missing": {"off": None, "n": 0, "na": {"reason": "not labeled"}},
-        "skipped": {"off": 0, "n": 8, "na": None}}, "skipped_combos": ["skipped"]}
+        "missing": {"off": None, "n": 0, "na": {"reason": "not labeled"}}}}
     clauses = build_verdict(payload)
     assert len(clauses) == 1 and "1 session" in clauses[0]["text"]
-    assert "missing" not in clauses[0]["text"] and "skipped" not in clauses[0]["text"]
+    assert "missing" not in clauses[0]["text"]
     assert clauses[0]["claims"] == [{"metric": "count_error", "combo": "safe", "value": 2.5, "n": 1}]
     assert "2.5" in clauses[0]["text"]
     assert build_verdict({"count_error": {"missing": payload["count_error"]["missing"]}}) == []
-    source = data([session(A=[run()], skipped=[run()])], ["A", "skipped"], skipped=["skipped"])
-    [winner] = run_metric("verdict", source, ["A", "skipped"]).rows
-    assert winner.combo == "A" and "skipped" not in winner.extra["text"]
-    for metric in ("level_agreement", "repeat_agreement", "interview_miss"):
-        rows = run_metric(metric, source, ["A", "skipped"]).rows
-        skipped = [row for row in rows if row.combo == "skipped"]
-        assert skipped and all(row.na == {"reason": "skipped: provider unavailable"} for row in skipped)
+    source = data([session(A=[run()])], ["A"])
+    [winner] = run_metric("verdict", source, ["A"]).rows
+    assert winner.combo == "A"
 
 
 def test_partial_labels_undefined_repeats_and_empty_analysis_stay_na():

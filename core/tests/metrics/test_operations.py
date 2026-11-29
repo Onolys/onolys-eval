@@ -1,7 +1,6 @@
 """Selection, cost, time, coverage, excluded and status gating. Offline, pure."""
 from compare.data import load_scenario
 from onolys_eval.metrics import operations as ops
-from onolys_eval.metrics.agreement import Metrics, _na_cell
 from onolys_eval.metrics.prices import PriceBook
 from onolys_eval.summary.run_report import ParsedRun
 
@@ -73,14 +72,16 @@ def test_failed_runs_still_cost_and_reported_cost_wins():
     assert out["failures"] == [{"code": "invalid_output", "count": 1}]
 
 
-def test_failures_include_unparseable_not_skipped():
-    _, cells, _ = scenario("provider_skipped")
-    eval_run = load_scenario("provider_skipped")["eval_run"]
-    out = ops.operational(ops.final_attempts(cells), eval_run["combos"], PriceBook({}),
-                          unparseable={("synthetic-s01", "claude/synthetic-large/low", 1)})
-    assert out["gemini/synthetic-small/low"]["failures"] == [{"code": "provider_error", "count": 5}]
-    assert out["claude/synthetic-large/low"]["failures"] == [{"code": "unparseable", "count": 1}]
-    assert out["gemini/synthetic-small/low"]["time"]["n"] == 5  # skipped cells have no time
+def test_failures_include_unparseable():
+    cells = [cell("a", sid="s1"), cell("b", sid="s1", status="failed", error={"code": "provider_error"}),
+             cell("b", sid="s2", status="failed", error={"code": "provider_error"}),
+             cell("b", sid="s3", status="queued", started=None, ended=None)]
+    combos = [{"combo_key": "a", "litellm_id": "m"}, {"combo_key": "b", "litellm_id": "m"}]
+    out = ops.operational(ops.final_attempts(cells), combos, PriceBook({}),
+                          unparseable={("s1", "a", 1)})
+    assert out["b"]["failures"] == [{"code": "provider_error", "count": 2}]
+    assert out["a"]["failures"] == [{"code": "unparseable", "count": 1}]
+    assert out["b"]["time"]["n"] == 2  # the queued cell has no time
 
 
 def test_partial_cancelled_nothing_imputed():
@@ -90,21 +91,10 @@ def test_partial_cancelled_nothing_imputed():
     assert len(done) == 7 and len({c["sid"] for c in done}) == 4
     cov = ops.coverage(eval_run, final)
     assert cov == {"eval_status": "partial", "cancelled_at": "2026-11-20T12:30:00Z", "runs_done": 7,
-                   "runs_total": 24, "runs_skipped": 0, "skipped_providers": []}
+                   "runs_total": 24}
     ex = ops.excluded(final)
     assert len(ex) == 17 and {e["reason"] for e in ex} == {"cancelled"}
     assert set(ex[0]) == {"session_id", "combo_key", "repeat", "reason"}
-
-
-def test_provider_skipped_fixture():
-    eval_run, cells, _ = scenario("provider_skipped")
-    final = ops.final_attempts(cells)
-    cov = ops.coverage(eval_run, final)
-    assert cov["runs_done"] == 24 and cov["runs_total"] == 36 and cov["runs_skipped"] == 7
-    assert cov["skipped_providers"] == [{"provider": "gemini", "after_failures": 5}]
-    reasons = [e["reason"] for e in ops.excluded(final)]
-    assert reasons.count("provider_unavailable") == 7 and reasons.count("failed:provider_error") == 5
-    assert ops.skipped_combo_keys(eval_run) == {"gemini/synthetic-small/low"}
 
 
 def test_excluded_unparseable_not_started_and_missing_code():
@@ -124,34 +114,21 @@ def test_split_parsed_groups_by_session_and_drops_unparseable():
     assert unparseable == {("b", "c", 1)}
 
 
-def test_mark_skipped_cells_na_never_zero():
-    m = Metrics(cells={"miss": {"a": {"value": 1.0, "off": 1.0, "best": True, "na": None},
-                                "g": {"value": 0, "off": 0, "best": True, "na": None}},
-                       "count_error": {}})
-    ops.mark_skipped(m, ["g"])
-    assert m.cells["miss"]["g"]["na"] == {"reason": "skipped: provider unavailable"}
-    assert m.cells["miss"]["g"]["value"] is None and m.cells["miss"]["g"]["best"] is False
-    assert m.cells["miss"]["a"]["best"] is True
-    assert m.cells["count_error"]["g"]["na"]["reason"] == "skipped: provider unavailable"
-    assert _na_cell("x")["value"] is None
-
-
 def test_status_gating():
     for name, expected in [("running", "not_finished"), ("no_completed", "no_completed_runs"),
-                           ("cancelled_partial", None), ("twelve_sessions", None),
-                           ("provider_skipped", None)]:
+                           ("cancelled_partial", None), ("twelve_sessions", None)]:
         eval_run, cells, _ = scenario(name)
         assert ops.gate(eval_run, cells) == expected, name
     for status in ("queued", "running", "deleting"):
         assert ops.gate({"status": status}, []) == "not_finished"
-    skipped_failed = [cell(status="skipped"), cell(sid="b", status="failed")]
-    assert ops.gate({"status": "partial"}, skipped_failed) == "no_completed_runs"
+    failed_only = [cell(status="cancelled"), cell(sid="b", status="failed")]
+    assert ops.gate({"status": "partial"}, failed_only) == "no_completed_runs"
     assert ops.gate({"status": "done"}, [cell()]) is None
 
 
-def _ops_data(ops_by_combo, attempts, skipped=()):
+def _ops_data(ops_by_combo, attempts):
     from types import SimpleNamespace
-    return SimpleNamespace(keys=list(ops_by_combo), skipped=set(skipped), ops=ops_by_combo,
+    return SimpleNamespace(keys=list(ops_by_combo), ops=ops_by_combo,
                            projection=SimpleNamespace(attempts=attempts))
 
 
@@ -164,16 +141,13 @@ def _ops(failures, cost, seconds):
 def test_registered_operational_metrics_lowest_wins_with_ties_and_exclusions():
     from onolys_eval.metrics.registry import run_metric
     data = _ops_data(
-        {"a": _ops(0, 0.5, 10.0), "b": _ops(0, 0.2, 10.0), "dead": _ops(2, None, None),
-         "skip": _ops(0, 0.01, 1.0)},
-        [cell("a"), cell("b"), cell("dead", status="failed"), cell("skip")], skipped=("skip",))
+        {"a": _ops(0, 0.5, 10.0), "b": _ops(0, 0.2, 10.0), "dead": _ops(2, None, None)},
+        [cell("a"), cell("b"), cell("dead", status="failed")])
     best = {m: {r.combo: r.best for r in run_metric(m, data, data.keys).rows}
             for m in ("ops_failures", "ops_cost", "ops_time")}
-    assert best["ops_failures"] == {"a": True, "b": True, "dead": False, "skip": False}
-    assert best["ops_cost"] == {"a": False, "b": True, "dead": False, "skip": False}
-    assert best["ops_time"] == {"a": True, "b": True, "dead": False, "skip": False}
-    (skip_row,) = [r for r in run_metric("ops_cost", data, data.keys).rows if r.combo == "skip"]
-    assert skip_row.na == {"reason": ops.SKIPPED_REASON}
+    assert best["ops_failures"] == {"a": True, "b": True, "dead": False}
+    assert best["ops_cost"] == {"a": False, "b": True, "dead": False}
+    assert best["ops_time"] == {"a": True, "b": True, "dead": False}
 
 
 def test_cost_cell_sums_means_and_goes_na_on_one_unpriced_run():
@@ -193,10 +167,8 @@ def test_registered_cost_and_time_preserve_observed_counts_and_cost_na_reason():
     no_usage = _ops(0, None, None)
     no_usage["cost"]["na"] = {"reason": "no usage recorded"}
     data = _ops_data(
-        {"a": measured, "unpriced": unpriced, "no_usage": no_usage,
-         "dead": measured, "skip": measured},
-        [cell("a"), cell("unpriced"), cell("no_usage"), cell("dead", status="failed"),
-         cell("skip")], skipped=("skip",))
+        {"a": measured, "unpriced": unpriced, "no_usage": no_usage, "dead": measured},
+        [cell("a"), cell("unpriced"), cell("no_usage"), cell("dead", status="failed")])
     cost = {r.combo: r for r in run_metric("ops_cost", data, data.keys).rows}
     time = {r.combo: r for r in run_metric("ops_time", data, data.keys).rows}
     assert (cost["a"].value, cost["a"].n, cost["a"].best) == (0.5, 3, True)
@@ -206,6 +178,4 @@ def test_registered_cost_and_time_preserve_observed_counts_and_cost_na_reason():
     assert (cost["no_usage"].value, cost["no_usage"].n) == (None, 0)
     assert cost["no_usage"].na == {"reason": "no usage recorded"}
     for rows in (cost, time):
-        for key in ("dead", "skip"):
-            assert (rows[key].value, rows[key].n, rows[key].best) == (None, 0, False)
-        assert rows["skip"].na == {"reason": ops.SKIPPED_REASON}
+        assert (rows["dead"].value, rows["dead"].n, rows["dead"].best) == (None, 0, False)

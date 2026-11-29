@@ -45,7 +45,6 @@ def old_values(payload, report):
         out['lines'] = body['lines']
         out['rationales'] = body['rationale_counts']
     else:
-        out['meta']['skipped_combos'] = body['skipped_combos']
         out.update(pick(body, 'count_error', 'baseline', 'frontier', 'grid',
                         'head_to_head', 'error_vs_length'))
         out['reliability'] = body['reliability']
@@ -54,25 +53,13 @@ def old_values(payload, report):
 
 
 def normalize(out, report):
-    """Canonicalize ordering and effective skipped N/A, retaining all measured numbers."""
+    """Canonicalize ordering, retaining all measured numbers."""
     if out['status'] != 200:
         return out
-    if report in ('overview', 'analysis'):
-        # The analysis tab emitted only these fields on skipped Count-error cells.
-        for cell in out['count_error'].values():
-            if (cell.get('na') or {}).get('reason') == 'skipped: provider unavailable':
-                cell.clear()
-                cell.update(off=None, n=0, na={'reason': 'skipped: provider unavailable'})
     if report == 'deep-dive':
         for section, field in [('counts', 'totals'), ('globals', 'dots')]:
             out[section][field] = ordered(out[section][field])
     if report == 'analysis':
-        for row in out['reliability'].values():
-            if row['na']:
-                # The old UI applied this reason to the whole combo. Its nested empty
-                # levels/repeat placeholders were unmeasured; reports expose one NA row.
-                row.pop('levels')
-                row.pop('repeat_agreement')
         for field in ('grid', 'head_to_head', 'error_vs_length'):
             out[field] = ordered(out[field])
         for field in out['frontier']:
@@ -166,7 +153,6 @@ def report_values(payload, report):
         for row in rows('rationales', 'rationale_count'):
             out['rationales'].setdefault(row['item'], {})[row['combo']] = row['value']
     else:
-        out['meta']['skipped_combos'] = meta['skipped_combos']
         out['count_error'] = cells('frontier', 'count_error')
         [base] = rows('baseline', 'baseline')
         out['baseline'] = pick(base, 'value', 'n', 'na')
@@ -201,12 +187,8 @@ def report_values(payload, report):
         for metric, field, extras in [('level_agreement', 'levels', ('observed',)),
                                        ('repeat_agreement', 'repeat_agreement', ('agree',))]:
             for row in rows('reliability', metric):
-                entry = reliability[row['combo']]
-                if row['item'] is None:
-                    entry['na'] = row['na']
-                else:
-                    entry[field][row['item']] = dict(**pick(row, 'value', 'n', 'na'),
-                                                     **pick(row['extra'], *extras))
+                reliability[row['combo']][field][row['item']] = dict(
+                    **pick(row, 'value', 'n', 'na'), **pick(row['extra'], *extras))
     return normalize(out, report)
 
 
@@ -216,15 +198,31 @@ def report_values(payload, report):
 # oneshot combos and have no original to compare with.
 RENAMED_ENGINES = {'oneshot:synthetic': 'oneshot-single'}
 
+# Fields the original tabs carried for the old skipped-provider feature, which no longer exists.
+REMOVED_FIELDS = frozenset({'runs_skipped', 'skipped_providers', 'skipped_combos'})
+
+
+def _drop_keys(value, keys):
+    if isinstance(value, dict):
+        for key in keys & value.keys():
+            del value[key]
+        for child in value.values():
+            _drop_keys(child, keys)
+    elif isinstance(value, list):
+        for child in value:
+            _drop_keys(child, keys)
+
 
 def align_with_original(actual, original):
     """Make live values and original values comparable where evaluations changed (in place).
 
-    Applies only the engine rename and drops the newly measured oneshot line/rationale
-    values from both sides; every other measurement is still compared exactly.
+    Applies only the engine rename, drops the newly measured oneshot line/rationale values from
+    both sides, and drops the removed skipped-provider fields from the original; every other
+    measurement is still compared exactly.
     """
     if actual['status'] != 200:
         return
+    _drop_keys(original, REMOVED_FIELDS)
     for combo in original['meta']['combos']:
         combo['engine'] = RENAMED_ENGINES.get(combo['engine'], combo['engine'])
     oneshot = {c['combo_key'] for c in actual['meta']['combos'] if c['engine'].startswith('oneshot')}

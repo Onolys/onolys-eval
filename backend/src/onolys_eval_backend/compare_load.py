@@ -13,9 +13,7 @@ from onolys_eval.metrics.operations import (
     excluded,
     final_attempts,
     gate,
-    mark_skipped,
     operational,
-    skipped_combo_keys,
     split_parsed,
 )
 from onolys_eval.summary.gold_view import GoldProjection, project_gold
@@ -258,7 +256,6 @@ class CompareData:
     projection: CompareProjection
     combos: list
     keys: list
-    skipped: set
     sessions: list
     line_sessions: list
     metrics: Any
@@ -310,9 +307,7 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
                 for sid, s in projection.sessions.items()]
     line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))
                      for sid, s in projection.sessions.items() if not s.transcript_changed]
-    skipped = skipped_combo_keys(group) & set(keys)
-    active = [k for k in keys if k not in skipped]
-    metrics = mark_skipped(compute_metrics(sessions, active or keys), skipped)
+    metrics = compute_metrics(sessions, keys)
     # Operational metadata comes from saved RunDocs for completed runs, including their
     # pinned route cost. Failed cells retain the eval run's saved usage/error metadata.
     docs = {r.cell["run_id"]: r.doc for r in projection.runs}
@@ -362,5 +357,5 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
                     + [e for e in metrics.excluded
                        if e["combo_key"] is None or e["combo_key"] in keys],
     }
-    return CompareData(loader, projection, selected, keys, skipped, sessions, line_sessions,
+    return CompareData(loader, projection, selected, keys, sessions, line_sessions,
                        metrics, ops, common)

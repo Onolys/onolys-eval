@@ -6,7 +6,7 @@ Run `npm ci`, then `npm run dev`. Configure `VITE_EVAL_API_URL` with the eval ba
 
 Sign-up, email verification and password reset happen in the prod app (https://app.onolys.com). Accounts need a verified email and a spot on the eval access list; a 403 shows “No access” with sign out.
 
-New run creates the server-driven evaluation. History and run detail show fresh progress on open and poll active runs using reads only. Leaving the page does not affect execution. Cancel requires confirmation: completed results remain, in-flight runs finish, and no new runs start. Partial badges show saved scheduler counters, including Human reference units; skipped providers and retry cooldowns remain visible.
+New run creates the server-driven evaluation. History and run detail show fresh progress on open and poll active runs using reads only. Leaving the page does not affect execution. Cancel requires confirmation: completed results remain, in-flight runs finish, and no new runs start. Partial badges show saved scheduler counters, including Human reference units.
 
 History and run detail link to Compare for done and partial runs. Compare has four URL-addressable tabs: Overview, Deep dive, More analysis and Line view (`?run=<id>&view=compare&tab=overview|deep|more|lines`). Filters and drill-down selections remain in the URL. The frontend renders SP06 projections through authenticated `/v1/eval-runs/{id}/compare/*` endpoints. It does not calculate quality metrics or choose winners. Operational best marks come from `leaderboard[].operational_best`, including ties. Compare's Partial badge uses `header.progress`; the separate coverage/cohort lines show the API's AI-only comparison coverage and exclusions.
 

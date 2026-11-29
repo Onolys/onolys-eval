@@ -16,8 +16,7 @@ export interface ReportSection {
   collapsed: boolean; rows: ReportRow[]; cohort: Cohort | null; notes: string[];
 }
 export interface ReportCoverage {
-  eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number; runs_skipped: number;
-  skipped_providers: { provider: string; after_failures: number }[];
+  eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number;
 }
 export interface ReportCombo { combo_key: string; engine: string; model: string | null; tier: string | null; effort: string | null }
 /** Run-level fields the tabs still need (header, combos, coverage, exclusions, labels). */
@@ -33,7 +32,6 @@ export interface ReportMeta {
     label_coverage: { counts: string[]; globals: string[]; line_labels: boolean } | null;
     coverage: ReportCoverage;
   };
-  skipped_combos: string[];
   cohorts: Record<string, Cohort>;
 }
 export interface Report { title: string; sections: ReportSection[]; meta: ReportMeta }

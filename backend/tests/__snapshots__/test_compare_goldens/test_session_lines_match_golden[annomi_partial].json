@@ -21,9 +21,7 @@
         "cancelled_at": null,
         "eval_status": "done",
         "runs_done": 12,
-        "runs_skipped": 0,
-        "runs_total": 12,
-        "skipped_providers": []
+        "runs_total": 12
       },
       "dataset_notes": [
         "AnnoMI codes are per utterance and several annotators may disagree; gold takes the majority vote per utterance, so line labels are coarser than MITI coding."
@@ -422,9 +420,7 @@
         "cancelled_at": null,
         "eval_status": "done",
         "runs_done": 12,
-        "runs_skipped": 0,
-        "runs_total": 12,
-        "skipped_providers": []
+        "runs_total": 12
       },
       "dataset_notes": [
         "AnnoMI codes are per utterance and several annotators may disagree; gold takes the majority vote per utterance, so line labels are coarser than MITI coding."
@@ -772,9 +768,7 @@
         "cancelled_at": null,
         "eval_status": "done",
         "runs_done": 12,
-        "runs_skipped": 0,
-        "runs_total": 12,
-        "skipped_providers": []
+        "runs_total": 12
       },
       "dataset_notes": [
         "AnnoMI codes are per utterance and several annotators may disagree; gold takes the majority vote per utterance, so line labels are coarser than MITI coding."

@@ -14,7 +14,7 @@ import type { Report } from './types';
 export function ReportView({ report, legend, runId, state, navigate, header, footer }: { report: Report; legend: ComboLegendEntry[]; runId: string; state: CompareUrlState; navigate: CompareNavigate; header?: ReactNode; footer?: ReactNode }) {
   const { meta } = report;
   const ctx = useMemo<ReportContext>(() => ({
-    runId, state, navigate, labels: meta.session_labels, hasHuman: meta.has_human, skipped: new Set(meta.skipped_combos),
+    runId, state, navigate, labels: meta.session_labels, hasHuman: meta.has_human,
     failed: new Map(failedCombos(meta).filter(f => f.all).map(f => [f.combo_key, f])),
   }), [runId, state, navigate, meta]);
   useEffect(() => { if (state.metric) document.querySelector(`[data-item="${CSS.escape(state.metric)}"]`)?.scrollIntoView?.({ block: 'start' }); }, [state.metric, report]);

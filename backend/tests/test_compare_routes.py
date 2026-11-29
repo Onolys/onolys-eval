@@ -52,17 +52,6 @@ def test_no_human_keeps_operational_results(routes):
     assert not [row for section in data["sections"] for row in section["rows"] if row["metric"] == "verdict"]
 
 
-def test_partial_provider_skips(routes):
-    _, _, c, base = routes("provider_skipped")
-    data = c.get(reports(base) + "/overview", headers=AUTH).json()
-    assert data["meta"]["coverage"]["eval_status"] == "partial"
-    assert data["meta"]["coverage"]["runs_skipped"] > 0
-    assert data["meta"]["skipped_combos"]
-    rows = [r for section in data["sections"] for r in section["rows"] if r["metric"] == "count_error"]
-    assert any(r["na"] and "skipped" in r["na"]["reason"] for r in rows)
-    assert any(r["n"] > 0 for r in rows)
-
-
 def test_reasoning_paged_filtered_verbatim_and_withheld(routes):
     scenario, _, c, base = routes()
     first = next(v for v in scenario["reports"].values() if "behaviours" in v["report"])
@@ -100,18 +89,6 @@ def test_lines_popup_safe_projections_and_fresh_hash(routes):
         response = c.get(path + suffix, headers=AUTH)
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "transcript_changed"
-
-
-def test_skipped_only_filter_still_returns_explicit_na(routes):
-    scenario, _, c, base = routes("provider_skipped")
-    skipped = next(c["combo_key"] for c in scenario["eval_run"]["combos"] if c["provider"] == "gemini")
-    response = c.get(reports(base) + "/overview", params={"combos": skipped}, headers=AUTH)
-    assert response.status_code == 200
-    rows = [r for section in response.json()["sections"] for r in section["rows"]
-            if r["metric"] == "count_error"]
-    assert rows[0]["na"]["reason"] == "skipped: provider unavailable"
-    assert not [r for section in response.json()["sections"] for r in section["rows"]
-                if r["metric"] == "verdict"]
 
 
 def test_unparseable_latest_attempt_excluded_and_not_replaced_by_earlier_done(routes):

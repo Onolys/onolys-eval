@@ -178,22 +178,18 @@ def test_empty_ratio_cohort_keeps_undefined_reason_and_no_winner(metric, bad, re
         assert cell["na"] == {"reason": reason}
 
 
-def _data(sessions, keys, skipped=()):
+def _data(sessions, keys):
     from types import SimpleNamespace
-    active = [k for k in keys if k not in skipped]
-    return SimpleNamespace(keys=keys, skipped=set(skipped), sessions=sessions,
-                           metrics=compute_metrics(sessions, active))
+    return SimpleNamespace(keys=keys, sessions=sessions, metrics=compute_metrics(sessions, keys))
 
 
 def test_globals_within_1_rows_session_balanced_best_and_reasons():
     from onolys_eval.metrics.registry import run_metric
-    sessions = [SessionInput("s1", human(), {"a": [run()], "b": [run(globals_=dict.fromkeys(GLOBAL_IDS, 5))],
-                                             "skip": []})]
-    data = _data(sessions, ["a", "b", "skip"], skipped=("skip",))
+    sessions = [SessionInput("s1", human(), {"a": [run()], "b": [run(globals_=dict.fromkeys(GLOBAL_IDS, 5))]})]
+    data = _data(sessions, ["a", "b"])
     rows = {r.combo: r for r in run_metric("globals_within_1", data, data.keys).rows}
     assert rows["a"].value == 1.0 and rows["a"].best and rows["a"].n == 1
     assert rows["b"].value == 0.0 and not rows["b"].best
-    assert rows["skip"].na == {"reason": "skipped: provider unavailable"}
     unlabeled = _data([SessionInput("s1", human(globals_={}), {"a": [run()]})], ["a"])
     (row,) = run_metric("globals_within_1", unlabeled, ["a"]).rows
     assert row.value is None and row.na == {"reason": "not labeled in this dataset"}

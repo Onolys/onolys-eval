@@ -25,9 +25,9 @@ it('table twin lists every row through the card, behind Show data', () => {
 });
 it('shows the n/a reason for a combo without a value and never stars it', () => {
   showSection('overview', 'leaderboard', section => {
-    for (const row of section.rows.filter(r => r.combo === section.rows[0].combo)) { row.na = { reason: 'skipped: provider unavailable' }; row.value = null; row.best = true; }
+    for (const row of section.rows.filter(r => r.combo === section.rows[0].combo)) { row.na = { reason: 'no paired sessions' }; row.value = null; row.best = true; }
   });
-  expect(screen.getAllByText('skipped: provider unavailable').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('no paired sessions').length).toBeGreaterThan(0);
   const table = screen.getByRole('table', { name: 'Ranked combos' });
   expect(within(table).getAllByRole('row').find(r => r.textContent?.includes('claude/synthetic-large/low'))!.textContent).not.toContain('★ best');
 });

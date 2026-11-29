@@ -21,9 +21,7 @@
         "cancelled_at": null,
         "eval_status": "done",
         "runs_done": 4,
-        "runs_skipped": 0,
-        "runs_total": 4,
-        "skipped_providers": []
+        "runs_total": 4
       },
       "dataset_notes": [],
       "disagreement": {},
@@ -143,9 +141,7 @@
         "cancelled_at": null,
         "eval_status": "done",
         "runs_done": 4,
-        "runs_skipped": 0,
-        "runs_total": 4,
-        "skipped_providers": []
+        "runs_total": 4
       },
       "dataset_notes": [],
       "disagreement": {},
