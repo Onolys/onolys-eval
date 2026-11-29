@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
-from onolys_api.repo.base import NotFoundError
-from onolys_api.storage.base import BlobNotFoundError
 from onolys_eval.metrics.agreement import NOT_LABELED, SessionInput, compute_metrics
 from onolys_eval.metrics.lines import LineSession, line_result
 from onolys_eval.metrics.operations import (
@@ -28,8 +26,8 @@ from onolys_eval.summary.transcript_view import TranscriptChanged, TurnView, pro
 from onolys_eval_backend import eval_view
 from onolys_eval_backend.compare_cache import CompareCache
 from onolys_eval_backend.costs import CostEstimate, PriceBook, estimate_route_cost
-from onolys_eval_backend.eval_scheduler import plan_cells
 from onolys_eval_backend.eval_sessions import canonical_sha256
+from onolys_eval_backend.scheduler.plan import plan_cells
 
 
 class GoldHashMismatch(ValueError):
@@ -38,10 +36,6 @@ class GoldHashMismatch(ValueError):
 
 class ReadLimitExceeded(ValueError):
     """The group exceeds the configured bounded compare input size."""
-
-
-def _plain(doc):
-    return doc.model_dump(mode="json") if hasattr(doc, "model_dump") else doc
 
 
 class ServiceEvalRunSource:
@@ -70,7 +64,7 @@ class ServiceEvalRunSource:
         for sid, entry in sorted((doc.get("sessions") or {}).items(),
                                  key=lambda kv: kv[1].get("order", 0)):
             ref = next((c.get("gold_ref") for c in cells if c["sid"] == sid), None)
-            sessions.append({"session_id": sid, "uid": services.config.eval_owner_uid,
+            sessions.append({"session_id": sid,
                              "dataset_session_id": entry.get("dataset_session_id"),
                              "gold_sha256": ref.get("sha256") if ref else None,
                              "transcript_sha256": entry.get("transcript_sha256")})
@@ -78,7 +72,7 @@ class ServiceEvalRunSource:
         resolved = (doc.get("saved_config") or {}).get("resolved_combos") or {}
         for cell in plan_cells(doc):
             ck = f"{cell['engine']}|{cell['combo_key']}"
-            route = resolved.get(cell["combo_key"]) or {}
+            route = resolved[cell["combo_key"]]["route"]
             model = route.get("litellm_id", "")
             combos[ck] = {**cell["combo"], "combo_key": ck, "engine": cell["engine"],
                           "litellm_id": model, "provider": model.split("/")[0]}
@@ -89,7 +83,6 @@ class ServiceEvalRunSource:
                 "progress": {key: doc.get(key) or 0
                              for key in ("done_units", "total_units", "skipped_units")},
                 "combos": list(combos.values()), "repeats": doc["repeats"],
-                "provider_skips": eval_view.provider_skips(doc),
                 "runs": [{**c, "session_id": c["sid"]} for c in cells]}
 
     def cells(self, eval_run_id: str) -> list[dict[str, Any]]:
@@ -102,25 +95,47 @@ class ServiceEvalRunSource:
                     self.services, eval_run_id, self._groups[eval_run_id])]
         return self._cells[eval_run_id]
 
-    def _read(self, method, *args):
+    def _session(self, sid):
+        session = self.services.repository.get_session(sid)
+        if session is None:
+            raise SourceNotFound(sid)
+        return session
+
+    def run_doc(self, sid: str, run_id: str) -> dict[str, Any]:
+        cell = self.services.repository.get_cell(run_id)
+        if cell is None or cell.sid != sid or cell.eval_run_id not in self._groups:
+            raise SourceNotFound(run_id)
+        session = self._session(sid)
+        return {
+            **cell.model_dump(mode="json"),
+            "transcript_sha256": self._groups[cell.eval_run_id]["sessions"][sid][
+                "transcript_sha256"],
+            "coded_span": session.coded_span.model_dump() if session.coded_span else None,
+            "clinician_speaker": session.clinician_speaker,
+        }
+
+    def report(self, sid: str, run_id: str) -> dict[str, Any]:
+        self.run_doc(sid, run_id)
+        report = self.services.repository.get_report(run_id)
+        if report is None:
+            raise SourceNotFound(run_id)
+        return {"report": report}
+
+    def transcript(self, sid: str) -> dict[str, Any]:
+        session = self._session(sid)
         try:
-            return _plain(method(*args))
-        except (NotFoundError, BlobNotFoundError, FileNotFoundError) as exc:
-            raise SourceNotFound(args[-1]) from exc
-
-    def run_doc(self, uid: str, sid: str, run_id: str) -> dict[str, Any]:
-        return self._read(self.services.repo.get_run, uid, sid, run_id)
-
-    def report(self, uid: str, sid: str, run_id: str) -> dict[str, Any]:
-        return self._read(self.services.repo.get_report, uid, sid, run_id)
-
-    def transcript(self, uid: str, sid: str) -> dict[str, Any]:
-        return self._read(self.services.repo.get_transcript, uid, sid, "current")
+            data = json.loads(self.services.blobs.get_bytes(session.transcript_ref.path))
+        except FileNotFoundError as exc:
+            raise SourceNotFound(sid) from exc
+        return {"sha256": canonical_sha256(data), "transcript": data}
 
     def gold(self, sha256: str) -> dict[str, Any]:
         if not re.fullmatch(r"[0-9a-f]{64}", sha256):
             raise GoldHashMismatch(sha256)
-        return json.loads(self._read(self.services.blobs.get_bytes, f"gold/{sha256}.json"))
+        try:
+            return json.loads(self.services.blobs.get_bytes(f"gold/{sha256}.json"))
+        except FileNotFoundError as exc:
+            raise SourceNotFound(sha256) from exc
 
 
 @dataclass(frozen=True)
@@ -188,16 +203,15 @@ class CompareLoader:
             if cell["status"] != "done" or not cell.get("run_id"):
                 continue
             sid, rid = cell["sid"], cell["run_id"]
-            uid = entries[sid]["uid"]
-            doc = self.source.run_doc(uid, sid, rid)
-            engine = (doc.get("eval") or {}).get("engine", "")
+            doc = self.source.run_doc(sid, rid)
+            engine = doc["engine"]
             try:
-                report = self.source.report(uid, sid, rid)
+                report = self.source.report(sid, rid)
             except SourceNotFound:
                 report = {}
             parsed = parse_report(engine, report)
             if sid not in transcripts:
-                transcripts[sid] = self.source.transcript(uid, sid)
+                transcripts[sid] = self.source.transcript(sid)
             try:
                 turns = project_transcript(doc, transcripts[sid])
             except TranscriptChanged:
@@ -220,7 +234,7 @@ class CompareLoader:
         mine = [r for r in projection.runs if r.cell["sid"] == sid]
         if not mine:
             return ()
-        transcript = self.source.transcript(entry["uid"], sid)
+        transcript = self.source.transcript(sid)
         turns = ()
         for run in mine:
             turns = project_transcript(run.doc, transcript)
@@ -306,23 +320,24 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
     for original in projection.attempts:
         cell = dict(original)
         doc = docs.get(cell.get("run_id"), {})
-        for field in ("started", "ended", "run_info", "error"):
+        for field in ("started", "ended", "error"):
             if doc.get(field) is not None:
                 cell[field] = doc[field]
+        if "usage" in doc:
+            cell["run_info"] = {**doc.get("run_info", {}), "usage": doc["usage"]}
         attempts.append(cell)
     ops = operational(attempts, selected, prices, bad)
     for combo in selected:
         key = combo["combo_key"]
         mine = [r for r in projection.runs if r.cell["combo_key"] == key
-                and (r.doc.get("run_info") or {}).get("usage") is not None]
+                and r.doc.get("usage") is not None]
         costs = [r.cost.cost_usd for r in mine]
         final_failed = [c for c in final_attempts(attempts)
                         if c["combo_key"] == key and c["status"] == "failed"]
         costs += [prices.estimate(c["run_info"]["usage"], combo["litellm_id"]).cost_usd
                   for c in final_failed if (c.get("run_info") or {}).get("usage") is not None]
         if costs:
-            unknown = next(("no price for " + ((r.doc.get("eval") or {})
-                            .get("resolved_route") or {}).get("litellm_id", "unknown")
+            unknown = next(("no price for " + r.doc["route_snapshot"]["route"]["litellm_id"]
                             for r in mine if r.cost.cost_usd is None),
                            "no price for " + combo["litellm_id"])
             ops[key]["cost"] = cost_cell(costs, unknown)

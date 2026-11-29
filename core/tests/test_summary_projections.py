@@ -11,8 +11,6 @@ from onolys_eval.summary.projections import (
     project_transcript,
 )
 
-UID = "synthetic-uid"
-
 
 def _src(name):
     return FakeEvalRunSource.from_names(name)
@@ -22,9 +20,9 @@ def _run(src, eval_run_id, engine):
     for r in src.eval_run(eval_run_id)["runs"]:
         if r["status"] != "done":
             continue
-        doc = src.run_doc(UID, r["session_id"], r["run_id"])
-        if doc["eval"]["engine"].startswith(engine):
-            return doc, src.report(UID, r["session_id"], r["run_id"])
+        doc = src.run_doc(r["session_id"], r["run_id"])
+        if doc["engine"].startswith(engine):
+            return doc, src.report(r["session_id"], r["run_id"])
     raise AssertionError(engine)
 
 
@@ -32,7 +30,7 @@ def test_miti_report_counts_globals_lines_and_reasons():
     src = _src("lines")
     eid = next(iter(src._by_id))
     doc, rep = _run(src, eid, "miti")
-    run = parse_report(doc["eval"]["engine"], rep)
+    run = parse_report(doc["engine"], rep)
     assert run.status == "ok" and run.reason is None and run.has_lines
     assert all(isinstance(v, int) for v in run.counts.values())
     assert set(run.globals) == {"cct", "sst", "partnership", "empathy"}
@@ -59,7 +57,7 @@ def test_withheld_rationale_kept_empty_and_separate():
 def test_oneshot_uses_common_scores_lines_and_reasons():
     src = _src("lines")
     doc, rep = _run(src, next(iter(src._by_id)), "oneshot")
-    run = parse_report(doc["eval"]["engine"], rep)
+    run = parse_report(doc["engine"], rep)
     assert run.status == "ok" and run.has_lines
     assert run.instances and run.turn_codes and run.global_reasons
     assert len(run.counts) == 10 and len(run.globals) == 4
@@ -149,8 +147,7 @@ def _tx(name="lines"):
     sess = src.eval_run(eid)["sessions"][0]
     run = next(r for r in src.eval_run(eid)["runs"] if r["session_id"] == sess["session_id"]
                and r["status"] == "done")
-    return src.run_doc(UID, sess["session_id"], run["run_id"]), src.transcript(
-        UID, sess["session_id"])
+    return src.run_doc(sess["session_id"], run["run_id"]), src.transcript(sess["session_id"])
 
 
 def test_transcript_projected_to_coded_span_with_is_clinician():

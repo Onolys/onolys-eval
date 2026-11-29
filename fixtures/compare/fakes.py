@@ -81,22 +81,20 @@ class FakeEvalRunSource:
         self.calls.append(("cells", eval_run_id))
         return self._scenario(eval_run_id)["cells"]
 
-    def run_doc(self, uid, sid, run_id):
-        self.calls.append(("run_doc", uid, sid, run_id))
+    def run_doc(self, sid, run_id):
+        self.calls.append(("run_doc", sid, run_id))
         doc = self._find(run_id, lambda s: s["run_docs"].get(run_id))
-        if doc["uid"] != uid or doc["session_id"] != sid:
+        if doc["sid"] != sid:
             raise SourceNotFound(run_id)
         return doc
 
-    def report(self, uid, sid, run_id):
-        self.calls.append(("report", uid, sid, run_id))
-        self.run_doc(uid, sid, run_id)
+    def report(self, sid, run_id):
+        self.calls.append(("report", sid, run_id))
+        self.run_doc(sid, run_id)
         return self._find(run_id, lambda s: s["reports"].get(run_id))
 
-    def transcript(self, uid, sid):
-        self.calls.append(("transcript", uid, sid))
-        if uid != "synthetic-uid":
-            raise SourceNotFound(sid)
+    def transcript(self, sid):
+        self.calls.append(("transcript", sid))
         return self._find(sid, lambda s: s["transcripts"].get(sid))
 
     def gold(self, sha256):

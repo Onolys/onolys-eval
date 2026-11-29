@@ -4,10 +4,11 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from onolys_engine_core.llm.models import find_model
-from onolys_engine_core.llm.routes import resolve_preset
+from onolys_engine import Engine, find_model, resolve_preset
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
+
+from onolys_eval_backend.constants import EVALUATIONS
 
 router = APIRouter(prefix="/v1")
 _IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -108,22 +109,16 @@ def options(
     config = request.app.state.config
     services = request.app.state.services
     try:
-        registry = getattr(services, "registry", None) or request.app.state.catalog.registry
         engines = []
         if show_human:
             engines.append(EngineOption(id="human", label="Human score", engine="human"))
-        for info in registry.engines():
-            choices = (
-                [(f"{info.name}:{v.id}", v.label, v.id) for v in info.variants]
-                if info.variants else [(info.name, "MITI lean" if info.name == "miti"
-                                       else info.name, None)]
-            )
-            for option_id, label, variant in choices:
-                prod = option_id == config.prod_engine
-                engines.append(EngineOption(
-                    id=option_id, label=label + (" (prod)" if prod else ""), engine=info.name,
-                    config=variant, prod=prod, version=info.version,
-                ))
+        for name in EVALUATIONS:
+            protocol = Engine.load(name).protocol()
+            prod = name == config.prod_engine
+            engines.append(EngineOption(
+                id=name, label=name + (" (prod)" if prod else ""), engine=name,
+                prod=prod, version=protocol.version,
+            ))
         models = [ModelOption(
             id=m.id, label=m.label, context_tokens=m.context_tokens,
             max_output_tokens=m.max_output_tokens,

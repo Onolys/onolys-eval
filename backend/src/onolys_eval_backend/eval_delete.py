@@ -1,14 +1,4 @@
-"""Delete one eval run's data, resumably.
-
-`POST /v1/runs/{id}/delete {confirm_run_id}` is refused 409 `run_active` unless the run is
-terminal; otherwise it sets `deleting` (the tick ignores it, History shows it), answers 202 and
-enqueues `{id}-delete-{n}`. `POST /internal/tasks/delete` walks every ref of the group doc:
-(1) output blobs under `{uid}/{sid}/runs/{run_id}/`, (2)+(3) ReportDoc, its blob pointer and the
-RunDoc (`repo.delete_run_data`), then the provider slots, and LAST the group doc, so a retry
-always still has the refs. A failure keeps `deleting` + `delete_error` and enqueues the next
-attempt under a new task name. Sessions, transcripts, datasets, gold and other eval runs' runs
-are never touched (refs list only this run's ids); no session field is repaired.
-"""
+"""Delete only one eval group's native cells and output blobs, then its group doc."""
 
 import hashlib
 import hmac
@@ -16,36 +6,35 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Request
 
+from onolys_eval_backend.constants import (
+    DELETE_MAX_ATTEMPTS as MAX_ATTEMPTS,
+)
+from onolys_eval_backend.constants import (
+    DELETE_RETRY_DELAY_S as RETRY_DELAY_S,
+)
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
 TERMINAL = {"done", "partial", "failed", "cancelled"}
-RETRY_DELAY_S = 30
-MAX_ATTEMPTS = 10  # then stop retrying by itself; the same POST again starts a fresh chain
 
 
 def _email_hash(services, email: str) -> str:
-    key = (getattr(services.config.settings, "uid_hmac_key", "") or "").encode()
+    key = services.config.uid_hmac_key.get_secret_value().encode()
     return hmac.new(key, email.encode(), hashlib.sha256).hexdigest()[:16]
 
 
 def _release_slots(services, doc: dict, run_ids: list[str]) -> None:
     for entry_ref in run_ids:
         for combo in doc.get("saved_config", {}).get("resolved_combos", {}).values():
-            services.repository.release_slot(combo["litellm_id"].split("/")[0], entry_ref)
+            services.repository.release_slot(combo["route"]["litellm_id"].split("/")[0], entry_ref)
 
 
 def _delete_all(services, doc: dict) -> None:
-    uid = services.config.eval_owner_uid
     run_ids = []
-    for sid, entry in (doc.get("sessions") or {}).items():
-        for ref in entry.get("runs") or []:
-            run_id = ref.get("run_id")
-            if not run_id:  # drift-failed / cancelled cells never created a RunDoc
-                continue
-            services.blobs.delete_prefix(f"{uid}/{sid}/runs/{run_id}/")  # (1) outputs
-            services.repo.delete_run_data(uid, sid, run_id)  # (2) report + pointer, (3) RunDoc
-            run_ids.append(run_id)
+    for cell in services.repository.list_cells(doc["eval_run_id"]):
+        services.repository.delete_cell(cell.cell_id)
+        run_ids.append(cell.cell_id)
     _release_slots(services, doc, run_ids)
 
 
@@ -60,7 +49,7 @@ def run_delete(services, eval_run_id: str, n: int) -> str:
         repository.delete_run(eval_run_id)  # (4) the group doc, last
     except Exception:
         logger.exception("eval_run_delete_failed", extra={"eval_run_id": eval_run_id, "n": n})
-        repository.update_run(eval_run_id, {"delete_error": "internal_error"})
+        repository.update_run(eval_run_id, {"delete_error": "internal_error", "delete_n": n})
         if n < MAX_ATTEMPTS:
             services.queue.enqueue(
                 "delete", {"eval_run_id": eval_run_id, "n": n + 1}, delay_seconds=RETRY_DELAY_S,
@@ -98,10 +87,14 @@ def delete_run(request: Request, run_id: str, body: dict):
     return {"run_id": run_id, "status": "deleting"}
 
 
-@router.post("/internal/tasks/delete")
-def delete_task(request: Request, body: dict):
+def dispatch_delete(services, body: dict):
     eval_run_id, n = body.get("eval_run_id"), body.get("n")
     if not isinstance(eval_run_id, str) or not eval_run_id or not isinstance(n, int) or n < 1:
         raise HTTPException(422, "An eval run id and attempt number are required.")
-    run_delete(request.app.state.services, eval_run_id, n)
+    run_delete(services, eval_run_id, n)
     return {"status": "ok"}
+
+
+@router.post("/tasks/delete")
+def delete_task(request: Request, body: dict):
+    return dispatch_delete(request.app.state.services, body)

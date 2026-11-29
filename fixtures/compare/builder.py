@@ -13,7 +13,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compare.fakes import SCENARIOS, FakePriceBook
 
-UID = "synthetic-uid"
 BASE = datetime(2026, 11, 20, 10, 0, tzinfo=UTC)
 COUNT_IDS = ("gi", "persuade", "persuade_permission", "question", "sr", "cr", "affirm",
              "seek_collab", "emphasize_autonomy", "confront")
@@ -116,7 +115,7 @@ class Scenario:
                "pointer": None, "created_at": iso(BASE)}
         doc.pop("id")
         self.transcripts[sid_of(idx)] = doc
-        self.sessions[idx] = {"session_id": sid_of(idx), "uid": UID,
+        self.sessions[idx] = {"session_id": sid_of(idx),
                               "dataset_session_id": dsid_of(idx), "gold_sha256": gold_sha,
                               "transcript_sha256": doc["sha256"], "_span": span,
                               "_n_turns": n_turns}
@@ -173,14 +172,15 @@ class Scenario:
         doc = {"change_goal": "Synthetic change goal.", "clinician_speaker": "A", "language": "en",
                "transcript_sha256": sess["transcript_sha256"],
                "coded_span": {"start_turn": sess["_span"][0], "end_turn": sess["_span"][1]},
-               "uid": UID, "session_id": sid_of(idx), "run_id": run_id, "n_runs": 1,
-               "code_version": "synthetic", "status": status, "attempts": attempt + 1,
-               "started": iso(started), "ended": iso(ended), "error": error,
-               "run_info": {"usage": usage},
-               "eval": {"eval_run_id": f"eval-{self.name}", "combo_key": c["combo_key"],
-                        "repeat": repeat, "engine": c["engine"], "route_override": None,
-                        "resolved_route": {"litellm_id": c["litellm_id"], "effort": c["effort"]},
-                        "engine_version": "synthetic"}}
+               "sid": sid_of(idx), "cell_id": run_id, "git_sha": "synthetic",
+               "status": status, "attempt": attempt + 1,
+               "started": iso(started), "ended": iso(ended),
+               "error": {"code": error} if error else None, "usage": usage,
+               "eval_run_id": f"eval-{self.name}", "combo_key": c["combo_key"],
+               "repeat": repeat, "engine": c["engine"],
+               "route_snapshot": {"version": 1, "route": {"litellm_id": c["litellm_id"],
+                                    "extra_params": {"reasoning_effort": c["effort"]}}}}
+
         self.run_docs[run_id] = doc
         if status == "done":
             self.reports[run_id] = {

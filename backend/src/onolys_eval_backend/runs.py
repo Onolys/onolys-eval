@@ -7,16 +7,19 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
-from onolys_api.engines import eval_snapshot
-from onolys_api.jobs.transcribe import TRANSCRIPT_ID
-from onolys_api.repo.base import NotFoundError
-from onolys_api.storage.base import BlobNotFoundError
-from onolys_engine_core.errors import ConfigError, InputError
+from onolys_engine import Engine, InputError
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from onolys_eval_backend.catalog import _IDENTIFIER, read_dataset
+from onolys_eval_backend.constants import EVALUATIONS
+from onolys_eval_backend.eval_cells import RouteSnapshot
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
-from onolys_eval_backend.eval_sessions import SessionImportError, SessionSource, ensure_session
+from onolys_eval_backend.eval_sessions import (
+    SessionImportError,
+    SessionSource,
+    ensure_session,
+    read_transcript,
+)
 from onolys_eval_backend.matrix import (
     RunTooLarge,
     SelectionError,
@@ -24,6 +27,7 @@ from onolys_eval_backend.matrix import (
     plan_units,
     validate_selection,
 )
+from onolys_eval_backend.scheduler.routes import route_snapshot
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -183,13 +187,15 @@ def _pinned_sessions(services, body, pinned):
     expected = ref.session_ids if ref.dataset_id else [ref.upload_id]
     if [entry["dataset_session_id"] for _, entry in entries] != expected:
         raise ValueError("Saved input sessions do not match input reference")
-    uid = services.config.eval_owner_uid
     out = []
     for sid, entry in entries:
         try:
-            session = services.repo.get_session(uid, sid)
-            sha = services.repo.get_transcript(uid, sid, TRANSCRIPT_ID).sha256
-        except (NotFoundError, BlobNotFoundError):
+            session = services.repository.get_session(sid)
+            if session is None:
+                raise FileNotFoundError(sid)
+            read_transcript(services.blobs, session)
+            sha = session.transcript_ref.sha256
+        except (FileNotFoundError, SessionImportError):
             raise SavedInputUnavailable(
                 "A saved input session is no longer available. Create a new run."
             ) from None
@@ -197,26 +203,19 @@ def _pinned_sessions(services, body, pinned):
             raise SavedInputUnavailable(
                 "A saved input transcript has changed. Create a new run."
             )
-        out.append((sid, entry["dataset_session_id"], sha, session.eval and session.eval.gold))
+        out.append((sid, entry["dataset_session_id"], sha, session.gold_ref))
     return out
 
 
 def create_run(
-    services, config, body, created_by, *, registry=None, pinned=None, saved_config=None
+    services, config, body, created_by, *, pinned=None, saved_config=None
 ):
     """Create the eval run's grouping doc and enqueue tick 1. No RunDoc is created.
 
-    Sessions are imported once and shared (`ensure_session`); `pinned` (a rerun) is the saved
-    `sessions` map whose sids are reused after a transcript-hash check. `saved_config` is the
-    saved `{base_preset, resolved_combos}`: its preset is kept and any combo that has a saved
-    snapshot must still resolve to the same one (the drift rule).
+    Sessions and complete execution routes are pinned once. Reruns reuse the saved
+    immutable snapshots after verifying their transcript content.
     """
-    registry = registry or services.registry
-    choices = {
-        f"{info.name}:{v.id}" if v else info.name: info
-        for info in registry.engines()
-        for v in (info.variants or [None])
-    }
+    choices = set(EVALUATIONS)
     if any(e != "human" and e not in choices for e in body.engines):
         raise ValueError("Unknown engine")
     models = services.models
@@ -263,34 +262,22 @@ def create_run(
             raise RunInputError("A change goal is required for the one-shot engine.")
 
     base = (saved_config or {}).get("base_preset") or config.default_preset
-    unavailable = (
-        "Saved configuration is unavailable or changed. "
-        "Create a new run to use current settings."
-    )
-    first_ai = next((e for e in engines if e != "human"), None)
-    try:
-        # The worker's own snapshot function: the saved route must equal what it re-derives.
-        resolved_combos = {
-            combo_key(c): eval_snapshot(config.settings, base, first_ai, c)[0] for c in combos
-        }
-    except (ConfigError, InputError, ValueError, KeyError):
-        if saved_config:
-            raise HTTPException(409, unavailable) from None
-        raise
     previous = (saved_config or {}).get("resolved_combos") or {}
-    if any(combo_key(c) in previous for c in dropped) or any(
-        previous[key] != snapshot for key, snapshot in resolved_combos.items() if key in previous
-    ):
-        raise HTTPException(409, unavailable)
+    resolved_combos = {
+        combo_key(c): (
+            RouteSnapshot.model_validate(previous[combo_key(c)])
+            if combo_key(c) in previous else route_snapshot(services, base, c)
+        ).model_dump(mode="json")
+        for c in combos
+    }
 
     if sources is not None:
         sessions_in = []
         for source, _ in sources:
             sid = ensure_session(services, source)
-            uid = services.config.eval_owner_uid
-            session = services.repo.get_session(uid, sid)
-            sha = services.repo.get_transcript(uid, sid, TRANSCRIPT_ID).sha256
-            sessions_in.append((sid, source.dataset_session_id, sha, session.eval.gold))
+            session = services.repository.get_session(sid)
+            sha = session.transcript_ref.sha256
+            sessions_in.append((sid, source.dataset_session_id, sha, session.gold_ref))
         if "human" in engines and any(gold is None for *_, gold in sessions_in):
             raise RunInputError("Human requires gold.")
 
@@ -308,7 +295,7 @@ def create_run(
         repeats=body.repeats,
         base_preset=base,
         resolved_combos=resolved_combos,
-        engine_versions={e: choices[e].version for e in engines if e != "human"},
+        engine_versions={e: Engine.load(e).protocol().version for e in engines if e != "human"},
         engine_git_sha=_git_sha(),
         change_goal=body.change_goal,
         language=body.language,
@@ -320,6 +307,7 @@ def create_run(
         total_units=len(plan),
         human_units=human_units,
     )
+    doc["eval_run_id"] = rid
     services.repository.create_group(rid, doc)
     if doc["status"] != "done":
         try:
@@ -350,7 +338,6 @@ def post_run(request: Request, body: RunRequest):
             request.app.state.config,
             body,
             request.state.user_email,
-            registry=getattr(services, "registry", None) or request.app.state.catalog.registry,
         )
         return {
             "run_id": rid,

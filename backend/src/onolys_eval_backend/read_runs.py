@@ -7,11 +7,10 @@ import logging
 import re
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from onolys_engine_core.errors import InputError
+from onolys_engine import InputError
 from pydantic import ConfigDict, Field, StrictInt
 
 from onolys_eval_backend import eval_view
-from onolys_eval_backend.eval_scheduler import ensure_tick
 from onolys_eval_backend.eval_sessions import SessionImportError
 from onolys_eval_backend.matrix import RunTooLarge, SelectionError, combo_key
 from onolys_eval_backend.runs import (
@@ -22,6 +21,7 @@ from onolys_eval_backend.runs import (
     Selection,
     create_run,
 )
+from onolys_eval_backend.scheduler.recovery import ensure_tick
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -34,7 +34,6 @@ SUMMARY_FIELDS = (
     "cancelled_at",
     "input",
     "engines",
-    "presets",
     "selection",
     "combos",
     "repeats",
@@ -52,7 +51,6 @@ SUMMARY_FIELDS = (
     "unpriced_units",
     "engine_versions",
     "engine_git_sha",
-    "resolved_presets",
     "resolved_combos",
     "base_preset",
 )
@@ -80,7 +78,6 @@ def run_summary(rid, run):
     code = error.get("code") if isinstance(error, dict) else None
     out["error"] = {"code": code} if code else None  # code only; never the raw error body
     out["skipped_units"] = run.get("skipped_units") or 0
-    out["provider_skips"] = eval_view.provider_skips(run)
     if out["resolved_combos"] is None:
         out["resolved_combos"] = (run.get("saved_config") or {}).get("resolved_combos")
     return {
@@ -138,7 +135,6 @@ def run_detail(request: Request, run_id: str):
         **summary,
         **counts,
         "units": units,
-        "provider_cooldowns": eval_view.provider_cooldowns(services, run),
     }
 
 
@@ -185,7 +181,6 @@ def rerun(request: Request, run_id: str, body: RerunRequest):
             request.app.state.config,
             selection,
             request.state.user_email,
-            registry=getattr(services, "registry", None) or request.app.state.catalog.registry,
             pinned=saved.get("sessions") or None,
             saved_config=saved.get("saved_config"),
         )

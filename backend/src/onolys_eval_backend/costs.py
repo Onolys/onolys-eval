@@ -60,7 +60,7 @@ class PriceBook:
 
 
 def estimate_route_cost(prices: PriceBook, run_doc: Mapping) -> CostEstimate:
-    """Price saved usage with this RunDoc's pinned route; provider cost (even 0) wins."""
-    usage = (run_doc.get('run_info') or {}).get('usage') or {}
-    route = ((run_doc.get('eval') or {}).get('resolved_route') or {})
+    """Price saved cell usage with its pinned route; provider cost (even 0) wins."""
+    usage = run_doc.get('usage') or {}
+    route = run_doc['route_snapshot']['route']
     return prices.estimate(usage, route.get('litellm_id', ''))

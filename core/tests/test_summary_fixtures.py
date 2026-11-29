@@ -63,7 +63,7 @@ def test_every_scenario_loads_through_the_fake_source(scenario):
         gold = src.gold(s["gold_sha256"])
         assert canon(gold) == s["gold_sha256"]
         Gold.model_validate(gold)
-        t = src.transcript(s["uid"], s["session_id"])
+        t = src.transcript(s["session_id"])
         assert t["sha256"] == s["transcript_sha256"] == canon(t["transcript"])
         Transcript.model_validate(t["transcript"])
     cells = src.cells(doc["eval_run_id"])
@@ -74,13 +74,12 @@ def test_every_scenario_loads_through_the_fake_source(scenario):
         if cell["run_id"] is None:
             assert cell["run_info"] is None
             continue
-        run = src.run_doc(*(next(s["uid"] for s in doc["sessions"] if s["session_id"] == cell["sid"]),
-                            cell["sid"], cell["run_id"]))
-        assert run["eval"]["combo_key"] == cell["combo_key"]
-        assert run["eval"]["engine"] == cell["engine"]
+        run = src.run_doc(cell["sid"], cell["run_id"])
+        assert run["combo_key"] == cell["combo_key"]
+        assert run["engine"] == cell["engine"]
         assert run["status"] == cell["status"]
         if cell["status"] == "done":
-            report = src.report(run["uid"], cell["sid"], cell["run_id"])["report"]
+            report = src.report(cell["sid"], cell["run_id"])["report"]
             assert all(isinstance(v, (int, float)) for v in report_scores(report).counts.values())
     assert src.calls and all(c[0] in {"eval_run", "cells", "run_doc", "report", "transcript", "gold"}
                              for c in src.calls)
