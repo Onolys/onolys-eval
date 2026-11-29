@@ -34,7 +34,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
  };
  const view = render(<>
   <Overview {...props} data={overview}/>
-  <DeepDive {...props} data={deep}/>
+  <DeepDive {...props} codes={[]} data={deep}/>
   <MoreAnalysis {...props} data={analysis}/>
   <LineView {...props} codes={[]} data={lines as CompareLines}/>
  </>);

@@ -7,10 +7,12 @@ import { parseCompareUrl } from './compareUrl';
 import reasoning from './fixtures/reasoning.json';
 import { legendOf } from './report/testChart';
 import { reportFixture } from './testReports';
+import type { ReportCode } from './compareApi';
 afterEach(cleanup);
+const codes: ReportCode[] = ['question', 'affirm', 'gi', 'none', 'multi'].map(id => ({ id, label: id, definition: '' }));
 const state = parseCompareUrl('?run=r1&view=compare&tab=deep-dive');
 const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
-function props(data = reportFixture('deep-dive')) { return { data, meta: data.meta, state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
+function props(data = reportFixture('deep-dive')) { return { data, codes, meta: data.meta, state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
 const openCode = (code: string) => { fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); fireEvent.click(screen.getByRole('button', { name: code })); };
 const pages = (p: ReturnType<typeof props>) => {
   const group = reasoning.groups.find(g => g.code === 'question')!;
@@ -57,6 +59,12 @@ it('loads Human gold notes without a combo filter and labels them with the datas
   expect((await screen.findByText(/Saved human note/)).textContent).toBe(note.note);
   expect(p.api.compareReasoning).toHaveBeenCalledWith('r1', expect.objectContaining({ code: 'affirm', combo: undefined }), expect.any(AbortSignal));
   expect(screen.getByText('syn-01 · t7')).toBeTruthy(); expect(screen.queryByText(/synthetic-s01/)).toBeNull();
+});
+it('lists the roll-up codes from the report codes, not from report rows, and leaves out none and multi', () => {
+  const p = props(); p.data.sections.forEach(section => { section.rows = section.rows.filter(row => row.metric !== 'rationale_count'); });
+  render(<DeepDive {...p} />); fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' }));
+  expect(['question', 'affirm', 'gi'].every(code => screen.queryByRole('button', { name: code }))).toBe(true);
+  expect(screen.queryByRole('button', { name: 'none' })).toBeNull(); expect(screen.queryByRole('button', { name: 'multi' })).toBeNull();
 });
 it('shows no human reference and no charts for unlabelled runs', () => {
   const p = props(); p.data.meta.has_human = false; p.meta = p.data.meta;
