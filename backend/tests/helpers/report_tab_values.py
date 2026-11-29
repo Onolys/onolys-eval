@@ -198,8 +198,8 @@ def report_values(payload, report):
 # oneshot combos and have no original to compare with.
 RENAMED_ENGINES = {'oneshot:synthetic': 'oneshot-single'}
 
-# Fields the original tabs carried for the old skipped-provider feature, which no longer exists.
-REMOVED_FIELDS = frozenset({'runs_skipped', 'skipped_providers', 'skipped_combos'})
+# Fields the original tabs carried for the old skipped-provider feature and its counter, which no longer exist.
+REMOVED_FIELDS = frozenset({'runs_skipped', 'skipped_providers', 'skipped_combos', 'skipped_units'})
 
 
 def _drop_keys(value, keys):
