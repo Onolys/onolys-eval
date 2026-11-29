@@ -3,9 +3,11 @@
 Eval runs in `onolys-eval` (project number `976672392004`), with state at
 `gs://onolys-eval-tfstate/environment`. The Terraform root is
 `infra/isolated-environment/`; use its eval backend and explicit eval variables.
-Existing operator eval tfvars must set `github_repository = "Onolys/onolys-eval"`
-so its deployer WIF trusts this repository after the split. The retained copied
-staging configuration is unchanged by this cutover.
+This repository's Terraform manages only the eval environment; product staging and
+production infrastructure lives in `Onolys/onolys`. The root accepts only project
+`onolys-eval`, and `github_repository` defaults to `Onolys/onolys-eval` so the
+deployer WIF trusts this repository. Operator tfvars must not set `environment`
+(the variable no longer exists).
 
 `deploy-eval` builds `backend/Dockerfile` once. Both `onolys-worker-eval` and
 `onolys-eval-backend-eval` receive that exact image digest and `GIT_SHA`. The backend
@@ -14,7 +16,7 @@ its Cloud Tasks invoker through Cloud Run IAM. Every task targets the worker:
 `/tasks/cell`, `/tasks/tick`, `/tasks/delete`, `/tasks/transcribe` and `/tasks/sweep`.
 Cloud Scheduler retains `/tasks/sweep` for bounded stale-work reconciliation.
 
-Both services share `ENV=staging`, `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
+Both services share `ENV=staging` (the name of the `config/staging/` runtime directory), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
 `AUDIO_BUCKET`, `DATASETS_BUCKET`, `TASKS_QUEUE`, `TASKS_SA`, `WORKER_URL`,
 `SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
 `DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and

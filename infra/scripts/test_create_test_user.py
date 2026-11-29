@@ -49,7 +49,7 @@ def test_default_project_is_eval():
     assert ctu.DEFAULT_PROJECT == "onolys-eval"
 
 
-@pytest.mark.parametrize("project", ["onolys", "onolys-prod", "1054076260967", " Onolys ", "my-sandbox", ""])
+@pytest.mark.parametrize("project", ["onolys", "onolys-prod", "onolys-staging", "1054076260967", " Onolys ", "my-sandbox", ""])
 def test_non_allowlisted_project_refused(project, capsys):
     c = Fake()
     rc, out = run(["--project", project, "--email", "a@b.co", "--password", "Sup3rSecret!"], c, capsys)
@@ -57,7 +57,7 @@ def test_non_allowlisted_project_refused(project, capsys):
     assert c.created == [] and c.updated == []
 
 
-@pytest.mark.parametrize("project", ["onolys-eval", "onolys-staging", " Onolys-Eval "])
+@pytest.mark.parametrize("project", ["onolys-eval", " Onolys-Eval "])
 def test_allowlisted_projects_allowed(project):
     assert ctu.project_errors(project) == []
 

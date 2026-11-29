@@ -6,17 +6,8 @@ variable "region" {
   type = string
 }
 
-variable "env" {
-  description = "Environment name: staging, prod or eval."
-  type        = string
-  validation {
-    condition     = contains(["staging", "prod", "eval"], var.env)
-    error_message = "env must be staging, prod or eval."
-  }
-}
-
 variable "database_id" {
-  description = "Firestore database id: `staging` for staging, `(default)` for prod and eval."
+  description = "Firestore database id."
   type        = string
 }
 
@@ -27,7 +18,7 @@ variable "delete_protection" {
 }
 
 variable "cors_origins" {
-  description = "Browser origins allowed to PUT to the audio bucket via signed URLs."
+  description = "Browser origins allowed to PUT to the audio bucket via signed URLs and to call the eval backend (CORS_ORIGINS)."
   type        = list(string)
 }
 
@@ -41,12 +32,12 @@ variable "worker_max_instances" {
 }
 
 variable "llm_secrets" {
-  description = "Env-var name to BASE secret id for LLM provider keys; the module creates `<base>-<env>`."
+  description = "Env-var name to BASE secret id for LLM provider keys; the module creates `<base>-eval`."
   type        = map(string)
 }
 
 variable "stt_secrets" {
-  description = "Env-var name to BASE secret id for STT provider keys (worker only); the module creates `<base>-<env>`."
+  description = "Env-var name to BASE secret id for STT provider keys (worker only); the module creates `<base>-eval`."
   type        = map(string)
   default     = {}
 }
@@ -57,25 +48,10 @@ variable "placeholder_image" {
   default     = "us-docker.pkg.dev/cloudrun/container/hello"
 }
 
-variable "api_min_instances" {
-  description = "Min instances for the public api Cloud Run service (0 = scale to zero). Prod sets 1 to avoid cold starts."
-  type        = number
-  default     = 0
-}
-
 variable "api_max_instances" {
-  type    = number
-  default = 3
-}
-
-variable "eval_cap_day" {
-  type    = number
-  default = 10
-}
-
-variable "ai_cap_day" {
-  type    = number
-  default = 5
+  description = "Max instances of the eval backend service."
+  type        = number
+  default     = 3
 }
 
 variable "default_preset" {
@@ -90,161 +66,28 @@ variable "git_sha" {
   default     = "unset"
 }
 
-variable "llm_provider" {
-  description = "LLM_PROVIDER env on api and worker; CI (deploy workflows) sets it on every deploy, so pass the live value to keep plans quiet. null omits the env var."
-  type        = string
-  default     = null
-}
-
-variable "llm_model" {
-  description = "LLM_MODEL env on api and worker (see llm_provider). null omits the env var."
-  type        = string
-  default     = null
-}
-
-variable "llm_effort" {
-  description = "LLM_EFFORT env on api and worker (see llm_provider). null omits the env var."
-  type        = string
-  default     = null
-}
-
-variable "alerts_enabled" {
-  description = "Create the failure alert policies (prod true; staging via staging_alerts)."
-  type        = bool
-  default     = false
-}
-
-variable "notification_channel_ids" {
-  description = "Monitoring notification channel ids for the failure alerts."
-  type        = list(string)
-  default     = []
-}
-
-variable "voice_max_instances" {
-  description = "Voice relay max instances (concurrency 10 each)."
-  type        = number
-  default     = 3
-}
-
-variable "ai_max_seconds" {
-  type    = number
-  default = 600
-}
-
-variable "ai_warn_seconds" {
-  type    = number
-  default = 480
-}
-
-variable "ai_min_seconds" {
-  type    = number
-  default = 300
-}
-
-variable "ai_tolerance_seconds" {
-  type    = number
-  default = 30
-}
-
-variable "ai_mismatch_min_seconds" {
-  description = "Relay/upload duration mismatch tolerated up to max(this, ai_mismatch_pct % of the relay duration); beyond it the session stops as our error."
-  type        = number
-  default     = 60
-}
-
-variable "ai_mismatch_pct" {
-  type    = number
-  default = 15
-}
-
-variable "ai_abandon_count_seconds" {
-  type    = number
-  default = 30
-}
-
-variable "ai_reconnect_seconds" {
-  type    = number
-  default = 60
-}
-
-variable "ai_mic_gate" {
-  type    = bool
-  default = false
-}
-
-variable "app_base_url" {
-  description = "Public web app origin used in auth-email links by the api and activated reset-email worker."
-  type        = string
-}
-
-variable "email_from" {
-  description = "From header for auth emails (api and activated worker EMAIL_FROM)."
-  type        = string
-  default     = "Onolys <no-reply@onolys.com>"
-}
-
-variable "resend_secret_wired" {
-  description = "Wire RESEND_API_KEY on the api and worker via secret_key_ref, plus worker email settings and IAM. Keep false until the owner has seeded a version of resend-api-key-<env> (a revision fails to start if the secret has no version)."
-  type        = bool
-  default     = false
-}
-
-variable "eval_mode" {
-  description = "Eval instance: the worker runs the eval runtime env and eval allowlist, and the audio bucket CORS allows conditional uploads."
-  type        = bool
-  default     = false
-}
-
-variable "runtime_env" {
-  description = "Value of the ENV env var and the config/<runtime_env>/ directory. null = var.env. Eval runs as `staging`."
-  type        = string
-  default     = null
-}
-
-variable "eval_backend_enabled" {
-  description = "Creates the allowlisted eval-backend service, its grants and the allowlist secret (eval instance only)."
-  type        = bool
-  default     = false
-}
-
-variable "eval_cors_origins" {
-  description = "Browser origins for the eval-backend service (emitted as CORS_ORIGINS, the api Settings name)."
-  type        = list(string)
-  default     = []
-}
-
-variable "public_api_enabled" {
-  description = "Gates the public api and voice Cloud Run services, their allUsers invokers and the voice SA/IAM (off for eval)."
-  type        = bool
-  default     = true
-}
-
 variable "datasets_bucket" {
   description = "Read-only dataset bucket for both eval services."
   type        = string
-  default     = ""
 }
 
 variable "eval_max_per_provider" {
-  description = "EVAL_MAX_PER_PROVIDER on the eval-backend service: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
+  description = "EVAL_MAX_PER_PROVIDER on both eval services: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
   type        = number
   default     = 2
 }
 
 variable "audio_bucket_name" {
-  description = "Optional globally unique audio bucket name; null preserves the legacy environment name."
+  description = "Globally unique audio bucket name."
   type        = string
-  default     = null
 }
 
 variable "auth_project" {
-  description = "Firebase identity project for ID-token verification; null preserves the runtime project. Auth-email IAM remains local to the runtime project."
+  description = "Firebase identity project for ID-token verification."
   type        = string
-  default     = null
 }
 
 variable "speech_object_prefix" {
-  description = "Optional audio-object prefix readable by the Speech service agent; null preserves legacy whole-bucket access."
+  description = "Audio-object prefix readable by the Speech service agent."
   type        = string
-  default     = null
 }

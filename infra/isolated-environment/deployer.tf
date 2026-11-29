@@ -22,8 +22,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 
 resource "google_service_account" "deployer" {
   project      = var.project
-  account_id   = "deployer-${var.environment}"
-  display_name = "Onolys ${var.environment} deployer"
+  account_id   = "deployer-eval"
+  display_name = "Onolys eval deployer"
   depends_on   = [google_project_service.api]
 }
 
@@ -44,18 +44,14 @@ resource "google_service_account_iam_member" "deployer_wif" {
 
 locals {
   deployer_member = "serviceAccount:${google_service_account.deployer.email}"
-  services = var.environment == "staging" ? {
-    api    = module.environment.api_service_name
-    worker = module.environment.worker_service_name
-    voice  = module.environment.voice_service_name
-    } : {
+  services = {
     worker  = module.environment.worker_service_name
     backend = module.environment.eval_backend_service_name
   }
-  runtime_sas = merge({
+  runtime_sas = {
     api    = module.environment.api_sa_email
     worker = module.environment.worker_sa_email
-  }, var.environment == "staging" ? { voice = module.environment.voice_sa_email } : {})
+  }
 }
 
 resource "google_cloud_run_v2_service_iam_member" "deployer" {
@@ -80,15 +76,6 @@ resource "google_artifact_registry_repository_iam_member" "writer" {
   repository = google_artifact_registry_repository.onolys.repository_id
   role       = "roles/artifactregistry.writer"
   member     = local.deployer_member
-}
-
-resource "google_artifact_registry_repository_iam_member" "reader" {
-  for_each   = var.artifact_registry_reader_members
-  project    = var.project
-  location   = var.region
-  repository = google_artifact_registry_repository.onolys.repository_id
-  role       = "roles/artifactregistry.reader"
-  member     = each.value
 }
 
 resource "google_project_iam_custom_role" "firebase_project_get" {
@@ -125,20 +112,4 @@ resource "google_project_iam_member" "deployer_indexes" {
     description = "Only this isolated environment database"
     expression  = "resource.name.startsWith('${module.environment.firestore_db_resource}')"
   }
-}
-
-locals {
-  service_readers = {
-    for pair in setproduct(keys(local.services), var.cloud_run_reader_members) :
-    "${pair[0]}:${pair[1]}" => { service = local.services[pair[0]], member = pair[1] }
-  }
-}
-
-resource "google_cloud_run_v2_service_iam_member" "provenance_reader" {
-  for_each = local.service_readers
-  project  = var.project
-  location = var.region
-  name     = each.value.service
-  role     = "roles/run.viewer"
-  member   = each.value.member
 }

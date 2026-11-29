@@ -3,8 +3,8 @@
 
 Eval has no sign-up and sends no email: the operator runs this script to create accounts directly in the
 project's Identity Platform with emailVerified=true (the API/eval backend reject unverified emails). It uses the
-Identity Toolkit management API with ADC and the target project as quota project. Only an allowlist of non-prod
-projects (onolys-eval, onolys-staging) is accepted; anything else exits 2. Default project: onolys-eval.
+Identity Toolkit management API with ADC and the target project as quota project. Only the eval
+project (onolys-eval) is accepted; anything else exits 2. Default project: onolys-eval.
 
 Usage:
   python3 infra/scripts/create-test-user.py --email a@b.co                 # password from $ONOLYS_ACCOUNT_PASSWORD, else prompted (no echo)
@@ -27,7 +27,7 @@ import sys
 import urllib.request
 
 DEFAULT_PROJECT = "onolys-eval"
-ALLOWED_PROJECTS = {"onolys-eval", "onolys-staging"}
+ALLOWED_PROJECTS = {"onolys-eval"}
 PASSWORD_ENV = "ONOLYS_ACCOUNT_PASSWORD"
 MIN_LEN = 8  # identity-config.py POLICY minPasswordLength
 SYMBOLS = "!@#$%^&*-_"
