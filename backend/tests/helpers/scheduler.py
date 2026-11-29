@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from native_helpers import source
+from onolys_eval.constants import EVALUATION_IDS
 
-from onolys_eval_backend.constants import EVALUATIONS
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
 from onolys_eval_backend.eval_scheduler import run_tick
 from onolys_eval_backend.eval_sessions import ensure_session
@@ -14,7 +14,7 @@ from onolys_eval_backend.matrix import combo_key
 from onolys_eval_backend.scheduler.routes import route_snapshot
 
 
-def group(services, engines=EVALUATIONS, *, sessions=1, repeats=1):
+def group(services, engines=EVALUATION_IDS, *, sessions=1, repeats=1):
     entries = {}
     for order in range(sessions):
         sid = ensure_session(services, source(services))
