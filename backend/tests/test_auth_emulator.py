@@ -9,9 +9,9 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 from firebase_admin import auth
+from onolys_api.auth import GoogleInvokerVerifier
 
 from onolys_eval_backend import create_app
-from onolys_eval_backend.auth import TaskOidcVerifier
 
 pytestmark = pytest.mark.emulator
 
@@ -108,8 +108,8 @@ def test_firebase_user_denials_keep_http_contract(emulator_user, case, status, c
 def test_firebase_user_cannot_enter_google_task_gate(emulator_user):
     project, sign_in = emulator_user
     email, token = sign_in()
-    task_verifier = TaskOidcVerifier(
-        "https://eval.example",
+    task_verifier = GoogleInvokerVerifier(
+        "https://eval.example", "tasks@test.iam.gserviceaccount.com",
         request=lambda *args, **kwargs: SimpleNamespace(status=200, data=b"{}"),
     )
     with _client(project, email, task_verifier=task_verifier) as client:
