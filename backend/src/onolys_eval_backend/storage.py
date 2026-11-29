@@ -2,7 +2,7 @@
 
 import json
 
-from onolys_api.data.blobs import BlobNotFoundError, BlobStore
+from onolys_api.data.blobs import BlobNotFoundError, BlobStore, GcsBlobStore
 
 
 class Bucket:
@@ -37,6 +37,14 @@ class Bucket:
         return self.blobs.size(path)
 
     def read_head(self, path, n):
+        if isinstance(self.blobs, GcsBlobStore):
+            from google.api_core.exceptions import NotFound
+
+            try:
+                return (self.blobs.client.bucket(self.blobs.bucket).blob(path)
+                        .download_as_bytes(start=0, end=n - 1))
+            except NotFound as error:
+                raise FileNotFoundError(path) from error
         return self.read_bytes(path)[:n]
 
     def signed_upload_url(self, path, content_type, *, expires_s, max_bytes):

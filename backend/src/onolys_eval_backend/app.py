@@ -62,6 +62,9 @@ def create_app(
     app.include_router(delete_router)
     app.include_router(worker_router)
     install_error_handler(app)
+    from onolys_eval_backend.task_dispatch import bind_local_tasks
+
+    bind_local_tasks(app.state.services)
 
     @app.get("/v1/me")
     async def me() -> dict[str, str]:

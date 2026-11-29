@@ -8,20 +8,15 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
-from onolys_engine_core.errors import InvalidCodedSpan, SessionTooLong
-from onolys_engine_core.spans import (
-    apply_coded_span,
-    selected_duration_ms,
-    validate_portion_limits,
-)
-from onolys_engine_core.transcript_input import (
+from onolys_api.transcription import AudioRef, SttParams, poll_stt
+from onolys_api.transcription.transcript import (
     TranscriptInputError,
     inferred_clinician_speaker,
+    parse_transcript_txt,
     validate_transcript_input,
 )
-from onolys_engine_core.transcript_txt import parse_transcript_txt
+from onolys_engine import CodedSpan, Engine, InvalidCodedSpan, SessionTooLong
 from onolys_eval.gold import Gold
-from onolys_miti.stt import AudioRef, SttParams
 from pydantic import ValidationError
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
@@ -137,8 +132,9 @@ def transcript_metadata(transcript):
 
 
 def validate_span(transcript, span):
-    selected = apply_coded_span(transcript, span)
-    validate_portion_limits(selected.turns, selected_duration_ms(transcript, selected.turns, span))
+    Engine.load("miti").check_input(
+        transcript, CodedSpan.model_validate(span) if span is not None else None
+    )
 
 
 def validate_gold(gold, transcript):
@@ -303,7 +299,7 @@ async def upload(request: Request):
             )
         await asyncio.to_thread(services.repository.create_upload, uid, saved)
         if is_audio:
-            await asyncio.to_thread(services.queue.enqueue, "transcribe", {"upload_id": uid})
+            await _ensure_audio_dispatch(services, uid, saved)
         return response(uid, saved)
     except (
         TranscriptInputError,
@@ -525,35 +521,47 @@ async def pick_speaker(upload_id: str, request: Request):
     error(409, "speaker_conflict", "The speaker choice changed. Reload the upload and try again.")
 
 
-@router.post("/internal/tasks/transcribe")
-async def transcribe_task(request: Request):
-    try:
-        body = await request.json()
-    except ValueError:
-        error(422, "task_invalid", "An upload ID is required.")
+async def dispatch_transcribe(services, body: dict):
+    """Resume the persisted upload operation; each delivery performs at most one poll."""
     uid = body.get("upload_id") if isinstance(body, dict) else None
-    if not isinstance(uid, str) or not uid:
-        error(422, "task_invalid", "An upload ID is required.")
-    services = bundle(request)
+    n = body.get("n", 0) if isinstance(body, dict) else None
+    if (not isinstance(uid, str) or not uid or not isinstance(n, int)
+            or isinstance(n, bool) or n < 0):
+        error(422, "task_invalid", "An upload ID and poll number are required.")
     saved = await asyncio.to_thread(services.repository.get_upload, uid)
     if saved is None or saved["status"] != "transcribing":
         return {"status": "ok"}
     if _transcribe_expired(saved):
-        # Bounds the self-re-enqueueing poll chain: new tasks get fresh delivery retries.
         await _transcribe_transition(services, uid, saved, TRANSCRIBE_TIMEOUT)
         return {"status": "ok"}
     until = saved.get("stt_start_until")
     if not saved.get("stt_handle") and until is not None and datetime.fromisoformat(until) > _now():
-        # Queue errors stay retryable; they are not transcription failures.
+        # A dead submitter is recovered only after its claim expires, under a fresh task name.
+        import math
+
+        delay = max(1, math.ceil((datetime.fromisoformat(until) - _now()).total_seconds()))
         await asyncio.to_thread(
-            services.queue.enqueue, "transcribe", {"upload_id": uid}, delay_seconds=15
+            services.queue.enqueue, "transcribe", {"upload_id": uid, "n": n},
+            delay_seconds=delay,
+            task_id=f"upload-{uid}-recover-{saved['stt_start_owner']}",
         )
         return {"status": "ok"}
+    delivery_failed = False
+
+    async def enqueue_next():
+        nonlocal delivery_failed
+        try:
+            await asyncio.to_thread(
+                services.queue.enqueue, "transcribe", {"upload_id": uid, "n": n + 1},
+                delay_seconds=15, task_id=f"upload-{uid}-poll-{n + 1}",
+            )
+        except Exception:
+            delivery_failed = True
+            raise
+
     try:
         params = SttParams.model_validate(saved["stt_params"])
-        adapter = (
-            services.stt if hasattr(services, "stt") else services.stt_factory(params.provider)
-        )
+        adapter = services.stt_factory(params.provider)
         handle = saved.get("stt_handle")
         if not handle:
             claim = {
@@ -564,10 +572,7 @@ async def transcribe_task(request: Request):
                 return {"status": "ok"}
             saved = {**saved, **claim}
             handle = await adapter.start(
-                AudioRef(
-                    uri=f"gs://{request.app.state.config.audio_bucket}/{saved['input_path']}",
-                    mime=saved["content_type"],
-                ),
+                AudioRef(uri=services.blobs.uri(saved["input_path"]), mime=saved["content_type"]),
                 params,
             )
             updates = {"stt_handle": handle, "stt_start_until": None}
@@ -575,47 +580,55 @@ async def transcribe_task(request: Request):
                 return {"status": "ok"}
             saved = {**saved, **updates}
         else:
-            complete = await adapter.poll(handle)
-            if complete is not None:
-                transcript = validate_transcript_input(complete.transcript.model_dump(mode="json"))
-                validate_span(transcript, saved.get("coded_span"))
-                if saved["has_gold"]:
-                    validate_gold(
-                        Gold.model_validate(
-                            await asyncio.to_thread(
-                                services.audio_bucket.read_json, saved["gold_path"]
-                            )
-                        ),
-                        transcript,
-                    )
-                metadata = transcript_metadata(transcript)
-                await asyncio.to_thread(
-                    services.audio_bucket.write_json,
-                    path := f"eval-uploads/{uid}/transcripts/{uuid4().hex}.json",
-                    transcript.model_dump(mode="json"),
-                )
-                changed = await _transcribe_transition(
-                    services, uid, saved,
-                    {**metadata, "transcript_path": path,
-                     "stt_run": complete.run.model_dump(mode="json")},
-                )
-                if not changed:
-                    await _discard_candidate(services.audio_bucket, path)
+            since = datetime.fromisoformat(saved.get("transcribing_since") or saved["created_at"])
+            complete = await poll_stt(
+                adapter, handle, elapsed_s=(_now() - since).total_seconds(),
+                budget_s=TRANSCRIBE_DEADLINE_S, enqueue_next=enqueue_next,
+            )
+            if complete is None:
+                if _transcribe_expired(saved):
+                    await _transcribe_transition(services, uid, saved, TRANSCRIBE_TIMEOUT)
                 return {"status": "ok"}
+            transcript = validate_transcript_input(complete.transcript.model_dump(mode="json"))
+            validate_span(transcript, saved.get("coded_span"))
+            if saved["has_gold"]:
+                validate_gold(Gold.model_validate(await asyncio.to_thread(
+                    services.audio_bucket.read_json, saved["gold_path"]
+                )), transcript)
+            metadata = transcript_metadata(transcript)
+            await asyncio.to_thread(
+                services.audio_bucket.write_json,
+                path := f"eval-uploads/{uid}/transcripts/{uuid4().hex}.json",
+                transcript.model_dump(mode="json"),
+            )
+            changed = await _transcribe_transition(
+                services, uid, saved,
+                {**metadata, "transcript_path": path,
+                 "stt_run": complete.run.model_dump(mode="json")},
+            )
+            if not changed:
+                await _discard_candidate(services.audio_bucket, path)
+            return {"status": "ok"}
     except Exception:
-        await _transcribe_transition(
-            services, uid, saved,
-            {
-                "status": "failed",
-                "error": {"code": "transcription_failed", "message": "Transcription failed."},
-            },
-        )
+        if delivery_failed:
+            raise  # Delivery stays retryable; it must not become a provider failure.
+        await _transcribe_transition(services, uid, saved, {
+            "status": "failed",
+            "error": {"code": "transcription_failed", "message": "Transcription failed."},
+        })
         return {"status": "ok"}
-    # Queue failures remain 5xx so Cloud Tasks retries the persisted handle.
-    await asyncio.to_thread(
-        services.queue.enqueue, "transcribe", {"upload_id": uid}, delay_seconds=15
-    )
+    # The provider handle is durable before the initial poll is scheduled.
+    await enqueue_next()
     return {"status": "ok"}
+
+
+@router.post("/tasks/transcribe")
+async def transcribe_task(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        error(422, "task_invalid", "An upload ID is required.")
+    return await dispatch_transcribe(bundle(request), body)
 
 
 def install_error_handler(app):

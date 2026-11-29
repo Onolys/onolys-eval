@@ -116,6 +116,6 @@ def test_firebase_user_cannot_enter_google_task_gate(emulator_user):
     )
     with _client(project, email, task_verifier=task_verifier) as client:
         response = client.post(
-            "/internal/tasks/tick", headers={"Authorization": f"Bearer {token}"}
+            "/tasks/tick", headers={"Authorization": f"Bearer {token}"}
         )
     assert response.status_code == 401
