@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { failAll, openData, showSection } from '../testChart';
+import { dataTwin, failAll, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -39,4 +39,10 @@ it('error vs length: failed combos are listed, not plotted', () => {
   showSection('analysis', 'error-vs-length', (_s, report) => failAll(report, 'openai/synthetic-mid/low'));
   expect(screen.getByLabelText('Not plotted').textContent).toContain('all runs failed: invalid_parameters');
   expect(document.querySelector('[data-length-series="openai/synthetic-mid/low"]')).toBeNull();
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('analysis', 'frontier');
+  openData();
+  expect(dataTwin('Cost against count error')).toBeTruthy();
 });

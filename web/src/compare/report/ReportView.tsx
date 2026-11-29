@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { Disclosure } from '../../ui/Disclosure';
+import { Disclosure } from '@onolys/common';
 import { failedCombos } from '../failedCombos';
 import type { CompareNavigate } from '../CompareLink';
 import type { ComboLegendEntry } from '../compareTypes';
@@ -26,7 +26,7 @@ export function ReportView({ report, legend, runId, state, navigate, header, foo
       if (!chart) return <p key={section.id} role="alert">Unknown chart {section.chart.use}</p>;
       const props = { rows: section.rows, options: section.chart.with, combos: legend, cohort: section.cohort, notes: section.notes };
       const card = <section key={section.id} data-section={section.id} className="report-section">
-        <ChartCard title={section.title} caption={section.caption} props={props} columns={chart.columns(props)}><chart.Component {...props} /></ChartCard>
+        <ChartCard title={section.title} caption={section.caption} props={props} pivot={chart.pivot(props)}><chart.Component {...props} /></ChartCard>
       </section>;
       return section.collapsed ? <Disclosure key={section.id} label={`Show ${section.title.toLowerCase()}`}>{card}</Disclosure> : card;
     })}

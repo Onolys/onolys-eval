@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { failAll, openData, showSection } from '../testChart';
+import { dataTwin, failAll, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -16,12 +16,12 @@ it('ranks combos by the sort metric with plain headers, a best star and a card a
   expect(screen.getByRole('heading', { name: section.title })).toBeTruthy();
   expect(screen.getByText(section.caption)).toBeTruthy();
 });
-it('table twin lists every row through the card, behind Show data', () => {
+it('table twin pivots every metric by combo through the card, behind Show data', () => {
   const { section } = showSection('overview', 'leaderboard');
   expect(screen.queryByRole('table', { name: 'Leaderboard data' })).toBeNull();
   openData();
   const twin = screen.getByRole('table', { name: 'Leaderboard data' });
-  expect(within(twin).getAllByRole('row')).toHaveLength(section.rows.length + 1);
+  expect(within(twin).getAllByRole('row')).toHaveLength(new Set(section.rows.map(r => `${r.metric}|${r.item}`)).size + 1);
 });
 it('shows the n/a reason for a combo without a value and never stars it', () => {
   showSection('overview', 'leaderboard', section => {
@@ -43,4 +43,10 @@ it('per_code mode shows per-code F1 with precision and recall beneath', () => {
   const table = screen.getByRole('table', { name: 'Line agreement' });
   expect(within(table).getAllByText(/^P \d\.\d\d · R/).length).toBeGreaterThan(0);
   expect(screen.getByText(/10 of 10 codes labeled/)).toBeTruthy();
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('overview', 'leaderboard');
+  openData();
+  expect(dataTwin('Leaderboard')).toBeTruthy();
 });

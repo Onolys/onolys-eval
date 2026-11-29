@@ -3,7 +3,7 @@ import { ComboTag } from '../../../ui/ComboTag';
 import { EvalLink } from '../../CompareLink';
 import { buildCompareUrl, type CompareUrlState } from '../../compareUrl';
 import { useReportContext } from '../context';
-import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, round2, signed, uniq } from '../helpers';
+import { comboIndex, comboLetterOf, itemLabel, metricLabel, num, pivotRows, round2, signed, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
 import { StatusChip } from '@onolys/common';
@@ -104,8 +104,8 @@ function HeatmapGrid(props: ChartProps<Options>) {
 
 registerChart<Options>({
   id: 'heatmap.grid', Component: HeatmapGrid,
-  columns: ({ combos, options }) => flatColumns(combos, undefined, options.cell === 'confusion'
-    ? [{ key: 'confusion', header: 'Human → combo: lines', value: r => Object.entries(confusionOf(r)).flatMap(([h, row]) => Object.entries(row).map(([p, v]) => `${h}→${p}: ${round2(v)}`)).join(', ') || naText(r.na) }]
-    : [{ key: 'item', header: 'Item', value: r => r.item }, { key: 'bias', header: 'Bias', value: r => { const b = num(r.extra.bias); return b === null ? null : round2(b); } },
-       { key: 'status', header: 'Status', value: r => (r.na ? naText(r.na) : r.extra.within_tolerance === true ? 'within tolerance' : null) }]),
+  pivot: ({ rows, combos, options }) => pivotRows(rows, combos, options.cell === 'confusion'
+    ? { itemHeader: 'Metric', item: r => ({ key: r.metric, label: metricLabel(r) }), note: r => Object.entries(confusionOf(r)).flatMap(([h, row]) => Object.entries(row).map(([p, v]) => `${h}→${p}: ${round2(v)}`)).join(', ') || null }
+    : { itemHeader: 'Item', item: r => ({ key: `${r.metric}|${r.item ?? ''}|${r.session ?? ''}`, label: `${r.item ? itemLabel(r.item) : metricLabel(r)}${r.session ? ` · ${r.session}` : ''}` }),
+        note: r => { const b = num(r.extra.bias); return [b === null ? null : `bias ${round2(b)}`, r.extra.within_tolerance === true ? 'within tolerance' : null].filter(Boolean).join(' · ') || null; } }),
 });

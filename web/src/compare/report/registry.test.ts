@@ -15,5 +15,5 @@ it('every chart.use in the shipped reports/*.yaml is a registered chart', () => 
   }
 });
 it('a duplicate chart id fails at registration', () => {
-  expect(() => registerChart({ id: 'table.ranked', Component: () => null, columns: () => [] })).toThrow('duplicate chart id table.ranked');
+  expect(() => registerChart({ id: 'table.ranked', Component: () => null, pivot: () => ({ itemHeader: 'Item', items: [], combos: [], cell: () => undefined }) })).toThrow('duplicate chart id table.ranked');
 });

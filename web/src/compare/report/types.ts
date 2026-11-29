@@ -1,6 +1,5 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { RunStatus } from '../../api';
-import type { Column } from '../../ui/DataTable';
 import type { ComboLegendEntry } from '../compareTypes';
 
 export type NA = { reason: string } | null;
@@ -43,6 +42,20 @@ export interface ChartProps<O = Record<string, unknown>> {
 export interface ChartDef<O = Record<string, unknown>> {
   id: string;
   Component: ComponentType<ChartProps<O>>;
-  /** Columns of the "Show data" table twin; the card builds the table from the same rows. */
-  columns: (props: ChartProps<O>) => Column<ReportRow>[];
+  /** Pivot spec of the "Show data" table twin: item rows by combo columns, rendered by `ComboValueTable`. */
+  pivot: (props: ChartProps<O>) => PivotSpec;
+}
+
+/** One value in a `ComboValueTable` cell: the shown text, the sortable number, an optional inline bar (0..1) and a small note beneath. */
+export interface PivotCell { value: number | null; text: string; bar?: number | null; note?: ReactNode; na?: boolean }
+/** What a chart supplies for its data twin: one row per item, one column per combo (key '' = not combo-specific). */
+export interface PivotSpec {
+  itemHeader: string;
+  /** Appended to each combo column header (e.g. "F1"). */
+  valueLabel?: string;
+  items: { key: string; label: string }[];
+  combos: string[];
+  cell: (item: string, combo: string) => PivotCell | undefined;
+  /** Footer notes under the table. */
+  notes?: string[];
 }

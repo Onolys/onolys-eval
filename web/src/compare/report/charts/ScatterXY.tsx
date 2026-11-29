@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ComboTag, SHAPES } from '../../../ui/ComboTag';
 import { Axis, CHART_COLORS, CHART_GUTTER, comboColor, comboShape, linearScale, plotBox } from '../../../ui/chart';
 import { useReportContext } from '../context';
-import { comboIndex, comboLetterOf, flatColumns, naText, num, round2, usd } from '../helpers';
+import { comboIndex, comboLetterOf, metricLabel, naText, num, pivotRows, usd } from '../helpers';
 import { layoutLabels } from '../labelLayout';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
@@ -82,10 +82,8 @@ function ScatterXY(props: ChartProps<Options>) {
 
 registerChart<Options>({
   id: 'scatter.xy', Component: ScatterXY,
-  columns: ({ combos }) => flatColumns(combos, undefined, [
-    { key: 'status', header: 'Status', value: r => (r.extra.status as string | undefined) ?? null },
-    { key: 'count_error', header: 'Count error', value: r => (r.metric === 'frontier' ? num(r.extra.count_error) : r.value === null ? null : round2(r.value)) },
-    { key: 'turns', header: 'Turns', value: r => num(r.extra.turns) },
-    { key: 'words', header: 'Words', value: r => num(r.extra.words) },
-  ]),
+  pivot: ({ rows, combos }) => pivotRows(rows, combos, {
+    itemHeader: 'Metric', item: r => ({ key: r.metric, label: metricLabel(r) }),
+    note: r => [r.extra.status as string | undefined, r.metric === 'frontier' && num(r.extra.count_error) !== null ? `count error ${num(r.extra.count_error)}` : null, num(r.extra.turns) !== null ? `${num(r.extra.turns)} turns` : null, num(r.extra.words) !== null ? `${num(r.extra.words)} words` : null].filter(Boolean).join(' · ') || null,
+  }),
 });

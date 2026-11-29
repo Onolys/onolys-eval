@@ -1,5 +1,5 @@
 import { useReportContext } from '../context';
-import { comboLetterOf, flatColumns } from '../helpers';
+import { comboLetterOf, pivotRows } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps } from '../types';
 import { StatusChip, NOTE } from '@onolys/common';
@@ -17,4 +17,4 @@ function TextClauses({ rows, combos }: ChartProps) {
   </div>;
 }
 
-registerChart({ id: 'text.clauses', Component: TextClauses, columns: ({ combos }) => flatColumns(combos, undefined, [{ key: 'text', header: 'Sentence', value: r => String(r.extra.text ?? '') }]) });
+registerChart({ id: 'text.clauses', Component: TextClauses, pivot: ({ rows, combos }) => pivotRows(rows, combos, { itemHeader: 'Sentence', item: r => ({ key: String(r.extra.text ?? ''), label: String(r.extra.text ?? '') }) }) });

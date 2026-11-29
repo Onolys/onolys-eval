@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
@@ -10,6 +11,9 @@ import { LineView } from './LineView';
 import type { CompareLines } from './compareApi';
 import lines from './fixtures/lines.json';
 import { reportFixture } from './testReports';
+import { ComboValueTable } from './report/ComboValueTable';
+import { pivotRows } from './report/helpers';
+import type { ReportRow } from './report/types';
 
 afterEach(cleanup);
 const css = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -88,4 +92,22 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
  // Wide content wraps inside its container, not a fixed pixel width on a page.
  expect(styles).not.toMatch(/(?:^|[;{])\s*width:\s*\d+px/);
  expect(view.container.querySelector('[style*="width: 320px"], [style*="width: 768px"], [style*="width: 1280px"]')).toBeNull();
+});
+
+// ComboValueTable with 4 combo columns (design rule 1). jsdom has no layout: assert the priority classes it renders and the 1000/760 rules in the shipped common CSS.
+it('ComboValueTable: 4 combos keep item + first combo, mark the other combos low, and the shipped CSS hides them at 1000px and stacks cards at 760px', () => {
+ const keys = ['a/x/low', 'b/x/low', 'c/x/low', 'd/x/low'];
+ const legend = keys.map((key, i) => ({ combo: { combo_key: key, engine: 'e', model: null, tier: null, effort: null }, letter: String.fromCharCode(65 + i), label: key }));
+ const rows: ReportRow[] = keys.map((combo, i) => ({ metric: 'macro_f1', combo, item: null, session: null, value: 0.5 + i / 10, n: 3, of: 3, repeats: 1, na: null, best: false, extra: {} }));
+ const view = render(<ComboValueTable spec={pivotRows(rows, legend, { itemHeader: 'Metric' })} combos={legend} ariaLabel="Four combos" />);
+ const heads = [...view.container.querySelectorAll('thead th')];
+ expect(heads.map(h => h.textContent?.trim())).toEqual(['Metric', 'A', 'B', 'C', 'D']);
+ expect(heads.map(h => h.classList.contains('ui-col-low'))).toEqual([false, false, true, true, true]);
+ const cells = [...view.container.querySelectorAll('tbody tr:first-child td')];
+ expect(cells.map(c => c.classList.contains('ui-col-low'))).toEqual([false, false, true, true, true]);
+ expect(cells.every(c => c.getAttribute('data-label'))).toBe(true);
+ const base = readFileSync(resolve(process.cwd(), 'node_modules/@onolys/common/dist/base.css'), 'utf8');
+ expect(base).toMatch(/@media \(max-width: 1000px\)\s*\{\s*\.ui-table \.ui-col-low\s*\{\s*display:\s*none/);
+ expect(base).toMatch(/@media \(max-width: 760px\)\s*\{[^]*\.ui-table tr[^{]*\{[^}]*\}[^]*td::before\s*\{\s*content:\s*attr\(data-label\)/);
+ expect(base).toMatch(/\.ui-table td\.ui-col-low\s*\{\s*display:\s*grid/);
 });

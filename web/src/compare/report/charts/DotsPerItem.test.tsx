@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { openData, showSection } from '../testChart';
+import { dataTwin, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -19,8 +19,8 @@ it('table twin lists each session, combo and the repeat ratings', () => {
   const { section } = showSection('deep-dive', 'globals');
   openData();
   const rows = screen.getByRole('table', { name: 'Global ratings data' }).querySelectorAll('tbody tr');
-  expect(rows).toHaveLength(section.rows.length);
-  expect(screen.getAllByText('4, 4').length).toBeGreaterThan(0);
+  expect(rows).toHaveLength(new Set(section.rows.map(r => `${r.item}|${r.session}`)).size); // one row per item and session, one column per combo
+  expect(screen.getAllByText(/repeats 4, 4/).length).toBeGreaterThan(0);
 });
 it('gives the n/a reason when a combo has no ratings', () => {
   showSection('deep-dive', 'globals', section => {
@@ -31,4 +31,10 @@ it('gives the n/a reason when a combo has no ratings', () => {
 it('says so when there are no ratings at all', () => {
   showSection('deep-dive', 'globals', section => { section.rows = []; });
   expect(screen.getByText('No paired ratings for the selected combos.')).toBeTruthy();
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('deep-dive', 'globals');
+  openData();
+  expect(dataTwin('Global ratings')).toBeTruthy();
 });

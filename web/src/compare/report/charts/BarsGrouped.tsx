@@ -1,7 +1,7 @@
 import { ComboTag } from '../../../ui/ComboTag';
 import { HUMAN_COLOR, comboColor } from '../../../ui/chart';
 import { useReportContext } from '../context';
-import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, pct, round2, uniq } from '../helpers';
+import { comboIndex, comboLetterOf, itemLabel, metricLabel, naText, num, pct, pivotRows, round2, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
 import { StatusChip, type ChipTone, NOTE } from '@onolys/common';
@@ -112,13 +112,14 @@ function BarsGrouped(props: ChartProps<Options>) {
 
 registerChart<Options>({
   id: 'bars.grouped', Component: BarsGrouped,
-  columns: ({ combos, options }) => flatColumns(combos, undefined, [
-    { key: 'item', header: options.mode === 'pairs' ? 'Versus' : 'Item', value: r => (options.mode === 'pairs' && r.item ? comboLetterOf(combos, r.item) : r.item) },
-    { key: 'detail', header: 'Detail', value: r => {
+  pivot: ({ rows, combos, options }) => pivotRows(rows, combos, {
+    itemHeader: options.mode === 'pairs' ? 'Metric versus' : 'Metric',
+    item: r => ({ key: `${r.metric}|${r.item ?? ''}|${r.session ?? ''}`, label: `${metricLabel(r)}${options.mode === 'pairs' && r.item ? ` vs ${comboLetterOf(combos, r.item)}` : ''}${r.session ? ` · ${r.session}` : ''}` }),
+    note: r => {
       const b = r.extra.buckets as Buckets | undefined;
       if (b) return `same ${pct(b.same)}, off by 1 ${pct(b.off1)}, off by 2+ ${pct(b.off2plus)}`;
       if (r.metric === 'head_to_head') return `ties ${num(r.extra.ties)}, other closer ${num(r.extra.b_closer)}`;
       const mean = num(r.extra.mean); return mean === null ? null : `mean ${round2(mean)}`;
-    } },
-  ]),
+    },
+  }),
 });

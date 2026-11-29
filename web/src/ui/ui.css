@@ -30,45 +30,6 @@
 .ui-copyfield-row { display: flex; align-items: flex-start; gap: .5rem; min-width: 0; }
 .ui-copyfield-value { flex: 1; min-width: 0; padding: .3rem .5rem; border: 1px solid var(--border, #d3dbda); border-radius: calc(var(--radius, .5rem) - 2px); background: var(--muted, #f7f9f9); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 
-.ui-disclosure { min-width: 0; }
-.ui-disclosure-toggle { display: inline-flex; align-items: center; gap: .3rem; font: inherit; font-size: .8125rem; font-weight: 550; margin: 0; padding: .15rem .25rem; border: 0; background: none; color: var(--primary, #0b5f5a); cursor: pointer; border-radius: 4px; }
-.ui-disclosure-toggle:focus-visible { outline: 2px solid var(--ring, #0b5f5a); outline-offset: 2px; }
-.ui-disclosure-icon { width: 1em; height: 1em; transition: transform .15s; }
-.ui-disclosure-icon.is-open { transform: rotate(90deg); }
-.ui-disclosure-body { margin-top: .5rem; min-width: 0; overflow-wrap: anywhere; }
-
-/* DataTable: fixed layout, never scrolls sideways (design rules 1 and 4). */
-.ui-table-wrap { min-width: 0; max-width: 100%; }
-.ui-table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-.ui-table-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-width: 0; }
-.ui-table-search { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; padding: .2rem .5rem; border: 1px solid var(--border-strong, #6e7e7c); border-radius: calc(var(--radius, .5rem) - 2px); background: var(--card, #fff); }
-.ui-table-search svg { width: 1em; height: 1em; flex: none; color: var(--ui-muted-fg); }
-.ui-table-search input { border: 0; outline: 0; background: none; font: inherit; font-size: .875rem; min-width: 0; width: 14rem; max-width: 100%; }
-.ui-table-search:focus-within { outline: 2px solid var(--ring, #0b5f5a); outline-offset: 1px; }
-.ui-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; }
-.ui-table th { text-align: left; padding: .45rem .6rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--ui-muted-fg); border-bottom: 1px solid var(--border, #d3dbda); background: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
-.ui-table th.ui-th-sortable { cursor: pointer; }
-.ui-table th.ui-th-sortable:focus-visible { outline: 2px solid var(--ring, #0b5f5a); outline-offset: -2px; }
-.ui-sort { display: inline-flex; margin-left: .25rem; vertical-align: middle; }
-.ui-sort svg { width: .85em; height: .85em; margin-left: -.15em; opacity: .35; }
-.ui-sort svg.is-active { opacity: 1; color: var(--foreground, #171c1c); }
-.ui-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--border, #d3dbda); vertical-align: top; overflow: hidden; }
-.ui-cell { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-row-danger td { background: var(--ui-low-bg); }
-.ui-row-warning td { background: var(--ui-fair-bg); }
-.ui-row-success td { background: var(--ui-good-bg); }
-.ui-table-empty td { color: var(--ui-muted-fg); text-align: center; }
-@media (max-width: 1000px) { .ui-table .ui-col-low { display: none; } }
-@media (max-width: 760px) {
-  .ui-table, .ui-table tbody, .ui-table tr, .ui-table td { display: block; width: 100%; }
-  .ui-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ui-table .ui-col-low { display: block; }
-  .ui-table tr { margin-bottom: .6rem; border: 1px solid var(--border, #d3dbda); border-radius: var(--radius, .5rem); }
-  .ui-table td { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .5rem; border-bottom: 0; }
-  .ui-table td::before { content: attr(data-label); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ui-muted-fg); font-weight: 600; }
-  .ui-cell { white-space: normal; overflow-wrap: anywhere; }
-}
-
 /* ChartFrame v2 + ComboTag */
 .ui-chart-frame { min-width: 0; max-width: 100%; padding: 1rem; border: 1px solid var(--border, #d3dbda); border-radius: var(--radius, .5rem); background: var(--card, #fff); }
 .ui-chart-title { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { openData, showSection } from '../testChart';
+import { dataTwin, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -20,4 +20,10 @@ it('table twin has the row', () => {
   showSection('analysis', 'baseline');
   openData();
   expect(screen.getByRole('table', { name: 'Human baseline data' })).toBeTruthy();
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('analysis', 'baseline');
+  openData();
+  expect(dataTwin('Human baseline')).toBeTruthy();
 });

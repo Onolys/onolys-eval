@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Disclosure } from '../../ui/Disclosure';
 import type { NA, Snippet } from '../compareApi';
 import type { CompareTabProps } from '../compareTypes';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import '../deepDive.css';
-import { NOTE } from '@onolys/common';
+import { NOTE, Disclosure } from '@onolys/common';
 
 interface PanelCache{snippets:Snippet[];notes:{session_id:string;turn_id:string;note:string}[];cursor:string|null|undefined}
 type Cache=Map<string,PanelCache>;

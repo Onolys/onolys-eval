@@ -2,7 +2,7 @@ import { CHART_COLORS, comboColor, comboShape } from '../../../ui/chart/theme';
 import { ComboTag, SHAPES } from '../../../ui/ComboTag';
 import { useReportContext } from '../context';
 import { dotPlotLayout, ROW_PAD, SYMBOL_SIZE, type DotRowInput, type DotSeries } from '../dotPlotLayout';
-import { comboIndex, flatColumns, itemLabel, naText, num, pct, uniq } from '../helpers';
+import { comboIndex, itemLabel, metricLabel, naText, num, pct, pivotRows, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
 import { StatusChip } from '@onolys/common';
@@ -58,9 +58,9 @@ function DotsPerItem({ rows, combos }: ChartProps) {
 
 registerChart({
   id: 'dots.per_item', Component: DotsPerItem,
-  columns: ({ combos }) => flatColumns(combos, undefined, [
-    { key: 'item', header: 'Item', value: r => r.item },
-    { key: 'human', header: 'Human', value: r => num(r.extra.human) },
-    { key: 'values', header: 'Repeat ratings', value: r => (values(r).length ? values(r).join(', ') : null) },
-  ]),
+  pivot: ({ rows, combos }) => pivotRows(rows, combos, {
+    itemHeader: 'Item',
+    item: r => ({ key: `${r.item ?? ''}|${r.session ?? ''}`, label: `${r.item ? itemLabel(r.item) : metricLabel(r)}${r.session ? ` · ${r.session}` : ''}` }),
+    note: r => { const human = num(r.extra.human); return [human === null ? null : `human ${human}`, values(r).length ? `repeats ${values(r).join(', ')}` : null].filter(Boolean).join(' · ') || null; },
+  }),
 });

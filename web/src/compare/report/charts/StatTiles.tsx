@@ -1,5 +1,5 @@
 import { StatTile } from '../../../ui/StatTile';
-import { flatColumns, METRIC_LABELS, pct } from '../helpers';
+import { METRIC_LABELS, pct, pivotRows } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps } from '../types';
 
@@ -13,4 +13,4 @@ function StatTiles({ rows }: ChartProps) {
   })}</div>;
 }
 
-registerChart({ id: 'stat.tiles', Component: StatTiles, columns: ({ combos }) => flatColumns(combos, undefined) });
+registerChart({ id: 'stat.tiles', Component: StatTiles, pivot: ({ rows, combos }) => pivotRows(rows, combos, { itemHeader: 'Metric' }) });

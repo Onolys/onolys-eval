@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Disclosure } from "./Disclosure";
+import { Disclosure } from "@onolys/common";
 import "./ui.css";
 
 /** Chart card: title, one-sentence caption, optional legend, the chart, and the table twin behind a collapsed "Show data" disclosure. */

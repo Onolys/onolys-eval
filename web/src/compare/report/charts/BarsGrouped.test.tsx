@@ -2,7 +2,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { biasText, biasTone, bucketPcts } from './BarsGrouped';
-import { openData, showSection } from '../testChart';
+import { dataTwin, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -45,4 +45,10 @@ it('default mode: one bar per combo per item', () => {
 it('bias tone and text thresholds', () => {
   expect([biasTone(10), biasTone(-15), biasTone(21), biasTone(null)]).toEqual(['agree', 'flagged', 'differs', 'muted']);
   expect([biasText(0), biasText(12.4), biasText(-30)]).toEqual(['no count bias', 'over-counts 12%', 'under-counts 30%']);
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('deep-dive', 'counts');
+  openData();
+  expect(dataTwin('Counts')).toBeTruthy();
 });

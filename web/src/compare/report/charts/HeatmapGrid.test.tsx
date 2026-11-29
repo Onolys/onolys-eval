@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { failAll, openData, showSection } from '../testChart';
+import { dataTwin, failAll, openData, showSection } from '../testChart';
 
 afterEach(cleanup);
 
@@ -15,10 +15,10 @@ it('draws items by combo, grouped, with the best cell marked and links into Deep
   fireEvent.click(within(table).getByRole('link', { name: 'sr, A: open Deep dive' }));
   expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ tab: 'deep-dive', combos: ['claude/synthetic-large/low'], metric: 'sr' }));
 });
-it('table twin is the flat row list', () => {
+it('table twin pivots the rows: one row per item, one column per combo', () => {
   const { section } = showSection('overview', 'heatmap');
   openData();
-  expect(within(screen.getByRole('table', { name: 'Metric heatmap data' })).getAllByRole('row')).toHaveLength(section.rows.length + 1);
+  expect(within(screen.getByRole('table', { name: 'Metric heatmap data' })).getAllByRole('row')).toHaveLength(new Set(section.rows.map(r => `${r.metric}|${r.item}|${r.session}`)).size + 1);
 });
 it('shows n/a with the reason and a dash for failed combos', () => {
   showSection('overview', 'heatmap', (section, report) => {
@@ -45,4 +45,10 @@ it('confusion mode explains missing line-level output', () => {
   showSection('deep-dive', 'confusion', section => { for (const r of section.rows) { r.na = { reason: 'no line-level output' }; r.value = null; } });
   expect(screen.getByText('No line-level results available')).toBeTruthy();
   expect(screen.getAllByText(/n\/a - no line-level output/).length).toBeGreaterThan(0);
+});
+
+it('every "Show data" twin of this chart type is a ComboValueTable', () => {
+  showSection('overview', 'heatmap');
+  openData();
+  expect(dataTwin('Metric heatmap')).toBeTruthy();
 });
