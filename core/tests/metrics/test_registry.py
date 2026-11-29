@@ -1,5 +1,6 @@
 """Metric registry: registration, best marking, n/a rows and the formulas seam."""
 import pytest
+
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics import registry
 from onolys_eval.metrics.formulas import SUMMARY_FORMULAS, compute_summaries
@@ -86,7 +87,7 @@ def test_mark_best_rows_per_item_and_skips_na():
 def test_run_metric_marks_best_from_better():
     @metric("cost", better="lower")
     def cost(data, combos, scale=1):
-        return MetricResult([Row("cost", c, value=v * scale) for c, v in zip(combos, (3, 1, 1))],
+        return MetricResult([Row("cost", c, value=v * scale) for c, v in zip(combos, (3, 1, 1), strict=False)],
                             cohort={"paired": 2, "of": 3}, notes=["usd"])
 
     result = run_metric("cost", Data(), ["a", "b", "c"], scale=2)

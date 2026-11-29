@@ -1,8 +1,9 @@
 """Common report projection preserves authorable values without scoring metadata."""
 import pytest
-from onolys_eval.adapters import report_scores
-from onolys_eval.metrics.agreement import compare
 from pydantic import ValidationError
+
+from onolys_eval.adapters import report_scores
+from onolys_eval.metrics.comparison import compare
 
 
 @pytest.fixture

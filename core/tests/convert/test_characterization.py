@@ -14,31 +14,34 @@ import shutil
 from pathlib import Path
 
 import pytest
-import test_annomi
-import test_annosum
-import test_automisc
-import test_convert
-import test_hlqc
-import test_mitags
-import test_phac
-import test_welivita
 import yaml
+from helpers import (
+    raw_annomi,
+    raw_annosum,
+    raw_automisc,
+    raw_hlqc,
+    raw_mitags,
+    raw_phac,
+    raw_welivita,
+)
+from helpers.contract_data import manifest_data
 from helpers.converters import manifest, provenance, raw_dir, session
+from helpers.pdf_pages import write_pdf
+
 from onolys_eval import convert
 from onolys_eval.convert import CONVERTERS
-from test_contracts import manifest_data
 
 FROZEN = Path(__file__).parent / "characterization"
 
 
 def run_annomi(cache, monkeypatch):
     raw = raw_dir(cache, "annomi")
-    rows = test_annomi.basic() + [
-        test_annomi.row(0, "therapist", "Synthetic other question?", tid="6", quality="low",
+    rows = raw_annomi.basic() + [
+        raw_annomi.row(0, "therapist", "Synthetic other question?", tid="6", quality="low",
                         question="closed"),
-        test_annomi.row(1, "client", "Synthetic other answer", tid="6", quality="low")]
+        raw_annomi.row(1, "client", "Synthetic other answer", tid="6", quality="low")]
     out = io.StringIO()
-    writer = csv.DictWriter(out, test_annomi.COLUMNS)
+    writer = csv.DictWriter(out, raw_annomi.COLUMNS)
     writer.writeheader()
     writer.writerows(rows)
     (raw / "AnnoMI-full.csv").write_text(out.getvalue())
@@ -51,14 +54,14 @@ def run_annomi(cache, monkeypatch):
 
 def run_annosum(cache, monkeypatch):
     raw = raw_dir(cache, "annosum-mi")
-    test_annosum._write(raw / "train_dataset_MI_sessions.csv", test_annosum.TRAIN, test_annosum.basic())
-    other = [{**r, "transcript_id": "7", "mi_quality": "low"} for r in test_annosum.basic()[:3]]
-    test_annosum._write(raw / "test_dataset_MI_sessions.csv", test_annosum.TEST, other)
+    raw_annosum.write_csv(raw / "train_dataset_MI_sessions.csv", raw_annosum.TRAIN, raw_annosum.basic())
+    other = [{**r, "transcript_id": "7", "mi_quality": "low"} for r in raw_annosum.basic()[:3]]
+    raw_annosum.write_csv(raw / "test_dataset_MI_sessions.csv", raw_annosum.TEST, other)
     rating = {"transcript_id": "5", "mi_quality": "high", "Evocation": "1", "Collaboration": "2",
               "Autonomy": "", "Direction": "4", "Empathy": "5", "Non-Judgmental Attitude": "3",
               "Competence": "3", "Ethical Behavior": "3", "Reflectiveness": "2"}
-    test_annosum._write(raw / "train_data_MI_annotated.csv", test_annosum.RATE_TRAIN, [rating])
-    test_annosum._write(raw / "test_data_MI_annotated.csv", test_annosum.RATE_TEST,
+    raw_annosum.write_csv(raw / "train_data_MI_annotated.csv", raw_annosum.RATE_TRAIN, [rating])
+    raw_annosum.write_csv(raw / "test_data_MI_annotated.csv", raw_annosum.RATE_TEST,
                         [{**rating, "transcript_id": "7", "mi_quality": "low", "Empathy": "2"}])
     names = ["train_dataset_MI_sessions.csv", "test_dataset_MI_sessions.csv",
              "train_data_MI_annotated.csv", "test_data_MI_annotated.csv"]
@@ -70,8 +73,8 @@ def run_annosum(cache, monkeypatch):
 
 def run_automisc(cache, monkeypatch):
     raw = raw_dir(cache, "automisc-human")
-    warn = test_automisc.rows("abc123", [("counsellor", "SR"), ("client", "SR"), ("counsellor", "ZZ")])
-    test_automisc._archive(raw, test_automisc.rows("high_001", test_automisc.LABELS), warn)
+    warn = raw_automisc.rows("abc123", [("counsellor", "SR"), ("client", "SR"), ("counsellor", "ZZ")])
+    raw_automisc.write_archive(raw, raw_automisc.rows("high_001", raw_automisc.LABELS), warn)
     provenance(raw, "automisc-human", {"main.zip": ("https://example.org/main.zip", "d" * 64)})
     spec = manifest("automisc-human", "automisc_zip", ["https://example.org/main.zip"],
                     [session("hlqc-high-001", ["counsellor"]),
@@ -81,8 +84,8 @@ def run_automisc(cache, monkeypatch):
 
 def run_hlqc(cache, monkeypatch):
     raw = raw_dir(cache, "hlqc")
-    orphan = test_hlqc.TEXT + "orphan:\tSynthetic continuation\n"
-    test_hlqc.make_zip(raw, {"high_001": test_hlqc.TEXT, "low_002": test_hlqc.TEXT,
+    orphan = raw_hlqc.TEXT + "orphan:\tSynthetic continuation\n"
+    raw_hlqc.make_zip(raw, {"high_001": raw_hlqc.TEXT, "low_002": raw_hlqc.TEXT,
                              "high_003": orphan},
                        {"high_001": "high", "low_002": "low", "high_003": "high"})
     provenance(raw, "hlqc", {"HighLowQualityCounseling.zip": (
@@ -95,12 +98,12 @@ def run_hlqc(cache, monkeypatch):
 
 def run_mitags(cache, monkeypatch):
     raw = raw_dir(cache, "mi-tags-sample")
-    mystery = test_mitags.global_row(title="Mystery Video", tagged="T: [Mystery] a\nC: [Whatever] b",
+    mystery = raw_mitags.global_row(title="Mystery Video", tagged="T: [Mystery] a\nC: [Whatever] b",
                                      plain="T: a\nC: different")
-    (raw / "sample_global_mitis.csv").write_text(test_mitags.to_csv(
-        test_mitags.GLOBAL_COLUMNS,
-        [list(test_mitags.global_row().values()), list(mystery.values())]))
-    (raw / "sample_utterances.csv").write_text(test_mitags.to_csv(test_mitags.UTT_COLUMNS, [
+    (raw / "sample_global_mitis.csv").write_text(raw_mitags.to_csv(
+        raw_mitags.GLOBAL_COLUMNS,
+        [list(raw_mitags.global_row().values()), list(mystery.values())]))
+    (raw / "sample_utterances.csv").write_text(raw_mitags.to_csv(raw_mitags.UTT_COLUMNS, [
         ["1", "Other video", "2", "C", "answer", "Neutral", "A1", "0.5"],
         ["2", "Other video", "1", "T", "question?", "Question", "A1", "0.1"],
         ["3", "Other video", "3", "T", "reflect", "Simple Reflection", "A1", "0.9"]]))
@@ -118,10 +121,10 @@ def run_mitags(cache, monkeypatch):
 
 def run_welivita(cache, monkeypatch):
     raw = raw_dir(cache, "welivita-mi")
-    unknown = test_welivita.dialogue(test_welivita.RED)
-    unknown[1] = test_welivita.sentence(test_welivita.RED, 2, "listener", "Synthetic odd.", "Mystery")
+    unknown = raw_welivita.dialogue(raw_welivita.RED)
+    unknown[1] = raw_welivita.sentence(raw_welivita.RED, 2, "listener", "Synthetic odd.", "Mystery")
     (raw / "MI Dataset.csv").write_text(
-        test_welivita._csv_text(test_welivita.dialogue(test_welivita.CC) + unknown),
+        raw_welivita.csv_text(raw_welivita.dialogue(raw_welivita.CC) + unknown),
         encoding="utf-8")
     provenance(raw, "welivita-mi", {"MI Dataset.csv": (
         "https://example.org/MI%20Dataset.csv", "e" * 64)})
@@ -133,8 +136,8 @@ def run_welivita(cache, monkeypatch):
 def run_phac(cache, monkeypatch):
     raw = raw_dir(cache, "phac-en")
     base = "https://www.canada.ca/en/public-health/services/chronic-diseases/videos-on-supporting-behaviour-change/"
-    loose = test_phac.EN.replace("<p>Production", "<p>Loose synthetic line.</p><p>Production")
-    pages = {"motivational-interviewing-alcohol.html": test_phac.EN,
+    loose = raw_phac.EN.replace("<p>Production", "<p>Loose synthetic line.</p><p>Production")
+    pages = {"motivational-interviewing-alcohol.html": raw_phac.EN,
              "motivational-interviewing-smoking.html": loose}
     for name, page in pages.items():
         (raw / name).write_text(page, encoding="utf-8")
@@ -171,8 +174,8 @@ def run_casaa_pdf(cache, monkeypatch):
     for name, body in bodies.items():
         (raw / name).mkdir(parents=True)
         uncoded = [(y, [(x, t) for x, t in cells if x < 440]) for y, cells in body]
-        test_convert.write_pdf(raw / name / "coded.pdf", body)
-        test_convert.write_pdf(raw / name / "uncoded.pdf", uncoded)
+        write_pdf(raw / name / "coded.pdf", body)
+        write_pdf(raw / name / "uncoded.pdf", uncoded)
         files[f"{name}/coded.pdf"] = ("https://example.org/coded.pdf", "a" * 64)
     provenance(raw, dataset_id, files)
     out = io.StringIO()

@@ -4,9 +4,10 @@ from pathlib import Path
 
 import pytest
 from onolys_engine import Engine, evaluate
-from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS, compute_summaries
-from onolys_eval.metrics.agreement import Scores, aggregate, compare
 from pydantic import ValidationError
+
+from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS, compute_summaries
+from onolys_eval.metrics.comparison import Scores, aggregate, compare
 
 
 def scores(*, counts=None, globals=None, summaries=None):
@@ -131,7 +132,7 @@ def test_scores_require_all_authorable_keys(group, key):
 
 
 def test_compare_skips_fields_missing_on_either_side_and_passes_quality_label():
-    from onolys_eval.metrics.agreement import PartialScores
+    from onolys_eval.metrics.comparison import PartialScores
     gold = PartialScores(counts={"question": 2, "cr": None}, globals=None, quality_label="high")
     result = compare(gold, scores(counts={"question": 5, "cr": 1}))
     assert result["quality_label"] == "high"
@@ -144,7 +145,7 @@ def test_compare_skips_fields_missing_on_either_side_and_passes_quality_label():
 
 
 def test_partial_gold_summaries_use_only_present_inputs():
-    from onolys_eval.metrics.agreement import PartialScores
+    from onolys_eval.metrics.comparison import PartialScores
     gold = PartialScores(counts={"cr": 3, "sr": 1}, globals={"cct": 4, "sst": 2})
     result = compare(gold, scores(counts={"cr": 1, "sr": 1}))
     assert result["summaries"]["pct_cr"]["gold"] == .75
@@ -153,7 +154,7 @@ def test_partial_gold_summaries_use_only_present_inputs():
 
 
 def test_aggregate_mae_ignores_missing_and_reports_n_per_field():
-    from onolys_eval.metrics.agreement import PartialScores
+    from onolys_eval.metrics.comparison import PartialScores
     full = compare(scores(counts={"question": 1}), scores(counts={"question": 4}))
     partial = compare(PartialScores(counts={"question": 3}), scores(counts={"question": 4}))
     unlabeled = compare(PartialScores(), scores(counts={"question": 9}))
@@ -166,7 +167,7 @@ def test_aggregate_mae_ignores_missing_and_reports_n_per_field():
 
 
 def test_summarize_comparison_mae_and_within_one():
-    from onolys_eval.metrics.agreement import summarize_comparison
+    from onolys_eval.metrics.comparison import summarize_comparison
     comparison = {"counts": {"a": {"abs_diff": 1}, "b": {"abs_diff": 3}, "c": {"abs_diff": None}},
                   "globals": {"x": {"abs_diff": 1}, "y": {"abs_diff": 2}, "z": {"abs_diff": None}}}
     assert summarize_comparison(comparison) == (2.0, 2, 1, 2)

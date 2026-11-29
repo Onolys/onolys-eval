@@ -1,63 +1,13 @@
 """Welivita & Pu MI dataset with tiny synthetic fixtures (no dataset text)."""
-import csv
-import io
 from pathlib import Path
 
 import pytest
-from helpers.converters import manifest, provenance, raw_dir, session, written
+from helpers.converters import written
+from helpers.raw_welivita import CC, RED, convert, csv_text, dialogue, generated_manifest, sentence
+
 from onolys_eval.convert import CONVERTERS, resolve_sessions
 from onolys_eval.convert.welivita import WelivitaConverter, session_id_for
 from onolys_eval.manifest import DatasetManifest, load_manifest
-
-URL = "https://example.org/MI%20Dataset.csv"
-COLUMNS = ["dialog_id", "turn_count", "turn", "author", "text", "ann1", "ann2",
-          "stage I agreed label", "judge 1 annotation", "stage II agreed label",
-          "judge 2 annotation", "final agreed label"]
-CC = "counsel_chat |\xa07"
-RED = "RED |\xa0123 - SomeSub"
-
-
-def sentence(dialog, turn, author, text, label="N/A"):
-    return dict(zip(COLUMNS, [dialog, "2", str(turn), author, text, "x", "y", "x", "-", "x", "-", label]))
-
-
-def dialogue(dialog=CC):
-    return [
-        sentence(dialog, 1, "speaker", "Synthetic seeker text.\n  More text."),
-        sentence(dialog, 2, "listener", "Synthetic one.", "Open Question"),
-        sentence(dialog, 2, "listener", "Synthetic two.", "Closed Question"),
-        sentence(dialog, 2, "listener", "Synthetic three.", "Advise without Permission"),
-        sentence(dialog, 2, "listener", "Synthetic four.", "Advise with Permission"),
-        sentence(dialog, 2, "listener", "Synthetic five.", "Support"),
-        sentence(dialog, 2, "listener", "Synthetic six.", "-"),
-        sentence(dialog, 3, "speaker", "Synthetic reply."),
-        sentence(dialog, 4, "listener", "Synthetic seven.", "Complex Reflection"),
-        sentence(dialog, 4, "listener", "Synthetic eight.", "Complex Reflection"),
-        sentence(dialog, 4, "listener", "Synthetic nine.", "Give Information"),
-        sentence(dialog, 4, "listener", "Synthetic ten.", "Warn"),
-        sentence(dialog, 4, "listener", "Synthetic eleven.", "Direct"),
-    ]
-
-
-def _csv_text(rows):
-    out = io.StringIO()
-    writer = csv.DictWriter(out, COLUMNS, lineterminator="\r\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    return out.getvalue()
-
-
-def convert(cache, rows, sessions=None):
-    """Convert synthetic dialogue rows; sessions are derived from the source when not listed."""
-    raw = raw_dir(cache, "welivita-mi")
-    (raw / "MI Dataset.csv").write_text(_csv_text(rows), encoding="utf-8")
-    provenance(raw, "welivita-mi", {"MI Dataset.csv": (URL, "e" * 64)})
-    if sessions is None:
-        spec = _generated_manifest()
-    else:
-        spec = manifest("welivita-mi", "welivita_csv", [URL],
-                        [session(s, ["helper"]) for s in sessions], source_media=["transcript"])
-    return WelivitaConverter().convert(spec, cache)
 
 
 def test_registered_under_its_source_format():
@@ -110,24 +60,17 @@ def test_unknown_label_is_a_warning(tmp_path):
 
 
 def test_committed_manifest_is_valid():
-    manifest = load_manifest(Path(__file__).resolve().parents[2] / "datasets/welivita-mi/manifest.yaml")
+    manifest = load_manifest(Path(__file__).resolve().parents[3] / "datasets/welivita-mi/manifest.yaml")
     assert manifest.source_format == "welivita_csv" and manifest.transcript_origin == "human"
     assert manifest.source_media == ["transcript"] and "CC BY-NC-SA" in manifest.license_note
     assert manifest.sessions_from_source and manifest.sessions == []
 
 
-def _generated_manifest(**changes):
-    data = {"dataset_id": "welivita-mi", "title": "t", "license_note": "l", "source_page": "https://example.org",
-            "miti_version": None, "source_media": ["transcript"], "source_format": "welivita_csv",
-            "source_files": ["https://example.org/MI%20Dataset.csv"], "sessions": []}
-    return DatasetManifest.model_validate({**data, "sessions_from_source": True, **changes})
-
-
 def test_generated_sessions_resolve_from_source_and_are_not_flagged(tmp_path):
     raw = tmp_path / "welivita-mi" / "raw"
     raw.mkdir(parents=True)
-    (raw / "MI Dataset.csv").write_text(_csv_text(dialogue(CC) + dialogue(RED)), encoding="utf-8")
-    manifest = _generated_manifest()
+    (raw / "MI Dataset.csv").write_text(csv_text(dialogue(CC) + dialogue(RED)), encoding="utf-8")
+    manifest = generated_manifest()
     assert manifest.sessions == []
     resolved = resolve_sessions(manifest, tmp_path)
     assert [s.session_id for s in resolved.sessions] == ["counsel-chat-7", "red-123-somesub"]
@@ -150,9 +93,9 @@ def test_convert_resolves_generated_sessions(tmp_path):
 
 def test_manifest_validation_of_generated_sessions():
     with pytest.raises(ValueError, match="at least one session"):
-        _generated_manifest(sessions_from_source=False)
+        generated_manifest(sessions_from_source=False)
     with pytest.raises(ValueError, match="no listed sessions"):
-        _generated_manifest(sessions=[{"session_id": "a", "title": "a", "clinician_labels": ["x"],
+        generated_manifest(sessions=[{"session_id": "a", "title": "a", "clinician_labels": ["x"],
                                        "code_header": None, "change_goal": "x",
                                        "change_goal_source": "curated", "coded_span": None,
                                        "notes": ""}])

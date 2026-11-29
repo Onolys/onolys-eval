@@ -3,9 +3,10 @@ import json
 from copy import deepcopy
 
 import pytest
+from helpers.contract_data import gold_data, manifest_data
+
 from onolys_eval.manifest import DatasetManifest
 from onolys_eval.upload import upload_dataset
-from test_contracts import gold_data, manifest_data
 
 
 class FakeClient:
@@ -116,12 +117,13 @@ def test_adc_client_uses_staging_project_when_adc_has_no_default_project(tmp_pat
 
 
 def test_upload_publishes_the_derived_session_list(tmp_path):
+    from helpers.raw_welivita import CC, csv_text, dialogue
+
     from onolys_eval.convert import CONVERTERS
     from onolys_eval.manifest import DatasetManifest
-    from test_welivita import CC, _csv_text, dialogue
     raw = tmp_path / 'welivita-mi' / 'raw'
     raw.mkdir(parents=True)
-    (raw / 'MI Dataset.csv').write_text(_csv_text(dialogue(CC)), encoding='utf-8')
+    (raw / 'MI Dataset.csv').write_text(csv_text(dialogue(CC)), encoding='utf-8')
     (raw / 'fetch.json').write_text(json.dumps({'dataset_id': 'welivita-mi', 'files': {'MI Dataset.csv': {
         'url': 'https://example.org/MI%20Dataset.csv', 'sha256': 'e' * 64,
         'retrieved_at': '2026-11-24T00:00:00+00:00'}}}))

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+
 from onolys_eval.convert.base import CONVERTERS, Converter, Mapping, load_mapping
 from onolys_eval.gold import COUNT_IDS, Gold
 from onolys_eval.manifest import DatasetManifest

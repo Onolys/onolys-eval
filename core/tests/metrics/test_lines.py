@@ -1,5 +1,6 @@
 """Line alignment, presence P/R/F1, confusion with multi bucket (pure)."""
 import pytest
+
 from onolys_eval.metrics.lines import (
     NO_LINE_OUTPUT,
     LineSession,

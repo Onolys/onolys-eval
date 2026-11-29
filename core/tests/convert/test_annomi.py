@@ -1,58 +1,14 @@
 """AnnoMI conversion with tiny synthetic fixtures (no dataset text)."""
-import csv
-import io
 from pathlib import Path
 
 import pytest
-from helpers.converters import manifest, provenance, raw_dir, session, written
+from helpers.converters import written
+from helpers.raw_annomi import basic, convert, row
+
 from onolys_eval.convert import CONVERTERS
 from onolys_eval.convert.annomi import AnnomiConverter
 from onolys_eval.gold import Gold
 from onolys_eval.manifest import load_manifest
-
-COLUMNS = ["mi_quality", "transcript_id", "video_title", "video_url", "topic", "utterance_id",
-          "interlocutor", "timestamp", "utterance_text", "annotator_id", "therapist_input_exists",
-          "therapist_input_subtype", "reflection_exists", "reflection_subtype", "question_exists",
-          "question_subtype", "main_therapist_behaviour", "client_talk_type"]
-
-
-def row(utt, who, text, ann="0", quality="high", tid="5", question=None, reflection=None,
-        inp=None):
-    t = who == "therapist"
-    flag = lambda v: "n/a" if not t else str(v is not None)
-    sub = lambda v: v if v else "n/a"
-    return dict(zip(COLUMNS, [
-        quality, tid, "Synthetic video", "https://www.youtube.com/watch?v=xxxxxxxxxxx", "topic x",
-        str(utt), who, "00:00:01", text, ann, flag(inp), sub(inp), flag(reflection), sub(reflection),
-        flag(question), sub(question), "other" if t else "n/a", "neutral" if not t else "n/a"]))
-
-
-def basic():
-    return [
-        row(1, "client", "Synthetic client one"),
-        row(0, "therapist", "Synthetic open question?", question="open"),
-        row(2, "therapist", "Synthetic simple reflection", reflection="simple"),
-        row(3, "client", "Synthetic client two"),
-        row(4, "therapist", "Synthetic info and a question?", inp="information", question="closed"),
-        row(5, "therapist", "Synthetic complex reflection", reflection="complex"),
-        row(6, "therapist", "Synthetic advice", inp="advice"),
-        row(7, "therapist", "Synthetic chat"),
-    ]
-
-
-def convert(cache, rows, **session_extra):
-    """Convert transcript 5 of synthetic rows; return (status, report)."""
-    raw = raw_dir(cache, "annomi")
-    out = io.StringIO()
-    writer = csv.DictWriter(out, COLUMNS)
-    writer.writeheader()
-    writer.writerows(rows)
-    (raw / "AnnoMI-full.csv").write_text(out.getvalue())
-    provenance(raw, "annomi", {"AnnoMI-full.csv": ("https://example.org/AnnoMI-full.csv", "b" * 64)})
-    spec = manifest("annomi", "annomi_csv", ["https://example.org/AnnoMI-full.csv"],
-                    [session("transcript-5", ["therapist"], change_goal_source="header",
-                             **session_extra)])
-    return AnnomiConverter().convert(spec, cache)
 
 
 def test_registered_under_its_source_format():
@@ -127,6 +83,6 @@ def test_unknown_interlocutor_and_subtype_fail_loudly(tmp_path):
 
 
 def test_committed_manifest_is_valid():
-    manifest = load_manifest(Path(__file__).resolve().parents[2] / "datasets/annomi/manifest.yaml")
+    manifest = load_manifest(Path(__file__).resolve().parents[3] / "datasets/annomi/manifest.yaml")
     assert manifest.source_format == "annomi_csv" and manifest.miti_version is None
     assert len(manifest.sessions) == 133

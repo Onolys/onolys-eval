@@ -3,9 +3,10 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from helpers.contract_data import gold_data, manifest_data
+
 from onolys_eval import cli, manifest
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from test_contracts import gold_data, manifest_data
 
 
 def inputs(tmp_path, monkeypatch, *, span=None):
@@ -27,7 +28,7 @@ def inputs(tmp_path, monkeypatch, *, span=None):
     calls = []
     monkeypatch.setattr(run, 'make_client', lambda config: calls.append(config) or object())
     monkeypatch.setattr(run, '_git_sha', lambda: 'abc123')
-    monkeypatch.setattr(run, '_record_cost', lambda record: .0123)
+    monkeypatch.setattr(run, 'record_cost', lambda record: .0123)
 
     async def engine(request, options):
         ctx = options
@@ -105,7 +106,7 @@ def test_run_totals_mixed_cached_and_uncached_routes(tmp_path, monkeypatch, caps
         return .01
 
     monkeypatch.setattr(run.Engine, 'load', lambda evaluation: SimpleNamespace(run=mixed_routes))
-    monkeypatch.setattr(run, '_record_cost', price)
+    monkeypatch.setattr(run, 'record_cost', price)
     output = tmp_path / 'comparison.json'
     assert cli.main(['run', 'synthetic', 'one', '--json-out', str(output)]) == 0
     # Input totals already contain cache reads/writes: 120 + 50 + 35 = 205.
@@ -120,7 +121,7 @@ def test_run_totals_mixed_cached_and_uncached_routes(tmp_path, monkeypatch, caps
 
 def test_defaults_and_unknown_cost_are_explicit(tmp_path, monkeypatch, capsys):
     run, _, calls = inputs(tmp_path, monkeypatch)
-    monkeypatch.setattr(run, '_record_cost', lambda record: None)
+    monkeypatch.setattr(run, 'record_cost', lambda record: None)
     monkeypatch.setattr(run, 'list_presets', lambda: [SimpleNamespace(name='default-example', prod=True)])
     assert cli.main(['run', 'synthetic', 'one']) == 0
     assert calls[-1][-1]['n_runs'] == 1
@@ -209,7 +210,7 @@ def test_invalid_arguments(arguments):
 def test_rough_cost_preserves_cached_usage_and_unknown_prices(monkeypatch):
     import sys
 
-    from onolys_eval.run import _record_cost
+    from onolys_eval.run import record_cost
 
     calls = []
 
@@ -222,8 +223,8 @@ def test_rough_cost_preserves_cached_usage_and_unknown_prices(monkeypatch):
     monkeypatch.setitem(sys.modules, 'litellm', SimpleNamespace(cost_per_token=price))
     record = {'model': 'priced', 'input_tokens': 100, 'output_tokens': 20,
               'cache_read_tokens': 5, 'cache_write_tokens': 2}
-    assert _record_cost(record) == pytest.approx(.3)
+    assert record_cost(record) == pytest.approx(.3)
     # Metrics input_tokens is LiteLLM prompt_tokens, already inclusive of caches.
     assert calls[0] == {'model': 'priced', 'prompt_tokens': 100, 'completion_tokens': 20,
                         'cache_read_input_tokens': 5, 'cache_creation_input_tokens': 2}
-    assert _record_cost({**record, 'model': 'unpriced'}) is None
+    assert record_cost({**record, 'model': 'unpriced'}) is None

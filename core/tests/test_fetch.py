@@ -8,10 +8,11 @@ from pathlib import Path
 from urllib.error import URLError
 
 import pytest
+from helpers.contract_data import manifest_data
+
 from onolys_eval import cli
 from onolys_eval.fetch import default_cache, fetch_dataset
 from onolys_eval.manifest import DatasetManifest
-from test_contracts import manifest_data
 
 
 @pytest.fixture

@@ -5,11 +5,12 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+
 from onolys_eval.convert.base import CONVERTERS, Converter
 from onolys_eval.manifest import load_manifest
 
 spec = importlib.util.spec_from_file_location(
-    "new_dataset", Path(__file__).resolve().parents[2] / "tools" / "new_dataset.py")
+    "new_dataset", Path(__file__).resolve().parents[3] / "tools" / "new_dataset.py")
 new_dataset = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(new_dataset)
 

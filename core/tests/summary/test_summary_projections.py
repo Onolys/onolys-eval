@@ -4,6 +4,7 @@ import copy
 import pytest
 from compare.builder import combo_key
 from compare.data import load_scenario
+
 from onolys_eval.summary.projections import (
     TranscriptChanged,
     label_coverage,

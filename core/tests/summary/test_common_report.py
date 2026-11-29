@@ -2,6 +2,7 @@
 import copy
 
 import pytest
+
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.summary.run_report import parse_report
 
