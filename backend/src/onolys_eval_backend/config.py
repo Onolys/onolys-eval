@@ -4,22 +4,15 @@ from typing import Annotated
 
 from onolys_eval.constants import DEFAULT_EVALUATION
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_core import PydanticUseDefault
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from onolys_eval_backend.constants import CELL_TIMEOUT_S, ROUTER_ALLOWED_FAILS, ROUTER_COOLDOWN_S
-
-_FALLBACKS = {
-    "AUTH_PROJECT": "GCP_PROJECT", "GCP_PROJECT": "AUTH_PROJECT",
-    "TASKS_OIDC_AUDIENCE": "WORKER_URL",
-}
 
 
 class EvalConfig(BaseSettings):
     """Read from the service environment; keyword arguments (tests) win over it.
 
-    Empty environment variables count as unset. `AUTH_PROJECT` and `GCP_PROJECT` fall back to each
-    other, and `TASKS_OIDC_AUDIENCE` to `WORKER_URL`.
+    Empty environment variables count as unset.
     """
 
     model_config = SettingsConfigDict(
@@ -64,17 +57,6 @@ class EvalConfig(BaseSettings):
     fake_blob_base_url: str = Field(default="", validation_alias="FAKE_BLOB_BASE_URL")
     blob_signer_email: str = Field(default="", validation_alias="BLOB_SIGNER_EMAIL")
 
-    @model_validator(mode="before")
-    @classmethod
-    def fall_back(cls, data):
-        if not isinstance(data, dict):
-            return data
-        data = dict(data)
-        for name, fallback in _FALLBACKS.items():
-            if not str(data.get(name) or "").strip() and data.get(fallback) is not None:
-                data[name] = data[fallback]
-        return data
-
     @model_validator(mode="after")
     def cloud_requires_audio_bucket(self):
         if not self.is_local and not self.audio_bucket:
@@ -100,13 +82,6 @@ class EvalConfig(BaseSettings):
             value = tuple(origin.strip() for origin in value.split(",") if origin.strip())
         if any("*" in origin or origin == "null" for origin in value):
             raise ValueError("CORS_ORIGINS must list exact origins (no wildcards)")
-        return value
-
-    @field_validator("max_per_provider", "internal_retries", mode="before")
-    @classmethod
-    def blank_uses_default(cls, value):
-        if isinstance(value, str) and not value.strip():
-            raise PydanticUseDefault()
         return value
 
     @field_validator("service_url", "worker_url", "task_audience")

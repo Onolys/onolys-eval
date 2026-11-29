@@ -39,7 +39,7 @@ def test_config_and_injected_services():
     assert config.datasets_bucket == ENV["DATASETS_BUCKET"]
     assert config.tasks_queue == ENV["TASKS_QUEUE"]
     assert config.tasks_sa == ENV["TASKS_SA"]
-    assert config.task_audience == ENV["WORKER_URL"]
+    assert config.task_audience == ENV["TASKS_OIDC_AUDIENCE"]
     assert config.service_url == ENV["SERVICE_URL"]
     assert config.prod_engine == "miti"
     assert config.default_preset == "configured-prod"
@@ -55,6 +55,8 @@ def test_config_and_injected_services():
         "TASKS_SA",
         "SERVICE_URL",
         "WORKER_URL",
+        "TASKS_OIDC_AUDIENCE",
+        "AUTH_PROJECT",
         "AUDIO_BUCKET",
         "UID_HMAC_KEY",
         "DEFAULT_PRESET",

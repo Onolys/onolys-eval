@@ -88,7 +88,7 @@ def test_auth_is_always_on_even_locally():
     assert app.state.config.allowed_emails == frozenset({"alice@example.com"})
 
 
-def test_auth_project_falls_back_to_gcp_project():
+def test_auth_project_is_configured_separately_from_data_project():
     assert create_app(EvalConfig(**ENV)).state.config.auth_project == "onolys-test"
     assert create_app(EvalConfig(**{**ENV, "AUTH_PROJECT": "idp-proj"})).state.config.auth_project == "idp-proj"
 

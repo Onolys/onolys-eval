@@ -65,6 +65,7 @@ def _client(project, email, **kwargs):
         "AUDIO_BUCKET": "audio-test",
         "REGION": "europe-west1",
         "WORKER_URL": "https://worker.example",
+        "TASKS_OIDC_AUDIENCE": "https://worker.example",
         "UID_HMAC_KEY": "test-hmac-key",
         "TASKS_QUEUE": "projects/test/locations/europe-west1/queues/eval-runs",
         "TASKS_SA": "tasks@test.iam.gserviceaccount.com",

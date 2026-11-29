@@ -34,6 +34,7 @@ def firestore_services(root: Path):
         "AUDIO_BUCKET": "", "DATASETS_BUCKET": "datasets-test", "UID_HMAC_KEY": "test-key",
         "TASKS_QUEUE": "eval", "TASKS_SA": "tasks@demo-test.iam.gserviceaccount.com",
         "SERVICE_URL": "https://backend.example", "WORKER_URL": "https://worker.example",
+        "TASKS_OIDC_AUDIENCE": "https://worker.example",
         "DEFAULT_PRESET": "configured-prod",
         "ROUTES_FILE": str(Path(__file__).parents[3] / "config/staging/routes.yaml"),
     }

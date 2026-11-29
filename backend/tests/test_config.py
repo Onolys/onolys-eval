@@ -11,7 +11,8 @@ VALUES = {
     "AUTH_PROJECT": "onolys-test", "AUDIO_BUCKET": "audio-eval",
     "TASKS_QUEUE": "projects/p/locations/europe-west1/queues/eval-runs",
     "TASKS_SA": "tasks@onolys-test.iam.gserviceaccount.com",
-    "WORKER_URL": "https://worker.example", "UID_HMAC_KEY": "test-hmac-key",
+    "WORKER_URL": "https://worker.example", "TASKS_OIDC_AUDIENCE": "https://worker.example",
+    "UID_HMAC_KEY": "test-hmac-key",
     "BLOB_SIGNER_EMAIL": "api@onolys-test.iam.gserviceaccount.com",
     "CORS_ORIGINS": "https://eval.example", "SERVICE_URL": "https://backend.example",
     "DATASETS_BUCKET": "datasets", "EVAL_ALLOWED_EMAILS": "a@example.com",
@@ -30,7 +31,8 @@ def test_native_settings_use_worker_audience_without_product_credentials():
 
 @pytest.mark.parametrize("name", [
     "ENV", "REGION", "AUDIO_BUCKET", "WORKER_URL", "SERVICE_URL", "TASKS_QUEUE",
-    "TASKS_SA", "DATASETS_BUCKET", "ROUTES_FILE", "DEFAULT_PRESET", "UID_HMAC_KEY",
+    "TASKS_SA", "DATASETS_BUCKET", "AUTH_PROJECT", "GCP_PROJECT", "TASKS_OIDC_AUDIENCE",
+    "ROUTES_FILE", "DEFAULT_PRESET", "UID_HMAC_KEY",
 ])
 def test_missing_cloud_setting_fails_closed(name):
     env = {key: value for key, value in VALUES.items() if key != name}
@@ -42,7 +44,6 @@ def test_reads_the_environment_and_keyword_arguments_win(monkeypatch):
     for name, value in VALUES.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setenv("EVAL_MAX_PER_PROVIDER", "3")
-    monkeypatch.setenv("TASKS_OIDC_AUDIENCE", "")  # empty counts as unset
     config = EvalConfig()
     assert config.max_per_provider == 3 and config.task_audience == VALUES["WORKER_URL"]
     assert config.cors_origins == ("https://eval.example",)
@@ -52,22 +53,12 @@ def test_reads_the_environment_and_keyword_arguments_win(monkeypatch):
         EvalConfig()
 
 
-def test_project_names_fall_back_to_each_other():
-    without = {k: v for k, v in VALUES.items() if k not in {"GCP_PROJECT", "AUTH_PROJECT"}}
-    assert EvalConfig(**without, GCP_PROJECT="data").auth_project == "data"
-    config = EvalConfig(**without, AUTH_PROJECT="idp")
-    assert config.project == "idp" and config.auth_project == "idp"
-    config = EvalConfig(**without, GCP_PROJECT="data", AUTH_PROJECT=" ")
-    assert config.project == config.auth_project == "data"
-
-
 def test_normalizes_allowlist_and_endpoint_slashes():
     config = EvalConfig(**{
         **VALUES, "EVAL_ALLOWED_EMAILS": " Alice@Example.com, ,alice@example.com, Bob@Example.com ",
-        "EVAL_MAX_PER_PROVIDER": " ", "WORKER_URL": " https://worker.example/// ",
+        "WORKER_URL": " https://worker.example/// ", "TASKS_OIDC_AUDIENCE": " https://worker.example/ ",
     })
     assert config.allowed_emails == frozenset({"alice@example.com", "bob@example.com"})
-    assert config.max_per_provider == 2
     assert config.worker_url == config.task_audience == "https://worker.example"
 
 
