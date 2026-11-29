@@ -129,7 +129,7 @@ def test_named_queue_task_deduplicates_accepted_retry():
         queue.enqueue("transcribe", {"upload_id": "saved"})
 
 
-@pytest.mark.live
+@pytest.mark.emulator
 def test_firestore_pagination_survives_deleted_cursor():
     import os
     from uuid import uuid4

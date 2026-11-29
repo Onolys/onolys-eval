@@ -173,7 +173,7 @@ def test_invalid_direct_completion_losing_transition_preserves_ready_upload(serv
     assert services.repository.get_upload(uid)["status"] == "ready"
 
 
-@pytest.mark.live
+@pytest.mark.emulator
 def test_firestore_upload_field_comparisons_are_atomic():
     import os
     from uuid import uuid4
