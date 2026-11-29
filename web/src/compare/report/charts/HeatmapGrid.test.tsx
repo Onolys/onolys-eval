@@ -38,7 +38,7 @@ it('confusion mode switches combo and opens the matching lines', () => {
   const { navigate } = showSection('deep-dive', 'confusion');
   const grid = screen.getByRole('table', { name: 'Confusion grid' });
   fireEvent.click(within(grid).getByRole('button', { name: 'Human question, A question: 3' }));
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ tab: 'lines', code: 'question', metric: 'question', combo: 'claude/synthetic-large/low' }));
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ tab: 'lines', code: 'question', metric: 'question', combo: 'claude/synthetic-large/low', session: 'all' }));
   expect(within(grid).getByRole('button', { name: /Multi-code lines, A: 1/ })).toBeTruthy();
 });
 it('confusion mode explains missing line-level output', () => {

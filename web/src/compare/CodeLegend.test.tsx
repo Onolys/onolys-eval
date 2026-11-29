@@ -12,7 +12,7 @@ import type { CompareLines, ReportCode } from './compareApi';
 afterEach(cleanup);
 const codes: ReportCode[] = [{ id: 'gi', label: 'Giving information', definition: 'd' }, { id: 'sr', label: 'Simple reflection', definition: 'd' }, { id: 'none', label: 'No code', definition: '' }];
 const discovered = { evaluation: 'miti', tabs: [{ id: 'overview', title: 'Overview' }], codes };
-const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue(discovered), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async () => reportFixture('overview')), compareLines: vi.fn().mockResolvedValue(structuredClone(linesFixture) as CompareLines), compareLineMatches: vi.fn().mockResolvedValue({ session_ids: [] }) });
+const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue(discovered), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async () => reportFixture('overview')), compareLines: vi.fn().mockResolvedValue(structuredClone(linesFixture) as CompareLines) });
 
 it('lists uppercase id and label from codes inside a disclosure, and nothing when empty', () => {
  const view = render(<CodeLegend codes={codes} />);

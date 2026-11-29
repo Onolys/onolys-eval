@@ -23,6 +23,8 @@ export interface CompareLines extends CompareCommon {
  lanes:{human?:Record<string,string[]>} & Record<string,ModelLane|Record<string,string[]>|undefined>;
  disagreement:Record<string,boolean>;globals:{human:Record<string,number>;combos:Record<string,Record<string,number>[]>};dataset_notes:string[];
 }
+/** `GET /compare/lines`: every session's line payload, same shape as the per-session route. */
+export interface CompareAllLines {sessions:CompareLines[]}
 /** Unlike the other projections, the popup's `combos` is a keyed lane map. */
 export interface CompareTurn extends Omit<CompareCommon,'combos'> {
  session_id:string;turn_id:string;text:string;human:{codes:string[];note:string|null}|null;missing:string|null;
@@ -34,10 +36,10 @@ export interface ReportCode {id:string;label:string;definition:string}
 export interface Reports {evaluation:string;tabs:ReportSummary[];codes:ReportCode[]}
 export interface CompareApi {
  compareReports(runId:string,signal?:AbortSignal):Promise<Reports>;
- compareLineMatches(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<{session_ids:string[]}>;
  compareReport(runId:string,reportId:string,options?:CompareOptions,signal?:AbortSignal):Promise<Report>;
  compareReasoning(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareReasoning>;
  compareLines(runId:string,sessionId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareLines>;
+ compareAllLines(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareAllLines>;
  compareTurn(runId:string,sessionId:string,turnId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareTurn>;
 }
 export class ComparePayloadError extends Error {constructor(){super('The server returned an invalid compare response. Please retry.');this.name='ComparePayloadError';}}
@@ -86,29 +88,28 @@ function checked<T>(value:unknown,kind:keyof typeof projections):T {
  return value as T;
 }
 export function createCompareApi(request:<T>(path:string,init?:RequestInit)=>Promise<T>):CompareApi {
- const get = async <T>(run:string,path:string,kind:Parameters<typeof checked>[1],options:CompareOptions={},signal?:AbortSignal):Promise<T> => {
+ const fetchCompare = (run:string,path:string,options:CompareOptions={},signal?:AbortSignal):Promise<unknown> => {
   const query=new URLSearchParams();if(options.combos?.length)query.set('combos',options.combos.join(','));
   for(const key of ['code','combo','metric','cursor','session','kind'] as const)if(options[key])query.set(key,options[key]);
-  return checked<T>(await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(run)}/compare/${path}${query.size?`?${query}`:''}`,{signal}),kind);
+  return request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(run)}/compare/${path}${query.size?`?${query}`:''}`,{signal});
  };
+ const get = async <T>(run:string,path:string,kind:Parameters<typeof checked>[1],options:CompareOptions={},signal?:AbortSignal):Promise<T> => checked<T>(await fetchCompare(run,path,options,signal),kind);
  return {
   compareReports:async(r,signal)=>{
    const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports`,{signal});
    if(!shape({evaluation:string,tabs:array(shape({id:string,title:string})),codes:array(shape({id:string,label:string,definition:string}))})(value))throw new ComparePayloadError();
    return value as unknown as Reports;
   },
-  compareLineMatches:async(r,o={},signal)=>{
-   const query=new URLSearchParams();if(o.combos?.length)query.set('combos',o.combos.join(','));
-   for(const key of ['code','combo','metric'] as const)if(o[key])query.set(key,o[key]);
-   const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/compare/line-matches?${query}`,{signal});
-   if(!object(value)||!Array.isArray(value.session_ids)||!value.session_ids.every(id=>typeof id==='string'))throw new ComparePayloadError();
-   return {session_ids:value.session_ids as string[]};
-  },
   compareReport:async(r,id,o={},signal)=>{
    const query=new URLSearchParams();if(o.combos?.length)query.set('combos',o.combos.join(','));
    const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports/${encodeURIComponent(id)}${query.size?`?${query}`:''}`,{signal});
    if(!reportShape(value))throw new ComparePayloadError();
    return value as unknown as Report;
+  },
+  compareAllLines:async(r,o,signal)=>{
+   const value=await fetchCompare(r,'lines',o,signal);
+   if(!object(value)||!Array.isArray(value.sessions))throw new ComparePayloadError();
+   return {sessions:value.sessions.map(item=>checked<CompareLines>(item,'lines'))};
   },
   compareReasoning:(r,o,s)=>get(r,'reasoning','reasoning',o,s),
   compareLines:(r,sid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines`,'lines',o,s),compareTurn:(r,sid,tid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines/${encodeURIComponent(tid)}`,'turn',o,s),

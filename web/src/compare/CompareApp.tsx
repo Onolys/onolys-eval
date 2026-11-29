@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@onolys/common';
 import { ApiError, type EvalApi, type RunDetail } from '../api';
-import type { CompareLines, Reports } from './compareApi';
+import type { CompareAllLines, CompareLines, Reports } from './compareApi';
 import type { Report } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';
 import type { ComboLegendEntry } from './compareTypes';
-import type { CompareUrlState } from './compareUrl';
+import { ALL_SESSIONS, type CompareUrlState } from './compareUrl';
 import { ComboSelector, pairedSessions } from './ComboSelector';
 import { MAX_LANES } from './line/LaneTable';
 import { failedCombos } from './failedCombos';
@@ -18,7 +18,7 @@ import { CodeLegend } from './CodeLegend';
 import { LineView } from './LineView';
 import { MAX_COMPARE_COMBOS } from '../constants';
 import './compare.css';
-type Projection = Report | CompareLines;
+type Projection = Report | CompareLines | CompareAllLines;
 type Entry = {data?:Projection;error?:unknown};
 export function comboLetter(index:number):string {
  let result='';for(let n=index+1;n>0;n=Math.floor((n-1)/26))result=String.fromCharCode(65+(n-1)%26)+result;return result;
@@ -53,21 +53,12 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
  const activeState={...state,tab,combos:effectiveCombos};
  const unfilteredOverview=tab==='overview'&&allCombos.length===effectiveCombos.length&&allCombos.every(key=>effectiveCombos.includes(key));
  const combosKey=JSON.stringify(effectiveCombos);
- const [matches,setMatches]=useState<Record<string,{session_ids?:string[];error?:unknown}>>({});
- const matchKey=JSON.stringify([combosKey,state.code,state.metric,state.combo]);
- const filtered=Boolean(state.code&&state.metric&&state.combo);
- const match=matches[matchKey];
  const sessions=overview.data?.meta.header.line_sessions??[];
  const rankedSessions=[...sessions].sort((a,b)=>(b.matched_lines??-1)-(a.matched_lines??-1));
  const defaultSession=rankedSessions[0]?.session_id;
- const matchedSession=rankedSessions.find(item=>match?.session_ids?.includes(item.session_id))?.session_id??match?.session_ids?.[0];
- const session=state.session ?? (filtered?matchedSession:defaultSession);
- useEffect(()=>{
-  if(tab!=='lines'||state.session||!filtered||match||!overview.data)return;
-  const controller=new AbortController();
-  api.compareLineMatches(runId,{combos:JSON.parse(combosKey) as string[],code:state.code,metric:state.metric,combo:state.combo},controller.signal).then(value=>{if(!controller.signal.aborted)setMatches(old=>({...old,[matchKey]:value}));}).catch(error=>{if(!controller.signal.aborted)setMatches(old=>({...old,[matchKey]:{error}}));});
-  return ()=>controller.abort();
- },[api,runId,tab,state.session,filtered,match,overview.data,combosKey,state.code,state.metric,state.combo,matchKey]);
+ /* A confusion-cell jump (code + prediction + combo) has no session: it lands on All. */
+ const filtered=Boolean(state.code&&state.metric&&state.combo);
+ const session=state.session ?? (filtered?ALL_SESSIONS:defaultSession);
  const cacheKey=JSON.stringify([tab,combosKey,tab==='lines'?session:null,tab==='lines'?state.code:null,tab==='lines'?state.combo:null]);
  const entry=cache[cacheKey];
  useEffect(()=>{
@@ -84,7 +75,7 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
   if(unfilteredOverview||entry||!overview.data||(tab==='lines'&&!session))return;
   const controller=new AbortController();
   const options={combos:JSON.parse(combosKey) as string[],code:state.code,combo:state.combo};
-  const request=tab==='lines'?api.compareLines(runId,session!,options,controller.signal):api.compareReport(runId,tab,{combos:options.combos},controller.signal);
+  const request=tab==='lines'?(session===ALL_SESSIONS?api.compareAllLines(runId,options,controller.signal):api.compareLines(runId,session!,options,controller.signal)):api.compareReport(runId,tab,{combos:options.combos},controller.signal);
   request.then(data=>{if(!controller.signal.aborted)setCache(previous=>({...previous,[cacheKey]:{data}}));}).catch(error=>{if(!controller.signal.aborted)setCache(previous=>({...previous,[cacheKey]:{error}}));});
   return ()=>controller.abort();
  },[api,runId,tab,entry,overview.data,session,combosKey,state.code,state.combo,cacheKey,tabAttempt,unfilteredOverview]);
@@ -108,5 +99,5 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
   event.preventDefault();tabRefs.current[next]?.focus();navigate({...activeState,view:'compare',run:runId,tab:tabs[next].id});
  }}>{item.label}</button>)}</div>
  <CodeLegend codes={reports?.codes??[]}/>
- <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:tab==='overview'&&active?<Overview {...props} data={active as Report}/>:tab==='lines'&&!session?(match?.error?<Failure error={match.error} runId={runId} navigate={navigate} retry={()=>setMatches(old=>{const next={...old};delete next[matchKey];return next;})}/>:<p role={filtered&&!match?'status':undefined}>{filtered&&!match?'Loading matching sessions…':filtered?'No matching sessions':'No sessions available'}</p>):!active?<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>:tab==='deep-dive'?<DeepDive {...props} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} data={active as Report}/>:tab==='lines'?<LineView {...props} codes={reports?.codes??[]} data={active as CompareLines}/>:<ReportView report={active as Report} legend={legend} runId={runId} state={activeState} navigate={navigate}/>}</div></section>;
+ <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:tab==='overview'&&active?<Overview {...props} data={active as Report}/>:tab==='lines'&&!session?<p>No sessions available</p>:!active?<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>:tab==='deep-dive'?<DeepDive {...props} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} data={active as Report}/>:tab==='lines'?<LineView {...props} codes={reports?.codes??[]} data={active as CompareLines|CompareAllLines}/>:<ReportView report={active as Report} legend={legend} runId={runId} state={activeState} navigate={navigate}/>}</div></section>;
 }

@@ -79,7 +79,7 @@ function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
   const conf = confusionOf(current), multi = num(current.extra.multi) ?? 0;
   const letter = comboLetterOf(combos, current.combo);
   const humans = Object.keys(conf), preds = uniq(Object.values(conf).flatMap(row => Object.keys(row)));
-  const go = (code: string, metric: string) => navigate({ ...state, run: runId, view: 'compare', tab: 'lines', combos: usable.map(r => r.combo), combo: current.combo, code, metric, session: undefined, turn: undefined, only: 'disagree' });
+  const go = (code: string, metric: string) => navigate({ ...state, run: runId, view: 'compare', tab: 'lines', combos: usable.map(r => r.combo), combo: current.combo, code, metric, session: 'all', turn: undefined, only: 'disagree' });
   const shade = (value: number, total: number, agree: boolean) => {
     if (value <= 0) return undefined; const share = total > 0 ? value / total : 0;
     return agree ? { background: `rgba(23,91,66,${(0.15 + share * 0.55).toFixed(2)})`, color: share > 0.45 ? '#fff' : undefined } : { background: `rgba(180,83,9,${(0.1 + share * 0.5).toFixed(2)})` };
