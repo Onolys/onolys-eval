@@ -4,13 +4,13 @@ import json
 from copy import deepcopy
 
 from test_app import AUTH, client
-from test_runs import SEL1, SEL2, start
+from test_runs import SEL1, SEL2, queued, start
 
+from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS
 from onolys_eval_backend.eval_group import build_group_doc, session_entry
 from onolys_eval_backend.matrix import MAX_UNITS
 
 pytest_plugins = ["test_runs"]
-UID = "eval-owner"
 
 
 def rerun(c, rid, **changes):
@@ -21,7 +21,7 @@ def rerun(c, rid, **changes):
 
 
 def sessions_of(services):
-    return [p for p in services.repo._docs if p.startswith("sessions/") and p.count("/") == 1]
+    return list(services.repository.sessions.stream())
 
 
 def test_create_response_shape_and_group_doc_without_run_docs(services):
@@ -38,7 +38,7 @@ def test_create_response_shape_and_group_doc_without_run_docs(services):
     assert doc["created_by"] == "alice@example.com" and doc["human"] is True
     assert (doc["name"], doc["description"], doc["repeats"]) == ("N", "D", 3)
     assert (doc["tick_seq"], doc["skipped_units"], doc["cancel_requested"]) == (1, 0, False)
-    assert doc["consecutive_failures"] == doc["provider_skips"] == doc["cells_wait"] == {}
+    assert doc["cells_wait"] == {}
     assert doc["saved_config"]["base_preset"] == "configured-prod"
     assert set(doc["saved_config"]["resolved_combos"]) == {
         "claude/claude-sonnet-5-5/low", "claude/claude-sonnet-5-5/high"}
@@ -46,9 +46,9 @@ def test_create_response_shape_and_group_doc_without_run_docs(services):
     ((sid, entry),) = doc["sessions"].items()
     assert len(sid) == 32 and entry["dataset_session_id"] == "one" and entry["runs"] == []
     assert (entry["order"], entry["cursor"], entry["active_run_id"]) == (0, 0, None)
-    assert services.repo.list_runs(UID, sid) == []  # no RunDoc at create time
-    assert services.repo.get_session(UID, sid).eval.dataset_session_id == "one"
-    assert services.queue.tasks == [
+    assert services.repository.list_cells(rid) == []  # no RunDoc at create time
+    assert services.repository.get_session(sid).dataset_session_id == "one"
+    assert queued(services) == [
         {"kind": "tick", "payload": {"eval_run_id": rid, "n": 1}, "delay_seconds": 0}
     ]
 
@@ -66,11 +66,11 @@ def test_human_auto_added_only_when_every_session_has_gold(services):
     assert doc["completed_units"] == 0 and len(doc["sessions"]) == 2
     assert [s["order"] for s in doc["sessions"].values()] == [0, 1]
     # explicit Human without gold is refused before anything is written
-    before = (len(services.queue.tasks), len(sessions_of(services)))
+    before = (len(queued(services)), len(sessions_of(services)))
     r = start(c, engines=["human", "miti"],
               input={"dataset_id": "synthetic", "session_ids": ["one", "two"]})
     assert r.status_code == 422 and "gold" in r.json()["detail"].lower()
-    assert before == (len(services.queue.tasks), len(sessions_of(services)))
+    assert before == (len(queued(services)), len(sessions_of(services)))
 
 
 def _two_sessions(services):
@@ -90,7 +90,7 @@ def test_human_only_run_is_done_at_creation_without_a_tick(services):
     assert r.status_code == 200, r.text
     doc = services.repository.get_run(r.json()["run_id"])
     assert (doc["status"], doc["total_units"], doc["completed_units"]) == ("done", 1, 1)
-    assert services.queue.tasks == []
+    assert queued(services) == []
 
 
 def test_enqueue_failure_marks_the_run_failed(services):
@@ -124,7 +124,7 @@ def test_rerun_reuses_pinned_sid_and_keeps_response_shape(services):
     assert new["name"] == old["name"]
     assert list(new["sessions"]) == list(old["sessions"]) and len(sessions_of(services)) == before
     assert new["saved_config"] == old["saved_config"] and new["input"] == old["input"]
-    assert (services.repo.list_runs(UID, next(iter(new["sessions"]))) == [])
+    assert (services.repository.list_cells(rid) == [])
 
 
 def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(services):
@@ -132,7 +132,7 @@ def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(service
     rid = start(c).json()["run_id"]
     saved = services.repository.get_run(rid)
     (sid, entry), = saved["sessions"].items()
-    snapshot = (len(services.queue.tasks), len(services.repository.list_runs()))
+    snapshot = (len(queued(services)), len(services.repository.list_runs()))
 
     services.repository.update_run(rid, {"sessions": {"f" * 32: entry}})
     r = rerun(c, rid)
@@ -143,37 +143,38 @@ def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(service
     services.repository.update_run(rid, {"sessions": {sid: changed}})
     r = rerun(c, rid)
     assert r.status_code == 409 and "changed" in r.json()["detail"].lower()
-    assert snapshot == (len(services.queue.tasks), len(services.repository.list_runs()))
+    assert snapshot == (len(queued(services)), len(services.repository.list_runs()))
 
 
-def test_rerun_drift_rule_refuses_changed_resolved_combo(services):
+def test_rerun_uses_frozen_resolved_route_instead_of_current_deployment(services):
     c = client(services=services)
     rid = start(c).json()["run_id"]
     saved = services.repository.get_run(rid)["saved_config"]
     key = next(iter(saved["resolved_combos"]))
-    saved["resolved_combos"][key]["litellm_id"] = "historical/model"
+    saved["resolved_combos"][key]["route"]["litellm_id"] = "openai/historical-model"
     services.repository.update_run(rid, {"saved_config": saved})
     before = len(services.repository.list_runs())
     r = rerun(c, rid)
-    assert r.status_code == 409 and "new run" in r.json()["detail"].lower()
-    assert len(services.repository.list_runs()) == before
+    assert r.status_code == 200, r.text
+    rerun_doc = services.repository.get_run(r.json()["run_id"])
+    assert rerun_doc["saved_config"]["resolved_combos"][key]["route"]["litellm_id"] == "openai/historical-model"
+    assert len(services.repository.list_runs()) == before + 1
 
 
-def test_resolved_combos_come_from_the_worker_snapshot_function(services, monkeypatch):
-    from onolys_api.engines import eval_snapshot
+def test_resolved_combos_come_from_the_public_versioned_route_selection(services):
+    from onolys_eval_backend.scheduler.routes import route_snapshot
 
     c = client(services=services)
     rid = start(c).json()["run_id"]
     combos = services.repository.get_run(rid)["saved_config"]["resolved_combos"]
-    snap, _ = eval_snapshot(
-        c.app.state.config.settings, "configured-prod", "miti",
-        {"model": "claude", "tier": "claude-sonnet-5-5", "effort": "low"},
-    )
-    assert combos == {"claude/claude-sonnet-5-5/low": snap}
+    snapshot = route_snapshot(services, "configured-prod", {
+        "model": "claude", "tier": "claude-sonnet-5-5", "effort": "low",
+    })
+    assert combos == {"claude/claude-sonnet-5-5/low": snapshot.model_dump(mode="json")}
 
 
 def test_worst_case_group_doc_is_under_one_mib():
-    """499 units x 8 attempts of embedded refs (+ per-cell wait state) must fit in 1 MiB."""
+    """499 units with bounded attempt references and per-cell wait state must fit in 1 MiB."""
     sessions = {}
     per_session = 3
     for i in range(MAX_UNITS // per_session + 1):
@@ -189,7 +190,7 @@ def test_worst_case_group_doc_is_under_one_mib():
             entry["runs"] += [
                 {"run_id": f"{cells:016x}{a:016x}", "combo_key": combo, "repeat": j % 3,
                  "attempt": a, "status": "failed"}
-                for a in range(8)
+                for a in range(CELL_MAX_ATTEMPTS)
             ]
     doc = build_group_doc(
         name="n" * 200, description="d" * 4000, input={"dataset_id": "d", "session_ids": ["s"]},
@@ -201,10 +202,10 @@ def test_worst_case_group_doc_is_under_one_mib():
         language="en", coded_span=None, sessions=sessions, total_units=MAX_UNITS, human_units=0,
     )
     doc["cells_wait"] = {
-        f"{sid}/{j}": {"overload_waited_s": 300, "next_try_at": 1.7e9, "internal_retries": 1}
+        f"{sid}/{j}": {"next_try_at": 1.7e9}
         for sid in sessions for j in range(per_session)
     }
-    assert sum(len(e["runs"]) for e in sessions.values()) == MAX_UNITS * 8
+    assert sum(len(e["runs"]) for e in sessions.values()) == MAX_UNITS * CELL_MAX_ATTEMPTS
     size = len(json.dumps(doc, ensure_ascii=False).encode())
     assert size < 1024 * 1024, size
 

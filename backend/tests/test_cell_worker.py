@@ -117,3 +117,35 @@ def test_versioned_route_snapshot_has_content_derived_alias(native_services):
     same = RouteSnapshot.model_validate(snapshot.model_dump(mode="json"))
     other = RouteSnapshot(route=replace(snapshot.route, timeout_s=snapshot.route.timeout_s + 1))
     assert snapshot.alias == same.alias and snapshot.alias != other.alias
+
+
+def test_real_router_failure_is_terminal_without_scheduler_retry_state(native_services):
+    from litellm.types.router import Deployment
+    from onolys_engine import Route
+
+    services = native_services
+    cell = create_cell(services, route_snapshot=RouteSnapshot(route=Route(
+        litellm_id="openai/gpt-4o-mini", max_retries=0,
+    )))
+    executor = CellWorker(
+        services.repository, services.config.model_copy(update={"internal_retries": 0})
+    )
+    shared = executor.llm_router
+    # LiteLLM's documented string failure hook is copied safely by the real Router.
+    shared.add_deployment(Deployment(
+        model_name=cell.route_snapshot.alias,
+        litellm_params={
+            "model": "openai/gpt-4o-mini", "api_key": "offline-test-key",
+            "mock_response": "litellm.InternalServerError",
+        },
+        model_info={"id": cell.route_snapshot.alias},
+    ))
+    assert asyncio.run(executor.execute(cell.cell_id)) == "failed"
+    saved = services.repository.get_cell(cell.cell_id)
+    assert saved.status == "failed" and saved.attempt == 1
+    assert saved.error == {"code": "run_failed"}
+    assert saved.usage["calls"] >= 1
+    assert saved.report is None and saved.report_pointer is None
+    assert executor.llm_router is shared
+    assert asyncio.run(executor.execute(cell.cell_id)) == "terminal"
+    assert services.repository.get_cell(cell.cell_id).attempt == 1

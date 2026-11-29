@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 from test_app import AUTH, client
 from test_read_runs import detail
-from test_runs import SEL1, start
+from test_runs import SEL1, queued, start
 
 pytest_plugins = ["test_runs"]
 
@@ -23,7 +23,7 @@ def test_saved_metadata_and_complete_configuration_are_public_without_private_re
     assert response.status_code == 200, response.text
     rid = response.json()["run_id"]
     saved = services.repository.get_run(rid)
-    before = (len(services.queue.tasks), len(services.repository.list_runs()))
+    before = (len(queued(services)), len(services.repository.list_runs()))
     summary = c.get("/v1/runs", headers=AUTH).json()["runs"][0]
     body = detail(c, rid)
     for public in (summary, body):
@@ -35,17 +35,17 @@ def test_saved_metadata_and_complete_configuration_are_public_without_private_re
         assert public["resolved_combos"] == saved["saved_config"]["resolved_combos"]
         assert "input_ref" not in public and "created_by" not in public
     assert "units" not in summary and "output" not in summary
-    assert before == (len(services.queue.tasks), len(services.repository.list_runs()))
+    assert before == (len(queued(services)), len(services.repository.list_runs()))
 
 
 @pytest.mark.parametrize("key,limit", [("name", 200), ("description", 4000)])
 def test_metadata_bounds_match_create_and_rerun_and_never_write_on_rejection(services, key, limit):
     c = client(services=services)
     rid = start(c, **{key: "x" * limit}).json()["run_id"]
-    before = (len(services.repository.list_runs()), len(services.queue.tasks))
+    before = (len(services.repository.list_runs()), len(queued(services)))
     assert start(c, **{key: "x" * (limit + 1)}).status_code == 422
     assert rerun(c, rid, **{key: "x" * (limit + 1)}).status_code == 422
-    assert before == (len(services.repository.list_runs()), len(services.queue.tasks))
+    assert before == (len(services.repository.list_runs()), len(queued(services)))
 
 
 @pytest.mark.parametrize("changes", [{}, {"name": "Edited", "description": "Updated"}, {"name": "", "description": None}])
@@ -66,7 +66,7 @@ def test_rerun_uses_saved_preset_after_server_default_changes(services):
     c = client(services=services)
     rid = start(c).json()["run_id"]
     old = services.repository.get_run(rid)
-    c.app.state.config = replace(c.app.state.config, default_preset="other")
+    c.app.state.config = c.app.state.config.model_copy(update={"default_preset": "other"})
     response = rerun(c, rid)
     assert response.status_code == 200, response.text
     new = services.repository.get_run(response.json()["run_id"])
@@ -74,36 +74,31 @@ def test_rerun_uses_saved_preset_after_server_default_changes(services):
 
 
 @pytest.mark.parametrize("change", ["preset_removed", "model_changed"])
-def test_unavailable_saved_configuration_rejects_before_writes(services, change, monkeypatch):
+def test_saved_route_is_independent_of_current_server_configuration(services, change):
     c = client(services=services)
     rid = start(c).json()["run_id"]
+    saved = services.repository.get_run(rid)["saved_config"]
     if change == "preset_removed":
-        saved = services.repository.get_run(rid)["saved_config"]
-        saved["base_preset"] = "removed-preset"  # no longer in the routes file
-        services.repository.update_run(rid, {"saved_config": saved})
+        services.routes = replace(services.routes, presets={})
     else:
-        from onolys_eval_backend import runs
-
-        real = runs.eval_snapshot
-        monkeypatch.setattr(
-            runs, "eval_snapshot",
-            lambda *a: ({**real(*a)[0], "supports_temperature": True}, real(*a)[1]),
-        )
-    before = (services.audio_bucket.list(""), len(services.queue.tasks), len(services.repository.list_runs()))
-    response = rerun(c, rid)
-    assert response.status_code == 409, response.text
-    assert "configuration" in response.json()["detail"].lower()
-    assert "new run" in response.json()["detail"].lower()
-    assert before == (services.audio_bucket.list(""), len(services.queue.tasks), len(services.repository.list_runs()))
-
-
-def test_older_run_without_saved_metadata_or_resolution_can_rerun(services):
-    c = client(services=services)
-    rid = start(c).json()["run_id"]
-    # Model a record written before optional metadata / combo snapshots existed.
-    services.repository.update_run(rid, {"name": None, "description": None, "saved_config": None})
+        services.routes = replace(services.routes, raw_routes={
+            **services.routes.raw_routes, "mid": {"litellm_id": "openai/changed-model"},
+        })
     response = rerun(c, rid)
     assert response.status_code == 200, response.text
+    assert services.repository.get_run(response.json()["run_id"])["saved_config"] == saved
+
+
+def test_rerun_rejects_a_malformed_versioned_snapshot(services):
+    c = client(services=services)
+    rid = start(c).json()["run_id"]
+    saved = services.repository.get_run(rid)["saved_config"]
+    snapshot = next(iter(saved["resolved_combos"].values()))
+    snapshot["version"] = 999
+    services.repository.update_run(rid, {"saved_config": saved})
+    response = rerun(c, rid)
+    assert response.status_code in (409, 422), response.text
+    assert len(services.repository.list_runs()) == 1
 
 
 def test_rerun_new_combo_does_not_require_matching_unselected_saved_combo(services):
@@ -111,7 +106,7 @@ def test_rerun_new_combo_does_not_require_matching_unselected_saved_combo(servic
     rid = start(c).json()["run_id"]
     saved = services.repository.get_run(rid)["saved_config"]
     snapshot = saved["resolved_combos"]
-    snapshot[next(iter(snapshot))]["litellm_id"] = "historical/model"
+    snapshot[next(iter(snapshot))]["route"]["litellm_id"] = "historical/model"
     services.repository.update_run(rid, {"saved_config": saved})
     response = rerun(c, rid, selection={**SEL1, "efforts": ["high"]})
     assert response.status_code == 200, response.text

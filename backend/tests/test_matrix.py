@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from test_app import AUTH, client
-from test_runs import eval_routes, services, start
+from test_runs import eval_routes, queued, services, start
 
 from onolys_eval_backend.matrix import RunTooLarge, SelectionError, plan_units, validate_selection
 
@@ -82,7 +82,7 @@ def test_specific_422_message_and_no_writes(services):
     response = start(c, engines=["miti"], selection=bad)
     assert response.status_code == 422
     assert response.json()["detail"] == "Model 'claude' has no selected tier."
-    assert services.repository.list_runs() == {} and services.queue.tasks == []
+    assert services.repository.list_runs() == {} and queued(services) == []
 
 
 def test_run_too_large_message(services):

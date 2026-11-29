@@ -1,28 +1,20 @@
 """Run creation (sessions, grouping doc, tick 1) from datasets and uploads; synthetic data only."""
 
+import os
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
-from onolys_api.repo.fake import FakeRepo
-from onolys_api.storage.fake import FakeBlobStore
-from onolys_engine_core.llm.models import load_models
-from onolys_engine_core.llm.routes import Preset, RouteRegistry
-from onolys_engine_core.registry import EngineRegistry
-from onolys_miti.engine import MitiEngine
-from onolys_oneshot.engine import OneshotEngine
+from native_helpers import manifest
+from onolys_engine import load_models, load_registry
 from test_app import AUTH, client
-from test_catalog import manifest
 from test_uploads import gold, transcript
 
-from onolys_eval_backend.queue import InMemoryTaskQueue
-from onolys_eval_backend.repository import InMemoryEvalRepository
-from onolys_eval_backend.storage import InMemoryBucket
+from onolys_eval_backend.eval_sessions import read_transcript
 
 REPO_CONFIG = Path(__file__).parents[2] / "config"
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def eval_routes(tmp_path, monkeypatch):
     """Real route/model files (the worker's drift check reads them) plus the test preset names."""
     text = (REPO_CONFIG / "staging" / "routes.yaml").read_text()
@@ -35,33 +27,36 @@ def eval_routes(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def services(eval_routes):
-    registry = EngineRegistry()
-    registry.register(MitiEngine())
-    registry.register(OneshotEngine(config="miti"))
-    s = SimpleNamespace(
-        repository=InMemoryEvalRepository(),
-        audio_bucket=InMemoryBucket(),
-        datasets=InMemoryBucket(),
-        queue=InMemoryTaskQueue(),
-        registry=registry,
-        models=load_models(Path(__file__).parents[2] / "config" / "models.yaml"),
-        routes=RouteRegistry(
-            {"oneshot": {"litellm_id": "synthetic/model"}},
-            {"configured-prod": Preset({}), "other": Preset({}), "test-hidden": Preset({})},
-        ),
-    )
-    source = manifest()
-    source["sessions"][0]["coded_span"]["end_turn"] = 2
-    # Prod repo/blobs for sessions; datasets and the audio bucket (uploads) are separate stores.
-    s.blobs = FakeBlobStore()
-    s.repo = FakeRepo(s.blobs)
-    s.repo.ensure_user("eval-owner")
-    s.config = SimpleNamespace(eval_owner_uid="eval-owner", default_preset="configured-prod")
-    s.datasets.write_json("datasets/synthetic/manifest.json", source)
+def services(native_services, eval_routes):
+    return configure_services(native_services)
+
+
+def configure_services(s):
+    path = Path(os.environ["ROUTES_FILE"])
+    s.config = s.config.model_copy(update={"routes_file": str(path)})
+    s.routes = load_registry(path, env={})
+    s.models = load_models(REPO_CONFIG / "models.yaml")
+    s.enqueue_calls = []
+    enqueue = s.queue.enqueue
+
+    def record(kind, payload, *, delay_seconds=0, task_id=None):
+        before = len(s.queue.transport.pending)
+        enqueue(kind, payload, delay_seconds=delay_seconds, task_id=task_id)
+        if len(s.queue.transport.pending) > before:
+            s.enqueue_calls.append({"kind": kind, "payload": dict(payload),
+                                    "delay_seconds": delay_seconds})
+
+    s.queue.enqueue = record
+    selected = manifest()
+    selected["sessions"][0]["coded_span"]["end_turn"] = 2
+    s.datasets.write_json("datasets/synthetic/manifest.json", selected)
     s.datasets.write_json("datasets/synthetic/one/transcript.json", transcript())
     s.datasets.write_json("datasets/synthetic/one/gold.json", gold())
     return s
+
+
+def queued(services):
+    return services.enqueue_calls
 
 
 SEL1 = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low"]}
@@ -100,7 +95,7 @@ def test_bad_selection_never_writes(services, overrides):
     before = (services.audio_bucket.list(""), services.datasets.list(""))
     response = start(client(services=services), **overrides)
     assert response.status_code == 422
-    assert services.repository.list_runs() == {} and services.queue.tasks == []
+    assert services.repository.list_runs() == {} and queued(services) == []
     assert (services.audio_bucket.list(""), services.datasets.list("")) == before
 
 
@@ -141,7 +136,7 @@ def test_named_text_upload_with_multiple_clients_runs_without_losing_speakers(se
     upload = response.json()
     assert upload["status"] == "awaiting_speakers"
     upload_id = upload["upload_id"]
-    selection = {"input": {"upload_id": upload_id}, "engines": ["oneshot:miti"]}
+    selection = {"input": {"upload_id": upload_id}, "engines": ["oneshot-single"]}
     assert start(c, **selection).status_code == 409
     ready = c.post(
         f"/v1/uploads/{upload_id}/speakers", headers=AUTH,
@@ -157,11 +152,11 @@ def test_named_text_upload_with_multiple_clients_runs_without_losing_speakers(se
     assert response.status_code == 200, response.text
     rid = response.json()["run_id"]
     ((sid, _),) = services.repository.get_run(rid)["sessions"].items()
-    session = services.repo.get_session("eval-owner", sid)
-    assert session.clinician_speaker == "Alex" and session.eval.source == "upload"
-    stored = services.repo.get_transcript("eval-owner", sid, "current").transcript
+    session = services.repository.get_session(sid)
+    assert session.clinician_speaker == "Alex" and session.source == "upload"
+    stored = read_transcript(services.blobs, services.repository.get_session(sid))
     assert stored.model_dump(mode="json") == confirmed
-    assert services.repo.list_runs("eval-owner", sid) == []  # nothing runs at create time
+    assert services.repository.list_cells(rid) == []  # nothing runs at create time
 
 
 
@@ -176,7 +171,7 @@ def test_run_still_rejects_unresolved_or_missing_client(services, invalid_speake
     services.audio_bucket.write_json("uploads/saved/transcript.json", data)
     response = start(client(services=services), input={"upload_id": "saved"}, engines=["miti"])
     assert response.status_code == 422
-    assert services.repository.list_runs() == {} and services.queue.tasks == []
+    assert services.repository.list_runs() == {} and queued(services) == []
 
 
 def test_upload_readiness_gold_gate_and_override_snapshot(services):
@@ -196,13 +191,13 @@ def test_upload_readiness_gold_gate_and_override_snapshot(services):
     assert doc["coded_span"] == {"start_turn": 0, "end_turn": 1} and doc["human"] is True
     ((sid, entry),) = doc["sessions"].items()
     assert entry["dataset_session_id"] == "saved"
-    session = services.repo.get_session("eval-owner", sid)
+    session = services.repository.get_session(sid)
     assert session.change_goal == "override goal" and session.language == "fr"
     assert session.coded_span.model_dump() == {"start_turn": 0, "end_turn": 1}
-    assert session.eval.gold is not None  # gold copied once (the Human reference)
+    assert session.gold_ref is not None  # gold copied once (the Human reference)
     # The session snapshot is immutable: corrupting the upload cannot change it.
     services.audio_bucket.write_json("uploads/saved/transcript.json", {"corrupted": True})
-    assert services.repo.get_transcript("eval-owner", sid, "current").transcript is not None
+    assert read_transcript(services.blobs, services.repository.get_session(sid)) is not None
     services.repository.update_upload("saved", {"has_gold": False})
     assert start(c, input={"upload_id": "saved"}).status_code == 422
     services.repository.update_upload("saved", {"status": "awaiting_speakers"})
@@ -250,7 +245,7 @@ def test_expansion_human_once_and_immutable_provenance(services):
     c = client(services=services)
     response = start(
         c,
-        engines=["human", "miti", "oneshot:miti"],
+        engines=["human", "miti", "oneshot-single"],
         selection=SEL2,
         repeats=3,
     )
@@ -259,9 +254,9 @@ def test_expansion_human_once_and_immutable_provenance(services):
     run = services.repository.get_run(rid)
     # 1 Human + 2 AI engines x 2 combos x 3 repeats = 13 planned; Human is done at creation.
     assert run["total_units"] == 13 and run["completed_units"] == 1
-    assert [t["kind"] for t in services.queue.tasks] == ["tick"]
+    assert [t["kind"] for t in queued(services)] == ["tick"]
     assert run["created_by"] == "alice@example.com"
-    assert run["engine_versions"]["oneshot:miti"] and run["engine_git_sha"]
+    assert run["engine_versions"]["oneshot-single"] and run["engine_git_sha"]
     assert "presets" not in run and "resolved_presets" not in run["saved_config"]
     assert set(run["saved_config"]["resolved_combos"]) == {
         "claude/claude-sonnet-5-5/low",
@@ -269,7 +264,7 @@ def test_expansion_human_once_and_immutable_provenance(services):
     }
     ((sid, entry),) = run["sessions"].items()
     assert entry["dataset_session_id"] == "one" and entry["transcript_sha256"]
-    assert services.repo.get_session("eval-owner", sid).eval.source == "dataset"
+    assert services.repository.get_session(sid).source == "dataset"
 
 
 def test_eight_session_defaults_and_two_session_matrix(services):
@@ -292,7 +287,7 @@ def test_eight_session_defaults_and_two_session_matrix(services):
     rid = start(
         c,
         input={"dataset_id": "synthetic", "session_ids": ids[:2]},
-        engines=["human", "miti", "oneshot:miti"],
+        engines=["human", "miti", "oneshot-single"],
         selection=SEL2,
         repeats=3,
     ).json()["run_id"]
@@ -308,12 +303,12 @@ def test_dataset_full_session_null_span_creates_human_only_run_done(services):
     run = services.repository.get_run(response.json()["run_id"])
     assert run["status"] == "done" and run["total_units"] == 1
     ((sid, _),) = run["sessions"].items()
-    assert services.repo.get_session("eval-owner", sid).coded_span is None
+    assert services.repository.get_session(sid).coded_span is None
 
 
 def test_dataset_session_without_gold_runs_without_human_unit(services):
     # LM-11: human is only auto-added when every selected session has gold.
-    services.datasets._objects.pop("datasets/synthetic/one/gold.json")
+    services.datasets.delete("datasets/synthetic/one/gold.json")
     response = start(client(services=services), engines=["miti"])
     assert response.status_code == 200, response.text
     run = services.repository.get_run(response.json()["run_id"])
@@ -321,11 +316,11 @@ def test_dataset_session_without_gold_runs_without_human_unit(services):
 
 
 def test_explicit_human_without_gold_is_422_without_orphans(services):
-    services.datasets._objects.pop("datasets/synthetic/one/gold.json")
+    services.datasets.delete("datasets/synthetic/one/gold.json")
     before = services.audio_bucket.list("")
     response = start(client(services=services), engines=["human", "miti"])
     assert response.status_code == 422 and "gold" in response.text
-    assert services.repository.list_runs() == {} and services.queue.tasks == []
+    assert services.repository.list_runs() == {} and queued(services) == []
     assert services.audio_bucket.list("") == before
 
 
@@ -334,7 +329,7 @@ def test_oneshot_without_change_goal_is_422_before_writes(services):
     saved_upload(services)
     services.repository.update_upload("saved", {"change_goal": ""})
     before = services.audio_bucket.list("")
-    response = start(client(services=services), input={"upload_id": "saved"}, engines=["oneshot:miti"])
+    response = start(client(services=services), input={"upload_id": "saved"}, engines=["oneshot-single"])
     assert response.status_code == 422 and "change goal" in response.text
     assert services.repository.list_runs() == {} and services.audio_bucket.list("") == before
 

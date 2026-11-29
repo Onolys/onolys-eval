@@ -75,3 +75,18 @@ def create_cell(services, **overrides):
     })
     assert services.repository.create_cell(cell)
     return cell
+
+
+def manifest():
+    return {
+        "dataset_id": "synthetic", "title": "Synthetic", "license_note": "Test only",
+        "source_page": "https://example.org", "miti_version": "4.2.1",
+        "source_media": ["video", "transcript"], "transcript_origin": "human",
+        "labels_summary": "MITI counts", "overlaps_with": [{"dataset_id": "other", "note": "Shared"}],
+        "sessions": [{"session_id": "one", "title": "One",
+                      "coded_url": "https://example.org/coded.pdf",
+                      "uncoded_url": "https://example.org/uncoded.pdf",
+                      "clinician_labels": ["I"], "code_header": "Code",
+                      "change_goal": "Test goal", "change_goal_source": "curated",
+                      "coded_span": {"start_turn": 0, "end_turn": 4}, "notes": "Synthetic"}],
+    }
