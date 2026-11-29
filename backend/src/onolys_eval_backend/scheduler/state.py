@@ -122,5 +122,3 @@ def _cancel_cells(doc: dict, cells: list[dict]) -> None:
             doc["cancelled_units"] += 1
         if not entry["active_run_id"]:
             _advance(entry, cells)
-
-

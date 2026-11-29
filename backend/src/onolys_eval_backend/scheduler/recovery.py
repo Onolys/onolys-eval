@@ -109,5 +109,3 @@ def run_sweep(services, cursor: str | None = None) -> int:
             "sweep", {"cursor": page.next_cursor}, task_id=f"eval-sweep-{epoch}-{suffix}",
         )
     return len(page.items)
-
-

@@ -37,5 +37,3 @@ def _cell_refs(entry: dict, cell: dict) -> list[dict]:
         if r["combo_key"] == cell["combo_key"] and r["repeat"] == cell["repeat"]
         and r.get("engine") == cell["engine"]
     ]
-
-
