@@ -40,7 +40,34 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "TID251"]
+
+# Eval imports only the pinned API's data/auth/tasks/transcription leaf packages.
+# Ruff also rejects accidentally restoring any removed product-worker imports.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"onolys_api.adapters".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.api_docs".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.app".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.audio".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.config".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.constants".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.email".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.engines".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.errors".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.factory".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.http".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.ids".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.jobs".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.logs".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.pipeline".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.rating".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.repo".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.sessions".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.static".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.storage".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.transcript_store".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.usage".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
+"onolys_api.voice".msg = "Use only onolys_api data/auth/tasks/transcription leaves."
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501"]
