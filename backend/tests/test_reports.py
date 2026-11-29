@@ -8,6 +8,7 @@ import pytest
 from compare.data import SCENARIOS
 from helpers.app import AUTH, client
 from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
+
 from onolys_eval_backend.reports import REPORTS_DIR, load_reports
 
 
