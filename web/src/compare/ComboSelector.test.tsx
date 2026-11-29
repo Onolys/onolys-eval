@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { reportFixture } from '../testReports';
+import { reportFixture } from './testReports';
 import { ComboSelector, pairedSessions } from './ComboSelector';
 afterEach(cleanup);
 const mk = (key: string, letter: string) => ({ letter, label: `${letter}-label`, combo: { combo_key: key, engine: 'e', model: null, tier: null, effort: null } });
@@ -13,23 +13,23 @@ it('shows Human as always on, toggles for each combo, and reflects the default s
   const human = screen.getByRole('button', { name: /Human/ });
   expect(human.getAttribute('aria-pressed')).toBe('true');
   expect(human).toHaveProperty('disabled', true);
-  expect(screen.getByRole('button', { name: 'A · A-label' }).getAttribute('aria-pressed')).toBe('true');
-  expect(screen.getByRole('button', { name: 'B · B-label' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name: /A-label/ }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name: /B-label/ }).getAttribute('aria-pressed')).toBe('true');
 });
 it('toggles combos on and off through onChange, keeping at least one selected', () => {
   const onChange = vi.fn();
   const view = render(<ComboSelector legend={legend} failed={[]} selected={['a']} paired={null} onChange={onChange} />);
-  fireEvent.click(screen.getByRole('button', { name: 'B · B-label' }));
+  fireEvent.click(screen.getByRole('button', { name: /B-label/ }));
   expect(onChange).toHaveBeenLastCalledWith(['a', 'b']);
-  expect(screen.getByRole('button', { name: 'A · A-label' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: /A-label/ })).toHaveProperty('disabled', true);
   view.rerender(<ComboSelector legend={legend} failed={[]} selected={['a', 'b']} paired={null} onChange={onChange} />);
-  fireEvent.click(screen.getByRole('button', { name: 'A · A-label' }));
+  fireEvent.click(screen.getByRole('button', { name: /A-label/ }));
   expect(onChange).toHaveBeenLastCalledWith(['b']);
 });
 it('greys out and disables a failed combo with its error code, never selectable', () => {
   const onChange = vi.fn();
   render(<ComboSelector legend={legend} failed={failed} selected={['a']} paired={null} onChange={onChange} />);
-  const button = screen.getByRole('button', { name: /C · C-label/ });
+  const button = screen.getByRole('button', { name: /C-label/ });
   expect(button).toHaveProperty('disabled', true);
   expect(button.getAttribute('aria-pressed')).toBe('false');
   expect(button.textContent).toContain('failed: invalid_parameters');
@@ -49,4 +49,21 @@ it('derives paired x of y from the selected non-failed combos count error cells'
   rows.find(row => row.combo === keys[0])!.n = 1; rows.find(row => row.combo === keys[0])!.of = 2;
   expect(pairedSessions(rows, keys)).toEqual({ n: 1, of: 2 });
   expect(pairedSessions(rows, [])).toBeNull();
+});
+it('shows display labels only, never combo ids, and is a labelled group', () => {
+  render(<ComboSelector legend={legend} failed={[]} selected={['a']} paired={null} onChange={vi.fn()} />);
+  expect(screen.getByRole('group', { name: 'Combos to compare' })).toBeTruthy();
+  const chip = screen.getByRole('button', { name: /B-label/ });
+  expect(chip.textContent).toBe('BB-label');
+});
+it('disables unselected chips at the max, keeps selected ones togglable', () => {
+  const onChange = vi.fn();
+  render(<ComboSelector legend={legend} failed={[]} selected={['a', 'b']} paired={null} max={2} onChange={onChange} />);
+  expect(screen.getByRole('button', { name: /C-label/ })).toHaveProperty('disabled', true);
+  fireEvent.click(screen.getByRole('button', { name: /A-label/ }));
+  expect(onChange).toHaveBeenLastCalledWith(['b']);
+});
+it('prints the trim note when given', () => {
+  render(<ComboSelector legend={legend} failed={[]} selected={['a']} paired={null} note="hidden here" onChange={vi.fn()} />);
+  expect(screen.getByRole('status').textContent).toBe('hidden here');
 });

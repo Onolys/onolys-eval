@@ -7,6 +7,8 @@ import { CompareApp, comboLetter } from './CompareApp';
 import type { Report, ReportMeta } from './report/types';
 import { parseCompareUrl } from './compareUrl';
 import { reportFixture } from './testReports';
+import linesFixture from './fixtures/lines.json';
+import type { CompareLines } from './compareApi';
 afterEach(cleanup);
 const css=readFileSync(`${import.meta.dirname}/compare.css`,'utf8');
 const state = (tab = 'overview') => parseCompareUrl(`?run=r1&view=compare&tab=${tab}`);
@@ -59,9 +61,8 @@ it('refetches a new combo cohort, reuses its cache, and preserves overview legen
  const client=api(),[first,second]=overview().meta.combos.map(c=>c.combo_key);const navigate=vi.fn();
  const view=render(<CompareApp api={client} runId="r1" state={{...state('deep-dive'),combos:[second]}} navigate={navigate}/>);await act(async()=>{});
  expect(client.compareReport).toHaveBeenLastCalledWith('r1','deep-dive',{combos:[second]},expect.any(AbortSignal));
- const link=screen.getByRole('link',{name:'Combo A'}).getAttribute('href');
  view.rerender(<CompareApp api={client} runId="r1" state={{...state('deep-dive'),combos:[first,second]}} navigate={navigate}/>);await act(async()=>{});
- expect(calls(client,'deep-dive')).toHaveLength(2);expect(screen.getByRole('link',{name:'Combo A'}).getAttribute('href')).toBe(link);
+ expect(calls(client,'deep-dive')).toHaveLength(2);expect(screen.getAllByRole('button',{name:/^Combo [AB]/}).map(b=>b.getAttribute('aria-pressed'))).toEqual(['true','true']);
  view.rerender(<CompareApp api={client} runId="r1" state={{...state('deep-dive'),combos:[second]}} navigate={navigate}/>);await act(async()=>{});
  expect(calls(client,'deep-dive')).toHaveLength(2);
 });
@@ -78,7 +79,7 @@ it('retries an overview failure and keeps exact saved combo labels with distinct
  render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
  expect((await screen.findByRole('alert')).textContent).toContain('temporary');
  fireEvent.click(screen.getByRole('button',{name:'Retry'}));
- expect(await screen.findByText('miti · Saved model / tier / effort',{selector:'.compare-legend-label'})).toBeTruthy();expect(client.run).toHaveBeenCalledTimes(1);
+ expect(await screen.findByRole('button',{name:/miti · Saved model \/ tier \/ effort/})).toBeTruthy();expect(client.run).toHaveBeenCalledTimes(1);
 });
 it('uses saved progress for the cancelled partial badge while retaining AI coverage',async()=>{
  const cancelled_at='2026-11-25T01:00:00Z';
@@ -114,27 +115,62 @@ it('rejects a report whose rows are malformed',async()=>{
  render(<CompareApp api={createEvalApi('https://eval',fetcher)} runId="r1" state={state()} navigate={vi.fn()}/>);
  expect((await screen.findByRole('alert')).textContent).toContain('invalid compare response');
 });
-it('renders the combo legend once above the tabs on every tab and uses a wrapping tablist',async()=>{
+it('renders the combo picker once above the tabs on every tab and uses a wrapping tablist',async()=>{
  const client=api();
  const view=render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('heading',{name:'Compare - Synthetic lines'});
- expect(screen.getAllByRole('region',{name:'Combo legend'})).toHaveLength(1);
- const legend=screen.getByRole('region',{name:'Combo legend'}),tablist=screen.getByRole('tablist',{name:'Compare screens'});
- expect(legend.compareDocumentPosition(tablist)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(screen.getAllByRole('group',{name:'Combos to compare'})).toHaveLength(1);
+ expect(screen.queryByRole('region',{name:'Combo legend'})).toBeNull();
+ const picker=screen.getByRole('group',{name:'Combos to compare'}),tablist=screen.getByRole('tablist',{name:'Compare screens'});
+ expect(picker.compareDocumentPosition(tablist)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  expect(within(tablist).getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['Overview','Deep dive','More analysis','Line view']);
  view.rerender(<CompareApp api={client} runId="r1" state={state('deep-dive')} navigate={vi.fn()}/>);await act(async()=>{});
- expect(screen.getAllByRole('region',{name:'Combo legend'})).toHaveLength(1);
+ expect(screen.getAllByRole('group',{name:'Combos to compare'})).toHaveLength(1);
  expect(screen.getByRole('tab',{name:'Deep dive'}).getAttribute('aria-selected')).toBe('true');
  expect(screen.getByRole('tab',{name:'Overview'}).getAttribute('aria-selected')).toBe('false');
  expect(screen.getByRole('tab',{name:'Deep dive'}).getAttribute('aria-controls')).toBe('compare-panel');
  expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('compare-tab-deep-dive');
 });
-it('flags a combo whose runs all failed in the legend',async()=>{
+it('shows the picker chips on all four tabs, including Line view and More analysis',async()=>{
+ const client={...api(),compareLines:vi.fn().mockResolvedValue(structuredClone(linesFixture))};
+ const view=render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
+ await screen.findByRole('heading',{name:'Compare - Synthetic lines'});
+ for(const tab of ['overview','deep-dive','more-analysis','lines']){
+  view.rerender(<CompareApp api={client} runId="r1" state={{...state(tab),session:'synthetic-s01'}} navigate={vi.fn()}/>);await act(async()=>{});
+  const group=screen.getByRole('group',{name:'Combos to compare'});
+  expect(within(group).getAllByRole('button')).toHaveLength(overview().meta.combos.length+1);
+ }
+});
+it('changing a chip navigates with the new shared selection on the current tab',async()=>{
+ const client=api(),navigate=vi.fn(),[first,second]=overview().meta.combos.map(c=>c.combo_key);
+ render(<CompareApp api={client} runId="r1" state={{...state('deep-dive'),combos:[first]}} navigate={navigate}/>);await act(async()=>{});
+ const chips=screen.getAllByRole('button',{name:/^Combo [AB]/});
+ expect(chips[0].getAttribute('aria-pressed')).toBe('true');expect(chips[0]).toHaveProperty('disabled',true);expect(chips[1].getAttribute('aria-pressed')).toBe('false');
+ fireEvent.click(chips[1]);
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'deep-dive',combos:[first,second]}));
+});
+it('Line view never exceeds four lanes: trims extra shared selections with a visible note and disables unselected chips at four',async()=>{
+ const report=overview(),base=report.meta.combos[0];
+ report.meta.combos=Array.from({length:6},(_,i)=>({...base,combo_key:`c${i}`}));
+ const lines=structuredClone(linesFixture) as CompareLines,lane=lines.lanes[lines.combos[0].combo_key];
+ lines.combos=report.meta.combos;for(const combo of lines.combos)lines.lanes[combo.combo_key]=structuredClone(lane);
+ const client={...api(),compareReport:vi.fn().mockResolvedValue(report),compareLines:vi.fn().mockResolvedValue(lines)};
+ const view=render(<CompareApp api={client} runId="r1" state={{...state('lines'),session:lines.session_id,combos:['c0','c1','c2','c3','c4','c5']}} navigate={vi.fn()}/>);
+ await screen.findByRole('button',{name:'Inspect turn t5'});
+ expect(client.compareLines).toHaveBeenLastCalledWith('r1',lines.session_id,expect.objectContaining({combos:['c0','c1','c2','c3']}),expect.any(AbortSignal));
+ expect(screen.getByRole('status',{name:''}).textContent).toMatch(/at most 4 combos; 2 selected combos are hidden/);
+ const chips=within(screen.getByRole('group',{name:'Combos to compare'})).getAllByRole('button').slice(1);
+ expect(chips.filter(c=>c.getAttribute('aria-pressed')==='true')).toHaveLength(4);
+ expect(chips.filter(c=>c.getAttribute('aria-pressed')==='false').every(c=>(c as HTMLButtonElement).disabled)).toBe(true);
+ expect(view.container.querySelectorAll('.line-view thead [role=img]')).toHaveLength(4);
+});
+it('flags a combo whose runs all failed on its chip, disabled',async()=>{
  const key=overview().meta.combos[0].combo_key;
  const failed=withMeta(meta=>{meta.excluded=[0,1].flatMap(repeat=>['synthetic-s01','synthetic-s02'].map(session_id=>({session_id,combo_key:key,repeat,reason:'failed:invalid_parameters'})));});
  render(<CompareApp api={{...api(),compareReport:vi.fn().mockResolvedValue(failed)}} runId="r1" state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('heading',{name:'Compare - Synthetic lines'});
- expect(within(screen.getByRole('region',{name:'Combo legend'})).getByText('failed: invalid_parameters')).toBeTruthy();
+ const chip=within(screen.getByRole('group',{name:'Combos to compare'})).getByRole('button',{name:/failed: invalid_parameters/});
+ expect(chip).toHaveProperty('disabled',true);expect(chip.getAttribute('aria-pressed')).toBe('false');
 });
 it('tabs never scroll horizontally: wrap with no overflow-x',()=>{
  const rule=css.match(/\[role="tablist"\]\s*\{([^}]*)\}/)![1];

@@ -37,14 +37,12 @@ it('opens URL popup, preserves rationale and repeats, Escape restores focus',asy
  expect(within(dialog).getByText(/Saved text/)).toHaveProperty('textContent','Saved text.\n  Spaces preserved.');expect(within(dialog).getByText('2 of 3 repeats agree')).toBeTruthy();expect(within(dialog).getByText('Human note.')).toBeTruthy();
  fireEvent.keyDown(dialog,{key:'Escape'});expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({turn:undefined}));view.rerender(<LineView {...p}/>);await waitFor(()=>expect(document.activeElement).toBe(trigger));
 });
-it('caps lanes at four combo columns with ComboTag headers; the combo filter picks extras',()=>{
+it('caps lanes at four combo columns with ComboTag headers and has no lane checkboxes or combo select',()=>{
  const p=props(),first=p.data.combos[0],lane=p.data.lanes[first.combo_key];p.data.combos=Array.from({length:6},(_,i)=>({...first,combo_key:`c${i}`}));p.legend=p.data.combos.map((combo,i)=>({combo,letter:String.fromCharCode(65+i),label:combo.combo_key}));for(const combo of p.data.combos)p.data.lanes[combo.combo_key]=structuredClone(lane);
  const view=render(<LineView {...p}/>);const heads=[...view.container.querySelectorAll('thead th')].slice(4);
  expect(heads.map(h=>h.getAttribute('aria-label')??h.querySelector('[role=img]')?.getAttribute('aria-label'))).toEqual(['Combo A','Combo B','Combo C','Combo D']);
  const row=view.container.querySelector('[data-turn="t3"]') as HTMLElement;expect(row.querySelectorAll('td[data-label^="Combo "]')).toHaveLength(4);expect(within(row).queryByRole('button',{name:/agree/})).toBeNull();
- const boxes=within(screen.getByRole('group',{name:/Combo lanes/})).getAllByRole('checkbox') as HTMLInputElement[];
- expect(boxes.filter(b=>b.checked)).toHaveLength(4);expect(boxes.filter(b=>!b.checked).every(b=>b.disabled)).toBe(true);
- fireEvent.click(boxes[0]);expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({combos:['c1','c2','c3']}));
+ expect(screen.queryByRole('group',{name:/Combo lanes/})).toBeNull();expect(screen.queryByLabelText('Combo')).toBeNull();
 });
 it('uses legend index for ComboTag in headers, popup and ratings when selection order differs from the legend',async()=>{
  const p=props(),[a,b]=p.data.combos.map(c=>c.combo_key);const popup=await p.api.compareTurn();popup.combos[b]={missing:null,codes:[['sr']],rationales:[],agree:{k:1,r:1}};
@@ -119,7 +117,6 @@ it('filters by session, human code and prediction code through the URL',()=>{
  const p=props();render(<LineView {...p}/>);
  fireEvent.change(screen.getByLabelText('Session'),{target:{value:'uploaded-real-id'}});expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({session:'uploaded-real-id',turn:undefined}));
  fireEvent.change(screen.getByLabelText('Human code'),{target:{value:'sr'}});expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({code:'sr'}));
- fireEvent.change(screen.getByLabelText('Combo'),{target:{value:p.data.combos[1].combo_key}});expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({combo:p.data.combos[1].combo_key}));
 });
 it('marks disagreeing rows with a warning chip and text, others unmarked; muted note present',()=>{
  const p=props();const view=render(<LineView {...p}/>);
@@ -160,14 +157,13 @@ function fourCombos() {
 }
 it('sends the shared four-combo default selection to the line endpoint',async()=>{
  const p=fourCombos();render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',only:'disagree'}} navigate={p.navigate}/>);
- await screen.findByLabelText('Combo');
+ await screen.findByLabelText('Session');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3']}),expect.any(AbortSignal));
 });
 it('keeps the shared selection when navigating to a particular combo',async()=>{
  const p=fourCombos();render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',combo:'c3'}} navigate={p.navigate}/>);
- await screen.findByLabelText('Combo');
+ await screen.findByLabelText('Session');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3'],combo:'c3'}),expect.any(AbortSignal));
- expect((screen.getByLabelText('Combo') as HTMLSelectElement).value).toBe('c3');
 });
 
 it('renders popup codes as chips; combo codes disagreeing with the human code are warning chips with text',async()=>{
@@ -182,14 +178,14 @@ it('uses all four combos by default when their count fits the shared limit',asyn
  const p=fourCombos();const err=(value:number|null)=>({value,na:value===null?{reason:'failed'}:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(null)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01'}} navigate={p.navigate}/>);
- await screen.findByLabelText('Combo');
+ await screen.findByLabelText('Session');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1','c2','c3']}),expect.any(AbortSignal));
 });
 it('keeps an explicit combo selection over the shared default',async()=>{
  const p=fourCombos();const err=(value:number)=>({value,na:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(1)});
  render(<CompareApp api={p.api} runId="r1" state={{view:'compare',tab:'lines',session:'synthetic-s01',combos:['c0','c1']}} navigate={p.navigate}/>);
- await screen.findByLabelText('Combo');
+ await screen.findByLabelText('Session');
  expect(p.api.compareLines).toHaveBeenCalledWith('r1','synthetic-s01',expect.objectContaining({combos:['c0','c1']}),expect.any(AbortSignal));
 });
 

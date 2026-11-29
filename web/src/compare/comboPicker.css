@@ -1,0 +1,7 @@
+.compare-picker { margin-block: .75rem; }
+.compare-picker .ui-toggle-chip { gap: .45rem; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.compare-picker .ui-toggle-chip[aria-pressed="true"] { background: var(--tone, #e4f2ef); border-color: var(--primary, #0b5f5a); }
+.compare-picker .ui-toggle-chip:disabled { cursor: default; }
+.compare-picker .ui-toggle-chip:has(.picker-fail) { background: var(--muted, #f7f9f9); color: var(--muted-foreground, #536160); border-style: dashed; border-color: var(--border, #d3dbda); }
+.compare-picker .picker-fail { font-size: .75rem; font-weight: 500; }
+.compare-picker .picker-note { margin: .5rem 0 0; }
