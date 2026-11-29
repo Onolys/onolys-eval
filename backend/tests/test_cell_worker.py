@@ -1,0 +1,119 @@
+"""Real fixture-engine execution and Firestore claim fencing for native eval cells."""
+
+import asyncio
+import json
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from native_helpers import create_cell
+from onolys_engine import Engine, fixture_client
+
+from onolys_eval_backend.cell_worker import CellWorker
+from onolys_eval_backend.eval_cells import RouteSnapshot
+
+pytestmark = pytest.mark.emulator
+
+
+def worker(services, **kwargs):
+    return CellWorker(
+        services.repository, services.config,
+        llm_factory=lambda cell: fixture_client(cell.engine), **kwargs,
+    )
+
+
+def test_real_fixture_engine_finishes_native_cell_once(native_services):
+    services = native_services
+    cell = create_cell(services)
+    executor = worker(services)
+    assert asyncio.run(executor.execute(cell.cell_id)) == "done"
+    result = services.repository.get_cell(cell.cell_id)
+    assert result.status == "done" and result.attempt == 1
+    assert result.report or result.report_pointer
+    assert services.repository.get_report(cell.cell_id)["run_info"]["code_version"] == "test-sha"
+    assert result.usage["calls"] > 0 and result.timing["elapsed_s"] >= 0
+    assert result.lease_owner is None and result.lease_until is None
+    assert asyncio.run(executor.execute(cell.cell_id)) == "terminal"
+    assert services.repository.get_cell(cell.cell_id).attempt == 1
+
+
+def test_fixture_failure_is_terminal_and_contains_only_safe_error_code(native_services):
+    services = native_services
+    cell = create_cell(services)
+    executor = CellWorker(
+        services.repository, services.config,
+        llm_factory=lambda cell: fixture_client(cell.engine, "code"),
+    )
+    assert asyncio.run(executor.execute(cell.cell_id)) == "failed"
+    saved = services.repository.get_cell(cell.cell_id)
+    assert saved.status == "failed" and saved.report is None
+    assert set(saved.error) == {"code"}
+    assert asyncio.run(executor.execute(cell.cell_id)) == "terminal"
+
+
+def test_actual_engine_schema_failure_never_persists_invalid_output(native_services, tmp_path):
+    services = native_services
+    cell = create_cell(services)
+    schema = tmp_path / "schema.json"
+    schema.write_text(json.dumps({"type": "object", "required": ["impossible-required-field"]}))
+    real = Engine.load("miti")
+    altered = Engine(real.folder, replace(real.pipeline, output_schema=str(schema)), real.protocol())
+    executor = worker(services, engine_loader=lambda evaluation: altered)
+    assert asyncio.run(executor.execute(cell.cell_id)) == "failed"
+    saved = services.repository.get_cell(cell.cell_id)
+    assert saved.error == {"code": "output_invalid"}
+    assert saved.report is None and saved.report_pointer is None
+
+
+def test_expired_claim_recovery_fences_old_owner_and_attempt(native_services):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    start = datetime.now(UTC)
+    assert repo.claim_cell(cell.cell_id, "old", start, start + timedelta(seconds=1)) == "claimed"
+    assert repo.claim_cell(cell.cell_id, "duplicate", start, start + timedelta(seconds=1)) == "busy"
+    later = start + timedelta(seconds=2)
+    assert repo.claim_cell(cell.cell_id, "new", later, later + timedelta(seconds=30)) == "claimed"
+    assert not repo.finish_cell(cell.cell_id, "old", 1, {"status": "done"}, now=later)
+    assert not repo.finish_cell(cell.cell_id, "new", 1, {"status": "done"}, now=later)
+    assert repo.finish_cell(cell.cell_id, "new", 2, {"status": "failed"}, now=later)
+    saved = repo.get_cell(cell.cell_id)
+    assert saved.attempt == 2 and saved.retry == 1 and saved.status == "failed"
+
+
+def test_expired_owner_cannot_finish_even_before_a_replacement_claim(native_services):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    start = datetime.now(UTC)
+    assert repo.claim_cell(cell.cell_id, "old", start, start + timedelta(seconds=1)) == "claimed"
+    assert not repo.finish_cell(
+        cell.cell_id, "old", 1, {"status": "done"}, now=start + timedelta(seconds=2)
+    )
+
+
+def test_cell_plan_duplicates_check_pivots_and_cancel_blocks_admission(native_services):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    assert repo.create_cell(cell)
+    with pytest.raises(ValueError, match="identity"):
+        repo.create_cell(cell.model_copy(update={"combo_key": "other"}))
+    repo.cancel_run(cell.eval_run_id)
+    rejected = cell.model_copy(update={"cell_id": cell.cell_id + "new"})
+    assert repo.create_cell(rejected) is False
+    assert asyncio.run(worker(native_services).execute(cell.cell_id)) == "terminal"
+    assert repo.get_cell(cell.cell_id).status == "cancelled"
+
+
+def test_parent_deletion_prevents_orphan_paid_execution(native_services):
+    repo = native_services.repository
+    cell = create_cell(native_services)
+    repo.delete_run(cell.eval_run_id)
+    assert asyncio.run(worker(native_services).execute(cell.cell_id)) == "terminal"
+    assert repo.get_cell(cell.cell_id).attempt == 0
+
+
+def test_versioned_route_snapshot_has_content_derived_alias(native_services):
+    cell = create_cell(native_services)
+    snapshot = cell.route_snapshot
+    same = RouteSnapshot.model_validate(snapshot.model_dump(mode="json"))
+    other = RouteSnapshot(route=replace(snapshot.route, timeout_s=snapshot.route.timeout_s + 1))
+    assert snapshot.alias == same.alias and snapshot.alias != other.alias

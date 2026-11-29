@@ -57,7 +57,7 @@ class TaskOidcVerifier:
 
 
 class EvalAuthMiddleware:
-    """Only the exact /internal/tasks/ namespace uses the task identity gate."""
+    """Only the exact /tasks/ namespace uses the task identity gate."""
 
     def __init__(
         self,
@@ -74,7 +74,7 @@ class EvalAuthMiddleware:
         self.task_verifier = task_verifier or TaskOidcVerifier(config.task_audience)
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not scope["path"].startswith("/internal/tasks/"):
+        if scope["type"] != "http" or not scope["path"].startswith("/tasks/"):
             return await self.users(scope, receive, send)
         # Cloud Tasks request headers are metadata, never proof of caller identity.
         token = bearer_token(scope)

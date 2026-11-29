@@ -1,73 +1,47 @@
-"""JSON/OIDC Cloud Tasks dispatch, with no SDK or credentials at import time."""
+"""Eval task payloads over the API's shared delivery implementations."""
 
 import json
-from collections.abc import Callable
-from copy import deepcopy
-from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Any, Literal
+from uuid import uuid4
 
-from onolys_eval_backend.config import EvalConfig
+from onolys_api.tasks.queue import HttpTaskQueue, InProcessQueue
+from pydantic import BaseModel, Field
 
-
-class TaskQueue(Protocol):
-    def enqueue(
-        self, kind: str, payload: dict, *, delay_seconds: int = 0, task_id: str | None = None
-    ) -> None: ...
+from onolys_eval_backend.constants import TASK_DEADLINE_S
 
 
-class InMemoryTaskQueue:
-    def __init__(self):
-        self.tasks: list[dict] = []
-        self._task_ids: set[str] = set()
-
-    def enqueue(self, kind, payload, *, delay_seconds=0, task_id=None):
-        if task_id is not None:
-            if task_id in self._task_ids:
-                return
-            self._task_ids.add(task_id)
-        self.tasks.append(
-            {"kind": kind, "payload": deepcopy(payload), "delay_seconds": delay_seconds}
-        )
+class EvalTask(BaseModel):
+    kind: Literal["cell", "tick", "delete", "transcribe", "sweep"]
+    payload: dict[str, Any]
+    task_id: str = Field(default_factory=lambda: uuid4().hex)
 
 
-class CloudTasksQueue:
-    def __init__(self, config: EvalConfig, client, *, now: Callable = lambda: datetime.now(UTC)):
-        self.config, self.client, self.now = config, client, now
+class TaskQueue:
+    """Keep eval task identity while delegating transport, deduplication and retries."""
 
-    @property
-    def queue_path(self) -> str:
-        """Deployed TASKS_QUEUE is the bare queue name; Cloud Tasks needs the full resource path."""
-        queue = self.config.tasks_queue
-        if "/" in queue:
-            return queue
-        region = self.config.settings.region
-        return f"projects/{self.config.project}/locations/{region}/queues/{queue}"
+    def __init__(self, config, *, client=None, dispatcher=None):
+        if config.environment in {"local", "test"}:
+            self.transport = InProcessQueue(
+                dispatcher, auto=config.environment == "local",
+                task_name_fn=lambda task: task.task_id,
+            )
+        else:
+            self.transport = HttpTaskQueue(
+                project=config.project, region=config.region, queue=config.tasks_queue,
+                worker_url=config.worker_url, invoker_email=config.tasks_sa,
+                audience=config.task_audience, client=client,
+            )
+
+    def bind(self, dispatcher):
+        if isinstance(self.transport, InProcessQueue):
+            self.transport.bind(dispatcher)
 
     def enqueue(self, kind, payload, *, delay_seconds=0, task_id=None):
-        if kind not in {"transcribe", "tick", "delete"}:
-            raise ValueError("Unknown task kind")
-        parent = self.queue_path
-        task = {
-            "http_request": {
-                "http_method": "POST",
-                "url": f"{self.config.service_url}/internal/tasks/{kind}",
-                "headers": {"Content-Type": "application/json"},
-                "body": json.dumps(payload, allow_nan=False).encode(),
-                "oidc_token": {
-                    "service_account_email": self.config.tasks_sa,
-                    "audience": self.config.task_audience,
-                },
-            },
-            "dispatch_deadline": {"seconds": 900},
-        }
-        if delay_seconds:
-            task["schedule_time"] = self.now() + timedelta(seconds=delay_seconds)
-        if task_id is not None:
-            task["name"] = f"{parent}/tasks/{task_id}"
-        from google.api_core.exceptions import AlreadyExists
-
-        try:
-            self.client.create_task(parent=parent, task=task)
-        except AlreadyExists:
-            if task_id is None:
-                raise
+        task = EvalTask(kind=kind, payload=payload, **({"task_id": task_id} if task_id else {}))
+        if isinstance(self.transport, InProcessQueue):
+            self.transport.enqueue(task, delay_s=delay_seconds)
+        else:
+            self.transport.enqueue(
+                task.task_id, json.dumps(task.payload, allow_nan=False).encode(),
+                f"/tasks/{task.kind}", delay_s=delay_seconds, deadline_s=TASK_DEADLINE_S,
+            )
