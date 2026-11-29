@@ -1,5 +1,5 @@
 """Report and compare endpoints: list and evaluate the shipped reports, and the read-only
-line matches, reasoning, session lines and turn popup drill-downs."""
+reasoning, session lines and turn popup drill-downs."""
 import base64
 import binascii
 import json
@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, Request
 from onolys_engine import Engine
 from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
+from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
@@ -75,17 +75,6 @@ def get_report(request: Request, eval_run_id: str, tab_id: str, combos: str | No
         fail(404, "not_found")
     return {**evaluate(tab, data, data.keys),
             "meta": {**envelope(data), "cohorts": data.metrics.cohorts}}
-
-
-@compare_router.get("/line-matches")
-def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metric: str,
-                 combos: str | None = None):
-    """Bounded session IDs for a confusion cell, or the aggregate multi bucket."""
-    v = load_view(request, eval_run_id, combos)
-    allowed = (*COUNT_IDS, NONE, MULTI)
-    if combo not in v.keys or code not in allowed or metric not in allowed:
-        fail(422, "invalid_filter")
-    return {"session_ids": confusion_cell_sessions(v, combo, code, metric)}
 
 
 def _snippet(run, instance):
