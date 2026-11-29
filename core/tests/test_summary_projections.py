@@ -2,6 +2,7 @@
 import copy
 
 import pytest
+from compare.builder import combo_key
 from compare.data import load_scenario
 from onolys_eval.summary.projections import (
     TranscriptChanged,
@@ -16,21 +17,18 @@ def _src(name):
     return load_scenario(name)
 
 
-def _run(src, eval_run_id, engine):
-    for r in src["eval_run"]["runs"]:
-        if r["status"] != "done":
-            continue
-        doc = src["run_docs"][r["run_id"]]
-        if doc["engine"].startswith(engine):
-            return doc, src["reports"][r["run_id"]]
+def _run(src, engine):
+    """(engine id, stored report doc) of the first finished cell the engine recorded."""
+    for c in src["cells"]:
+        if c["status"] == "done" and any(e.startswith(engine) for e in c["engines"]):
+            return next(e for e in c["engines"] if e.startswith(engine)), {"report": c["report"]}
     raise AssertionError(engine)
 
 
 def test_miti_report_counts_globals_lines_and_reasons():
     src = _src("lines")
-    eid = src["eval_run"]["eval_run_id"]
-    doc, rep = _run(src, eid, "miti")
-    run = parse_report(doc["engine"], rep)
+    engine, rep = _run(src, "miti")
+    run = parse_report(engine, rep)
     assert run.status == "ok" and run.reason is None and run.has_lines
     assert all(isinstance(v, int) for v in run.counts.values())
     assert set(run.globals) == {"cct", "sst", "partnership", "empathy"}
@@ -47,7 +45,7 @@ def test_miti_report_counts_globals_lines_and_reasons():
 
 def test_withheld_rationale_kept_empty_and_separate():
     src = _src("lines")
-    _doc, rep = _run(src, src["eval_run"]["eval_run_id"], "miti")
+    _, rep = _run(src, "miti")
     run = parse_report("miti", rep)
     assert not hasattr(run.instances[0], "rationale")
     assert "" in run.rationales.values()  # withheld stays "", never filled
@@ -56,8 +54,8 @@ def test_withheld_rationale_kept_empty_and_separate():
 
 def test_oneshot_uses_common_scores_lines_and_reasons():
     src = _src("lines")
-    doc, rep = _run(src, src["eval_run"]["eval_run_id"], "oneshot")
-    run = parse_report(doc["engine"], rep)
+    engine, rep = _run(src, "oneshot")
+    run = parse_report(engine, rep)
     assert run.status == "ok" and run.has_lines
     assert run.instances and run.turn_codes and run.global_reasons
     assert len(run.counts) == 10 and len(run.globals) == 4
@@ -65,9 +63,8 @@ def test_oneshot_uses_common_scores_lines_and_reasons():
 
 def test_engine_routing_is_by_engine_not_shape():
     src = _src("lines")
-    eid = src["eval_run"]["eval_run_id"]
-    _, miti_rep = _run(src, eid, "miti")
-    _, one_rep = _run(src, eid, "oneshot")
+    _, miti_rep = _run(src, "miti")
+    _, one_rep = _run(src, "oneshot")
     assert parse_report("oneshot:synthetic", miti_rep).status == "unparseable"
     assert parse_report("miti", one_rep).status == "ok"
     bad = parse_report("mystery", miti_rep)
@@ -76,7 +73,7 @@ def test_engine_routing_is_by_engine_not_shape():
 
 def _miti():
     src = _src("lines")
-    return _run(src, src["eval_run"]["eval_run_id"], "miti")[1]
+    return _run(src, "miti")[1]
 
 
 def test_fail_closed_non_integer_count():
@@ -99,8 +96,7 @@ def test_fail_closed_null_global_and_schema_mismatch():
 
 def test_gold_projection_allowed_fields_only():
     src = _src("annomi_partial")
-    sess = src["eval_run"]["sessions"][0]
-    g = project_gold(src["gold"][sess["gold_sha256"]])
+    g = project_gold(src["sessions"][0]["gold"])
     d = g.to_dict()
     assert set(d) == {"coded_span", "counts", "globals", "quality_label", "utterance_codes"}
     assert "source" not in d and "parse" not in d
@@ -113,8 +109,7 @@ def test_gold_projection_allowed_fields_only():
 
 def test_gold_projection_no_labels_hlqc():
     src = _src("no_labels_hlqc")
-    sess = src["eval_run"]["sessions"][0]
-    g = project_gold(src["gold"][sess["gold_sha256"]])
+    g = project_gold(src["sessions"][0]["gold"])
     assert g.counts == {} and g.globals == {} and g.utterance_codes is None
     assert g.quality_label in ("high", "low")
 
@@ -141,11 +136,10 @@ def test_label_coverage_matches_the_dataset_mappings():
 
 
 def _tx(name="lines"):
-    src = _src(name)
-    sess = src["eval_run"]["sessions"][0]
-    run = next(r for r in src["eval_run"]["runs"] if r["session_id"] == sess["session_id"]
-               and r["status"] == "done")
-    return src["run_docs"][run["run_id"]], src["transcripts"][sess["session_id"]]
+    sess = _src(name)["sessions"][0]
+    doc = {"coded_span": sess["coded_span"], "clinician_speaker": "A",
+           "transcript_sha256": "synthetic-sha"}
+    return doc, {"sha256": "synthetic-sha", "transcript": sess["transcript"]}
 
 
 def test_transcript_projected_to_coded_span_with_is_clinician():
@@ -176,8 +170,9 @@ def test_transcript_time_span_and_no_span():
 
 def test_multi_code_turn_maps_to_all_owning_codes():
     src = _src("lines")
-    sc = src
-    rep = sc["reports"]["run-s01-A2-a0"]
+    cell = next(c for c in src["cells"] if c["session"] == "syn-01" and c["repeat"] == 1
+                and c["combo"] == combo_key("A") and c["attempt"] == 0)
+    rep = {"report": cell["report"]}
     run = parse_report("miti", rep)
     assert len(run.turn_codes["t7"]) >= 2
     owners = {b["item_id"] for b in rep["report"]["behaviours"]

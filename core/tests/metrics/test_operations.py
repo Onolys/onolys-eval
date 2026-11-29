@@ -1,13 +1,13 @@
 """Selection, cost, time, coverage, excluded and status gating. Offline, pure."""
-from compare.data import load_scenario
+from helpers.compare_cells import view
 from onolys_eval.metrics import operations as ops
 from onolys_eval.metrics.prices import PriceBook
 from onolys_eval.summary.run_report import ParsedRun
 
 
 def scenario(name):
-    s = load_scenario(name)
-    return s["eval_run"], s["cells"], PriceBook(s["prices"])
+    eval_run, cells, prices = view(name)
+    return eval_run, cells, PriceBook(prices)
 
 
 def cell(combo="c", sid="s1", repeat=1, attempt=0, status="done", started="2026-01-01T00:00:00Z",
@@ -20,18 +20,19 @@ def cell(combo="c", sid="s1", repeat=1, attempt=0, status="done", started="2026-
 def test_final_attempt_is_highest_per_cell():
     _, cells, _ = scenario("twelve_sessions")
     final = ops.final_attempts(cells)
-    assert len(final) == 36  # 12 sessions x 3 combos x 1 repeat
+    assert len(final) == 72  # 12 sessions x 3 combos x 2 engines x 1 repeat
     keys = {(c["sid"], c["combo_key"], c["repeat"]) for c in final}
-    assert len(keys) == 36
-    retried_done = [c for c in final if c["combo_key"] == "openai/synthetic-mid/low" and c["attempt"] == 1]
-    assert len(retried_done) == 1 and retried_done[0]["status"] == "done"
+    assert len(keys) == 72
+    retried_done = [c for c in final if c["combo_key"].endswith("|openai/synthetic-mid/low")
+                    and c["attempt"] == 1]
+    assert len(retried_done) == 2 and {c["status"] for c in retried_done} == {"done"}
     failed = [c for c in final if c["status"] == "failed"]
-    assert len(failed) == 1 and failed[0]["attempt"] == 1  # earlier failed attempt dropped
+    assert len(failed) == 2 and {c["attempt"] for c in failed} == {1}  # earlier failed attempt dropped
 
 
 def test_done_cells_only_done_final():
     _, cells, _ = scenario("twelve_sessions")
-    assert len(ops.done_cells(ops.final_attempts(cells))) == 35
+    assert len(ops.done_cells(ops.final_attempts(cells))) == 70
 
 
 def test_time_mean_and_retried_runs_footnote():
@@ -54,11 +55,11 @@ def test_time_missing_timestamps_not_counted():
 def test_unknown_model_cost_is_na_not_zero():
     eval_run, cells, prices = scenario("twelve_sessions")
     out = ops.operational(ops.final_attempts(cells), eval_run["combos"], prices)
-    unpriced = out["mistral/synthetic-unpriced/low"]["cost"]
+    unpriced = out["miti|mistral/synthetic-unpriced/low"]["cost"]
     assert unpriced["total_usd"] is None
     assert unpriced["na"] == {"reason": "no price for mistral/synthetic-unpriced"}
-    assert out["claude/synthetic-large/low"]["cost"]["na"] is None
-    assert out["claude/synthetic-large/low"]["cost"]["total_usd"] > 0
+    assert out["miti|claude/synthetic-large/low"]["cost"]["na"] is None
+    assert out["miti|claude/synthetic-large/low"]["cost"]["total_usd"] > 0
 
 
 def test_failed_runs_still_cost_and_reported_cost_wins():
@@ -88,12 +89,12 @@ def test_partial_cancelled_nothing_imputed():
     eval_run, cells, _ = scenario("cancelled_partial")
     final = ops.final_attempts(cells)
     done = ops.done_cells(final)
-    assert len(done) == 7 and len({c["sid"] for c in done}) == 4
+    assert len(done) == 14 and len({c["sid"] for c in done}) == 4
     cov = ops.coverage(eval_run, final)
-    assert cov == {"eval_status": "partial", "cancelled_at": "2026-11-20T12:30:00Z", "runs_done": 7,
-                   "runs_total": 24}
+    assert cov == {"eval_status": "partial", "cancelled_at": "2026-11-20T12:30:00Z", "runs_done": 14,
+                   "runs_total": 48}
     ex = ops.excluded(final)
-    assert len(ex) == 17 and {e["reason"] for e in ex} == {"cancelled"}
+    assert len(ex) == 34 and {e["reason"] for e in ex} == {"cancelled"}
     assert set(ex[0]) == {"session_id", "combo_key", "repeat", "reason"}
 
 
