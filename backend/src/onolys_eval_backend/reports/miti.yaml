@@ -1,0 +1,72 @@
+evaluations: [miti, oneshot-single, oneshot-split]
+title: MITI
+tabs:
+  - id: overview
+    title: Overview
+    sections:
+      - id: leaderboard
+        title: Leaderboard
+        caption: Sessions have equal weight; repeats are averaged within each session.
+        metrics: [count_error, globals_exact, line_accuracy, macro_f1, ops_cost, ops_time, ops_failures]
+        chart: {use: table.ranked, with: {sort: count_error, order: asc}}
+      - id: verdict
+        title: Verdict
+        metrics: [verdict]
+        chart: {use: text.clauses}
+      - id: heatmap
+        title: Metric heatmap
+        metrics:
+          - {use: item_miss, with: {items: [counts, globals, ratios]}}
+        chart: {use: heatmap.grid, with: {rows: item, cols: combo}}
+        collapsed: true
+  - id: deep-dive
+    title: Deep dive
+    sections:
+      - id: globals
+        title: Global ratings
+        metrics: [global_ratings]
+        chart: {use: table.ranked, with: {per: per_session}}
+      - id: lines
+        title: Line-level agreement
+        metrics: [line_detail]
+        chart: {use: table.ranked, with: {per: per_code}}
+      - id: confusion
+        title: Confusion
+        caption: Rows are human codes, columns are the combo's codes; open a cell to see those lines.
+        metrics: [line_detail]
+        chart: {use: heatmap.grid, with: {cell: confusion}}
+        collapsed: true
+      - id: rationales
+        title: Rationales
+        metrics: [rationale_count]
+        chart: {use: bars.grouped}
+  - id: more-analysis
+    title: More analysis
+    sections:
+      - id: analysis-verdict
+        title: Verdict
+        metrics: [verdict]
+        chart: {use: text.clauses}
+      - id: frontier
+        title: Cost against count error
+        metrics: [count_error, frontier]
+        chart: {use: scatter.xy}
+      - id: reliability
+        title: Reliability
+        metrics: [level_agreement, repeat_agreement, ops_failures, ops_time]
+        chart: {use: table.ranked}
+      - id: grid
+        title: Count error by interview
+        metrics: [interview_miss]
+        chart: {use: heatmap.grid, with: {rows: session, cols: combo}}
+        collapsed: true
+      - id: error-vs-length
+        title: Error against session length
+        metrics: [error_vs_length]
+        chart: {use: scatter.xy}
+        collapsed: true
+      - id: baseline
+        title: Human baseline
+        metrics: [baseline]
+        chart: {use: stat.tiles}
+        collapsed: true

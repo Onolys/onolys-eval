@@ -5,6 +5,8 @@ import binascii
 import json
 
 from fastapi import APIRouter, Query, Request
+from onolys_engine import Engine
+from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
@@ -38,19 +40,40 @@ def envelope(v):
     return {**v.common, "header": header}
 
 
+def _report_file(request, data):
+    families = [request.app.state.reports[combo["engine"]]
+                for combo in data.projection.group["combos"]]
+    if len({family.id for family in families}) != 1:
+        fail(422, "mixed_evaluation_families")
+    return families[0]
+
+
+def _codes():
+    items = Engine.load(DEFAULT_EVALUATION).protocol().data["items"]
+    return [{key: item[key] for key in ("id", "label", "definition")}
+            for item in items if item["kind"] == "count"] + [
+        {"id": NONE, "label": "None", "definition": "No count code assigned to this turn."},
+        {"id": MULTI, "label": "Multiple",
+         "definition": "More than one count code assigned to this turn."}]
+
+
 @reports_router.get("")
 def list_reports(request: Request, eval_run_id: str):
-    return {"reports": [{"id": r.report, "title": r.title}
-                        for r in request.app.state.reports.values()]}
+    data = load_view(request, eval_run_id, None)
+    family = _report_file(request, data)
+    return {"evaluation": family.id,
+            "tabs": [{"id": tab.id, "title": tab.title} for tab in family.tabs],
+            "codes": _codes()}
 
 
-@reports_router.get("/{report_id}")
-def get_report(request: Request, eval_run_id: str, report_id: str, combos: str | None = None):
-    report = request.app.state.reports.get(report_id)
-    if report is None:
-        fail(404, "not_found")
+@reports_router.get("/{tab_id}")
+def get_report(request: Request, eval_run_id: str, tab_id: str, combos: str | None = None):
     data = load_view(request, eval_run_id, combos)
-    return {**evaluate(report, data, data.keys),
+    family = _report_file(request, data)
+    tab = next((tab for tab in family.tabs if tab.id == tab_id), None)
+    if tab is None:
+        fail(404, "not_found")
+    return {**evaluate(tab, data, data.keys),
             "meta": {**envelope(data), "cohorts": data.metrics.cohorts}}
 
 
