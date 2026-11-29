@@ -8,6 +8,6 @@ members = ["core", "backend"]
 # Review pin from product PR #88; replace with its immutable merged release revision
 # when that dependency lands. The existing engine-v1 tag stays unchanged.
 [tool.uv.sources]
-onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "566d9d3e7620d6326e415b8be70dbe70913e8592" }
-onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "566d9d3e7620d6326e415b8be70dbe70913e8592" }
+onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "c7da2678f51d3a562f1b5679071d0654c17e3357" }
+onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "c7da2678f51d3a562f1b5679071d0654c17e3357" }
 onolys-eval = { workspace = true }
