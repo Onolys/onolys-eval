@@ -36,7 +36,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
   <Overview {...props} data={overview}/>
   <DeepDive {...props} data={deep}/>
   <MoreAnalysis {...props} data={analysis}/>
-  <LineView {...props} data={lines as CompareLines}/>
+  <LineView {...props} codes={[]} data={lines as CompareLines}/>
  </>);
  // Every remaining scroll region (Overview/MoreAnalysis/LineView) must stay named and keyboard-focusable.
  view.container.querySelectorAll('[role="region"]').forEach(region => {

@@ -14,6 +14,7 @@ const cssFile='lineView.css'; // variable so Vite does not rewrite new URL() int
 const lineCss=readFileSync(new URL(cssFile,import.meta.url),'utf8');
 const openRatings=()=>fireEvent.click(screen.getByRole('button',{name:'Show global ratings'}));
 const openReasoning=async()=>fireEvent.click(await screen.findByRole('button',{name:'Show reasoning'}));
+const testCodes=['affirm','confront','cr','emphasize_autonomy','gi','persuade','persuade_permission','question','seek_collab','sr','none','multi'].map(id=>({id,label:id,definition:''}));
 function props() {
  const data=structuredClone(linesFixture) as CompareLines, report=reportFixture('overview');
  report.meta.header.line_sessions=[{session_id:'synthetic-s01',matched_lines:5},{session_id:'uploaded-real-id',matched_lines:8}];
@@ -21,7 +22,7 @@ function props() {
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
  const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareTurn:vi.fn().mockResolvedValue(popup),compareLineMatches:vi.fn().mockResolvedValue({session_ids:['synthetic-s01']}),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
- return {data,report,get meta(){return report.meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key}))};
+ return {data,report,get meta(){return report.meta;},api,runId:'r1',state:{view:'compare' as const,run:'r1',tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key})),codes:testCodes};
 }
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{
  const p=props();p.data.lanes.human!.t3=[];const view=render(<LineView {...p}/>);

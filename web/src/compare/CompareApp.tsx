@@ -14,6 +14,7 @@ import { Overview } from './Overview';
 import { DeepDive } from './DeepDive';
 import { MoreAnalysis } from './MoreAnalysis';
 import { ReportView } from './report/ReportView';
+import { CodeLegend } from './CodeLegend';
 import { LineView } from './LineView';
 import { MAX_COMPARE_COMBOS } from '../constants';
 import './compare.css';
@@ -106,5 +107,6 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
   let next:number;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;
   event.preventDefault();tabRefs.current[next]?.focus();navigate({...activeState,view:'compare',run:runId,tab:tabs[next].id});
  }}>{item.label}</button>)}</div>
- <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:tab==='overview'&&active?<Overview {...props} data={active as Report}/>:tab==='lines'&&!session?(match?.error?<Failure error={match.error} runId={runId} navigate={navigate} retry={()=>setMatches(old=>{const next={...old};delete next[matchKey];return next;})}/>:<p role={filtered&&!match?'status':undefined}>{filtered&&!match?'Loading matching sessions…':filtered?'No matching sessions':'No sessions available'}</p>):!active?<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>:tab==='deep-dive'?<DeepDive {...props} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} data={active as Report}/>:tab==='lines'?<LineView {...props} data={active as CompareLines}/>:<ReportView report={active as Report} legend={legend} runId={runId} state={activeState} navigate={navigate}/>}</div></section>;
+ <CodeLegend codes={reports?.codes??[]}/>
+ <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:tab==='overview'&&active?<Overview {...props} data={active as Report}/>:tab==='lines'&&!session?(match?.error?<Failure error={match.error} runId={runId} navigate={navigate} retry={()=>setMatches(old=>{const next={...old};delete next[matchKey];return next;})}/>:<p role={filtered&&!match?'status':undefined}>{filtered&&!match?'Loading matching sessions…':filtered?'No matching sessions':'No sessions available'}</p>):!active?<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>:tab==='deep-dive'?<DeepDive {...props} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} data={active as Report}/>:tab==='lines'?<LineView {...props} codes={reports?.codes??[]} data={active as CompareLines}/>:<ReportView report={active as Report} legend={legend} runId={runId} state={activeState} navigate={navigate}/>}</div></section>;
 }
