@@ -149,6 +149,17 @@ def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(service
     assert snapshot == (len(queued(services)), len(services.repository.list_runs()))
 
 
+def test_rerun_refused_when_pinned_transcript_blob_is_gone(services):
+    c = client(services=services)
+    rid = start(c).json()["run_id"]
+    (sid,) = services.repository.get_run(rid)["sessions"]
+    assert services.blobs.delete(services.repository.get_session(sid).transcript_ref.path)
+    snapshot = (len(queued(services)), len(services.repository.list_runs()))
+    r = rerun(c, rid)
+    assert r.status_code == 409 and "no longer" in r.json()["detail"].lower()
+    assert snapshot == (len(queued(services)), len(services.repository.list_runs()))
+
+
 def test_rerun_uses_frozen_resolved_route_instead_of_current_deployment(services):
     c = client(services=services)
     rid = start(c).json()["run_id"]

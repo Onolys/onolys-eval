@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_engine import Engine, InputError, InvalidCodedSpan, SessionTooLong
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
@@ -187,18 +188,17 @@ def _pinned_sessions(services, body, pinned):
     expected = ref.session_ids if ref.dataset_id else [ref.upload_id]
     if [entry["dataset_session_id"] for _, entry in entries] != expected:
         raise ValueError("Saved input sessions do not match input reference")
+    gone = "A saved input session is no longer available. Create a new run."
     out = []
     for sid, entry in entries:
+        session = services.repository.get_session(sid)
+        if session is None:
+            raise SavedInputUnavailable(gone)
         try:
-            session = services.repository.get_session(sid)
-            if session is None:
-                raise FileNotFoundError(sid)
             read_transcript(services.blobs, session)
-            sha = session.transcript_ref.sha256
-        except (FileNotFoundError, SessionImportError):
-            raise SavedInputUnavailable(
-                "A saved input session is no longer available. Create a new run."
-            ) from None
+        except (BlobNotFoundError, SessionImportError):
+            raise SavedInputUnavailable(gone) from None
+        sha = session.transcript_ref.sha256
         if sha != entry.get("transcript_sha256"):
             raise SavedInputUnavailable(
                 "A saved input transcript has changed. Create a new run."

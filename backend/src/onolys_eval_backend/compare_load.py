@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_eval.metrics.agreement import NOT_LABELED, SessionInput, compute_metrics
 from onolys_eval.metrics.lines import LineSession, line_result
 from onolys_eval.metrics.operations import (
@@ -123,7 +124,7 @@ class ServiceEvalRunSource:
         session = self._session(sid)
         try:
             data = json.loads(self.services.blobs.get_bytes(session.transcript_ref.path))
-        except FileNotFoundError as exc:
+        except BlobNotFoundError as exc:
             raise SourceNotFound(sid) from exc
         return {"sha256": canonical_sha256(data), "transcript": data}
 
@@ -132,7 +133,7 @@ class ServiceEvalRunSource:
             raise GoldHashMismatch(sha256)
         try:
             return json.loads(self.services.blobs.get_bytes(f"gold/{sha256}.json"))
-        except FileNotFoundError as exc:
+        except BlobNotFoundError as exc:
             raise SourceNotFound(sha256) from exc
 
 

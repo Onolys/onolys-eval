@@ -177,6 +177,24 @@ def test_service_source_normalizes_sp05_group_and_resolves_saved_gold(monkeypatc
         source.gold("../../outside")
 
 
+def test_service_source_missing_blobs_are_source_not_found(tmp_path):
+    from types import SimpleNamespace
+
+    from onolys_api.data.local_blobs import LocalBlobStore
+    from onolys_eval.summary.source import SourceNotFound
+
+    from onolys_eval_backend.compare_load import ServiceEvalRunSource
+
+    session = SimpleNamespace(transcript_ref=SimpleNamespace(path="transcripts/gone.json"))
+    services = SimpleNamespace(blobs=LocalBlobStore(tmp_path / "blobs"),
+                               repository=SimpleNamespace(get_session=lambda _: session))
+    source = ServiceEvalRunSource(services)
+    with pytest.raises(SourceNotFound):
+        source.transcript("s")
+    with pytest.raises(SourceNotFound):
+        source.gold("a" * 64)
+
+
 def test_service_source_separates_engine_cross_product(monkeypatch):
     from types import SimpleNamespace
 

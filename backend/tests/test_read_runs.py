@@ -284,6 +284,18 @@ def test_list_cells_shape_order_and_loaders(services):
     assert eval_view.load_gold(svc, "unknown") is None
 
 
+def test_missing_gold_blob_makes_the_human_unit_gold_unavailable(services):
+    c = client(services=services)
+    rid, by = make_run(c, engines=["miti"])
+    (human,) = units_of(detail(c, rid), engine="human")
+    assert human["status"] == "done" and human["error"] is None
+    ref = services.repository.get_session(by["one"]).gold_ref
+    assert services.blobs.delete(ref.path)
+    assert eval_view.load_gold(services, by["one"]) is None
+    (human,) = units_of(detail(c, rid), engine="human")
+    assert human["status"] == "failed" and human["error"] == {"code": "gold_unavailable"}
+
+
 def test_history_provenance_and_private_snapshot_paths(services):
     c = client(services=services)
     rid, _ = make_run(c)

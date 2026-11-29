@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 
+from onolys_api.data.blobs import BlobNotFoundError
 from onolys_eval.adapters import report_scores
 from onolys_eval.gold import Gold
 from onolys_eval.metrics.agreement import gold_scores
@@ -38,7 +39,7 @@ def load_gold(services, sid: str) -> dict | None:
         return None
     try:
         return json.loads(services.blobs.get_bytes(ref["path"]))
-    except (FileNotFoundError, ValueError):
+    except (BlobNotFoundError, ValueError):
         return None
 
 
