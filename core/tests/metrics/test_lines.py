@@ -74,7 +74,7 @@ def test_repeats_then_sessions_average():
 
 def test_oneshot_lane_and_missing_human_hlqc_phac():
     h = human({"t1": ["question"]})
-    m = compute_line_metrics([sess("s", h, turns(2), O=[run({}, "oneshot:x")])], ["O"], L)
+    m = compute_line_metrics([sess("s", h, turns(2), O=[run({}, "oneshot-single")])], ["O"], L)
     assert m.combos["O"].lane == NO_LINE_OUTPUT == "no line-level output"
     assert m.combos["O"].per_code == {} and m.combos["O"].line_accuracy is None
     none = compute_line_metrics([sess("s", human(None), turns(2), A=[run({})])], ["A"], ())

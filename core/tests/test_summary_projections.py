@@ -56,12 +56,12 @@ def test_withheld_rationale_kept_empty_and_separate():
     assert any(v.startswith("Synthetic rationale") for v in run.rationales.values())
 
 
-def test_oneshot_routes_to_oneshot_scores_no_lines():
+def test_oneshot_uses_common_scores_lines_and_reasons():
     src = _src("lines")
     doc, rep = _run(src, next(iter(src._by_id)), "oneshot")
     run = parse_report(doc["eval"]["engine"], rep)
-    assert run.status == "ok" and not run.has_lines
-    assert run.instances == () and run.turn_codes == {} and run.global_reasons == {}
+    assert run.status == "ok" and run.has_lines
+    assert run.instances and run.turn_codes and run.global_reasons
     assert len(run.counts) == 10 and len(run.globals) == 4
 
 
@@ -71,7 +71,7 @@ def test_engine_routing_is_by_engine_not_shape():
     _, miti_rep = _run(src, eid, "miti")
     _, one_rep = _run(src, eid, "oneshot")
     assert parse_report("oneshot:synthetic", miti_rep).status == "unparseable"
-    assert parse_report("miti", one_rep).status == "unparseable"
+    assert parse_report("miti", one_rep).status == "ok"
     bad = parse_report("mystery", miti_rep)
     assert bad.status == "unparseable" and bad.reason == "unknown_engine"
 
@@ -201,7 +201,7 @@ def test_transcript_time_span_uses_overlap_boundaries_and_keeps_untimed_turns():
 
 
 def test_transcript_time_span_rejects_fully_untimed_transcript():
-    from onolys_engine_core.errors import InvalidCodedSpan
+    from onolys_engine import InvalidCodedSpan
 
     doc, tdoc = _tx()
     tdoc = dict(tdoc, transcript={"turns": [

@@ -27,7 +27,7 @@ PRICES = {
 COMBOS = {
     "A": {"combo_key": "claude/synthetic-large/low", "engine": "miti", "provider": "claude",
           "litellm_id": "claude/synthetic-large", "effort": "low"},
-    "B": {"combo_key": "openai/synthetic-mid/low", "engine": "oneshot:synthetic",
+    "B": {"combo_key": "openai/synthetic-mid/low", "engine": "oneshot-single",
           "provider": "openai", "litellm_id": "openai/synthetic-mid", "effort": "low"},
     "C": {"combo_key": "gemini/synthetic-small/low", "engine": "miti", "provider": "gemini",
           "litellm_id": "gemini/synthetic-small", "effort": "low"},
@@ -140,11 +140,7 @@ class Scenario:
                                   "rationale": f"Synthetic rationale for {code} at {turn}."})
         return out
 
-    def _report(self, idx, engine, counts, globals_, lines, withheld):
-        if engine.startswith("oneshot:"):
-            tips = [{"rank": 1, "item_id": "question", "observation": "Synthetic observation.",
-                     "alternative": "Synthetic alternative.", "why_it_matters": "Synthetic reason."}]
-            return {"counts": counts, "globals": globals_, "tips": tips}
+    def _report(self, idx, counts, globals_, lines, withheld):
         inst = self._instances(idx, counts, lines)
         if withheld:
             code, k = withheld
@@ -154,14 +150,11 @@ class Scenario:
         ev = [{"turn_id": t["id"], "start": 0, "end": len(t["text"]), "quote": t["text"]}
               for t in turns[sess["_span"][0]:sess["_span"][1]][:2]]
         return {
-            "schema_version": "synthetic-minimal",
-            "behaviours": [{"item_id": c, "onolys_count": {"mean": float(counts[c]),
-                            "min": float(counts[c]), "max": float(counts[c]),
-                            "values": [float(counts[c])]},
-                            "instances": inst[c], "instances_total": len(inst[c])}
+            "behaviours": [{"item_id": c, "onolys_count": {"mean": float(counts[c])},
+                            "instances": inst[c]}
                            for c in COUNT_IDS],
-            "globals": [{"item_id": g, "onolys": {"score": globals_[g], "source": "model",
-                         "reason": f"Synthetic reason for {g} score {globals_[g]}.",
+            "globals": [{"item_id": g, "onolys": {"score": globals_[g],
+                         "reason": f"Synthetic reason for {g}.",
                          "evidence": ev}} for g in GLOBAL_IDS],
         }
 
@@ -193,7 +186,7 @@ class Scenario:
             self.reports[run_id] = {
                 "version": 1, "run_id": run_id, "pointer": None,
                 "report_schema_version": "synthetic.v1",
-                "report": self._report(idx, c["engine"], counts, globals_, lines, withheld)}
+                "report": self._report(idx, counts, globals_, lines, withheld)}
         self._cell(idx, combo, repeat, attempt, run_id, status, doc["started"], doc["ended"],
                    error, usage, c["litellm_id"])
 
@@ -321,7 +314,7 @@ def lines():
                   "no gold row), multi-code gold turn t7 (cr+affirm). Combo A repeat 1 misses "
                   "affirm@t7; repeat 2 mislabels sr@t5 as cr, adds cr+affirm@t7 (multi both "
                   "sides), misses gi@t11. s2: 8 turns, single codes; A repeat 2 misses t7. One "
-                  "withheld rationale (''). Combo B (oneshot) has no instances.")
+                  "withheld rationale (''). Combo B uses the same counted-instance report as the other evaluations.")
     u1 = [("t3", ["question"]), ("t5", ["sr"]), ("t7", ["cr", "affirm"]),
           ("t9", ["question"]), ("t11", ["gi"])]
     c1 = {"gi": 1, "question": 2, "sr": 1, "cr": 1, "affirm": 1}

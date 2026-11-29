@@ -125,7 +125,7 @@ def test_unknown_metric_raises_key_error():
         run_metric("nope", Data(), ["a"])
 
 
-def test_formulas_seam_evaluates_pack_summaries():
+def test_formulas_seam_evaluates_protocol_summaries():
     counts = dict.fromkeys(COUNT_IDS, 0)
     globals_ = dict.fromkeys(GLOBAL_IDS, 3)
     out = compute_summaries(counts, globals_)

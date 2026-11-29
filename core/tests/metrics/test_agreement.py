@@ -1,13 +1,11 @@
 """Synthetic engine-independent scoring, with no session text or external services."""
 import json
-from importlib.resources import files
 from pathlib import Path
 
 import pytest
-import yaml
+from onolys_engine import Engine, evaluate
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS, compute_summaries
 from onolys_eval.metrics.agreement import Scores, aggregate, compare
-from onolys_miti.formula import evaluate
 from pydantic import ValidationError
 
 
@@ -33,7 +31,7 @@ def test_summary_recomputation_uses_pack_on_both_sides_without_mutation():
                   summaries={"pct_cr": 999, "technical": 999})
     ours = scores(counts={"question": 4, "sr": 3, "cr": 1},
                   globals={"cct": 1}, summaries={"pct_cr": 999})
-    pack = yaml.safe_load(files("onolys_miti").joinpath("data/pack.yaml").read_text())
+    pack = Engine.load("miti").protocol().data
     result = compare(gold, ours)
     for item in pack["summaries"]:
         for side, value in (("gold", gold), ("ours", ours)):

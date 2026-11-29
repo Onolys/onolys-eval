@@ -5,13 +5,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from onolys_engine_core.context import RunContext
-from onolys_engine_core.llm import LLMConfig, MetricsCollector, make_client
-from onolys_engine_core.llm.routes import default_preset_name
-from onolys_engine_core.transcript import Transcript
-from onolys_miti.run import run_miti
+from onolys_engine import (
+    Engine,
+    LLMConfig,
+    MetricsCollector,
+    RunOptions,
+    RunRequest,
+    Transcript,
+    list_presets,
+    make_client,
+)
 
-from .adapters import miti_lean_scores
+from .adapters import report_scores
+from .constants import DEFAULT_EVALUATION
 from .fetch import default_cache, require_external_path
 from .gold import Gold
 from .manifest import DatasetManifest
@@ -33,10 +39,6 @@ def _git_sha() -> str:
 def _record_cost(record: dict) -> float | None:
     """Local LiteLLM rates are a rough estimate, never a billing guarantee."""
     from litellm import cost_per_token
-    from onolys_engine_core.json_logging import quiet_litellm
-
-    quiet_litellm()
-
     try:
         input_cost, output_cost = cost_per_token(
             model=record['model'],
@@ -119,8 +121,7 @@ async def run_session(
 ) -> dict:
     """Complete one comparison; accuracy is descriptive, never an exit threshold.
 
-    Span forwarding uses the run_miti contract (merged at integration). The
-    CASAA manifest uses full sessions. No speaker identification call is needed.
+    The public request forwards the selected span and known speaker labels.
     """
     if n_runs < 1:
         raise ValueError('runs must be at least 1')
@@ -130,22 +131,25 @@ async def run_session(
         raise ValueError(f'Unknown session: {session_id}')
     transcript, gold = _load_inputs(manifest, session, source)
     speaker_map = _speaker_map(transcript, session)
-    preset = preset or default_preset_name()
+    preset = preset or next(item.name for item in list_presets() if item.prod)
     metrics = MetricsCollector()
-    ctx = RunContext(llm=make_client(LLMConfig(llm_mode='live', preset=preset)),
-                     metrics=metrics, request_id=f'eval-{uuid4().hex}')
-    result = await run_miti(ctx, transcript, speaker_map, {
-        'change_goal': session.change_goal, 'language': transcript.language or 'en',
-        'n_runs': n_runs, 'preset': preset,
-        'coded_span': session.coded_span.model_dump() if session.coded_span else None,
-    })
-    comparison = compare(gold_scores(gold),
-                         miti_lean_scores(result.report))
+    request_id = f'eval-{uuid4().hex}'
+    request = RunRequest(
+        transcript=transcript, speaker_map=speaker_map, change_goal=session.change_goal,
+        language=transcript.language or 'en', n_runs=n_runs, preset=preset,
+        coded_span=session.coded_span.model_dump() if session.coded_span else None,
+    )
+    options = RunOptions(
+        llm=make_client(LLMConfig(llm_mode='live', preset=preset)),
+        metrics=metrics, request_id=request_id,
+    )
+    result = await Engine.load(DEFAULT_EVALUATION).run(request, options)
+    comparison = compare(gold_scores(gold), report_scores(result.output))
     costs = [_record_cost(record) for record in metrics.records]
     metadata = {
         'dataset_id': manifest.dataset_id, 'session_id': session_id, 'preset': preset,
         'engine': 'miti', 'git_sha': _git_sha(), 'n_runs': n_runs, 'source': source,
-        'request_id': ctx.request_id, 'completed_at': datetime.now(UTC).isoformat(),
+        'request_id': request_id, 'completed_at': datetime.now(UTC).isoformat(),
         'coded_span': session.coded_span.model_dump() if session.coded_span else None,
         'tokens': sum(record.get(key, 0) for record in metrics.records for key in _TOKEN_KEYS),
         'rough_cost_usd': sum(costs) if all(cost is not None for cost in costs) else None,

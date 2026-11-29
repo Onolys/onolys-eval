@@ -131,8 +131,8 @@ def test_committed_casaa_manifest_lists_eight_verified_sessions():
 
 
 def test_gold_ids_follow_engine_pack():
-    import yaml
-    pack = yaml.safe_load(files("onolys_miti").joinpath("data/pack.yaml").read_text())
+    from onolys_engine import Engine
+    pack = Engine.load("miti").protocol().data
     assert set(COUNT_IDS) == {i["id"] for i in pack["items"] if i["kind"] == "count"}
     assert set(GLOBAL_IDS) == {i["id"] for i in pack["items"] if i["kind"] == "global"}
     assert set(gold_data()["summaries"]) == {i["id"] for i in pack["summaries"]}
@@ -287,8 +287,8 @@ def test_manifest_requires_explicit_miti_version_key():
 
 
 def test_committed_casaa_practice_manifest_and_overrides():
-    from onolys_eval.convert.pdf import Overrides
     import yaml
+    from onolys_eval.convert.pdf import Overrides
     base = ROOT / "datasets/casaa-miti-practice"
     m = load_manifest(base / "manifest.yaml")
     assert len(m.sessions) == 12 and m.miti_version == "4.0" and "MITI 4" in m.label_scheme

@@ -109,7 +109,7 @@ class Gold(Contract):
             present_globals = {k: v for k, v in (self.globals or {}).items() if v is not None}
             if self.summaries.model_dump() != compute_summaries(present_counts, present_globals):
                 raise ValueError(
-                    "summaries must equal the engine pack formulas for the labeled counts/globals")
+                    "summaries must equal the engine protocol formulas for the labeled counts/globals")
         if self.utterance_codes is not None:
             ids = [row.turn_id for row in self.utterance_codes]
             if len(ids) != len(set(ids)):

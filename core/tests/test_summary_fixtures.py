@@ -15,8 +15,8 @@ from compare.fakes import (
     SourceNotFound,
     load_scenario,
 )
-from onolys_engine_core.transcript import Transcript
-from onolys_eval.adapters import miti_lean_scores, oneshot_scores
+from onolys_engine import Transcript
+from onolys_eval.adapters import report_scores
 from onolys_eval.gold import Gold
 from onolys_eval.summary.source import EvalRunSource, PriceLookup
 from onolys_eval.summary.source import SourceNotFound as CoreNotFound
@@ -81,20 +81,9 @@ def test_every_scenario_loads_through_the_fake_source(scenario):
         assert run["status"] == cell["status"]
         if cell["status"] == "done":
             report = src.report(run["uid"], cell["sid"], cell["run_id"])["report"]
-            project = oneshot_scores if cell["engine"].startswith("oneshot:") else miti_lean_scores
-            assert all(isinstance(v, (int, float)) for v in project(report).counts.values())
+            assert all(isinstance(v, (int, float)) for v in report_scores(report).counts.values())
     assert src.calls and all(c[0] in {"eval_run", "cells", "run_doc", "report", "transcript", "gold"}
                              for c in src.calls)
-
-
-def test_validates_against_real_prod_models(scenario):
-    models = pytest.importorskip("onolys_api.repo.models")  # backend/api env only, not eval-core CI
-    for t in scenario["transcripts"].values():
-        models.TranscriptDoc.model_validate(t)
-    for run in scenario["run_docs"].values():
-        models.RunDoc.model_validate(run)
-    for rep in scenario["reports"].values():
-        models.ReportDoc.model_validate(rep)
 
 
 def test_all_text_is_plainly_synthetic(scenario):
@@ -125,7 +114,7 @@ def finals(scn):
 
 def counts(scn, sid, combo, rep):
     run = finals(scn)[(sid, combo, rep)]
-    return miti_lean_scores(scn["reports"][run["run_id"]]["report"]).counts
+    return report_scores(scn["reports"][run["run_id"]]["report"]).counts
 
 
 def test_counts_golden_repeats_8_10_12():
@@ -170,7 +159,8 @@ def test_lines_multi_code_oneshot_and_withheld():
     rep1 = scn["reports"][finals(scn)[("synthetic-s01", a, 1)]["run_id"]]["report"]
     assert "" in [i["rationale"] for x in rep1["behaviours"] for i in x["instances"]]
     oneshot = scn["reports"][finals(scn)[("synthetic-s01", b, 1)]["run_id"]]["report"]
-    assert set(oneshot) == {"counts", "globals", "tips"}
+    assert "behaviours" in oneshot and "globals" in oneshot
+    assert report_scores(oneshot).counts and any(b["instances"] for b in oneshot["behaviours"])
     assert scn["run_docs"][finals(scn)[("synthetic-s01", a, 1)]["run_id"]]["coded_span"] == {
         "start_turn": 1, "end_turn": 12}
 

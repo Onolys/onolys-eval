@@ -29,18 +29,22 @@ def inputs(tmp_path, monkeypatch, *, span=None):
     monkeypatch.setattr(run, '_git_sha', lambda: 'abc123')
     monkeypatch.setattr(run, '_record_cost', lambda record: .0123)
 
-    async def engine(ctx, tr, speakers, params):
+    async def engine(request, options):
+        ctx = options
+        tr = request.transcript
+        speakers = request.speaker_map
+        params = request.model_dump(exclude={"transcript", "speaker_map"})
         calls.append((ctx, tr, speakers, params))
         ctx.metrics.records.append({'input_tokens': 100, 'output_tokens': 20,
             'cache_read_tokens': 5, 'cache_write_tokens': 2, 'model': 'fake'})
-        return SimpleNamespace(report={
+        return SimpleNamespace(output={
             'behaviours': [{'item_id': key, 'onolys_count': {'mean': 1.5 if key == 'cr' else 0}}
                            for key in COUNT_IDS],
             'globals': [{'item_id': key, 'onolys': {'score': 5 if key == 'cct' else 3}}
                         for key in GLOBAL_IDS],
             'summaries': [{'item_id': 'pct_cr', 'value': 999}]})
 
-    monkeypatch.setattr(run, 'run_miti', engine)
+    monkeypatch.setattr(run.Engine, 'load', lambda evaluation: SimpleNamespace(run=engine))
     return run, session, calls
 
 
@@ -54,8 +58,10 @@ def test_run_cli_table_json_and_forwarded_context(tmp_path, monkeypatch, capsys)
     assert ctx.request_id and len(transcript.turns) == 2
     assert [turn.role for turn in transcript.turns] == ['clinician', 'client']
     assert speakers == {'subject': 'I', 'other': 'C'}
-    assert params == {'change_goal': 'Test goal', 'language': 'en', 'n_runs': 3,
-                      'preset': 'example', 'coded_span': {'start_turn': 0, 'end_turn': 2}}
+    assert params['change_goal'] == 'Test goal' and params['language'] == 'en'
+    assert params['n_runs'] == 3 and params['preset'] == 'example'
+    assert params['coded_span']['start_turn'] == 0
+    assert params['coded_span']['end_turn'] == 2
     text = capsys.readouterr().out
     assert 'synthetic / one' in text and 'preset=example' in text
     assert 'engine=miti sha=abc123' in text and 'tokens=120' in text and '~$0.0123' in text
@@ -80,27 +86,25 @@ def test_run_cli_table_json_and_forwarded_context(tmp_path, monkeypatch, capsys)
 
 
 def test_run_totals_mixed_cached_and_uncached_routes(tmp_path, monkeypatch, capsys):
-    from onolys_engine_core.llm.types import Usage
-
     run, _, calls = inputs(tmp_path, monkeypatch)
-    engine = run.run_miti
+    engine = run.Engine.load('miti').run
     priced_records = []
 
-    async def mixed_routes(ctx, transcript, speakers, params):
-        result = await engine(ctx, transcript, speakers, params)
-        for route, usage in (
-            ('miti_globals', Usage(input_tokens=40, output_tokens=10, cache_write_tokens=20)),
-            ('miti_tips', Usage(input_tokens=30, output_tokens=5)),
-        ):
-            ctx.metrics.record(SimpleNamespace(call_tag=route, tier=route, unit=None),
-                               'fake', usage, latency_ms=0, attempts=1, ok=True)
+    async def mixed_routes(request, options):
+        result = await engine(request, options)
+        options.metrics.records.extend([
+            {'model': 'fake', 'input_tokens': 40, 'output_tokens': 10,
+             'cache_read_tokens': 0, 'cache_write_tokens': 20},
+            {'model': 'fake', 'input_tokens': 30, 'output_tokens': 5,
+             'cache_read_tokens': 0, 'cache_write_tokens': 0},
+        ])
         return result
 
     def price(record):
         priced_records.append(record.copy())
         return .01
 
-    monkeypatch.setattr(run, 'run_miti', mixed_routes)
+    monkeypatch.setattr(run.Engine, 'load', lambda evaluation: SimpleNamespace(run=mixed_routes))
     monkeypatch.setattr(run, '_record_cost', price)
     output = tmp_path / 'comparison.json'
     assert cli.main(['run', 'synthetic', 'one', '--json-out', str(output)]) == 0
@@ -117,7 +121,7 @@ def test_run_totals_mixed_cached_and_uncached_routes(tmp_path, monkeypatch, caps
 def test_defaults_and_unknown_cost_are_explicit(tmp_path, monkeypatch, capsys):
     run, _, calls = inputs(tmp_path, monkeypatch)
     monkeypatch.setattr(run, '_record_cost', lambda record: None)
-    monkeypatch.setattr(run, 'default_preset_name', lambda: 'default-example')
+    monkeypatch.setattr(run, 'list_presets', lambda: [SimpleNamespace(name='default-example', prod=True)])
     assert cli.main(['run', 'synthetic', 'one']) == 0
     assert calls[-1][-1]['n_runs'] == 1
     assert calls[-1][-1]['preset'] == 'default-example'

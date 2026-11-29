@@ -9,7 +9,7 @@ from collections.abc import Collection, Mapping, Sequence
 from itertools import combinations
 from typing import Any
 
-from onolys_miti.formula import label_for
+from onolys_engine import label_for
 
 from ..gold import COUNT_IDS, GLOBAL_IDS
 from .agreement import NO_PAIRED, NOT_LABELED, SessionInput
