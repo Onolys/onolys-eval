@@ -78,15 +78,6 @@ jobs:
       - run: uv sync --frozen --package onolys-eval-backend
       - run: uv run --no-sync --package onolys-eval-backend ruff check backend
       - run: uv run --no-sync --package onolys-eval-backend pytest backend -m "not live and not emulator"
-      - name: TEMP regenerate snapshots
-        if: always()
-        run: uv run --no-sync --package onolys-eval-backend pytest backend/tests/test_compare_goldens.py backend/tests/test_reports.py -m "not live and not emulator" --snapshot-update -q
-      - name: TEMP upload snapshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snapshots
-          path: backend/tests/__snapshots__
 
   eval-backend-emulators:
     runs-on: ubuntu-latest
