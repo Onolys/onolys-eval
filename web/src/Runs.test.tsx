@@ -174,7 +174,7 @@ it('history formats the run date for the locale instead of showing raw ISO', asy
   expect(screen.queryByText('2026-11-23T10:00:00Z')).toBeNull();
 });
 it('history searches the complete saved configuration across cursor pages without fetching details', async () => {
- const remote = { ...summary(), run_id: 'remote', name: 'Evening', description: 'Rare metadata', selection: { models: ['Claude'], tiers: ['Sonnet'], efforts: ['high'] }, resolved_combos: { saved: { temperature: 0.12345 } } };
+ const remote = { ...summary(), run_id: 'remote', name: 'Evening', description: 'Rare metadata', selection: { models: ['gemini'], tiers: ['pro'], efforts: ['high'] }, combos: [{ model: 'gemini', tier: 'pro', effort: 'high' }], resolved_combos: { saved: { version: 1, route: { litellm_id: 'gemini/saved-model', temperature: 0.12345 } } } };
  const api = { ...createEvalApi('', vi.fn()), runs: vi.fn().mockResolvedValueOnce({ runs: [summary()], next_cursor: 'tail' }).mockResolvedValueOnce({ runs: [remote] }), run: vi.fn() };
  render(<History api={api} onOpen={vi.fn()} onRerun={vi.fn()} />);
  await screen.findByRole('link', { name: 'saved' });

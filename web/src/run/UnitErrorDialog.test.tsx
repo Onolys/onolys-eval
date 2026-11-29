@@ -22,7 +22,7 @@ it('known code: popup title with unit id, chips, explanation, fix, copyable ids,
   const d = screen.getByRole('dialog', { name: 'Unit abc123 failed' });
   expect(within(d).getAllByText('invalid_parameters')).toHaveLength(2);
   expect(within(d).getByText('coding')).toBeTruthy();
-  expect(within(d).getByText(/engine rejected the parameters/)).toBeTruthy();
+  expect(within(d).getByText(/engine rejected the selected session parameters/)).toBeTruthy();
   expect(within(d).getByText(/Check the run config/)).toBeTruthy();
   expect(within(d).getByRole('button', { name: 'Copy unit id' })).toBeTruthy();
   expect(within(d).getByRole('button', { name: 'Copy session id' })).toBeTruthy();
