@@ -24,7 +24,7 @@ export function ReportView({ report, legend, runId, state, navigate, header, foo
     {report.sections.map(section => {
       const chart = getChart(section.chart.use);
       if (!chart) return <p key={section.id} role="alert">Unknown chart {section.chart.use}</p>;
-      const props = { rows: section.rows, options: section.chart.with, combos: legend, cohort: section.cohort, notes: section.notes };
+      const props = { rows: section.rows, options: section.chart.with, combos: legend, cohort: section.cohort, notes: section.notes, labels: meta.session_labels };
       const card = <section key={section.id} data-section={section.id} className="report-section">
         <ChartCard title={section.title} caption={section.caption} props={props} pivot={chart.pivot(props)}><chart.Component {...props} /></ChartCard>
       </section>;

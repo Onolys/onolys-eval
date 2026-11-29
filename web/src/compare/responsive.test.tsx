@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { Overview } from './Overview';
@@ -54,15 +54,9 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
   expect(twin?.getAttribute('aria-expanded')).toBe('false');
   expect(card.querySelector('.ui-chart-data')).toBeNull(); // twin not rendered until opened (no hidden wide tables)
  });
- // Dot plots scale by viewBox: no fixed pixel width/height attributes, so they can never force horizontal scroll.
- const svgs = deepRoot.querySelectorAll('svg.chart-dot-svg');
- expect(svgs.length).toBe(4);
- svgs.forEach(svg => {
-  expect(svg.getAttribute('viewBox')).toMatch(/^0 0 \d+(\.\d+)? \d+(\.\d+)?$/);
-  expect(svg.hasAttribute('width')).toBe(false);
-  expect(svg.hasAttribute('height')).toBe(false);
- });
- expect(styles).toMatch(/\.chart-dot-svg[^{]*\{[^}]*width:\s*100%/);
+ // Global ratings is a table (Human and combo columns), not an SVG dot plot.
+ expect(deepRoot.querySelectorAll('svg[role="img"]')).toHaveLength(0);
+ expect(within(deepRoot).getByRole('table', { name: 'Global ratings' })).toBeTruthy();
  // Cards stack to one column at the breakpoint.
  expect(styles).toMatch(/@media \(max-width: 760px\)[^]*\.chart-bars-grid[^{]*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
  expect(styles).not.toMatch(/overflow-x\s*:\s*(auto|scroll)/);

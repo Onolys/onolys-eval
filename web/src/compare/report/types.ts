@@ -38,6 +38,8 @@ export interface Report { title: string; sections: ReportSection[]; meta: Report
 /** What every chart receives: the section's rows, its `with` options, the combo legend, the cohort and notes. */
 export interface ChartProps<O = Record<string, unknown>> {
   rows: ReportRow[]; options: O; combos: ComboLegendEntry[]; cohort: Cohort | null; notes: string[];
+  /** Display name per internal session id. */
+  labels?: Record<string, string>;
 }
 export interface ChartDef<O = Record<string, unknown>> {
   id: string;
@@ -53,6 +55,8 @@ export interface PivotSpec {
   itemHeader: string;
   /** Appended to each combo column header (e.g. "F1"). */
   valueLabel?: string;
+  /** Column header overrides by combo key (default: the combo letter). */
+  columnLabels?: Record<string, string>;
   items: { key: string; label: string }[];
   combos: string[];
   cell: (item: string, combo: string) => PivotCell | undefined;

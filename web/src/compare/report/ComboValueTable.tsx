@@ -25,7 +25,7 @@ export function ComboValueTable({ spec, combos, ariaLabel, searchLabel = 'Search
   const columns: Column<{ key: string; label: string }>[] = [
     { key: 'item', header: spec.itemHeader, value: r => r.label, width: '24%' },
     ...spec.combos.map((combo, i): Column<{ key: string; label: string }> => ({
-      key: `combo:${combo}`, header: `${combo ? comboLetterOf(combos, combo) : 'All'}${spec.valueLabel ? ` · ${spec.valueLabel}` : ''}`,
+      key: `combo:${combo}`, header: `${spec.columnLabels?.[combo] ?? (combo ? comboLetterOf(combos, combo) : 'All')}${spec.valueLabel ? ` · ${spec.valueLabel}` : ''}`,
       value: r => spec.cell(r.key, combo)?.value ?? null, priority: i === 0 ? undefined : 'low',
       render: r => <ValueCell cell={spec.cell(r.key, combo)} combo={combo} combos={combos} />,
     })),

@@ -2,13 +2,13 @@ import { ComboTag } from '../../../ui/ComboTag';
 import { EvalLink } from '../../CompareLink';
 import type { CompareUrlState } from '../../compareUrl';
 import { useReportContext } from '../context';
-import { comboIndex, comboLabelOf, comboLetterOf, fmtRow, metricLabel, num, pivotRows, uniq } from '../helpers';
+import { comboIndex, comboLabelOf, comboLetterOf, fmtRow, itemLabel, metricLabel, num, pivotRows, round2, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, PivotSpec, ReportRow } from '../types';
 import { DataTable, StatusChip, type Column } from '@onolys/common';
 import { ComboValueTable } from '../ComboValueTable';
 
-interface Options { sort?: string; order?: 'asc' | 'desc'; per?: 'per_code' }
+interface Options { sort?: string; order?: 'asc' | 'desc'; per?: 'per_code' | 'per_session' }
 const failureList = (row: ReportRow) => (Array.isArray(row.extra.cell) ? (row.extra.cell as { code: string; count: number }[]) : []);
 const colKey = (row: ReportRow) => `${row.metric}|${row.item ?? ''}`;
 interface ComboRow { combo: string; cells: Map<string, ReportRow> }
@@ -75,17 +75,44 @@ function perCodePivot({ rows, combos }: ChartProps<Options>): PivotSpec {
   };
 }
 
+const HUMAN = 'human';
+const reps = (row: ReportRow) => (Array.isArray(row.extra.values) ? (row.extra.values as number[]) : []);
+
+/** Global ratings pivot: one row per session and global, a Human column and one column per combo (repeat mean, repeats beneath). */
+function perSessionPivot({ rows, combos, labels }: ChartProps<Options>): PivotSpec {
+  const ratings = rows.filter(r => r.metric === 'global_ratings' && r.session && r.item);
+  const keyOf = (r: ReportRow) => `${r.session}|${r.item}`;
+  const items = uniq(ratings.map(keyOf)).map(key => { const r = ratings.find(x => keyOf(x) === key)!; return { key, label: `${labels?.[r.session!] ?? r.session} · ${itemLabel(r.item!)}` }; });
+  const series = uniq(ratings.map(r => r.combo)).filter(k => combos.some(c => c.combo.combo_key === k));
+  return {
+    itemHeader: 'Session · global', columnLabels: { [HUMAN]: 'Human' }, items, combos: [HUMAN, ...series],
+    cell: (item, combo) => {
+      const row = ratings.find(r => keyOf(r) === item && (combo === HUMAN || r.combo === combo));
+      if (!row) return undefined;
+      if (combo === HUMAN) { const human = num(row.extra.human); return human === null ? { value: null, text: 'n/a', na: true } : { value: human, text: String(human) }; }
+      if (row.na || row.value === null) return { value: null, text: 'n/a', na: true, note: row.na?.reason };
+      return { value: row.value, text: String(round2(row.value)), note: reps(row).length ? `repeats ${reps(row).join(', ')}` : undefined };
+    },
+    notes: ['Each rating is the mean of the combo repeats; the repeats are listed beneath it.'],
+  };
+}
+
+function PerSession(props: ChartProps<Options>) {
+  return <ComboValueTable spec={perSessionPivot(props)} combos={props.combos} ariaLabel="Global ratings" searchLabel="Search sessions" />;
+}
+
 function PerCode(props: ChartProps<Options>) {
   return <ComboValueTable spec={perCodePivot(props)} combos={props.combos} ariaLabel="Line agreement" searchLabel="Search codes" />;
 }
 
 function TableRanked(props: ChartProps<Options>) {
   if (props.rows.length === 0) return <p className="chart-empty">No results available</p>;
+  if (props.options.per === 'per_session') return <PerSession {...props} />;
   return props.options.per === 'per_code' ? <PerCode {...props} /> : <ByCombo {...props} />;
 }
 
 registerChart<Options>({
   id: 'table.ranked', Component: TableRanked,
-  pivot: props => props.options.per === 'per_code' ? perCodePivot(props)
+  pivot: props => props.options.per === 'per_session' ? perSessionPivot(props) : props.options.per === 'per_code' ? perCodePivot(props)
     : pivotRows(props.rows, props.combos, { itemHeader: 'Metric', item: r => ({ key: `${r.metric}|${r.item ?? ''}`, label: metricLabel(r) }), note: r => (r.metric === 'ops_failures' ? failureList(r).map(f => `${f.count} × ${f.code}`).join(', ') || null : null) }),
 });

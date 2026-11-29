@@ -4,7 +4,7 @@ import type { ComboLegendEntry } from '../compareTypes';
 import type { NA, PivotCell, PivotSpec, ReportRow } from './types';
 
 export const METRIC_LABELS: Record<string, string> = {
-  count_error: 'Count error', globals_within_1: 'Globals within ±1', line_accuracy: 'Line match accuracy', macro_f1: 'Line match macro F1',
+  count_error: 'Count error', globals_exact: 'Globals exact match', line_accuracy: 'Line match accuracy', macro_f1: 'Line match macro F1',
   ops_cost: 'Cost', ops_time: 'Time', ops_failures: 'Fails', level_agreement: 'Same MITI level', repeat_agreement: 'Repeat agreement',
   baseline: 'Inter-rater agreement', frontier: 'Cost per run', error_vs_length: 'Count error', interview_miss: 'Count error',
 };
@@ -27,7 +27,7 @@ export const comboTag = (combos: ComboLegendEntry[], key: string): ReactNode => 
 export const num = (v: unknown): number | null => (typeof v === 'number' ? v : null);
 export const uniq = <T,>(values: Iterable<T>): T[] => [...new Set(values)];
 
-const PERCENT = new Set(['globals_within_1', 'line_accuracy', 'level_agreement', 'repeat_agreement']);
+const PERCENT = new Set(['globals_exact', 'line_accuracy', 'level_agreement', 'repeat_agreement']);
 /** A row's value as the tables show it. */
 export function fmtRow(row: ReportRow): string {
   if (row.value === null) return 'n/a';

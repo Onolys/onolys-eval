@@ -22,7 +22,6 @@ it('draws the deep-dive report with a collapsed roll-up; reasoning loads only wh
   const p = props(); render(<DeepDive {...p} />);
   expect(screen.getByRole('heading', { level: 2, name: 'Deep dive' })).toBeTruthy();
   expect(screen.queryByRole('group', { name: 'Combos to compare' })).toBeNull();
-  expect(screen.getAllByText('under-counts 50%')[0]).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'question' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); expect(p.api.compareReasoning).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'question' })); await act(async () => {});

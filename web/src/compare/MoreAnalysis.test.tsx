@@ -16,8 +16,7 @@ it('shows verdict, cost against count error and reliability by default; the rest
  show();
  expect(screen.getByRole('heading',{level:2,name:'More analysis'})).toBeTruthy();
  for(const title of ['Verdict','Cost against count error','Reliability'])expect(screen.getByRole('heading',{level:3,name:title})).toBeTruthy();
- for(const label of ['Show head to head','Show count error by interview','Show error against session length','Show human baseline'])expect(screen.getByRole('button',{name:label}).getAttribute('aria-expanded')).toBe('false');
- expect(screen.queryByRole('heading',{level:3,name:'Head to head'})).toBeNull();
+ for(const label of ['Show count error by interview','Show error against session length','Show human baseline'])expect(screen.getByRole('button',{name:label}).getAttribute('aria-expanded')).toBe('false');
 });
 it('opens a toggled section and draws its chart', () => {
  show();

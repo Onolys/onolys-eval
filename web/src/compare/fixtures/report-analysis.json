@@ -582,39 +582,6 @@
   {
    "caption": "",
    "chart": {
-    "use": "bars.grouped",
-    "with": {
-     "mode": "pairs",
-     "stack": true
-    }
-   },
-   "cohort": null,
-   "collapsed": true,
-   "id": "head-to-head",
-   "notes": [],
-   "rows": [
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "b_closer": 2,
-      "ties": 0
-     },
-     "item": "openai/synthetic-mid/low",
-     "metric": "head_to_head",
-     "n": 2,
-     "na": null,
-     "of": 0,
-     "repeats": 0,
-     "session": null,
-     "value": 0
-    }
-   ],
-   "title": "Head to head"
-  },
-  {
-   "caption": "",
-   "chart": {
     "use": "heatmap.grid",
     "with": {
      "cols": "combo",

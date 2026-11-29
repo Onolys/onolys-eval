@@ -163,398 +163,16 @@
   {
    "caption": "",
    "chart": {
-    "use": "dots.per_item",
-    "with": {}
+    "use": "table.ranked",
+    "with": {
+     "per": "per_session"
+    }
    },
    "cohort": null,
    "collapsed": false,
    "id": "globals",
    "notes": [],
    "rows": [
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "cct",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "cct",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "sst",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "sst",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "partnership",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "partnership",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "empathy",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "empathy",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
     {
      "best": true,
      "combo": "claude/synthetic-large/low",
@@ -863,419 +481,924 @@
    "title": "Global ratings"
   },
   {
-   "caption": "Share of ratings that match the human exactly, miss by one point, or miss by two or more.",
-   "chart": {
-    "use": "bars.grouped",
-    "with": {
-     "mode": "buckets",
-     "stack": true
-    }
-   },
-   "cohort": null,
-   "collapsed": true,
-   "id": "miss-buckets",
-   "notes": [],
-   "rows": [
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "cct",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "cct",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "sst",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "sst",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "partnership",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "partnership",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "empathy",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    },
-    {
-     "best": true,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "bias": 0.0,
-      "buckets": {
-       "off1": 0.0,
-       "off2plus": 0.0,
-       "same": 1.0
-      },
-      "cohort": {
-       "of": 2,
-       "paired": 2
-      },
-      "human": {
-       "max": 4,
-       "min": 4,
-       "n": 2,
-       "values": [
-        {
-         "session_id": "synthetic-s01",
-         "value": 4
-        },
-        {
-         "session_id": "synthetic-s02",
-         "value": 4
-        }
-       ]
-      },
-      "kind": "global",
-      "mean": null,
-      "observed": {
-       "max": 4,
-       "min": 4,
-       "n": 4
-      },
-      "within_1": 1.0,
-      "within_tolerance": true
-     },
-     "item": "empathy",
-     "metric": "item_miss",
-     "n": 2,
-     "na": null,
-     "of": 2,
-     "repeats": 2,
-     "session": null,
-     "value": 0.0
-    }
-   ],
-   "title": "How far off are the ratings?"
-  },
-  {
    "caption": "",
    "chart": {
-    "use": "bars.grouped",
+    "use": "table.ranked",
     "with": {
-     "mode": "counts"
+     "per": "per_code"
     }
    },
    "cohort": null,
    "collapsed": false,
-   "id": "counts",
+   "id": "lines",
    "notes": [],
    "rows": [
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "aligned": 9,
+      "codes_labeled": [
+       "gi",
+       "persuade",
+       "persuade_permission",
+       "question",
+       "sr",
+       "cr",
+       "affirm",
+       "seek_collab",
+       "emphasize_autonomy",
+       "confront"
+      ],
+      "confusion": {
+       "confront": {
+        "confront": 0.5,
+        "none": 0.5
+       },
+       "cr": {
+        "cr": 1.0
+       },
+       "gi": {
+        "gi": 0.5,
+        "none": 0.5
+       },
+       "question": {
+        "question": 3.0
+       },
+       "sr": {
+        "cr": 0.5,
+        "sr": 1.5
+       }
+      },
+      "lane": null,
+      "macro_f1": 0.7708333333333334,
+      "missing": null,
+      "multi": 1.0,
+      "per_code": {
+       "affirm": {
+        "f1": 0.5,
+        "p": 1.0,
+        "r": 0.5
+       },
+       "confront": {
+        "f1": 0.5,
+        "p": 1.0,
+        "r": 0.5
+       },
+       "cr": {
+        "f1": 0.9166666666666666,
+        "p": 0.875,
+        "r": 1.0
+       },
+       "emphasize_autonomy": {
+        "f1": null,
+        "p": null,
+        "r": null
+       },
+       "gi": {
+        "f1": 0.5,
+        "p": 1.0,
+        "r": 0.5
+       },
+       "persuade": {
+        "f1": null,
+        "p": null,
+        "r": null
+       },
+       "persuade_permission": {
+        "f1": null,
+        "p": null,
+        "r": null
+       },
+       "question": {
+        "f1": 1.0,
+        "p": 1.0,
+        "r": 1.0
+       },
+       "seek_collab": {
+        "f1": null,
+        "p": null,
+        "r": null
+       },
+       "sr": {
+        "f1": 0.75,
+        "p": 1.0,
+        "r": 0.75
+       }
+      }
+     },
+     "item": null,
+     "metric": "line_detail",
+     "n": 2,
+     "na": null,
+     "of": 0,
+     "repeats": 2,
+     "session": null,
+     "value": 0.7875
+    },
+    {
+     "best": false,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "aligned": 0,
+      "codes_labeled": [
+       "gi",
+       "persuade",
+       "persuade_permission",
+       "question",
+       "sr",
+       "cr",
+       "affirm",
+       "seek_collab",
+       "emphasize_autonomy",
+       "confront"
+      ],
+      "confusion": {},
+      "lane": "no line-level output",
+      "macro_f1": null,
+      "missing": null,
+      "multi": 0,
+      "per_code": {}
+     },
+     "item": null,
+     "metric": "line_detail",
+     "n": 0,
+     "na": {
+      "reason": "no line-level output"
+     },
+     "of": 0,
+     "repeats": 0,
+     "session": null,
+     "value": null
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "cct",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "cct",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "sst",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "sst",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "partnership",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "partnership",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "empathy",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "empathy",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "cct",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "cct",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "sst",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "sst",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "partnership",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "partnership",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "claude/synthetic-large/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "empathy",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
+    {
+     "best": true,
+     "combo": "openai/synthetic-mid/low",
+     "extra": {
+      "bias": 0.0,
+      "buckets": {
+       "off1": 0.0,
+       "off2plus": 0.0,
+       "same": 1.0
+      },
+      "cohort": {
+       "of": 2,
+       "paired": 2
+      },
+      "human": {
+       "max": 4,
+       "min": 4,
+       "n": 2,
+       "values": [
+        {
+         "session_id": "synthetic-s01",
+         "value": 4
+        },
+        {
+         "session_id": "synthetic-s02",
+         "value": 4
+        }
+       ]
+      },
+      "kind": "global",
+      "mean": null,
+      "observed": {
+       "max": 4,
+       "min": 4,
+       "n": 4
+      },
+      "within_1": 1.0,
+      "within_tolerance": true
+     },
+     "item": "empathy",
+     "metric": "item_miss",
+     "n": 2,
+     "na": null,
+     "of": 2,
+     "repeats": 2,
+     "session": null,
+     "value": 0.0
+    },
     {
      "best": false,
      "combo": "claude/synthetic-large/low",
@@ -2739,160 +2862,6 @@
      "repeats": 2,
      "session": "synthetic-s02",
      "value": 4.0
-    }
-   ],
-   "title": "Counts"
-  },
-  {
-   "caption": "",
-   "chart": {
-    "use": "table.ranked",
-    "with": {
-     "per": "per_code"
-    }
-   },
-   "cohort": null,
-   "collapsed": false,
-   "id": "lines",
-   "notes": [],
-   "rows": [
-    {
-     "best": true,
-     "combo": "claude/synthetic-large/low",
-     "extra": {
-      "aligned": 9,
-      "codes_labeled": [
-       "gi",
-       "persuade",
-       "persuade_permission",
-       "question",
-       "sr",
-       "cr",
-       "affirm",
-       "seek_collab",
-       "emphasize_autonomy",
-       "confront"
-      ],
-      "confusion": {
-       "confront": {
-        "confront": 0.5,
-        "none": 0.5
-       },
-       "cr": {
-        "cr": 1.0
-       },
-       "gi": {
-        "gi": 0.5,
-        "none": 0.5
-       },
-       "question": {
-        "question": 3.0
-       },
-       "sr": {
-        "cr": 0.5,
-        "sr": 1.5
-       }
-      },
-      "lane": null,
-      "macro_f1": 0.7708333333333334,
-      "missing": null,
-      "multi": 1.0,
-      "per_code": {
-       "affirm": {
-        "f1": 0.5,
-        "p": 1.0,
-        "r": 0.5
-       },
-       "confront": {
-        "f1": 0.5,
-        "p": 1.0,
-        "r": 0.5
-       },
-       "cr": {
-        "f1": 0.9166666666666666,
-        "p": 0.875,
-        "r": 1.0
-       },
-       "emphasize_autonomy": {
-        "f1": null,
-        "p": null,
-        "r": null
-       },
-       "gi": {
-        "f1": 0.5,
-        "p": 1.0,
-        "r": 0.5
-       },
-       "persuade": {
-        "f1": null,
-        "p": null,
-        "r": null
-       },
-       "persuade_permission": {
-        "f1": null,
-        "p": null,
-        "r": null
-       },
-       "question": {
-        "f1": 1.0,
-        "p": 1.0,
-        "r": 1.0
-       },
-       "seek_collab": {
-        "f1": null,
-        "p": null,
-        "r": null
-       },
-       "sr": {
-        "f1": 0.75,
-        "p": 1.0,
-        "r": 0.75
-       }
-      }
-     },
-     "item": null,
-     "metric": "line_detail",
-     "n": 2,
-     "na": null,
-     "of": 0,
-     "repeats": 2,
-     "session": null,
-     "value": 0.7875
-    },
-    {
-     "best": false,
-     "combo": "openai/synthetic-mid/low",
-     "extra": {
-      "aligned": 0,
-      "codes_labeled": [
-       "gi",
-       "persuade",
-       "persuade_permission",
-       "question",
-       "sr",
-       "cr",
-       "affirm",
-       "seek_collab",
-       "emphasize_autonomy",
-       "confront"
-      ],
-      "confusion": {},
-      "lane": "no line-level output",
-      "macro_f1": null,
-      "missing": null,
-      "multi": 0,
-      "per_code": {}
-     },
-     "item": null,
-     "metric": "line_detail",
-     "n": 0,
-     "na": {
-      "reason": "no line-level output"
-     },
-     "of": 0,
-     "repeats": 0,
-     "session": null,
-     "value": null
     }
    ],
    "title": "Line-level agreement"
