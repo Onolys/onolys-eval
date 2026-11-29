@@ -1,25 +1,22 @@
-"""Offline largest-run payload and cold-compute regression; no external services."""
-import importlib.util
+"""Largest-run payload and cold-compute regression over the real stores (emulator and local blobs)."""
 from time import perf_counter
-from types import SimpleNamespace
 
+from compare import builder
+from helpers.compare_edits import RecordingSource
 from test_app import AUTH, client
-from test_compare_load import FIXTURES, fakes
 
 from onolys_eval_backend import compare_routes
-from onolys_eval_backend.costs import PriceBook
+from onolys_eval_backend.compare_load import ServiceEvalRunSource
 
 
-def test_499_runs_payload_cache_and_advisory_cold_timing(monkeypatch):
-    spec = importlib.util.spec_from_file_location("compare_scale_builder", FIXTURES / "builder.py")
-    builder = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(builder)
+def test_499_runs_payload_cache_and_cold_timing(isolated_world, monkeypatch):
     scenario = builder.scale(n_sessions=499, combos=("A",)).to_dict()
-    assert len(scenario["run_docs"]) == 499
-    source = fakes.FakeEvalRunSource(scenario)
+    assert len(scenario["cells"]) == 499
+    seeded = isolated_world.seed(scenario)
+    source = RecordingSource(ServiceEvalRunSource(seeded.services))
     monkeypatch.setattr(compare_routes, "ServiceEvalRunSource", lambda services: source)
-    c = client(services=SimpleNamespace(prices=PriceBook(scenario["prices"])))
-    path = "/v1/eval-runs/eval-scale/reports/overview"
+    c = client(services=seeded.services)
+    path = f"/v1/eval-runs/{seeded.eval_run_id}/reports/overview"
     started = perf_counter()
     response = c.get(path, headers=AUTH)
     elapsed = perf_counter() - started
@@ -33,8 +30,8 @@ def test_499_runs_payload_cache_and_advisory_cold_timing(monkeypatch):
     before = len(source.calls)
     assert c.get(path, headers=AUTH).json() == response.json()
     assert [call[0] for call in source.calls[before:]] == ["eval_run", "cells"]
-    combo = scenario["eval_run"]["combos"][0]["combo_key"]
-    matched = c.get("/v1/eval-runs/eval-scale/compare/line-matches",
+    combo = seeded.keys[0]
+    matched = c.get(f"/v1/eval-runs/{seeded.eval_run_id}/compare/line-matches",
                     params={"combo": combo, "code": "question", "metric": "question"},
                     headers=AUTH)
     assert matched.status_code == 200
@@ -42,4 +39,6 @@ def test_499_runs_payload_cache_and_advisory_cold_timing(monkeypatch):
     assert len(matched.content) < 30_000
     assert all(call[0] in {"eval_run", "cells"} for call in source.calls[before:])
     print(f"499-run cold compute: {elapsed:.3f}s; overview: {len(response.content):,} bytes")
-    assert elapsed < 5, f"Advisory 5s offline cold-compute budget exceeded: {elapsed:.3f}s"
+    # Every document is read from the emulator here, so this budget is a sanity bound; real
+    # cold loading after deployment remains an owner measurement.
+    assert elapsed < 120, f"Cold compute over the emulator took {elapsed:.3f}s"

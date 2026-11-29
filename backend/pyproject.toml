@@ -74,6 +74,6 @@ select = ["E", "F", "I", "UP", "B", "TID251"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "../fixtures"]
 addopts = "-m 'not live'"
 markers = ["unit: fast, no network or external services", "live: real external providers"]

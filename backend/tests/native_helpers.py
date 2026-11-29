@@ -6,7 +6,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from compare.data import load_scenario
 from google.cloud import firestore
+from helpers.compare_edits import delete_seeded, unique_id
+from helpers.compare_seed import seed
 from onolys_api.data.local_blobs import LocalBlobStore
 from onolys_engine import Route, fixture_transcript
 
@@ -18,15 +21,13 @@ from onolys_eval_backend.services import EvalServices
 from onolys_eval_backend.storage import Bucket
 
 
-@pytest.fixture
-def native_services(tmp_path):
+def firestore_services(root: Path):
+    """Services over the Firestore emulator and local blob folders under `root`."""
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")
-    blobs = LocalBlobStore(tmp_path / "blobs")
+    blobs = LocalBlobStore(root / "blobs")
     client = firestore.Client(project="demo-test")
     repository = FirestoreEvalRepository(client, blobs)
-    collections = (repository.sessions, repository.cells, repository.runs, repository.uploads)
-    before = {collection.id: {doc.id for doc in collection.stream()} for collection in collections}
     env = {
         "ENV": "test", "GCP_PROJECT": "demo-test", "REGION": "europe-west1",
         "AUTH_PROJECT": "demo-test", "EVAL_ALLOWED_EMAILS": "allowed@example.test",
@@ -38,13 +39,69 @@ def native_services(tmp_path):
     }
     services = EvalServices(
         EvalConfig.from_env(env), blobs=blobs, repository=repository,
-        datasets=Bucket(LocalBlobStore(tmp_path / "datasets")),
+        datasets=Bucket(LocalBlobStore(root / "datasets")),
     )
+    return services, client
+
+
+@pytest.fixture
+def native_services(tmp_path):
+    services, client = firestore_services(tmp_path)
+    repository = services.repository
+    collections = (repository.sessions, repository.cells, repository.runs, repository.uploads)
+    before = {collection.id: {doc.id for doc in collection.stream()} for collection in collections}
     yield services
     for collection in collections:
         for doc in collection.stream():
             if doc.id not in before[collection.id]:
                 doc.reference.delete()
+    client.close()
+
+
+class CompareWorld:
+    """Synthetic compare scenarios written into one emulator-backed store.
+
+    `shared` seeds each scenario once and is for tests that only read it; `seed` writes a fresh
+    copy under its own eval run id for tests that change the stored data."""
+
+    def __init__(self, services):
+        self.services, self._shared, self._seeded = services, {}, []
+
+    def seed(self, scenario, *, with_gold=True):
+        seeded = seed(self.services, scenario, eval_run_id=unique_id(scenario),
+                      with_gold=with_gold)
+        self._seeded.append(seeded)
+        return seeded
+
+    def shared(self, name, *, with_gold=True):
+        if (name, with_gold) not in self._shared:
+            scenario = load_scenario(name)
+            run_id = scenario["eval_run_id"] + ("" if with_gold else "-no-gold")
+            seeded = seed(self.services, scenario, eval_run_id=run_id, with_gold=with_gold)
+            self._shared[name, with_gold] = seeded
+            self._seeded.append(seeded)
+        return self._shared[name, with_gold]
+
+    def close(self):
+        for seeded in self._seeded:
+            delete_seeded(seeded)
+
+
+@pytest.fixture(scope="session")
+def compare_world(tmp_path_factory):
+    services, client = firestore_services(tmp_path_factory.mktemp("compare"))
+    world = CompareWorld(services)
+    yield world
+    world.close()
+    client.close()
+
+
+@pytest.fixture
+def isolated_world(tmp_path):
+    services, client = firestore_services(tmp_path)
+    world = CompareWorld(services)
+    yield world
+    world.close()
     client.close()
 
 

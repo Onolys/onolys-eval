@@ -4,6 +4,8 @@ The old-side function is used only to extract immutable references from Git hist
 normal tests read those saved references and project the live report response.
 """
 
+import re
+
 
 def pick(value, *keys):
     return {key: value[key] for key in keys}
@@ -237,3 +239,60 @@ def align_with_original(actual, original):
         rationales = values.get('rationales', {})
         for item in [item for item, by_combo in rationales.items() if not by_combo]:
             del rationales[item]
+
+
+def original_keys(original):
+    """The compare keys (`engine|combo_key`) of the combos the original tabs measured."""
+    return [f"{RENAMED_ENGINES.get(c['engine'], c['engine'])}|{c['combo_key']}"
+            for c in original['meta']['combos']]
+
+
+def to_original_names(actual, original, report, labels, progress):
+    """Rename live names to the original tabs' names (in place); no measurement is touched.
+
+    The live compare keys are `engine|combo_key` and its session ids are generated; the original
+    tabs used the combo key alone and fixed session ids. `labels` maps live session ids to the
+    readable dataset session name, which both sides carry. The live combos also fill `model` and
+    `tier` (checked against the key) and the header's saved progress counters (checked against
+    `progress`), which the original tabs had as null and zeros, and count repeats from 0. Lists the
+    original tabs sorted are sorted again after the rename.
+    """
+    if actual['status'] != 200:
+        return
+    renames = {key: key.split('|', 1)[1] for key in original_keys(original)}
+    old_ids = {label: sid for sid, label in original['meta']['session_labels'].items()}
+    renames.update({sid: old_ids[label] for sid, label in labels.items()})
+    for combo in actual['meta']['combos']:
+        model, tier = combo['combo_key'].split('|', 1)[1].split('/')[:2]
+        assert (combo['model'], combo['tier']) == (model, tier)
+        combo['model'] = combo['tier'] = None
+    header = actual['meta'].get('header')
+    if header:
+        assert header['progress'] == progress
+        header['progress'] = {'done_units': 0, 'total_units': 0}
+    for entry in actual['meta']['excluded']:
+        if 'repeat' in entry:
+            entry['repeat'] += 1
+    _rename(actual, renames)
+    normalize(actual, report)  # row order was sorted by the live ids
+
+
+def _rename(value, renames):
+    if isinstance(value, dict):
+        items = [(_name(key, renames), _rename(child, renames)) for key, child in value.items()]
+        value.clear()
+        value.update(items)
+    elif isinstance(value, list):
+        value[:] = [_rename(child, renames) for child in value]
+    else:
+        return _name(value, renames)
+    return value
+
+
+def _name(value, renames):
+    if not isinstance(value, str):
+        return value
+    if value in renames:
+        return renames[value]
+    return re.sub('|'.join(re.escape(k) for k in renames if '|' in k),
+                  lambda m: renames[m.group(0)], value) if any('|' in k for k in renames) else value

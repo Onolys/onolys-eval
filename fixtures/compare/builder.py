@@ -3,6 +3,12 @@
 Run `python fixtures/compare/builder.py` to rewrite the committed `<scenario>.json` files; a
 test fails when they drift from this code. Every text is invented placeholder text
 ("Synthetic clinician turn 3."); nothing is copied from a dataset.
+
+A scenario is the native engine x combo grid of one eval run: its `engines` and `combos` are the
+two axes the scheduler plans over (every engine runs every combo, every repeat, every session).
+Each entry of `cells` is one recorded outcome and lists the `engines` that recorded it, so the
+file stays small. Backend tests write the scenario into the real stores with the same functions
+the scheduler and the cell worker use (`backend/tests/helpers/compare_seed.py`).
 """
 import hashlib
 import json
@@ -11,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from onolys_eval.metrics.prices import PriceBook
+from onolys_eval.constants import EVALUATION_IDS
 
 from compare.data import SCENARIOS
 
@@ -25,17 +31,28 @@ PRICES = {
     "gemini/synthetic-small": {"input_usd_per_million": 0.5, "output_usd_per_million": 2.0},
     # mistral/synthetic-unpriced is deliberately absent: cost must be n/a, never 0.
 }
+# `engine` is the evaluation the combo was first recorded with; it decides which engines a
+# scenario's grid contains. Every engine of the grid records every combo.
 COMBOS = {
-    "A": {"combo_key": "claude/synthetic-large/low", "engine": "miti", "provider": "claude",
-          "litellm_id": "claude/synthetic-large", "effort": "low"},
-    "B": {"combo_key": "openai/synthetic-mid/low", "engine": "oneshot-single",
-          "provider": "openai", "litellm_id": "openai/synthetic-mid", "effort": "low"},
-    "C": {"combo_key": "gemini/synthetic-small/low", "engine": "miti", "provider": "gemini",
-          "litellm_id": "gemini/synthetic-small", "effort": "low"},
-    "U": {"combo_key": "mistral/synthetic-unpriced/low", "engine": "miti",
-          "provider": "mistral", "litellm_id": "mistral/synthetic-unpriced", "effort": "low"},
+    "A": {"model": "claude", "tier": "synthetic-large", "effort": "low",
+          "litellm_id": "claude/synthetic-large", "engine": "miti"},
+    "B": {"model": "openai", "tier": "synthetic-mid", "effort": "low",
+          "litellm_id": "openai/synthetic-mid", "engine": "oneshot-single"},
+    "C": {"model": "gemini", "tier": "synthetic-small", "effort": "low",
+          "litellm_id": "gemini/synthetic-small", "engine": "miti"},
+    "U": {"model": "mistral", "tier": "synthetic-unpriced", "effort": "low",
+          "litellm_id": "mistral/synthetic-unpriced", "engine": "miti"},
 }
-PRICE_BOOK = PriceBook(PRICES)
+# Import needs at least 50 words in the transcript. One closing client turn after the coded span
+# carries them, so the coded turns (and every count, quote and length measured on them) stay
+# exactly "Synthetic clinician turn N." / "Synthetic client turn N.".
+FILLER = " ".join(["Placeholder words only pad this synthetic transcript to the minimum length "
+                   "that import requires."] * 4)
+
+
+def combo_key(letter):
+    c = COMBOS[letter]
+    return f"{c['model']}/{c['tier']}/{c['effort']}"
 
 
 def iso(dt):
@@ -47,23 +64,21 @@ def sha(obj):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def sid_of(idx):
-    return f"synthetic-s{idx:02d}"
-
-
 def dsid_of(idx):
     return f"syn-{idx:02d}"
 
 
 def transcript_of(n_turns):
+    """`n_turns` coded turns, then one closing client turn outside any coded span."""
     turns = []
-    for i in range(n_turns):
-        clin = i % 2 == 0
+    for i in range(n_turns + 1):
+        clin = i % 2 == 0 and i < n_turns
+        text = f"Synthetic {'clinician' if clin else 'client'} turn {i + 1}."
         turns.append({"id": f"t{i + 1}", "speaker": "A" if clin else "B",
                       "role": "clinician" if clin else "client",
-                      "text": f"Synthetic {'clinician' if clin else 'client'} turn {i + 1}.",
+                      "text": text if i < n_turns else f"{text} {FILLER}",
                       "start_ms": i * 10_000, "end_ms": i * 10_000 + 9_000})
-    return {"language": "en", "duration_ms": n_turns * 10_000, "turns": turns}
+    return {"language": "en", "duration_ms": (n_turns + 1) * 10_000, "turns": turns}
 
 
 def demo_counts(i, ci):
@@ -83,13 +98,13 @@ def demo_globals(i, ci):
 
 class Scenario:
     def __init__(self, name, dataset_id, *, status="done", repeats=1, combos=("A",),
-                 cancelled_at=None, description=""):
+                 engines=None, cancelled_at=None, description=""):
         self.name, self.dataset_id, self.status, self.repeats = name, dataset_id, status, repeats
         self.combos = list(combos)
+        home = {COMBOS[c]["engine"] for c in self.combos}
+        self.engines = list(engines) if engines else [e for e in EVALUATION_IDS if e in home]
         self.cancelled_at, self.description = cancelled_at, description
-        self.sessions, self.cells, self.run_docs, self.reports = {}, [], {}, {}
-        self.gold, self.transcripts = {}, {}
-        self._order = {}
+        self.sessions, self.cells = {}, []
 
     # -- sessions -----------------------------------------------------------------------------
     def add_session(self, idx, *, n_turns=6, span=None, counts=None, globals_=None, utt=None,
@@ -111,21 +126,15 @@ class Scenario:
         if quality_label:
             raw["quality_label"] = quality_label
         gold = Gold.model_validate(raw).model_dump(mode="json", by_alias=True)
-        gold_sha = sha(gold)
-        self.gold[gold_sha] = gold
-        doc = {"id": "", "sha256": sha(transcript), "language": "en", "transcript": transcript,
-               "pointer": None, "created_at": iso(BASE)}
-        doc.pop("id")
-        self.transcripts[sid_of(idx)] = doc
-        self.sessions[idx] = {"session_id": sid_of(idx),
-                              "dataset_session_id": dsid_of(idx), "gold_sha256": gold_sha,
-                              "transcript_sha256": doc["sha256"], "_span": span,
-                              "_n_turns": n_turns}
+        self.sessions[idx] = {
+            "dataset_session_id": dsid_of(idx), "title": f"Synthetic session {idx}",
+            "coded_span": {"start_turn": span[0], "end_turn": span[1]},
+            "transcript": transcript, "gold": gold, "_n_turns": n_turns, "_span": span}
 
     # -- runs ---------------------------------------------------------------------------------
     def _instances(self, idx, counts, lines):
         sess = self.sessions[idx]
-        turns = {t["id"]: t["text"] for t in self.transcripts[sid_of(idx)]["transcript"]["turns"]}
+        turns = {t["id"]: t["text"] for t in sess["transcript"]["turns"]}
         if lines is None:
             cl = [f"t{i + 1}" for i in range(*sess["_span"]) if i % 2 == 0]
             lines = {c: [cl[(ci + k) % len(cl)] for k in range(counts[c])]
@@ -147,7 +156,7 @@ class Scenario:
             code, k = withheld
             inst[code][k]["rationale"] = ""
         sess = self.sessions[idx]
-        turns = self.transcripts[sid_of(idx)]["transcript"]["turns"]
+        turns = sess["transcript"]["turns"]
         ev = [{"turn_id": t["id"], "start": 0, "end": len(t["text"]), "quote": t["text"]}
               for t in turns[sess["_span"][0]:sess["_span"][1]][:2]]
         return {
@@ -162,77 +171,48 @@ class Scenario:
     def add_run(self, idx, combo, repeat=1, attempt=0, *, status="done", counts=None,
                 globals_=None, lines=None, withheld=None, error=None, reported_cost=False,
                 start_offset=0):
-        c = COMBOS[combo]
-        sess = self.sessions[idx]
-        run_id = f"run-s{idx:02d}-{combo}{repeat}-a{attempt}"
+        """One recorded outcome for every engine of the grid. `repeat` counts from 1 here and is
+        stored from 0, as the scheduler plans it."""
         started = BASE + timedelta(minutes=30 * idx + 5 * "ABCU".index(combo) + repeat
                                    + start_offset + 10 * attempt)
         ended = started + timedelta(seconds=60 + 10 * (idx % 5))
         usage = {"input_tokens": 10_000 + 100 * idx, "output_tokens": 1_500, "calls": 1}
         if reported_cost:
             usage["cost_usd"] = round(0.001 * (idx + 1), 6)
-        doc = {"change_goal": "Synthetic change goal.", "clinician_speaker": "A", "language": "en",
-               "transcript_sha256": sess["transcript_sha256"],
-               "coded_span": {"start_turn": sess["_span"][0], "end_turn": sess["_span"][1]},
-               "sid": sid_of(idx), "cell_id": run_id, "git_sha": "synthetic",
-               "status": status, "attempt": attempt + 1,
-               "started": iso(started), "ended": iso(ended),
-               "error": {"code": error} if error else None, "usage": usage,
-               "eval_run_id": f"eval-{self.name}", "combo_key": c["combo_key"],
-               "repeat": repeat, "engine": c["engine"],
-               "route_snapshot": {"version": 1, "route": {"litellm_id": c["litellm_id"],
-                                    "extra_params": {"reasoning_effort": c["effort"]}}}}
-
-        self.run_docs[run_id] = doc
-        if status == "done":
-            self.reports[run_id] = {
-                "version": 1, "run_id": run_id, "pointer": None,
-                "report_schema_version": "synthetic.v1",
-                "report": self._report(idx, counts, globals_, lines, withheld)}
-        self._cell(idx, combo, repeat, attempt, run_id, status, doc["started"], doc["ended"],
-                   error, usage, c["litellm_id"])
+        self.cells.append({
+            "session": dsid_of(idx), "engines": self.engines, "combo": combo_key(combo),
+            "repeat": repeat - 1, "attempt": attempt, "status": status,
+            "started": iso(started), "ended": iso(ended),
+            "error": error, "usage": usage,
+            "report": self._report(idx, counts, globals_, lines, withheld)
+            if status == "done" else None,
+            "_idx": idx, "_combo": combo})
 
     def add_placeholder(self, idx, combo, status, reason, repeat=1):
-        c = COMBOS[combo]
-        self._cell(idx, combo, repeat, 0, None, status, None, None, None, None, c["litellm_id"],
-                   reason)
-
-    def _cell(self, idx, combo, repeat, attempt, run_id, status, started, ended, error, usage,
-              litellm_id, reason=None):
-        sess = self.sessions[idx]
-        run_info = None
-        if usage is not None:
-            run_info = {"usage": usage, "cost_usd_est": PRICE_BOOK.estimate(usage, litellm_id).cost_usd}
+        """A cell that never ran (cancelled) or has not finished (queued, running)."""
         self.cells.append({
-            "sid": sess["session_id"], "dataset_session_id": sess["dataset_session_id"],
-            "engine": COMBOS[combo]["engine"], "combo_key": COMBOS[combo]["combo_key"],
-            "repeat": repeat, "attempt": attempt, "run_id": run_id, "status": status,
-            "started": started, "ended": ended, "error": {"code": error} if error else None,
-            "run_info": run_info,
-            "gold_ref": {"sha256": sess["gold_sha256"], "path": f"gold/{sess['gold_sha256']}.json"},
-            "_reason": reason or error, "_idx": idx, "_combo": combo})
+            "session": dsid_of(idx), "engines": self.engines, "combo": combo_key(combo),
+            "repeat": repeat - 1, "attempt": 0, "status": status, "started": None, "ended": None,
+            "error": reason, "usage": None, "report": None, "_idx": idx, "_combo": combo})
 
     # -- output -------------------------------------------------------------------------------
     def to_dict(self):
         order = {c: n for n, c in enumerate(self.combos)}
         cells = sorted(self.cells, key=lambda x: (x["_idx"], order[x["_combo"]], x["repeat"],
                                                   x["attempt"]))
-        runs = [{"session_id": x["sid"], "run_id": x["run_id"], "combo_key": x["combo_key"],
-                 "repeat": x["repeat"], "attempt": x["attempt"], "status": x["status"],
-                 "reason": x["_reason"]} for x in cells]
         cells = [{k: v for k, v in x.items() if not k.startswith("_")} for x in cells]
         sessions = [{k: v for k, v in self.sessions[i].items() if not k.startswith("_")}
                     for i in sorted(self.sessions)]
         return {
             "scenario": self.name, "synthetic": True, "description": self.description,
-            "eval_run": {"eval_run_id": f"eval-{self.name}", "name": f"Synthetic {self.name}",
-                         "dataset_id": self.dataset_id, "status": self.status,
-                         "cancelled_at": self.cancelled_at, "repeats": self.repeats,
-                         "change_goal": "Synthetic change goal.", "language": "en",
-                         "combos": [COMBOS[c] for c in self.combos], "sessions": sessions,
-                         "runs": runs},
-            "cells": cells, "run_docs": self.run_docs, "reports": self.reports,
-            "transcripts": self.transcripts, "gold": self.gold, "prices": PRICES,
+            "eval_run_id": f"eval-{self.name}", "name": f"Synthetic {self.name}",
+            "dataset_id": self.dataset_id, "status": self.status,
+            "cancelled_at": self.cancelled_at, "repeats": self.repeats,
+            "change_goal": "Synthetic change goal.", "language": "en",
+            "engines": self.engines,
+            "combos": [{k: COMBOS[c][k] for k in ("model", "tier", "effort", "litellm_id")}
+                       for c in self.combos],
+            "sessions": sessions, "cells": cells, "prices": PRICES,
         }
 
 
@@ -416,8 +396,8 @@ def running():
 
 def scale(n_sessions=166, combos=("A", "B", "C")):
     """In-memory only (not committed): <= 499 runs for the payload-size and timing tests."""
-    sc = Scenario("scale", "casaa-miti421-video2013", combos=combos,
-                  description="Generated; 166 sessions x 3 combos = 498 runs.")
+    sc = Scenario("scale", "casaa-miti421-video2013", combos=combos, engines=("miti",),
+                  description="Generated; 166 sessions x 3 combos x one engine = 498 runs.")
     fill(sc, range(1, n_sessions + 1), combos)
     return sc
 
