@@ -64,7 +64,10 @@ def test_human_auto_added_only_when_every_session_has_gold(services):
     doc = services.repository.get_run(rid2)
     assert doc["engines"] == ["miti"] and doc["human"] is False
     assert doc["completed_units"] == 0 and len(doc["sessions"]) == 2
-    assert [s["order"] for s in doc["sessions"].values()] == [0, 1]
+    # Firestore does not preserve map key order; `order` is the saved input order.
+    ordered = sorted(doc["sessions"].values(), key=lambda s: s["order"])
+    assert [s["dataset_session_id"] for s in ordered] == ["one", "two"]
+    assert [s["order"] for s in ordered] == [0, 1]
     # explicit Human without gold is refused before anything is written
     before = (len(queued(services)), len(sessions_of(services)))
     r = start(c, engines=["human", "miti"],
