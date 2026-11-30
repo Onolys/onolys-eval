@@ -24,7 +24,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 14 | Eval: `NewRun` kind filter and mixed-kind block | 13 | done |
 | 15 | Eval: pin bump, relock, rule 5 copy | 11, 06b and 05c eval merged | done |
 | 16 | Eval: `miti-jev` fixture tests (line, slot, no-reasons views) | 12, 15, 05a, 04 merged | done |
-| 17 | Eval: staging run after OA3 and deploy | 14, 16 merged and deployed, OA3 | todo |
+| 17 | Eval rollout after OA3 (hosted evaluation waived) | 14, 16 merged and deployed, OA3 | done |
 
 ## Task 1 — Engine: LiteLLM constraint loosened, relock
 Repo: onolys engine. What it is / what it means: R1, Decision 11. The engine needs `litellm.adecisions`, which eval already has at 1.111.0; the product shares the same lock.
@@ -96,7 +96,7 @@ Done when: tests prove `miti-jev` in both constants, `no_line_output` false for 
 
 Verified locally with `onolys-engine` and `onolys-api` both installed from the `engine-v7` SHA in a disposable environment. Task 15 follows in a separate commit to update the checked-in package pins and lockfile.
 
-The offline Terraform comparison showed the TypeSafe shell, worker secret-access grant, and worker environment reference. OA3 is complete and the existing shell has an enabled version. Terraform will adopt the shell and check the live plan during rollout after PR checks.
+OA3 is complete. Task 17 adopted the existing TypeSafe shell with version 1 enabled, added worker secret access, and added the worker environment reference.
 
 ## Task 13 — Eval: run-path kind check and `/options` kind
 Repo: eval. What it is / what it means: R11, Decision 8. Chat and classifier evaluations never share a model.
@@ -131,15 +131,18 @@ The Line view renders those quotes without a withheld label.
 
 Local verification passed with 10 emulator tests, 2 backend pricing and API
 reference tests, 21 core tests, and 50 web tests. Web typecheck, ESLint and Ruff
-passed. Eval PR CI is pending.
+passed. [Eval PR CI](https://github.com/Onolys/onolys-eval/actions/runs/46497707572) passed all seven checks, including 392 backend emulator tests and 134 snapshots.
 
-## Task 17 — Eval: staging run after OA3 and deploy
-Repo: eval. What it is / what it means: PRD acceptance; agent, no owner click-through. Needs the TypeSafe key (OA3) and the deploy.
-What changes at a high level: after the key exists (owner says "typesafe key added"), apply and deploy, then start one `miti-jev` run on a staged session through the eval API and watch it to completion; if 429s appear, lower `max_concurrency` in models.yaml per O2. Record the outcome in the PR thread. No code unless tuning.
-Done when: the run reaches done, usage shows `typesafe/jev-1.14.0`, and the report holds `classifier` probabilities; a failure is reported with run id and error rather than hidden.
+## Task 17 — Eval rollout after OA3
 
-The user waived the hosted evaluation and its hosted authentication steps. Task 17 remains pending for infrastructure adoption, deployment, and read-only deployment metadata verification. Read-only preflight confirmed enabled TypeSafe secret version 1. The simulated adoption plan showed the existing TypeSafe shell, its provider label, the worker-only secret access grant and environment reference, and zero deletions.
+[PR #12](https://github.com/Onolys/onolys-eval/pull/12) squash-merged at `dbd5fe44f9f647a3c6b51d9f81db731ff5a67203`. [Main CI](https://github.com/Onolys/onolys-eval/actions/runs/46500015434) passed and the [automatic deployment](https://github.com/Onolys/onolys-eval/actions/runs/46501747251) passed its worker, backend, Hosting, Firestore, and smoke checks.
+
+Terraform 1.9.8 imported the existing TypeSafe shell, added the worker's direct secret accessor grant, and made two in-place changes to add the provider label and the worker's secret reference. The apply imported 1, added 1, changed 2, and destroyed 0. A fresh plan against the deployed SHA reported no changes.
+
+Cloud Run served 100% of traffic on the ready worker `onolys-worker-eval-00026-lgj` and backend `onolys-eval-backend-eval-00024-2bj` revisions using the shared image digest `sha256:61f8a02d1acab72d24ddfa934500ece2556f35c2cf8528bca811a39cac14e9ef`. The worker referenced `typesafe-api-key-eval:latest` with enabled version 1. The deployment image smoke verified engine version 7 at `b40cf8a8c6346a18a61fc32bc4de85500475bb58`.
+
+The user waived the hosted `miti-jev` evaluation and its authentication steps. Live TypeSafe authentication and concurrency calibration were skipped.
 
 ## Owner-only steps (not tasks)
-- OA3: create the TypeSafe account and API key; paste it as secret `typesafe-api-key` in the eval project after the agent creates the secret shell (Task 12) and gives the project id. Blocks Task 17 and the eval deploy check only; Tasks 1-16 run on `FixtureClient`.
-- No other owner-actions.md row applies (OA4 prod approval is for prod deploys of other sub-projects; the old click-through is Task 17, done by the agent).
+- OA3 completed. The existing `typesafe-api-key-eval` secret in the Eval project had enabled version 1 before Task 17.
+- No owner action remains for this Eval rollout.
