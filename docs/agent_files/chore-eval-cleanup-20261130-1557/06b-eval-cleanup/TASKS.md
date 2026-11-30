@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 summary: 8 tasks - drop EVAL_ prefix (app, infra, CI), git_sha out of tfvars + live-tfvars.py, pin bump + onolys imports + Bucket deleted, seed tests via real create_run/tick/worker, docs refresh + backend-api.md, single-cut rollout, final gates.
 date: 2026-11-30
 ---
@@ -15,7 +15,7 @@ Source of truth: [PRD.md](PRD.md). Repo Onolys/onolys-eval, branch `chore/eval-c
 | 5 | Seed test data through real `create_run` / tick / `CellWorker` | 03 merged | done |
 | 6 | Docs: `backend-api.md`, user guide, datasets, isolated envs, `AGENTS.md` | 1, 2, 3, 4, 5, 04 merged | done |
 | 7 | Single-cut rollout: vars, merge, Terraform, deploy | 2, 3, 4, 5, 6 | done |
-| 8 | Final acceptance greps and touched-set run | 7 | todo |
+| 8 | Final acceptance greps and touched-set run | 7 | done |
 
 ## Task 1 — Rename app settings and operator env (drop `EVAL_`)
 What it is / what it means: R2, Decision 1. One env, so the prefix is noise; hard rename, no old-name fallback.
