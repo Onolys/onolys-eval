@@ -16,6 +16,7 @@ from ..constants import DEFAULT_EVALUATION
 from ..gold import COUNT_IDS
 from ..summary.gold_view import GoldProjection
 from ..summary.projections import ParsedRun, TurnView
+from .formulas import precision_recall_f1
 from .registry import MetricResult, Row, metric
 
 NO_LINE_OUTPUT = "no line-level output"
@@ -103,12 +104,7 @@ def _score_repeat(aligned, run: ParsedRun, universe: frozenset[str], order: Sequ
             row, col = cell
             confusion.setdefault(row, {}).setdefault(col, 0)
             confusion[row][col] += 1
-    prf = {}
-    for code in order:
-        p = tp[code] / (tp[code] + fp[code]) if tp[code] + fp[code] else None
-        r = tp[code] / (tp[code] + fn[code]) if tp[code] + fn[code] else None
-        d = 2 * tp[code] + fp[code] + fn[code]
-        prf[code] = {"p": p, "r": r, "f1": 2 * tp[code] / d if d else None}
+    prf = {code: precision_recall_f1(tp[code], fp[code], fn[code]) for code in order}
     f1s = [v["f1"] for v in prf.values() if v["f1"] is not None]
     return {"prf": prf, "macro": _mean(f1s), "acc": exact / len(aligned) if aligned else None,
             "confusion": confusion, "multi": multi}

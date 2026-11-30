@@ -17,3 +17,14 @@ def compute_summaries(counts: Mapping[str, int | float], globals: Mapping[str, i
     """Evaluate the shared protocol formulas, preserving undefined ratios as null."""
     values = {**counts, **globals}
     return {key: evaluate(expr, values) for key, expr in SUMMARY_FORMULAS}
+
+
+def precision_recall_f1(tp: int, fp: int, fn: int) -> dict[str, float | None]:
+    """Score presence counts, preserving undefined ratios as null."""
+    predicted = tp + fp
+    actual = tp + fn
+    return {
+        "p": tp / predicted if predicted else None,
+        "r": tp / actual if actual else None,
+        "f1": 2 * tp / (predicted + actual) if predicted + actual else None,
+    }
