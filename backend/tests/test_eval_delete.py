@@ -21,7 +21,7 @@ def finished(services, status="done"):
     for i, cell in enumerate(services.repository.list_cells(rid)):
         if status != "cancelled":
             outcome = "failed" if status == "failed" or (status == "partial" and i == 1) else "done"
-            finish(services, cell, outcome, report={"synthetic": True})
+            finish(services, cell, outcome)
         services.blobs.put_bytes(f"eval-reports/{cell.cell_id}/trace.json", b"{}", "application/json")
     tick(services, rid)
     assert services.repository.get_run(rid)["status"] == status

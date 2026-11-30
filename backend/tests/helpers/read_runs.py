@@ -63,7 +63,7 @@ def put_run(
         repeat=repeat, git_sha=doc["engine_git_sha"],
         route_snapshot=RouteSnapshot.model_validate(doc["route_snapshot"]),
     )
-    assert repo.create_cell(cell)
+    assert repo._insert_cell(cell)
     now = datetime.now(UTC)
     if status != "pending":
         assert repo.claim_cell(run_id, "test-worker", now, now + timedelta(minutes=15)) == "claimed"

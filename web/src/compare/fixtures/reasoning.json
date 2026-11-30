@@ -26,8 +26,8 @@
  "coverage": {
   "cancelled_at": null,
   "eval_status": "done",
-  "runs_done": 8,
-  "runs_total": 8
+  "runs_done": 12,
+  "runs_total": 12
  },
  "excluded": [],
  "groups": [
@@ -50,16 +50,6 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for gi at t3.",
      "repeat": 0,
-     "session_id": "item:syn-01",
-     "turn_id": "t3",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 3.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for gi at t3.",
-     "repeat": 1,
      "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
@@ -111,6 +101,26 @@
     },
     {
      "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for question at t3.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 9.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for question at t9.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t9",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
      "quote": "Synthetic clinician turn 1.",
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t1.",
@@ -130,43 +140,13 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 9.",
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 1.",
      "quote_verified": true,
-     "rationale": "Synthetic rationale for question at t9.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
-     "turn_id": "t9",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 11.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for question at t11.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
-     "turn_id": "t11",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 9.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for question at t9.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
-     "turn_id": "t9",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 11.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for question at t11.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
-     "turn_id": "t11",
+     "rationale": "Synthetic rationale for question at t1.",
+     "repeat": 2,
+     "session_id": "item:syn-02",
+     "turn_id": "t1",
      "withheld": false
     }
    ]
@@ -205,23 +185,13 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 11.",
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 3.",
      "quote_verified": true,
-     "rationale": "Synthetic rationale for sr at t11.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
-     "turn_id": "t11",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 11.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for sr at t11.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
-     "turn_id": "t11",
+     "rationale": "Synthetic rationale for sr at t3.",
+     "repeat": 2,
+     "session_id": "item:syn-02",
+     "turn_id": "t3",
      "withheld": false
     }
    ]
@@ -264,6 +234,26 @@
      "quote": "Synthetic clinician turn 5.",
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t5.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t5",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 7.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for cr at t7.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t7",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 5.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for cr at t5.",
      "repeat": 0,
      "session_id": "item:syn-02",
      "turn_id": "t5",
@@ -280,23 +270,13 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 3.",
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 5.",
      "quote_verified": true,
-     "rationale": "Synthetic rationale for cr at t3.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
-     "turn_id": "t3",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 3.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for cr at t3.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
-     "turn_id": "t3",
+     "rationale": "Synthetic rationale for cr at t5.",
+     "repeat": 2,
+     "session_id": "item:syn-02",
+     "turn_id": "t5",
      "withheld": false
     }
    ]
@@ -342,6 +322,23 @@
      "combo_key": "eval-lines",
      "evidence": [
       {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      },
+      {
+       "quote": "Synthetic clinician turn 3.",
+       "turn_id": "t3"
+      }
+     ],
+     "rationale": "Synthetic reason for cct.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
        "quote": "Synthetic clinician turn 1.",
        "turn_id": "t1"
       },
@@ -373,37 +370,20 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
+     "combo_key": "eval-lines",
      "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
       {
        "quote": "Synthetic client turn 2.",
        "turn_id": "t2"
-      },
-      {
-       "quote": "Synthetic clinician turn 3.",
-       "turn_id": "t3"
       }
      ],
      "rationale": "Synthetic reason for cct.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "evidence": [
-      {
-       "quote": "Synthetic client turn 2.",
-       "turn_id": "t2"
-      },
-      {
-       "quote": "Synthetic clinician turn 3.",
-       "turn_id": "t3"
-      }
-     ],
-     "rationale": "Synthetic reason for cct.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
+     "repeat": 2,
+     "session_id": "item:syn-02",
      "withheld": false
     }
    ]
@@ -449,6 +429,23 @@
      "combo_key": "eval-lines",
      "evidence": [
       {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      },
+      {
+       "quote": "Synthetic clinician turn 3.",
+       "turn_id": "t3"
+      }
+     ],
+     "rationale": "Synthetic reason for sst.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
        "quote": "Synthetic clinician turn 1.",
        "turn_id": "t1"
       },
@@ -480,20 +477,20 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
+     "combo_key": "eval-lines",
      "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
       {
        "quote": "Synthetic client turn 2.",
        "turn_id": "t2"
-      },
-      {
-       "quote": "Synthetic clinician turn 3.",
-       "turn_id": "t3"
       }
      ],
      "rationale": "Synthetic reason for sst.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
+     "repeat": 2,
+     "session_id": "item:syn-02",
      "withheld": false
     }
    ]
@@ -539,6 +536,23 @@
      "combo_key": "eval-lines",
      "evidence": [
       {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      },
+      {
+       "quote": "Synthetic clinician turn 3.",
+       "turn_id": "t3"
+      }
+     ],
+     "rationale": "Synthetic reason for partnership.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
        "quote": "Synthetic clinician turn 1.",
        "turn_id": "t1"
       },
@@ -570,20 +584,20 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
+     "combo_key": "eval-lines",
      "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
       {
        "quote": "Synthetic client turn 2.",
        "turn_id": "t2"
-      },
-      {
-       "quote": "Synthetic clinician turn 3.",
-       "turn_id": "t3"
       }
      ],
      "rationale": "Synthetic reason for partnership.",
-     "repeat": 0,
-     "session_id": "item:syn-01",
+     "repeat": 2,
+     "session_id": "item:syn-02",
      "withheld": false
     }
    ]
@@ -629,40 +643,6 @@
      "combo_key": "eval-lines",
      "evidence": [
       {
-       "quote": "Synthetic clinician turn 1.",
-       "turn_id": "t1"
-      },
-      {
-       "quote": "Synthetic client turn 2.",
-       "turn_id": "t2"
-      }
-     ],
-     "rationale": "Synthetic reason for empathy.",
-     "repeat": 0,
-     "session_id": "item:syn-02",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines",
-     "evidence": [
-      {
-       "quote": "Synthetic clinician turn 1.",
-       "turn_id": "t1"
-      },
-      {
-       "quote": "Synthetic client turn 2.",
-       "turn_id": "t2"
-      }
-     ],
-     "rationale": "Synthetic reason for empathy.",
-     "repeat": 1,
-     "session_id": "item:syn-02",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "evidence": [
-      {
        "quote": "Synthetic client turn 2.",
        "turn_id": "t2"
       },
@@ -672,8 +652,59 @@
       }
      ],
      "rationale": "Synthetic reason for empathy.",
-     "repeat": 0,
+     "repeat": 2,
      "session_id": "item:syn-01",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
+      {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      }
+     ],
+     "rationale": "Synthetic reason for empathy.",
+     "repeat": 0,
+     "session_id": "item:syn-02",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
+      {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      }
+     ],
+     "rationale": "Synthetic reason for empathy.",
+     "repeat": 1,
+     "session_id": "item:syn-02",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "evidence": [
+      {
+       "quote": "Synthetic clinician turn 1.",
+       "turn_id": "t1"
+      },
+      {
+       "quote": "Synthetic client turn 2.",
+       "turn_id": "t2"
+      }
+     ],
+     "rationale": "Synthetic reason for empathy.",
+     "repeat": 2,
+     "session_id": "item:syn-02",
      "withheld": false
     }
    ]
@@ -683,7 +714,7 @@
    "snippets": [
     {
      "combo_key": "eval-lines",
-     "quote": "Synthetic clinician turn 7.",
+     "quote": "Synthetic statement t7-1.",
      "quote_verified": true,
      "rationale": "Synthetic rationale for affirm at t7.",
      "repeat": 1,
@@ -692,23 +723,13 @@
      "withheld": false
     },
     {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 5.",
+     "combo_key": "eval-lines",
+     "quote": "Synthetic statement t7-1.",
      "quote_verified": true,
-     "rationale": "Synthetic rationale for affirm at t5.",
-     "repeat": 0,
+     "rationale": "Synthetic rationale for affirm at t7.",
+     "repeat": 2,
      "session_id": "item:syn-01",
-     "turn_id": "t5",
-     "withheld": false
-    },
-    {
-     "combo_key": "eval-lines-1",
-     "quote": "Synthetic clinician turn 5.",
-     "quote_verified": true,
-     "rationale": "Synthetic rationale for affirm at t5.",
-     "repeat": 1,
-     "session_id": "item:syn-01",
-     "turn_id": "t5",
+     "turn_id": "t7",
      "withheld": false
     }
    ]

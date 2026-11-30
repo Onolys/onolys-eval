@@ -50,8 +50,8 @@
       "coverage": {
         "cancelled_at": null,
         "eval_status": "done",
-        "runs_done": 16,
-        "runs_total": 16
+        "runs_done": 24,
+        "runs_total": 24
       },
       "dataset_notes": [],
       "disagreement": {
@@ -82,9 +82,21 @@
               "empathy": 4,
               "partnership": 4,
               "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
             }
           ],
           "eval-lines-1": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
+            },
             {
               "cct": 4,
               "empathy": 4,
@@ -110,9 +122,21 @@
               "empathy": 4,
               "partnership": 4,
               "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
             }
           ],
           "eval-lines-3": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
+            },
             {
               "cct": 4,
               "empathy": 4,
@@ -205,6 +229,7 @@
           "reasons": {
             "t10": [
               [],
+              [],
               []
             ],
             "t11": [
@@ -216,13 +241,16 @@
                   "withheld": false
                 }
               ],
+              [],
               []
             ],
             "t12": [
               [],
+              [],
               []
             ],
             "t2": [
+              [],
               [],
               []
             ],
@@ -242,9 +270,18 @@
                   "rationale": "Synthetic rationale for question at t3.",
                   "withheld": false
                 }
+              ],
+              [
+                {
+                  "code": "question",
+                  "quote": "Synthetic clinician turn 3.",
+                  "rationale": "Synthetic rationale for question at t3.",
+                  "withheld": false
+                }
               ]
             ],
             "t4": [
+              [],
               [],
               []
             ],
@@ -264,9 +301,18 @@
                   "rationale": "Synthetic rationale for cr at t5.",
                   "withheld": false
                 }
+              ],
+              [
+                {
+                  "code": "cr",
+                  "quote": "Synthetic clinician turn 5.",
+                  "rationale": "Synthetic rationale for cr at t5.",
+                  "withheld": false
+                }
               ]
             ],
             "t6": [
+              [],
               [],
               []
             ],
@@ -288,7 +334,21 @@
                 },
                 {
                   "code": "affirm",
+                  "quote": "Synthetic statement t7-1.",
+                  "rationale": "Synthetic rationale for affirm at t7.",
+                  "withheld": false
+                }
+              ],
+              [
+                {
+                  "code": "cr",
                   "quote": "Synthetic clinician turn 7.",
+                  "rationale": "Synthetic rationale for cr at t7.",
+                  "withheld": false
+                },
+                {
+                  "code": "affirm",
+                  "quote": "Synthetic statement t7-1.",
                   "rationale": "Synthetic rationale for affirm at t7.",
                   "withheld": false
                 }
@@ -296,9 +356,18 @@
             ],
             "t8": [
               [],
+              [],
               []
             ],
             "t9": [
+              [
+                {
+                  "code": "question",
+                  "quote": "Synthetic clinician turn 9.",
+                  "rationale": "Synthetic rationale for question at t9.",
+                  "withheld": false
+                }
+              ],
               [
                 {
                   "code": "question",
@@ -319,12 +388,14 @@
           },
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {
             "t10": [
+              [],
               [],
               []
             ],
@@ -332,13 +403,16 @@
               [
                 "gi"
               ],
+              [],
               []
             ],
             "t12": [
               [],
+              [],
               []
             ],
             "t2": [
+              [],
               [],
               []
             ],
@@ -348,9 +422,13 @@
               ],
               [
                 "question"
+              ],
+              [
+                "question"
               ]
             ],
             "t4": [
+              [],
               [],
               []
             ],
@@ -360,9 +438,13 @@
               ],
               [
                 "cr"
+              ],
+              [
+                "cr"
               ]
             ],
             "t6": [
+              [],
               [],
               []
             ],
@@ -373,13 +455,21 @@
               [
                 "affirm",
                 "cr"
+              ],
+              [
+                "affirm",
+                "cr"
               ]
             ],
             "t8": [
               [],
+              [],
               []
             ],
             "t9": [
+              [
+                "question"
+              ],
               [
                 "question"
               ],
@@ -395,6 +485,7 @@
           "reasons": {
             "t10": [
               [],
+              [],
               []
             ],
             "t11": [
@@ -407,7 +498,7 @@
                 },
                 {
                   "code": "sr",
-                  "quote": "Synthetic clinician turn 11.",
+                  "quote": "Synthetic statement t11-1.",
                   "rationale": "Synthetic rationale for sr at t11.",
                   "withheld": false
                 }
@@ -421,7 +512,21 @@
                 },
                 {
                   "code": "sr",
+                  "quote": "Synthetic statement t11-1.",
+                  "rationale": "Synthetic rationale for sr at t11.",
+                  "withheld": false
+                }
+              ],
+              [
+                {
+                  "code": "question",
                   "quote": "Synthetic clinician turn 11.",
+                  "rationale": "Synthetic rationale for question at t11.",
+                  "withheld": false
+                },
+                {
+                  "code": "sr",
+                  "quote": "Synthetic statement t11-1.",
                   "rationale": "Synthetic rationale for sr at t11.",
                   "withheld": false
                 }
@@ -429,9 +534,11 @@
             ],
             "t12": [
               [],
+              [],
               []
             ],
             "t2": [
+              [],
               [],
               []
             ],
@@ -445,7 +552,7 @@
                 },
                 {
                   "code": "cr",
-                  "quote": "Synthetic clinician turn 3.",
+                  "quote": "Synthetic statement t3-1.",
                   "rationale": "Synthetic rationale for cr at t3.",
                   "withheld": false
                 }
@@ -459,13 +566,28 @@
                 },
                 {
                   "code": "cr",
+                  "quote": "Synthetic statement t3-1.",
+                  "rationale": "Synthetic rationale for cr at t3.",
+                  "withheld": false
+                }
+              ],
+              [
+                {
+                  "code": "gi",
                   "quote": "Synthetic clinician turn 3.",
+                  "rationale": "Synthetic rationale for gi at t3.",
+                  "withheld": false
+                },
+                {
+                  "code": "cr",
+                  "quote": "Synthetic statement t3-1.",
                   "rationale": "Synthetic rationale for cr at t3.",
                   "withheld": false
                 }
               ]
             ],
             "t4": [
+              [],
               [],
               []
             ],
@@ -485,21 +607,40 @@
                   "rationale": "Synthetic rationale for affirm at t5.",
                   "withheld": false
                 }
+              ],
+              [
+                {
+                  "code": "affirm",
+                  "quote": "Synthetic clinician turn 5.",
+                  "rationale": "Synthetic rationale for affirm at t5.",
+                  "withheld": false
+                }
               ]
             ],
             "t6": [
+              [],
               [],
               []
             ],
             "t7": [
               [],
+              [],
               []
             ],
             "t8": [
               [],
+              [],
               []
             ],
             "t9": [
+              [
+                {
+                  "code": "question",
+                  "quote": "Synthetic clinician turn 9.",
+                  "rationale": "Synthetic rationale for question at t9.",
+                  "withheld": false
+                }
+              ],
               [
                 {
                   "code": "question",
@@ -520,12 +661,14 @@
           },
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {
             "t10": [
+              [],
               [],
               []
             ],
@@ -537,13 +680,19 @@
               [
                 "question",
                 "sr"
+              ],
+              [
+                "question",
+                "sr"
               ]
             ],
             "t12": [
               [],
+              [],
               []
             ],
             "t2": [
+              [],
               [],
               []
             ],
@@ -555,9 +704,14 @@
               [
                 "cr",
                 "gi"
+              ],
+              [
+                "cr",
+                "gi"
               ]
             ],
             "t4": [
+              [],
               [],
               []
             ],
@@ -567,21 +721,30 @@
               ],
               [
                 "affirm"
+              ],
+              [
+                "affirm"
               ]
             ],
             "t6": [
+              [],
               [],
               []
             ],
             "t7": [
               [],
+              [],
               []
             ],
             "t8": [
               [],
+              [],
               []
             ],
             "t9": [
+              [
+                "question"
+              ],
               [
                 "question"
               ],
@@ -597,9 +760,10 @@
           "reasons": {},
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {}
         },
@@ -609,9 +773,10 @@
           "reasons": {},
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {}
         },
@@ -665,7 +830,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 20000,
-          "text": "Synthetic clinician turn 3."
+          "text": "Synthetic clinician turn 3. Synthetic statement t3-1."
         },
         {
           "end_ms": 39000,
@@ -697,7 +862,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 60000,
-          "text": "Synthetic clinician turn 7."
+          "text": "Synthetic clinician turn 7. Synthetic statement t7-1."
         },
         {
           "end_ms": 79000,
@@ -729,7 +894,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 100000,
-          "text": "Synthetic clinician turn 11."
+          "text": "Synthetic clinician turn 11. Synthetic statement t11-1."
         },
         {
           "end_ms": 119000,
@@ -794,11 +959,12 @@
       "coverage": {
         "cancelled_at": null,
         "eval_status": "done",
-        "runs_done": 16,
-        "runs_total": 16
+        "runs_done": 24,
+        "runs_total": 24
       },
       "dataset_notes": [],
       "disagreement": {
+        "padding-clinician-0": false,
         "t1": true,
         "t2": false,
         "t3": true,
@@ -812,6 +978,12 @@
       "globals": {
         "combos": {
           "eval-lines": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
+            },
             {
               "cct": 4,
               "empathy": 4,
@@ -837,9 +1009,21 @@
               "empathy": 4,
               "partnership": 4,
               "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
             }
           ],
           "eval-lines-2": [
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
+            },
             {
               "cct": 4,
               "empathy": 4,
@@ -865,6 +1049,12 @@
               "empathy": 4,
               "partnership": 4,
               "sst": 4
+            },
+            {
+              "cct": 4,
+              "empathy": 4,
+              "partnership": 4,
+              "sst": 4
             }
           ]
         },
@@ -877,7 +1067,7 @@
       },
       "gold": {
         "coded_span": {
-          "end_turn": 8,
+          "end_turn": 9,
           "start_turn": 0
         },
         "counts": {
@@ -936,7 +1126,20 @@
           "missing": null,
           "n": 1,
           "reasons": {
+            "padding-clinician-0": [
+              [],
+              [],
+              []
+            ],
             "t1": [
+              [
+                {
+                  "code": "question",
+                  "quote": "Synthetic clinician turn 1.",
+                  "rationale": "Synthetic rationale for question at t1.",
+                  "withheld": false
+                }
+              ],
               [
                 {
                   "code": "question",
@@ -956,9 +1159,18 @@
             ],
             "t2": [
               [],
+              [],
               []
             ],
             "t3": [
+              [
+                {
+                  "code": "sr",
+                  "quote": "Synthetic clinician turn 3.",
+                  "rationale": "Synthetic rationale for sr at t3.",
+                  "withheld": false
+                }
+              ],
               [
                 {
                   "code": "sr",
@@ -978,6 +1190,7 @@
             ],
             "t4": [
               [],
+              [],
               []
             ],
             "t5": [
@@ -996,9 +1209,18 @@
                   "rationale": "Synthetic rationale for cr at t5.",
                   "withheld": false
                 }
+              ],
+              [
+                {
+                  "code": "cr",
+                  "quote": "Synthetic clinician turn 5.",
+                  "rationale": "Synthetic rationale for cr at t5.",
+                  "withheld": false
+                }
               ]
             ],
             "t6": [
+              [],
               [],
               []
             ],
@@ -1011,21 +1233,32 @@
                   "withheld": false
                 }
               ],
+              [],
               []
             ],
             "t8": [
+              [],
               [],
               []
             ]
           },
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {
+            "padding-clinician-0": [
+              [],
+              [],
+              []
+            ],
             "t1": [
+              [
+                "question"
+              ],
               [
                 "question"
               ],
@@ -1035,9 +1268,13 @@
             ],
             "t2": [
               [],
+              [],
               []
             ],
             "t3": [
+              [
+                "sr"
+              ],
               [
                 "sr"
               ],
@@ -1047,9 +1284,13 @@
             ],
             "t4": [
               [],
+              [],
               []
             ],
             "t5": [
+              [
+                "cr"
+              ],
               [
                 "cr"
               ],
@@ -1059,15 +1300,18 @@
             ],
             "t6": [
               [],
+              [],
               []
             ],
             "t7": [
               [
                 "confront"
               ],
+              [],
               []
             ],
             "t8": [
+              [],
               [],
               []
             ]
@@ -1077,7 +1321,20 @@
           "missing": null,
           "n": 1,
           "reasons": {
+            "padding-clinician-0": [
+              [],
+              [],
+              []
+            ],
             "t1": [
+              [
+                {
+                  "code": "sr",
+                  "quote": "Synthetic clinician turn 1.",
+                  "rationale": "Synthetic rationale for sr at t1.",
+                  "withheld": false
+                }
+              ],
               [
                 {
                   "code": "sr",
@@ -1097,6 +1354,7 @@
             ],
             "t2": [
               [],
+              [],
               []
             ],
             "t3": [
@@ -1109,7 +1367,7 @@
                 },
                 {
                   "code": "confront",
-                  "quote": "Synthetic clinician turn 3.",
+                  "quote": "Synthetic statement t3-1.",
                   "rationale": "Synthetic rationale for confront at t3.",
                   "withheld": false
                 }
@@ -1123,7 +1381,21 @@
                 },
                 {
                   "code": "confront",
+                  "quote": "Synthetic statement t3-1.",
+                  "rationale": "Synthetic rationale for confront at t3.",
+                  "withheld": false
+                }
+              ],
+              [
+                {
+                  "code": "cr",
                   "quote": "Synthetic clinician turn 3.",
+                  "rationale": "Synthetic rationale for cr at t3.",
+                  "withheld": false
+                },
+                {
+                  "code": "confront",
+                  "quote": "Synthetic statement t3-1.",
                   "rationale": "Synthetic rationale for confront at t3.",
                   "withheld": false
                 }
@@ -1131,13 +1403,16 @@
             ],
             "t4": [
               [],
+              [],
               []
             ],
             "t5": [
               [],
+              [],
               []
             ],
             "t6": [
+              [],
               [],
               []
             ],
@@ -1157,21 +1432,39 @@
                   "rationale": "Synthetic rationale for question at t7.",
                   "withheld": false
                 }
+              ],
+              [
+                {
+                  "code": "question",
+                  "quote": "Synthetic clinician turn 7.",
+                  "rationale": "Synthetic rationale for question at t7.",
+                  "withheld": false
+                }
               ]
             ],
             "t8": [
+              [],
               [],
               []
             ]
           },
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {
+            "padding-clinician-0": [
+              [],
+              [],
+              []
+            ],
             "t1": [
+              [
+                "sr"
+              ],
               [
                 "sr"
               ],
@@ -1180,6 +1473,7 @@
               ]
             ],
             "t2": [
+              [],
               [],
               []
             ],
@@ -1191,17 +1485,24 @@
               [
                 "confront",
                 "cr"
+              ],
+              [
+                "confront",
+                "cr"
               ]
             ],
             "t4": [
+              [],
               [],
               []
             ],
             "t5": [
               [],
+              [],
               []
             ],
             "t6": [
+              [],
               [],
               []
             ],
@@ -1211,9 +1512,13 @@
               ],
               [
                 "question"
+              ],
+              [
+                "question"
               ]
             ],
             "t8": [
+              [],
               [],
               []
             ]
@@ -1225,9 +1530,10 @@
           "reasons": {},
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {}
         },
@@ -1237,9 +1543,10 @@
           "reasons": {},
           "repeat_indices": [
             0,
-            1
+            1,
+            2
           ],
-          "repeats": 2,
+          "repeats": 3,
           "supports_reasons": true,
           "turns": {}
         },
@@ -1297,7 +1604,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 20000,
-          "text": "Synthetic clinician turn 3."
+          "text": "Synthetic clinician turn 3. Synthetic statement t3-1."
         },
         {
           "end_ms": 39000,
@@ -1338,6 +1645,14 @@
           "speaker": "B",
           "start_ms": 70000,
           "text": "Synthetic client turn 8."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-0",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 0."
         }
       ]
     },

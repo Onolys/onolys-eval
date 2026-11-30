@@ -12,6 +12,8 @@ from helpers.compare_edits import (
     edit_cell,
     edit_group,
 )
+from jsonschema.validators import validator_for
+from onolys_engine import Engine
 from onolys_eval.metrics.operations import final_attempts
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
@@ -56,14 +58,21 @@ def test_every_scenario_uses_one_run_per_engine_combo(compare_world, name):
         cells = source.cells(rid)
         assert len(final_attempts(cells)) == len(seeded.sids) * scenario["repeats"]
         assert {c["combo_key"] for c in cells} == {rid}
+        schema = Engine.load(combo["engine"]).output_schema()
+        validator = validator_for(schema)(schema)
+        for cell in cells:
+            if cell["status"] == "done":
+                validator.validate(source.report(cell["sid"], cell["run_id"])["report"])
 
 
 def test_load_projects_and_bounds_reads_and_hits_cache(setup):
     seeded, source, loader = setup
     ids = seeded.keys
     loaded = loader.load(ids)
-    assert len(loaded.runs) == 24  # earlier failed attempts are retained only in attempts
-    assert len(loaded.attempts) == 26
+    assert len(loaded.runs) == len(loaded.attempts) == 24
+    # A retried transport delivery retains the cell identity and increments its claim count.
+    retried = seeded.services.repository.get_cell(seeded.cell_id(1, "miti", "B", repeat=1))
+    assert retried.attempt == 2 and retried.retry == 1
     assert len(loaded.sessions) == 2
     assert all(r.parsed.status == "ok" for r in loaded.runs)
     assert all("source" not in s.gold.to_dict() for s in loaded.sessions.values())

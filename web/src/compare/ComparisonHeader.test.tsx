@@ -29,12 +29,12 @@ it('renders four summary cards from the payload', () => {
  show(base);
  const sessions = screen.getByText('Sessions').closest('.ui-summary') as HTMLElement;
  expect(within(sessions).getByText('2')).toBeTruthy();
- expect(within(sessions).getByText('2 attempts each')).toBeTruthy();
+ expect(within(sessions).getByText('3 attempts each')).toBeTruthy();
  const labels = screen.getByText('Human labels').closest('.ui-summary') as HTMLElement;
  expect(within(labels).getByText('All 10 counts')).toBeTruthy();
  expect(within(labels).getByText('4 globals')).toBeTruthy();
  const coverage = screen.getByText('Coverage').closest('.ui-summary') as HTMLElement;
- expect(within(coverage).getByText('8 of 8 runs done')).toBeTruthy();
+ expect(within(coverage).getByText('12 of 12 runs done')).toBeTruthy();
  expect(within(coverage).getByText('20 of 20 complete').dataset.tone).toBe('done');
  const excluded = screen.getByText('Excluded').closest('.ui-summary') as HTMLElement;
  expect(within(excluded).getByText('0')).toBeTruthy();

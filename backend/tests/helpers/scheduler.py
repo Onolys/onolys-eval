@@ -1,40 +1,41 @@
 """Native group plans and worker completions for emulator-backed scheduler tests."""
 
-import json
-from datetime import UTC, datetime, timedelta
+import asyncio
 from uuid import uuid4
 
-from helpers.native import source
+from helpers.dataset_seed import write_dataset
+from helpers.scripted_reply import ScriptedFixture
+from helpers.scripted_reply import reply as scripted_reply
+from onolys_engine import fixture_transcript
 from onolys_eval.constants import EVALUATION_IDS
 
-from onolys_eval_backend.eval_group import build_run_doc, session_entry
-from onolys_eval_backend.eval_sessions import ensure_session
-from onolys_eval_backend.matrix import combo_key
-from onolys_eval_backend.scheduler.routes import route_snapshot
+from onolys_eval_backend.cell_worker import CellWorker
+from onolys_eval_backend.runs.create import create_run
+from onolys_eval_backend.runs.models import RunRequest
 from onolys_eval_backend.scheduler.tick import run_tick
 
 
 def group(services, engine=EVALUATION_IDS[0], *, sessions=1, repeats=1):
-    entries = {}
-    for order in range(sessions):
-        sid = ensure_session(services, source(services))
-        session = services.repository.get_session(sid)
-        entries[sid] = session_entry(str(order), order, session.transcript_ref.sha256)
+    dataset_id = f"synthetic-{uuid4().hex}"
+    transcript = fixture_transcript("miti").model_dump(mode="json")
+    for turn in transcript["turns"]:
+        turn["role"] = "clinician" if turn["speaker"] == "A" else "client"
+    specs = [{
+        "dataset_session_id": f"session-{i}", "title": f"Synthetic session {i}",
+        "transcript": transcript,
+        "coded_span": {"start_turn": 0, "end_turn": len(transcript["turns"])},
+    } for i in range(sessions)]
+    write_dataset(services, dataset_id, specs, change_goal="Synthetic goal")
     model = next(iter(services.models.values()))
     tier = next(iter(model.tiers.values()))
-    combo = {"model": model.id, "tier": tier.id, "effort": tier.default_effort}
-    rid = uuid4().hex
-    snapshot = route_snapshot(services, "default", combo).model_dump()
-    doc = build_run_doc(
-        name="Synthetic", description=None, input={"upload_id": "synthetic"},
-        created_by="allowed@example.test", created_at=datetime.now(UTC).isoformat(),
-        launch_id=rid, engine=engine, combo=combo, combo_key=combo_key(combo),
-        route_snapshot=snapshot, repeats=repeats, eval_git_sha="test-sha", protocol_version="1",
-        engine_version=1, engine_git_sha="a" * 40, change_goal="Synthetic goal", language="en",
-        coded_span=None, sessions=entries, total_units=sessions * repeats,
+    body = RunRequest(
+        input={"dataset_id": dataset_id, "session_ids": [s["dataset_session_id"] for s in specs]},
+        name="Synthetic", engines=[engine], repeats=repeats,
+        selection={"models": [model.id], "tiers": [tier.id], "efforts": [tier.default_effort]},
     )
-    services.repository.create_group(rid, {**doc, "eval_run_id": rid})
-    return rid
+    config = services.config.model_copy(update={"default_preset": "default"})
+    _, (run,) = create_run(services, config, body, "allowed@example.test")
+    return run["run_id"]
 
 
 def tick(services, rid):
@@ -42,28 +43,16 @@ def tick(services, rid):
 
 
 def reply(request):
-    payload = json.loads(request.messages[-1].content)
-    turns = payload.get("turns", payload.get("clinician_turns", []))
-    response = {
-        "volleys": [{"volley_id": volley, "utterances": []}
-                    for volley in dict.fromkeys(t["volley_id"] for t in turns if "volley_id" in t)],
-        "globals": {key: {"score": 3, "reason": "Synthetic limited evidence.",
-                          "evidence": [], "poor_practice_cited": []}
-                    for key in ("cct", "sst", "partnership", "empathy")},
-        "tips": [],
-    }
-    return {key: value for key, value in response.items() if key in request.response_model.model_fields}
+    return scripted_reply(request, "miti", {})
 
 
-
-def finish(services, cell, status="done", *, error=None, usage=None, report=None):
-    now = datetime.now(UTC)
-    assert services.repository.claim_cell(cell.cell_id, "test-worker", now,
-                                          now + timedelta(minutes=15)) == "claimed"
-    assert services.repository.finish_cell(cell.cell_id, "test-worker", cell.attempt + 1, {
-        "status": status, "error": {"code": error} if error else None,
-        "usage": usage or {}, "report": report,
-    })
+def finish(services, cell, status="done", *, error=None, usage=None):
+    """Deliver one admitted cell using scripted LLM output and synthetic usage."""
+    failure = (error or "provider_error") if status == "failed" else None
+    worker = CellWorker(services.repository, services.config, llm_factory=lambda saved:
+                        ScriptedFixture(saved.engine, report={}, usage=usage, error=failure))
+    assert asyncio.run(worker.execute(cell.cell_id)) == status
+    return services.repository.get_cell(cell.cell_id)
 
 
 def provider(services, rid):

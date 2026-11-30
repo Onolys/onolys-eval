@@ -40,7 +40,7 @@ class CellOps:
         except NotFoundError:
             return None
 
-    def create_cell(self, cell: EvalCell) -> bool:
+    def _insert_cell(self, cell: EvalCell) -> bool:
         return eval_cells.create_cell(self.db, cell)
 
     def admit_cell(self, eval_run_id: str, owner: str, cell: EvalCell) -> bool:

@@ -63,7 +63,7 @@ def test_no_new_admission_while_live_worker_finishes(native_services, first_outc
 
 def test_cancelling_one_run_preserves_finished_work_and_its_launch_sibling(services):
     s = services
-    launch = start(client(services=s), selection=SEL2, repeats=3)
+    launch = start(client(services=s), selection=SEL2, repeats=3, engines=["oneshot-single"])
     assert launch.status_code == 200, launch.text
     first, second = launch.json()["runs"]
     rid, sibling_id = first["run_id"], second["run_id"]
@@ -73,8 +73,9 @@ def test_cancelling_one_run_preserves_finished_work_and_its_launch_sibling(servi
 
     tick(s, rid)
     (finished,) = s.repository.list_cells(rid)
-    report = {"synthetic": True}
-    finish(s, finished, report=report)
+    finish(s, finished)
+    report = s.repository.get_report(finished.cell_id)
+    assert report
     tick(s, rid)
     tick(s, sibling_id)
     inflight = next(cell for cell in s.repository.list_cells(rid) if cell.repeat == 1)
@@ -110,7 +111,7 @@ def test_cancelling_one_run_preserves_finished_work_and_its_launch_sibling(servi
 
 def test_tick_cancels_pending_cell_without_worker_delivery(native_services):
     s = native_services
-    rid = group(s, repeats=2)
+    rid = group(s, repeats=3)
     tick(s, rid)
     (cell,) = s.repository.list_cells(rid)
     assert (cell.status, cell.attempt) == ("pending", 0)
@@ -118,7 +119,7 @@ def test_tick_cancels_pending_cell_without_worker_delivery(native_services):
 
     tick(s, rid)
     saved = s.repository.get_run(rid)
-    assert (saved["status"], saved["done_units"], saved["cancelled_units"]) == ("cancelled", 0, 2)
+    assert (saved["status"], saved["done_units"], saved["cancelled_units"]) == ("cancelled", 0, 3)
     assert [(cell.status, cell.attempt) for cell in s.repository.list_cells(rid)] == [("cancelled", 0)]
     assert s.repository.get_slots(provider(s, rid))["holders"] == {}
 
@@ -150,11 +151,11 @@ def test_cancellation_rechecks_pending_status_before_writing(native_services, mo
 
 def test_cancel_before_admission_finishes_without_cells(native_services):
     s = native_services
-    rid = group(s, repeats=2)
+    rid = group(s, repeats=3)
     assert cancel(s, rid).json()["status"] == "queued"
     tick(s, rid)
     saved = s.repository.get_run(rid)
-    assert saved["status"] == "cancelled" and saved["cancelled_units"] == 2
+    assert saved["status"] == "cancelled" and saved["cancelled_units"] == 3
     assert not s.repository.list_cells(rid)
     snapshot = saved
     tick(s, rid)

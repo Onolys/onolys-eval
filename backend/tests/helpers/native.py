@@ -21,15 +21,15 @@ from onolys_eval_backend.services import EvalServices
 from onolys_eval_backend.storage import write_json
 
 
-def firestore_services(root: Path):
+def firestore_services(root: Path, *, project="demo-test"):
     """Services over the Firestore emulator and local blob folders under `root`."""
     if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
         pytest.skip("Firestore emulator required")
     blobs = LocalBlobStore(root / "blobs")
-    client = firestore.Client(project="demo-test")
+    client = firestore.Client(project=project)
     repository = FirestoreEvalRepository(client, blobs)
     env = {
-        "ENV": "test", "GCP_PROJECT": "demo-test", "REGION": "europe-west1",
+        "ENV": "test", "GCP_PROJECT": project, "REGION": "europe-west1",
         "AUTH_PROJECT": "demo-test", "ALLOWED_EMAILS": "allowed@example.test",
         "AUDIO_BUCKET": "", "DATASETS_BUCKET": "datasets-test", "UID_HMAC_KEY": "test-key",
         "TASKS_QUEUE": "eval", "TASKS_SA": "tasks@demo-test.iam.gserviceaccount.com",
@@ -100,9 +100,12 @@ class CompareWorld:
             delete_seeded(seeded)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def compare_world(tmp_path_factory):
-    services, client = firestore_services(tmp_path_factory.mktemp("compare"))
+    # Read-only compare scenarios are expensive to seed. A separate namespace keeps their
+    # active runs and provider slots out of the scheduler and recovery tests.
+    services, client = firestore_services(tmp_path_factory.mktemp("compare"),
+                                          project="demo-test-compare")
     world = CompareWorld(services)
     yield world
     world.close()
@@ -143,7 +146,7 @@ def create_cell(services, **overrides):
         "route_snapshot": RouteSnapshot(route=Route(litellm_id="openai/fixture")),
         **overrides,
     })
-    assert services.repository.create_cell(cell)
+    assert services.repository._insert_cell(cell)
     return cell
 
 

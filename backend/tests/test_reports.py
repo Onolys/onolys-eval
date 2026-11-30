@@ -6,7 +6,7 @@ import pytest
 import yaml
 from compare.data import SCENARIOS
 from helpers.app import AUTH, client
-from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
+from helpers.snapshots import CompactJSONSnapshotExtension, ignore_elapsed_s, round_floats
 from onolys_engine import Engine
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.gold import COUNT_IDS
@@ -230,6 +230,6 @@ def test_report_matches_snapshot(served, snapshot, name, report):
     top = {"status": response.status_code, "body": body}
     if sections is not None:
         top["section_ids"] = [section["id"] for section in sections]
-    assert top == snap(matcher=round_floats, name="report")
+    assert top == snap(exclude=ignore_elapsed_s, matcher=round_floats, name="report")
     for section in sections or []:
-        assert section == snap(matcher=round_floats, name=section["id"])
+        assert section == snap(exclude=ignore_elapsed_s, matcher=round_floats, name=section["id"])

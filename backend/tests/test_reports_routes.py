@@ -131,13 +131,15 @@ def slot_styles():
                         engines=("miti",))
     counts = {code: int(code in {"gi", "cr"}) for code in COUNT_IDS}
     globals_ = dict.fromkeys(GLOBAL_IDS, 4)
-    scenario.add_session(1, n_turns=3, counts=counts, globals_=globals_,
+    # Later neutral volleys meet the engine's minimum input length and have no gold labels.
+    scenario.add_session(1, n_turns=10, counts=counts, globals_=globals_,
                          utt=[("t1", ["gi"]), ("t3", ["cr"])])
     turns = scenario.sessions[1]["transcript"]["turns"]
     turns[0]["text"] = "The group meets on Mondays."
     turns[1]["text"] = "Mm-hm."
     reflection, information = "You have a plan.", "They meet at noon."
     turns[2]["text"] = f"{reflection} {information}"
+    turns[3]["text"] = "I will ask my friend whether she can come with me next Monday."
     scenario.add_run(1, "A", counts=counts, globals_=globals_, lines={"gi": ["t1"], "cr": ["t3"]})
     scenario.add_run(1, "B", counts=counts, globals_=globals_, lines={"gi": ["t3"], "cr": ["t3"]})
     parts = {row["item_id"]: row["instances"] for row in scenario.cells[-1]["report"]["behaviours"]}
@@ -209,7 +211,7 @@ def test_inline_reasons_keep_repeats_and_sessions_separate_and_popup_keeps_its_s
                                        response.json()["sessions"], strict=True):
         assert session["session_id"] == sid
         groups = session["lanes"][key]["reasons"]["t3"]
-        assert [[entry for entry in group if entry["code"] == "question"] for group in groups] == [
+        assert [[entry for entry in group if entry["code"] == "question"] for group in groups[:2]] == [
             [{"code": "question", "quote": "clinician", "rationale": rationale, "withheld": False}],
             [{"code": "question", "quote": None, "rationale": "", "withheld": True}],
         ]
@@ -223,14 +225,15 @@ def test_inline_reasons_keep_repeats_and_sessions_separate_and_popup_keeps_its_s
 @pytest.fixture
 def repeat_gap(routes):
     scenario = load_scenario("lines")
-    scenario["repeats"] = 5
     first_session = scenario["sessions"][0]["dataset_session_id"]
     first_combo = combo_key("A")
     first, second = [cell for cell in scenario["cells"]
                      if cell["session"] == first_session and cell["combo"] == first_combo]
     third = deepcopy(second)
     third["repeat"] = 2
-    scenario["cells"].extend([third, {**second, "repeat": 3, "status": "cancelled", "report": None}])
+    scenario["repeats"] = 3
+    scenario["cells"].extend([{**deepcopy(cell), "repeat": 2} for cell in scenario["cells"]
+                              if cell["repeat"] == 1 and cell is not second] + [third])
     first.update(status="failed", error="synthetic_failure", report=None)
     for repeat, cell in enumerate((second, third), start=2):
         report = cell["report"]
@@ -243,7 +246,14 @@ def repeat_gap(routes):
 
     seeded, _, get, base = routes(scenario=scenario)
     key, other = seeded.key("miti", "A"), seeded.key("miti", "B")
-    seeded.services.repository.update_run(other, {"repeats": 2})
+    repository = seeded.services.repository
+    saved = repository.get_run(key)
+    saved["sessions"][seeded.sids[0]]["runs"].append({
+        "repeat": 3, "engine": "miti", "combo_key": first_combo, "attempt": 0,
+        "status": "cancelled", "error": "cancelled", "run_id": None,
+    })
+    repository.update_run(key, {"repeats": 5, "sessions": saved["sessions"]})
+    repository.update_run(other, {"repeats": 2})
     params = {"runs": f"{key},{other}", "session": seeded.items[0]}
     return get, base, params, key, other
 
@@ -359,12 +369,11 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
     edit_group(seeded, {"done_units": 11, "total_units": 15})
     change_transcript(seeded, 1)
     header = c(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
-    assert header["progress"] == {"done_units": 23, "total_units": 27}
+    assert header["progress"] == {"done_units": 29, "total_units": 33}
     assert header["line_sessions"] == [
         {"session_id": first, "matched_lines": 5},
         {"session_id": second, "matched_lines": None}]
-    # AI compare coverage stays separate: 2 sessions x 2 engines x 2 combos x 2 repeats.
-    assert header["coverage"]["runs_total"] == 16
+    assert header["coverage"]["runs_total"] == 24
 
 
 def test_line_session_choices_without_gold_are_zero(routes):
@@ -488,7 +497,7 @@ def test_globals_route_matches_line_scores(routes, count):
         assert row["human"] == line_scores["human"]
         assert list(row["runs"]) == keys
         for key, repeats in row["runs"].items():
-            assert [repeat["repeat"] for repeat in repeats] == [0, 1]
+            assert [repeat["repeat"] for repeat in repeats] == [0, 1, 2]
             assert [repeat["globals"] for repeat in repeats] == line_scores["combos"][key]
         one = get(base + "/globals", params=selected)
         assert one.status_code == 200, one.text
@@ -521,8 +530,8 @@ def test_globals_filters_saved_reasons_and_scores_but_keeps_complete_tips(routes
     row, = response.json()["sessions"]
     assert row["human"] == {"cct": 4}
     repeats = row["runs"][key]
-    assert [repeat["globals"] for repeat in repeats] == [{"cct": 3}, {"cct": 4}]
-    for repeat, reason, withheld in zip(repeats, ("Saved reason.", ""), (False, True), strict=True):
+    assert [repeat["globals"] for repeat in repeats[:2]] == [{"cct": 3}, {"cct": 4}]
+    for repeat, reason, withheld in zip(repeats[:2], ("Saved reason.", ""), (False, True), strict=True):
         assert repeat["reasons"] == {"cct": {
             "reason": reason, "withheld": withheld,
             "evidence": [{"turn_id": "t3", "quote": "clinician"}],
@@ -539,7 +548,7 @@ def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(
         report["tips"] = [TIP]
 
     for session in range(2):
-        for repeat in range(2):
+        for repeat in range(3):
             edit_report(seeded, seeded.cell_id(session, "miti", "A", repeat=repeat), null_score)
     assert get(reports(base), params={"runs": key}).status_code == 200
     overview = get(reports(base) + "/overview", params={"runs": key})
@@ -547,8 +556,8 @@ def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(
     data = overview.json()
     assert data["meta"]["pairing"] == {"paired": 0, "of": 2}
     assert data["meta"]["coverage"]["runs_done"] == 0
-    assert data["meta"]["coverage"]["runs_total"] == 4
-    assert [entry["reason"] for entry in data["meta"]["excluded"]] == ["unparseable"] * 4
+    assert data["meta"]["coverage"]["runs_total"] == 6
+    assert [entry["reason"] for entry in data["meta"]["excluded"]] == ["unparseable"] * 6
     count_error, = [row for section in data["sections"] for row in section["rows"]
                     if row["metric"] == "count_error" and row["combo"] == key
                     and section["id"] == "leaderboard"]
@@ -562,7 +571,7 @@ def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(
         assert row["runs"][key] == [
             {"repeat": repeat, "globals": {}, "reasons": {}, "tips": [TIP],
              "na": {"reason": "null_global"}}
-            for repeat in (0, 1)
+            for repeat in (0, 1, 2)
         ]
 
 
@@ -588,10 +597,10 @@ def test_globals_rejects_the_full_report_when_a_tip_has_no_valid_quote(routes, i
             "reason": "unparseable"} in overview.json()["meta"]["excluded"]
     response = get(base + "/globals", params=params)
     assert response.status_code == 200, response.text
-    failed, other = response.json()["sessions"][0]["runs"][key]
+    failed, *others = response.json()["sessions"][0]["runs"][key]
     assert failed == {"repeat": 0, "globals": {}, "reasons": {}, "tips": [],
                       "na": {"reason": f"Run {cell} has an invalid tip[1]"}}
-    assert other["globals"]
+    assert all(other["globals"] for other in others)
 
 
 @pytest.mark.parametrize("tips,context", [
@@ -629,7 +638,7 @@ def test_globals_omits_quote_only_reasons_and_marks_unavailable_modes(routes, mo
         "runs": key, "session": seeded.items[0], "globals": "cct",
     })
     assert response.status_code == 200, response.text
-    quote_only, unavailable = response.json()["sessions"][0]["runs"][key]
+    quote_only, unavailable, _ = response.json()["sessions"][0]["runs"][key]
     assert quote_only["reasons"] == {"cct": {"evidence": [
         {"turn_id": "t2", "quote": "Synthetic client turn 2."},
         {"turn_id": "t3", "quote": "Synthetic clinician turn 3."},
