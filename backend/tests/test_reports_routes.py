@@ -140,10 +140,14 @@ def test_all_lines_errors_match_session_lines(routes):
     # A terminal cache hit must still detect a change in any session's transcript.
     assert c.get(base + "/lines", headers=AUTH).status_code == 200
     change_transcript(seeded, 1)
-    for path in (base + "/lines", base + f"/sessions/{seeded.sids[1]}/lines"):
-        response = c.get(path, headers=AUTH)
-        assert response.status_code == 409
-        assert response.json()["error"]["code"] == "transcript_changed"
+    response = c.get(base + f"/sessions/{seeded.sids[1]}/lines", headers=AUTH)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "transcript_changed"
+    # "All" skips the changed session instead of failing the whole response.
+    response = c.get(base + "/lines", headers=AUTH)
+    assert response.status_code == 200
+    assert [s["session_id"] for s in response.json()["sessions"]] == [
+        sid for i, sid in enumerate(seeded.sids) if i != 1]
 
 
 @pytest.mark.parametrize("limit", ["max_runs", "max_attempts"])

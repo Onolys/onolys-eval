@@ -4,7 +4,7 @@ import base64
 import binascii
 import json
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from onolys_engine import Engine
 from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
@@ -193,7 +193,14 @@ def _session_lines(v, sid):
 @compare_router.get("/lines")
 def all_lines(request: Request, eval_run_id: str, combos: str | None = None):
     v = load_view(request, eval_run_id, combos)
-    return {"sessions": [_session_lines(v, sid) for sid in v.projection.sessions]}
+    sessions = []
+    for sid in v.projection.sessions:
+        try:
+            sessions.append(_session_lines(v, sid))
+        except HTTPException as exc:
+            if exc.status_code not in (404, 409):  # changed transcript or missing source
+                raise
+    return {"sessions": sessions}
 
 
 @compare_router.get("/sessions/{sid}/lines")
