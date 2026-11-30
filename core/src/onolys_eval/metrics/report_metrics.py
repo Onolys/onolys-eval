@@ -2,6 +2,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from ..constants import EVALUATIONS_WITHOUT_REASONS
 from ..gold import COUNT_IDS, GLOBAL_IDS
 from .agreement import COUNT_ERROR, NO_RUNS, Metrics, kind, mean
 from .formulas import compute_summaries
@@ -127,13 +128,14 @@ def global_ratings(data, combos: Sequence[str], **opts) -> MetricResult:
 
 @register_metric("rationale_count", better="lower")
 def rationale_count(data, combos: Sequence[str], **opts) -> MetricResult:
-    """How many rationale instances each combo produced per code (codes it never used: no row)."""
+    """Count rationale instances per combo and code, including withheld rationales."""
     counts: dict[tuple[str, str], int] = {}
     for run in data.projection.runs:
         key = run.cell["combo_key"]
-        if key in combos and run.parsed.status == "ok":
-            for instance in run.parsed.instances:
-                counts[(instance.code, key)] = counts.get((instance.code, key), 0) + 1
+        if key not in combos or run.parsed.status != "ok" or run.parsed.engine in EVALUATIONS_WITHOUT_REASONS:
+            continue
+        for instance in run.parsed.instances:
+            counts[(instance.code, key)] = counts.get((instance.code, key), 0) + 1
     return MetricResult([Row("rationale_count", key, item=code, value=n, n=n)
                          for (code, key), n in counts.items()])
 

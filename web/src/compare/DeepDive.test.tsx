@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { DeepDive } from './DeepDive';
@@ -35,6 +35,23 @@ it('loads reasoning on demand, preserves verbatim and withheld text and follows 
   render(<DeepDive {...p} />); openCode('question');
   expect(await screen.findByText('withheld')).toBeTruthy(); fireEvent.click(await screen.findByRole('button', { name: 'Load more' })); expect(await screen.findByText(group.snippets[1].rationale)).toBeTruthy();
   expect(p.api.compareReasoning).toHaveBeenLastCalledWith(p.state.runs, expect.objectContaining({ code: 'question', combo: p.data.meta.combos[0].combo_key, cursor: 'page2' }), expect.any(AbortSignal));
+});
+it('shows verified quotes without a withheld label when the evaluation has no rationales', async () => {
+  const p = props();
+  const key = p.data.meta.combos[0].combo_key;
+  const group = reasoning.groups.find(g => g.code === 'question')!;
+  const quote = 'What has helped?';
+  const snippet = { ...group.snippets[0], quote, rationale: '', withheld: false };
+  p.data.sections.forEach(section => { section.rows = section.rows.filter(row => row.metric !== 'rationale_count'); });
+  p.api.compareReasoning.mockImplementation(async (_r: string[], o: { combo?: string }) => ({
+    ...reasoning, groups: o.combo === key ? [{ code: 'question', snippets: [snippet] }] : [], next_cursor: null,
+  }));
+
+  render(<DeepDive {...p} />); openCode('question');
+  const panel = within(screen.getByRole('region', { name: 'question A reasoning' }));
+  expect((await panel.findByRole('blockquote')).textContent).toBe(quote);
+  expect(panel.queryByText('withheld')).toBeNull();
+  expect(panel.getByRole('heading', { name: 'A · n/a rationales' })).toBeTruthy();
 });
 it('shows the Human count and n for each code from the report', async () => {
   const p = props(); render(<DeepDive {...p} />); openCode('question');

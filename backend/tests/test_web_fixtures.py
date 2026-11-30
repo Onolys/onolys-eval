@@ -117,7 +117,14 @@ def test_part_coding_report_and_web_fixture(native_services, evaluation, combo):
         scores = {row["metric"]: (row["value"], row["na"]) for row in leaderboard
                   if row["combo"] == key and row["metric"] in metrics}
         assert scores == dict.fromkeys(metrics, (1.0, None))
+        groups = get("reasoning", session=seeded.items[0], combo=key, code="question")["groups"]
+        assert groups == [{"code": "question", "snippets": [{
+            "session_id": seeded.items[0], "combo_key": key, "repeat": 0, "turn_id": "t1",
+            "quote": quotes["question"], "quote_verified": True, "rationale": "", "withheld": False,
+        }]}]
         sections = get("reports/deep-dive")["sections"]
+        rationale_rows = next(section["rows"] for section in sections if section["id"] == "rationales")
+        assert not any(row["metric"] == "rationale_count" for row in rationale_rows)
         for section_id, metric in (("lines", "line_detail"), ("slots", "slot_detail")):
             [row] = next(section["rows"] for section in sections if section["id"] == section_id)
             assert (row["metric"], row["combo"], row["value"], row["na"]) == (metric, key, 1.0, None)
@@ -128,8 +135,9 @@ def test_part_coding_report_and_web_fixture(native_services, evaluation, combo):
     assert lane["supports_reasons"] is False
     assert lane["turns"]["t1"] == [["affirm", "question"]]
     assert lane["reasons"]["t1"] == [[{"code": code, "quote": quote} for code, quote in quotes.items()]]
-    assert [(snippet["quote"], snippet["quote_verified"])
-            for snippet in turn["combos"][key]["rationales"]] == [(quote, True) for quote in quotes.values()]
+    assert [(snippet["quote"], snippet["quote_verified"], snippet["rationale"], snippet["withheld"])
+            for snippet in turn["combos"][key]["rationales"]] == [
+        (quote, True, "", False) for quote in quotes.values()]
     if is_jev:
         assert report["tips"] == []
         assert {item["item_id"]: (item["onolys"]["score"], item["onolys"]["reason"],

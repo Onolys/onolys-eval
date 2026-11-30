@@ -397,7 +397,7 @@
       "repeat": 0,
       "session_id": "item:syn-01",
       "turn_id": "t1",
-      "withheld": true
+      "withheld": false
      },
      {
       "combo_key": "eval-miti-jev",
@@ -407,7 +407,7 @@
       "repeat": 0,
       "session_id": "item:syn-01",
       "turn_id": "t1",
-      "withheld": true
+      "withheld": false
      }
     ]
    }

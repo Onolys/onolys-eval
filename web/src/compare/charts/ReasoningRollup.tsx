@@ -32,10 +32,15 @@ function ReasoningPanel({code,combo,letter,count,api,runs,cache,labels}:{labels?
  const load=()=>{setLoading(true);setError(undefined);return run();};
  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
  useEffect(()=>{if(cache.get(cacheKey)===undefined)void run();return()=>{pending.current?.abort();pending.current=null;};},[]);
- return <section className="deep-reasoning-panel" aria-label={`${code} ${letter} reasoning`}><h5>{combo?`${letter} · ${count===undefined?'n/a':count} snippets`:'Human notes'}</h5>
+ return <section className="deep-reasoning-panel" aria-label={`${code} ${letter} reasoning`}><h5>{combo?`${letter} · ${count===undefined?'n/a':count} rationales`:'Human notes'}</h5>
   {!combo&&notes.map((note,index)=><article key={index}><p>{sessionLabel(labels,note.session_id)} · {note.turn_id}</p><p className="deep-verbatim">{note.note===''?'withheld':note.note}</p></article>)}
   {!combo&&cursor===null&&!notes.length&&<p>No gold notes present</p>}
-  {snippets.map((snippet,index)=><article key={index}><p>{sessionLabel(labels,snippet.session_id)} · repeat {snippet.repeat}{snippet.turn_id&&` · ${snippet.turn_id}`}</p><p className="deep-verbatim">{snippet.rationale===''?'withheld':snippet.rationale}</p>{snippet.quote!==null&&snippet.quote!==undefined&&<blockquote>{snippet.quote}</blockquote>}{snippet.evidence?.map((evidence,i)=><blockquote key={i}>{evidence.turn_id}: {evidence.quote}</blockquote>)}</article>)}
+  {snippets.map((snippet,index)=><article key={index}>
+   <p>{sessionLabel(labels,snippet.session_id)} · repeat {snippet.repeat}{snippet.turn_id&&` · ${snippet.turn_id}`}</p>
+   {(snippet.withheld || snippet.rationale !== '') && <p className="deep-verbatim">{snippet.withheld?'withheld':snippet.rationale}</p>}
+   {snippet.quote!==null&&snippet.quote!==undefined&&<blockquote>{snippet.quote}</blockquote>}
+   {snippet.evidence?.map((evidence,i)=><blockquote key={i}>{evidence.turn_id}: {evidence.quote}</blockquote>)}
+  </article>)}
   {loading&&<p role="status">Loading reasoning…</p>}{error&&<p role="alert">{error}</p>}
   {(cursor!==null||error)&&<button type="button" disabled={loading} aria-label={error?`Retry reasoning ${code} ${letter}`:cursor===undefined?combo?`Load reasoning ${code} ${letter}`:`Load human notes ${code}`:undefined} onClick={()=>void load()}>{error?'Retry':cursor===undefined?combo?'Load reasoning':'Load human notes':'Load more'}</button>}
  </section>;
@@ -50,7 +55,7 @@ export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,r
  if(store.key!==selectedKey){cache=new Map();setStore({key:selectedKey,cache});}
  return <section className="deep-reasoning"><h3 className="deep-section-title">Reasoning roll-up</h3>
   <Disclosure label="Show reasoning roll-up">
-   <p className={`${NOTE} mt-2`}>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</p>
+   <p className={`${NOTE} mt-2`}>Snippets load when a code is opened, up to 50 per page.</p>
    {codes.map(code=><Disclosure key={code} label={code}><div className="deep-reasoning-columns"><section aria-label={`${code} Human`}><h5>Human</h5><p>Count: {human[code]?.value??unavailable(human[code]?.na??null)} · n={human[code]?.n??0}</p><ReasoningPanel key={`h-${runs.join(',')}`} code={code} letter="Human" count={undefined} api={api} runs={runs} cache={cache} labels={labels}/></section>{combos.map(key=><ReasoningPanel key={`${key}-${runs.join(',')}`} code={code} combo={key} letter={letter(key)} count={rationaleCounts[code]?.[key]} api={api} runs={runs} cache={cache} labels={labels}/>)}</div></Disclosure>)}
   </Disclosure>
  </section>;

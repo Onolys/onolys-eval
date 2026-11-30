@@ -24,9 +24,10 @@ def _missing_reason(runs: Sequence[ParsedRun], engine: str) -> str | None:
 def instance_snippet(run: ParsedRun, instance: Instance, turn: TurnView | None) -> dict[str, Any]:
     """Return the saved reason and any quote present in the instance's transcript turn."""
     verified = turn is not None and instance.quote in turn.text
-    rationale = run.rationales[instance.ref]
+    quote_only = run.engine in EVALUATIONS_WITHOUT_REASONS
+    rationale = "" if quote_only else run.rationales[instance.ref]
     return {"quote": instance.quote if verified else None, "quote_verified": verified,
-            "rationale": rationale, "withheld": rationale == ""}
+            "rationale": rationale, "withheld": not quote_only and rationale == ""}
 
 
 def _repeat_reasons(run: ParsedRun, turns: Mapping[str, TurnView],
