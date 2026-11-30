@@ -1,7 +1,7 @@
 ---
-status: draft
+status: in-progress
 summary: 8 tasks - drop EVAL_ prefix (app, infra, CI), git_sha out of tfvars + live-tfvars.py, pin bump + onolys imports + Bucket deleted, seed tests via real create_run/tick/worker, docs refresh + backend-api.md, single-cut rollout, final gates.
-date: 2026-11-29
+date: 2026-11-30
 ---
 # Tasks: 06b Eval cleanup
 Source of truth: [PRD.md](PRD.md). Repo Onolys/onolys-eval, branch `chore/eval-cleanup` off main after 06a, 04 and 03 are merged. Code and scripts first, docs last (written from the merged tree), the live cut after. CI already runs tests on push and PR (`.github/workflows/ci.yml`), so no CI task. Builder rules: no legacy/backcompat (rule 16), no fallback aliases; agents do every step including `gh` variables and Terraform. Per-task tests are the ones created or impacted; the full suite runs only at ship. No owner actions apply (OA1-OA9 are all other PRDs; SP06b has none).
