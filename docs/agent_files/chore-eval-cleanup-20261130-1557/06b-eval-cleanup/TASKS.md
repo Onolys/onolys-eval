@@ -9,7 +9,7 @@ Source of truth: [PRD.md](PRD.md). Repo Onolys/onolys-eval, branch `chore/eval-c
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 1 | Rename app settings and operator env (drop `EVAL_`) | none | done |
-| 2 | Rename in Terraform, workflows, `release_target.py` | 1 | todo |
+| 2 | Rename in Terraform, workflows, `release_target.py` | 1 | done |
 | 3 | `git_sha` out of tfvars, `live-tfvars.py`, free `staging` renames | 2 | todo |
 | 4 | Pin bump, `MAX_CHANGE_GOAL_CHARS` import, delete `Bucket` | 06a merged | todo |
 | 5 | Seed test data through real `create_run` / tick / `CellWorker` | 03 merged | todo |

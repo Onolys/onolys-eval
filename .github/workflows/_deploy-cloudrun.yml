@@ -2,7 +2,7 @@ name: _deploy-cloudrun
 
 # Reusable: deploy ONE eval Cloud Run service by image digest.
 # Auth is Workload Identity Federation only (no JSON keys): the job impersonates the eval deployer
-# service account and provider that the caller passes (repo variables EVAL_WIF_PROVIDER / EVAL_DEPLOYER_SA).
+# service account and provider that the caller passes (repo variables WIF_PROVIDER / DEPLOYER_SA).
 on:
   workflow_call:
     inputs:

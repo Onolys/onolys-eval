@@ -72,7 +72,7 @@ variable "datasets_bucket" {
 }
 
 variable "eval_max_per_provider" {
-  description = "EVAL_MAX_PER_PROVIDER on both eval services: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
+  description = "MAX_PER_PROVIDER on both eval services: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
   type        = number
   default     = 2
 }

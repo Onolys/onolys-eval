@@ -71,7 +71,7 @@ output "firebase_web_config" {
 }
 
 output "web_env" {
-  description = "Public SDK settings for eval builds (GitHub vars EVAL_VITE_*); null unless manage_identity."
+  description = "Public SDK settings for eval builds (GitHub vars VITE_FIREBASE_*); null unless manage_identity."
   value = var.manage_identity ? {
     VITE_FIREBASE_API_KEY             = data.google_firebase_web_app_config.this[0].api_key
     VITE_FIREBASE_AUTH_DOMAIN         = data.google_firebase_web_app_config.this[0].auth_domain

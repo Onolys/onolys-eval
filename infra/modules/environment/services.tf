@@ -27,7 +27,7 @@ locals {
     { name = "SERVICE_URL", value = local.eval_backend_url },
     { name = "TASKS_OIDC_AUDIENCE", value = local.worker_url },
     { name = "CORS_ORIGINS", value = join(",", var.cors_origins) },
-    { name = "EVAL_MAX_PER_PROVIDER", value = tostring(var.eval_max_per_provider) },
+    { name = "MAX_PER_PROVIDER", value = tostring(var.eval_max_per_provider) },
   ]
 }
 
@@ -73,7 +73,7 @@ resource "google_cloud_run_v2_service" "worker" {
         }
       }
       env {
-        name = "EVAL_ALLOWED_EMAILS"
+        name = "ALLOWED_EMAILS"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.eval_allowed_emails.secret_id
@@ -179,7 +179,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         value = google_service_account.api.email
       }
       env {
-        name = "EVAL_ALLOWED_EMAILS"
+        name = "ALLOWED_EMAILS"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.eval_allowed_emails.secret_id

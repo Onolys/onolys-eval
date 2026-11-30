@@ -19,8 +19,8 @@ Cloud Scheduler retains `/tasks/sweep` for bounded stale-work reconciliation.
 Both services share `ENV=staging` (the product's `ENV` allow-list is local/test/staging/prod, so eval's runtime uses `staging`; its config directory is `config/staging/`), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
 `AUDIO_BUCKET`, `DATASETS_BUCKET`, `TASKS_QUEUE`, `TASKS_SA`, `WORKER_URL`,
 `SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
-`DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and
-`GIT_SHA`. Both mount `EVAL_ALLOWED_EMAILS` and `UID_HMAC_KEY`; only the worker
+`DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `MAX_PER_PROVIDER` and
+`GIT_SHA`. Both mount `ALLOWED_EMAILS` and `UID_HMAC_KEY`; only the worker
 mounts provider credentials. Eval uses the SDK's default database. Model selections are immutable cell
 snapshots, rather than worker-only environment overrides.
 
