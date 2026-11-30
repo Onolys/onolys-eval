@@ -41,7 +41,7 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     assert len({combo["label"] for combo in meta["combos"]}) == count
     assert all(combo["engine"] == "miti" and "failed_units" in combo for combo in meta["combos"])
     if count > 1:
-        assert all(f"v{combo['engine_version']}" in combo["label"] for combo in meta["combos"])
+        assert all(f"(engine-v{combo['engine_version']})" in combo["label"] for combo in meta["combos"])
         assert next(combo for combo in meta["combos"] if combo["combo_key"] == ids[1])[
             "status"] == "partial"
 
@@ -97,8 +97,8 @@ def test_line_comparison_uses_common_span_and_distinguishes_same_version_runs(na
     assert [turn["id"] for turn in payload["turns"]] == ["t3", "t4"]
     assert len({combo["label"] for combo in payload["combos"]}) == 2
     labels = {combo["combo_key"]: combo["label"] for combo in payload["combos"]}
-    assert labels[ids[0]].endswith("(v1) · Run 1")
-    assert labels[ids[1]].endswith("(v1) · Run 2")
+    assert labels[ids[0]].endswith("(engine-v1) · Run 1")
+    assert labels[ids[1]].endswith("(engine-v1) · Run 2")
     assert not any(rid in label for rid in ids for label in labels.values())
     overview = http.get("/v1/compare/reports/overview", params={
         "runs": ",".join(reversed(ids)),

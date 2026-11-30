@@ -207,7 +207,7 @@ it('uses the API tab order without a built-in report order',async()=>{
 it('refetches a narrowed cohort, keeps deselected chips and reuses the restored cohort',async()=>{
  const [first,second]=runs;
  const report=overview();
- report.meta.combos=report.meta.combos.map(combo=>({...combo,label:combo.combo_key===first?'same model (v1)':'same model (v2)'}));
+ report.meta.combos=report.meta.combos.map(combo=>({...combo,label:combo.combo_key===first?'same model (engine-v1)':'same model (engine-v2)'}));
  report.meta.pairing=report.meta.header.pairing={paired:1,of:2};
  const narrowed=structuredClone(report);
  narrowed.meta.run_ids=[second];
@@ -217,8 +217,8 @@ it('refetches a narrowed cohort, keeps deselected chips and reuses the restored 
  const navigate=vi.fn();
  const view=render(<CompareApp api={client} state={state()} navigate={navigate}/>);
  const group=await screen.findByRole('group',{name:'Runs to compare'});
- const firstChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(v1\)/});
- const secondChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(v2\)/});
+ const firstChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(engine-v1\)/});
+ const secondChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(engine-v2\)/});
  expect(within(group).getAllByRole('button').map(chip=>chip.getAttribute('aria-pressed'))).toEqual(['true','true','true']);
  expect(screen.getByText('paired on 1 of 2 sessions')).toBeTruthy();
  expect(screen.getByRole('link',{name:'Back to history'})).toBeTruthy();
@@ -243,7 +243,7 @@ it('refetches a narrowed cohort, keeps deselected chips and reuses the restored 
 it('renumbers selected duplicate runs in chips and reports while keeping their markers',async()=>{
  const [first,second]=runs;
  const third='eval-lines-2';
- const label=(number:number)=>`same model (v1) · Run ${number}`;
+ const label=(number:number)=>`same model (engine-v1) · Run ${number}`;
  const reportFor=(ids:string[])=>{
   const report=overview();
   const [combo]=report.meta.combos;
@@ -279,7 +279,7 @@ it('renumbers selected duplicate runs in chips and reports while keeping their m
  expect(within(table.getByText(label(1)).closest('td')!).getByRole('img',{name:'Combo B'})).toBeTruthy();
  expect(within(table.getByText(label(2)).closest('td')!).getByRole('img',{name:'Combo C'})).toBeTruthy();
  expect(chip('A').getAttribute('aria-pressed')).toBe('false');
- expect(within(chip('A')).getByText('same model (v1)')).toBeTruthy();
+ expect(within(chip('A')).getByText('same model (engine-v1)')).toBeTruthy();
  expect(within(group).getAllByText(label(1))).toHaveLength(1);
 
  fireEvent.click(chip('A'));

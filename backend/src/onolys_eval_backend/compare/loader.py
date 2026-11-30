@@ -65,7 +65,7 @@ def _label_combos(combos):
     labels = ["/".join(str(c[field]) for field in ("model", "tier", "effort") if c.get(field))
               for c in combos]
     counts = Counter(labels)
-    versioned = [f"{label} (v{c['engine_version']})" if counts[label] > 1 else label
+    versioned = [f"{label} (engine-v{c['engine_version']})" if counts[label] > 1 else label
                  for c, label in zip(combos, labels, strict=True)]
     counts = Counter(versioned)
     seen = Counter()

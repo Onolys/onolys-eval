@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { createEvalApi } from '../api';
 import type { ReportMeta } from './report/types';
 import { ComparisonHeader } from './ComparisonHeader';
 import { reportFixture } from './testReports';
 afterEach(cleanup);
 const base = reportFixture('overview').meta;
 const legend = base.combos.map((combo, index) => ({ combo, letter: String.fromCharCode(65 + index), label: combo.combo_key }));
-const show = (data: ReportMeta, extra: Record<string, unknown> = {}) => render(<ComparisonHeader data={data} runId="r1" navigate={vi.fn()} legend={legend} {...extra}/>);
+const show = (data: ReportMeta, extra: Record<string, unknown> = {}) => render(<ComparisonHeader api={createEvalApi('', vi.fn())} data={data} runId="r1" navigate={vi.fn()} legend={legend} {...extra}/>);
 const incomplete = (n: number) => ({
  ...base, cohorts: Object.fromEntries(Object.keys(base.cohorts).map((k, i) => [k, { paired: i < n ? 0 : 2, of: 2 }])),
 }) as ReportMeta;
@@ -100,4 +101,10 @@ it('styles Back to run as an arrow back link and has no coverage prop', () => {
  const link = screen.getByRole('link', { name: 'Back to run' });
  expect(link.className).toContain('compare-back');
  expect(link.textContent).toContain('←');
+});
+
+it('hides engine changes when selected runs share a version', () => {
+ show({ ...base, combos: base.combos.map(combo => ({ ...combo, engine_version: 3 })) });
+ expect(screen.queryByText(/Engine differs/)).toBeNull();
+ expect(screen.queryByRole('button', { name: 'Show changes' })).toBeNull();
 });

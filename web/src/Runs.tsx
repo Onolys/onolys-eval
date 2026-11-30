@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
-import { Badge, Button, Checkbox, DataTable, NOTE, type Column, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, SlowStartNotice } from '@onolys/common';
+import { Badge, Button, Checkbox, DataTable, NOTE, type Column, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, SlowStartNotice, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@onolys/common';
 import { ApiError } from './api';
 import { CancelRunDialog, CancellationNote, canCancelRun, isActiveRun, mergeRunStatus } from './CancelRunDialog';
 import { PartialBadge, partialStatusText } from './RunStatus';
 import { RunConfigDialog, savedConfiguration } from './RunConfigDialog';
 import './runs.css';
 import { EvalLink, type CompareNavigate } from './compare/CompareLink';
+import { engineVersionLabel } from './run/engineVersion';
 import { RunHeader } from './run/RunHeader';
 import { UnitTable } from './run/UnitTable';
 import { RunStatusChips } from './run/RunStatusChips';
@@ -92,7 +93,12 @@ const historyColumns: Column<RunSummary>[] = [
   { key: 'engine', header: 'Evaluation type', width: '11%', value: run => run.engine },
   { key: 'model', header: 'Model / tier', width: '11%', value: run => `${run.combo.model} / ${run.combo.tier}` },
   { key: 'settings', header: 'Settings', width: '9%', priority: 'low', value: run => `${run.combo.effort} · ${run.repeats} ${run.repeats === 1 ? 'repeat' : 'repeats'}` },
-  { key: 'version', header: 'Engine version', width: '9%', priority: 'low', value: run => run.engine_version, render: run => `v${run.engine_version}` },
+  { key: 'version', header: 'Engine version', width: '9%', priority: 'low', value: run => run.engine_version, render: run => <Tooltip>
+    <TooltipTrigger type="button" className="flex-col items-start text-left">
+      <span>{engineVersionLabel(run.engine_version)}</span><span className={NOTE}>{run.engine_git_sha.slice(0, 7)}</span>
+    </TooltipTrigger>
+    <TooltipContent className="max-w-[calc(100vw-2rem)] [overflow-wrap:anywhere]">{run.engine_git_sha}</TooltipContent>
+  </Tooltip> },
   { key: 'status', header: 'Status', width: '8%', value: run => statusLabel(run, Boolean(run.cancel_requested)), render: run => <HistoryStatus run={run} /> },
   { key: 'failures', header: 'Failures', width: '5%', priority: 'low', value: run => run.failed_units },
   { key: 'cost', header: 'Cost', width: '6%', priority: 'low', value: run => run.cost_usd_est, render: run => formatEstimatedCost(run.cost_usd_est) },
@@ -271,8 +277,8 @@ export function History({ api, onOpen = openRun, onNavigate = navigateEval }: { 
       <div onClickCapture={startSorting} onKeyDownCapture={event => {
         if (event.key === 'Enter' || event.key === ' ') startSorting(event);
       }}>
-        <DataTable rows={visible} columns={columns} rowKey={run => run.run_id} ariaLabel="Run history"
-          searchThreshold={Infinity} empty="No runs match these filters." />
+        <TooltipProvider><DataTable rows={visible} columns={columns} rowKey={run => run.run_id} ariaLabel="Run history"
+          searchThreshold={Infinity} empty="No runs match these filters." /></TooltipProvider>
       </div>
     </>}
     {loading && <p role="status">{exhaustive ? 'Loading full history for search, filters and sorting…' : 'Loading history…'}</p>}<SlowStartNotice pending={loading && !error && !runs?.length} />

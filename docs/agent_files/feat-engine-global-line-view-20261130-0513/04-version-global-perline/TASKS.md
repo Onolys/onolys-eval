@@ -17,7 +17,7 @@ Source of truth: [PRD.md](PRD.md). Repo is eval (Onolys/onolys-eval, branch `fea
 | 7 | Backend: `/v1/compare/globals` | 2, 3 | done |
 | 8 | Web: Global view tab | 7 | done |
 | 9 | Backend: engine changelog module and route | 1 | done |
-| 10 | Web: version chip, changelog dialog, Runs version format | 9 | todo |
+| 10 | Web: version chip, changelog dialog, Runs version format | 9 | done |
 | 11 | Responsive tests, removal grep, touched-set run | 4, 6, 8, 10 | todo |
 
 ## Task 1 — Pin bump to onolys main, `engine_identity()` body, deploy smoke

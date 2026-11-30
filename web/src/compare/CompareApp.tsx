@@ -144,7 +144,7 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const globalView=data&&tab==='global'&&<GlobalView {...props} meta={data.meta}
   data={entry?.data as CompareGlobals|undefined} fallback={tabFailure??loadingTab}/>;
 
- return <section className="compare-app">{data&&<ComparisonHeader key={runsKey} data={data.meta} run={run?.run_id===runId?run:undefined} runId={runId} navigate={navigate} legend={legend} cohorts={coverage}/>}
+ return <section className="compare-app">{data&&<ComparisonHeader key={runsKey} api={api} data={data.meta} run={run?.run_id===runId?run:undefined} runId={runId} navigate={navigate} legend={legend} cohorts={coverage}/>}
  {pick}
  {data?<>
  <div role="tablist" aria-label="Compare screens">{tabs.map((item,index)=><button key={item.id} ref={node=>{tabRefs.current[index]=node;}} type="button" role="tab" id={`compare-tab-${item.id}`} aria-selected={tab===item.id} aria-controls="compare-panel" tabIndex={tab===item.id?0:-1} onClick={()=>navigate({...activeState,tab:item.id})} onKeyDown={event=>{
