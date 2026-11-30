@@ -1,4 +1,5 @@
 """Load a selection of comparable eval runs into a hash-checked projection."""
+import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from onolys_eval_backend.compare.errors import CompareError, GoldHashMismatch, R
 from onolys_eval_backend.constants import (
     MAX_COMPARE_ATTEMPTS,
     MAX_COMPARE_RUNS,
+    MAX_RUN_ID_CHARS,
     MAX_UNITS,
     TERMINAL_RUN_STATES,
 )
@@ -89,8 +91,14 @@ class CompareLoader:
     def load(self, run_ids: Sequence[str]) -> CompareProjection:
         if len(run_ids) > MAX_COMPARE_RUNS:
             raise CompareError(422, "too_many_runs")
-        if not run_ids or any(not rid or rid != rid.strip() or "/" in rid for rid in run_ids) \
-                or len(set(run_ids)) != len(run_ids):
+        if (
+            not run_ids
+            or any(
+                len(rid) > MAX_RUN_ID_CHARS or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", rid)
+                for rid in run_ids
+            )
+            or len(set(run_ids)) != len(run_ids)
+        ):
             raise CompareError(422, "invalid_runs")
         # Anchor the session IDs and cached projection in a request-order-independent order.
         snapshots = {rid: self.source.eval_run(rid) for rid in sorted(run_ids)}

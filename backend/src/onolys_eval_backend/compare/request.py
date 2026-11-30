@@ -5,6 +5,7 @@ from onolys_eval_backend.compare.data import load_compare_data
 from onolys_eval_backend.compare.errors import CompareError
 from onolys_eval_backend.compare.loader import CompareLoader
 from onolys_eval_backend.compare.source import ServiceEvalRunSource
+from onolys_eval_backend.constants import MAX_COMPARE_RUNS
 
 
 def fail(status, code):
@@ -20,6 +21,6 @@ def load_view(request: Request, runs: str = ""):
     loader = CompareLoader(ServiceEvalRunSource(services), services.prices,
                            request.app.state.compare_cache)
     try:
-        return load_compare_data(loader, services.prices, runs.split(","))
+        return load_compare_data(loader, services.prices, runs.split(",", MAX_COMPARE_RUNS))
     except CompareError as e:
         fail(e.status, e.code)

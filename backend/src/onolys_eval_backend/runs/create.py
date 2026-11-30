@@ -87,7 +87,8 @@ def _session_set(sessions: list[EvalSession]) -> str:
 
 
 def _run_doc(
-    settings, *, engine, combo, snapshot, provenance, launch_id, created_by, sessions,
+    settings, *, engine, combo, snapshot, provenance, launch_id, created_by,
+    sessions: list[EvalSession],
     session_set_hash,
 ):
     ref = settings["input"]
@@ -95,13 +96,23 @@ def _run_doc(
     execution = {
         field: settings[field] for field in ("repeats", "change_goal", "language", "coded_span")
     }
+    # Cells use the normalized inputs pinned on each session.
+    session_settings = {
+        session.dataset_session_id: {
+            "change_goal": session.change_goal,
+            "language": session.language,
+            "coded_span": session.coded_span.model_dump() if session.coded_span else None,
+        }
+        for session in sessions
+    }
     dedupe_key = canonical_sha256({
         "input": {input_id: ref[input_id]},
         "session_set_hash": session_set_hash,
         "engine": engine,
         "engine_version": provenance["engine_version"],
         "route_alias": snapshot.alias,
-        **execution,
+        "repeats": execution["repeats"],
+        "session_settings": session_settings,
     })
     doc = build_run_doc(
         name=settings["name"],
@@ -114,7 +125,7 @@ def _run_doc(
         combo=combo,
         combo_key=combo_key(combo),
         route_snapshot=snapshot.model_dump(mode="json"),
-        sessions=sessions,
+        sessions=_session_entries(sessions),
         total_units=len(sessions) * execution["repeats"],
         **execution,
         **provenance,
@@ -171,7 +182,6 @@ def create_run(services, config, body, created_by):
         services.repository.get_session(ensure_session(services, source)) for source in sources
     ]
     session_set_hash = _session_set(sessions)
-    entries = _session_entries(sessions)
     launch_id = uuid4().hex
     provenance = {**engine_identity(), "eval_git_sha": _git_sha()}
     settings = body.model_dump()
@@ -184,7 +194,7 @@ def create_run(services, config, body, created_by):
                 settings, engine=engine, combo=combo, snapshot=snapshot,
                 provenance={**provenance, "protocol_version": protocol_version},
                 launch_id=launch_id, created_by=created_by,
-                sessions=entries, session_set_hash=session_set_hash,
+                sessions=sessions, session_set_hash=session_set_hash,
             ))
 
     # Check the whole launch before writing its first run. Concurrent launches may both pass.
@@ -217,6 +227,6 @@ def rerun_saved(services, saved, body, created_by):
     doc = _run_doc(
         settings, engine=engine, combo=saved["combo"], snapshot=snapshot,
         provenance=provenance, launch_id=launch_id, created_by=created_by,
-        sessions=_session_entries(sessions), session_set_hash=session_set_hash,
+        sessions=sessions, session_set_hash=session_set_hash,
     )
     return {"launch_id": launch_id, **_persist_run(services, doc)}

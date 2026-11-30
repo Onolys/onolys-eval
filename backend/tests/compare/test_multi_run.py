@@ -108,6 +108,18 @@ def test_compare_rejects_invalid_selection(native_services):
         assert response.status_code == 422, response.text
 
 
+@pytest.mark.parametrize("run_id", [".", "..", "__reserved__", "a/b", "a b", "é", "a\x00", "a" * 1024])
+def test_compare_rejects_malformed_ids_before_repository_lookup(native_services, monkeypatch, run_id):
+    def unexpected_lookup(run_id):
+        pytest.fail(f"Unexpected repository lookup for {run_id!r}")
+
+    monkeypatch.setattr(native_services.repository, "get_run", unexpected_lookup)
+    http = client(services=native_services)
+    response = http.get("/v1/compare/reports", params={"runs": f"a,{run_id}"}, headers=AUTH)
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "invalid_runs"
+
+
 def test_cache_uses_unordered_run_ids_and_expires_if_any_run_is_active():
     clock = [0.0]
     cache = CompareCache(clock=lambda: clock[0])
