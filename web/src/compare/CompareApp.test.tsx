@@ -15,7 +15,7 @@ const runs = overview().meta.run_ids.sort();
 const state = (tab = 'overview', selected = runs) => ({ ...parseCompareUrl(`?view=compare&runs=r1&tab=${tab}`), runs: selected });
 const withMeta = (patch: (meta: ReportMeta) => void): Report => { const report = overview(); patch(report.meta); return report; };
 const discovered = {evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]};
-const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string[],id:string)=>reportFixture(id==='more-analysis'?'analysis':id as 'overview'))});
+const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string[],id:string)=>reportFixture(id==='more-analysis'?'analysis':id as 'overview')), compareLineTable:vi.fn().mockResolvedValue({rows:[],missing:'human'})});
 const calls = (client:ReturnType<typeof api>, id:string) => client.compareReport.mock.calls.filter(c=>c[1]===id);
 it('renders overview header, cohorts and stable letters beyond Z',async()=>{
  const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15};Object.assign(meta.coverage,{eval_status:'partial',runs_done:3,runs_total:8});meta.excluded=[{session_id:'s1',combo_key:null,reason:'cancelled'}];});
@@ -92,6 +92,7 @@ it('rejects malformed report payloads with local Retry and keeps other tabs usab
   if(path.endsWith('/reports'))return new Response(JSON.stringify(discovered));
   if(path.endsWith('/reports/overview'))return new Response(JSON.stringify(reportFixture('overview')));
   if(path.endsWith('/reports/more-analysis'))return new Response(JSON.stringify(reportFixture('analysis')));
+  if(path.endsWith('/line-table'))return new Response(JSON.stringify({rows:[],missing:'human'}));
   if(path.endsWith('/lines'))return new Response(JSON.stringify(++lineAttempts===1?{...lines,globals:{}}:lines));
   if(path.endsWith('/reasoning'))return new Response(JSON.stringify({...lines,groups:[],next_cursor:null}));
   return new Response(JSON.stringify({detail:{code:'not_found'}}),{status:404});
@@ -117,7 +118,7 @@ it('renders the combo picker once above the tabs on every tab and uses a wrappin
  expect(screen.queryByRole('region',{name:'Combo legend'})).toBeNull();
  const picker=screen.getByRole('group',{name:'Runs to compare'}),tablist=screen.getByRole('tablist',{name:'Compare screens'});
  expect(picker.compareDocumentPosition(tablist)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
- expect(within(tablist).getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['Overview','Deep dive','More analysis','Line view']);
+ expect(within(tablist).getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['Overview','Deep dive','More analysis','Line view','Global view']);
  view.rerender(<CompareApp api={client} state={state('deep-dive')} navigate={vi.fn()}/>);await act(async()=>{});
  expect(screen.getAllByRole('group',{name:'Runs to compare'})).toHaveLength(1);
  expect(screen.getByRole('tab',{name:'Deep dive'}).getAttribute('aria-selected')).toBe('true');
@@ -125,11 +126,11 @@ it('renders the combo picker once above the tabs on every tab and uses a wrappin
  expect(screen.getByRole('tab',{name:'Deep dive'}).getAttribute('aria-controls')).toBe('compare-panel');
  expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('compare-tab-deep-dive');
 });
-it('shows the picker chips on all four tabs, including Line view and More analysis',async()=>{
- const client={...api(),compareLines:vi.fn().mockResolvedValue(structuredClone(linesFixture))};
+it('shows the picker chips on every tab',async()=>{
+ const client={...api(),compareLines:vi.fn().mockResolvedValue(structuredClone(linesFixture)),compareGlobals:vi.fn().mockResolvedValue({sessions:[]})};
  const view=render(<CompareApp api={client} state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('heading',{name:'Compare runs'});
- for(const tab of ['overview','deep-dive','more-analysis','lines']){
+ for(const tab of ['overview','deep-dive','more-analysis','lines','global']){
   view.rerender(<CompareApp api={client} state={{...state(tab),session:linesFixture.session_id}} navigate={vi.fn()}/>);await act(async()=>{});
   const group=screen.getByRole('group',{name:'Runs to compare'});
   expect(within(group).getAllByRole('button')).toHaveLength(overview().meta.combos.length+1);
@@ -162,7 +163,7 @@ it.each(['click','deep link'])('renders a discovered custom report via %s with t
  expect(client.compareReport).toHaveBeenCalledWith(runs,'custom-insights',expect.any(AbortSignal));
  expect(screen.getByRole('table',{name:'Ranked combos'})).toBeTruthy();
  expect(screen.getAllByRole('link').some(link=>link.getAttribute('href')?.includes('tab=deep-dive'))).toBe(true);
- fireEvent.keyDown(tab,{key:'End'});expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'lines'}));
+ fireEvent.keyDown(tab,{key:'End'});expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'global'}));
 });
 it('retries report discovery errors with the comparison error handling',async()=>{
  const client=api();client.compareReports.mockRejectedValueOnce(new Error('Discovery failed'));
@@ -201,12 +202,12 @@ it('uses the API tab order without a built-in report order',async()=>{
  const client={...api(),compareReports:vi.fn().mockResolvedValue({...discovered,tabs:[...discovered.tabs].reverse()})};
  render(<CompareApp api={client} state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('tab',{name:'Overview'});
- expect(screen.getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['More analysis','Deep dive','Overview','Line view']);
+ expect(screen.getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['More analysis','Deep dive','Overview','Line view','Global view']);
 });
 it('refetches a narrowed cohort, keeps deselected chips and reuses the restored cohort',async()=>{
  const [first,second]=runs;
  const report=overview();
- report.meta.combos=report.meta.combos.map(combo=>({...combo,label:combo.combo_key===first?'same model (v1)':'same model (v2)'}));
+ report.meta.combos=report.meta.combos.map(combo=>({...combo,label:combo.combo_key===first?'same model (engine-v1)':'same model (engine-v2)'}));
  report.meta.pairing=report.meta.header.pairing={paired:1,of:2};
  const narrowed=structuredClone(report);
  narrowed.meta.run_ids=[second];
@@ -216,8 +217,8 @@ it('refetches a narrowed cohort, keeps deselected chips and reuses the restored 
  const navigate=vi.fn();
  const view=render(<CompareApp api={client} state={state()} navigate={navigate}/>);
  const group=await screen.findByRole('group',{name:'Runs to compare'});
- const firstChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(v1\)/});
- const secondChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(v2\)/});
+ const firstChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(engine-v1\)/});
+ const secondChip=()=>within(screen.getByRole('group',{name:'Runs to compare'})).getByRole('button',{name:/same model \(engine-v2\)/});
  expect(within(group).getAllByRole('button').map(chip=>chip.getAttribute('aria-pressed'))).toEqual(['true','true','true']);
  expect(screen.getByText('paired on 1 of 2 sessions')).toBeTruthy();
  expect(screen.getByRole('link',{name:'Back to history'})).toBeTruthy();
@@ -242,7 +243,7 @@ it('refetches a narrowed cohort, keeps deselected chips and reuses the restored 
 it('renumbers selected duplicate runs in chips and reports while keeping their markers',async()=>{
  const [first,second]=runs;
  const third='eval-lines-2';
- const label=(number:number)=>`same model (v1) · Run ${number}`;
+ const label=(number:number)=>`same model (engine-v1) · Run ${number}`;
  const reportFor=(ids:string[])=>{
   const report=overview();
   const [combo]=report.meta.combos;
@@ -278,7 +279,7 @@ it('renumbers selected duplicate runs in chips and reports while keeping their m
  expect(within(table.getByText(label(1)).closest('td')!).getByRole('img',{name:'Combo B'})).toBeTruthy();
  expect(within(table.getByText(label(2)).closest('td')!).getByRole('img',{name:'Combo C'})).toBeTruthy();
  expect(chip('A').getAttribute('aria-pressed')).toBe('false');
- expect(within(chip('A')).getByText('same model (v1)')).toBeTruthy();
+ expect(within(chip('A')).getByText('same model (engine-v1)')).toBeTruthy();
  expect(within(group).getAllByText(label(1))).toHaveLength(1);
 
  fireEvent.click(chip('A'));
@@ -324,4 +325,28 @@ it('keeps the displayed interview when removing a run changes the default interv
  view.rerender(<CompareApp api={client} state={navigate.mock.lastCall![0]} navigate={navigate}/>);
  await screen.findByLabelText('Session');
  expect(client.compareLines).toHaveBeenLastCalledWith([runs[1]],selected,expect.any(AbortSignal));
+});
+
+it('loads the Global view independently of reports and Line view with the shared session and run selection', async () => {
+ const selected = { ...state('global'), session: linesFixture.session_id, globals: 'empathy' };
+ const client = {
+  ...api(),
+  compareGlobals: vi.fn().mockResolvedValue({ sessions: [] }),
+  compareLines: vi.fn().mockResolvedValue(linesFixture),
+ };
+ const navigate = vi.fn();
+ const view = render(<CompareApp api={client} state={selected} navigate={navigate} />);
+ await screen.findByText('No sessions available');
+ expect(screen.getByRole('tab', { name: 'Global view' }).getAttribute('aria-selected')).toBe('true');
+ expect(screen.getAllByRole('group', { name: 'Runs to compare' })).toHaveLength(1);
+ expect(client.compareGlobals).toHaveBeenCalledWith(runs, selected.session, 'empathy', expect.any(AbortSignal));
+ expect(client.compareReport).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole('tab', { name: 'Line view' }));
+ expect(navigate).toHaveBeenLastCalledWith({ ...selected, tab: 'lines' });
+ view.rerender(<CompareApp api={client} state={{ ...selected, tab: 'lines' }} navigate={navigate} />);
+ await screen.findByLabelText('Session');
+ expect(client.compareLines).toHaveBeenCalledWith(runs, selected.session, expect.any(AbortSignal));
+ view.rerender(<CompareApp api={client} state={{ ...selected, session: 'all', globals: undefined }} navigate={navigate} />);
+ await screen.findByText('No sessions available');
+ expect(client.compareGlobals).toHaveBeenLastCalledWith(runs, 'all', 'cct,sst,partnership,empathy', expect.any(AbortSignal));
 });

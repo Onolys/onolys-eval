@@ -56,9 +56,8 @@ class CompareData:
         return None if ok else NO_LINE_LABELS if need == "human_lines" else NOT_LABELED
 
 
-def load_compare_data(loader: CompareLoader, prices: PriceBook,
-                      run_ids: Sequence[str]) -> CompareData:
-    """Read selected runs and compute session metrics and operations."""
+def load_projection(loader: CompareLoader, run_ids: Sequence[str]) -> CompareProjection:
+    """Load saved runs and check that the selection is ready for comparison."""
     try:
         projection = loader.load(run_ids)
     except SourceNotFound:
@@ -67,17 +66,22 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook,
         raise CompareError(409, "gold_changed") from None
     except ReadLimitExceeded:
         raise CompareError(409, "compare_limit_exceeded") from None
-    group = projection.group
-    code = gate(group, projection.attempts)
+    code = gate(projection.group, projection.attempts)
     if code:
         raise CompareError(409, code)
+    return projection
+
+
+def load_compare_data(loader: CompareLoader, prices: PriceBook,
+                      run_ids: Sequence[str]) -> CompareData:
+    """Read selected runs and compute session metrics and operations."""
+    projection = load_projection(loader, run_ids)
+    group = projection.group
     available = {c["combo_key"]: c for c in group["combos"]}
     keys = list(run_ids)
     selected = [available[k] for k in keys]
     pairs = [(r.cell, r.parsed) for r in projection.runs]
     runs, bad = split_parsed(pairs)
-    if not runs:
-        raise CompareError(409, "no_completed_runs")
     sessions = [SessionInput(sid, s.gold, runs.get(sid, {}))
                 for sid, s in projection.sessions.items()]
     line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))

@@ -33,6 +33,7 @@ def create_app(
 ) -> FastAPI:
     from onolys_eval_backend.catalog import router as catalog_router
     from onolys_eval_backend.cell_worker import router as worker_router
+    from onolys_eval_backend.engine_changelog import router as engine_changelog_router
     from onolys_eval_backend.eval_delete import router as delete_router
     from onolys_eval_backend.read_runs import router as read_runs_router
     from onolys_eval_backend.reports_routes import compare_router
@@ -56,6 +57,7 @@ def create_app(
     app.state.reports = load_reports()
     app.include_router(compare_router)
     app.include_router(catalog_router)
+    app.include_router(engine_changelog_router)
     app.include_router(direct_upload_router)
     app.include_router(audio_upload_router)
     app.include_router(upload_status_router)

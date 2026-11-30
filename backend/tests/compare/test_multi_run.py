@@ -1,4 +1,5 @@
 import pytest
+from compare.builder import combo_key
 from compare.data import load_scenario
 from helpers.app import AUTH, client
 from helpers.compare_seed import seed
@@ -40,18 +41,37 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     assert len({combo["label"] for combo in meta["combos"]}) == count
     assert all(combo["engine"] == "miti" and "failed_units" in combo for combo in meta["combos"])
     if count > 1:
-        assert all(f"v{combo['engine_version']}" in combo["label"] for combo in meta["combos"])
+        assert all(f"(engine-v{combo['engine_version']})" in combo["label"] for combo in meta["combos"])
         assert next(combo for combo in meta["combos"] if combo["combo_key"] == ids[1])[
             "status"] == "partial"
 
     matches = http.get("/v1/compare/line-matches", params=params, headers=AUTH)
     assert matches.json()["sessions"] == meta["header"]["line_sessions"]
+    table = http.get("/v1/compare/line-table", params=params, headers=AUTH)
+    assert table.status_code == 200, table.text
+    *session_rows, all_row = table.json()["rows"]
+    assert [row["session_id"] for row in session_rows] == runs[0].items
+    assert all_row["session_id"] == "all"
+    for row, match in zip(session_rows, matches.json()["sessions"], strict=True):
+        assert row["human"]["aligned"] == match["matched_lines"]
+        assert list(row["runs"]) == list(reversed(ids))
+    leaderboard = next(s for s in report.json()["sections"] if s["id"] == "leaderboard")
+    overview_scores = {r["combo"]: r["value"] for r in leaderboard["rows"]
+                       if r["metric"] == "line_accuracy"}
+    assert {key: cell["value"] for key, cell in all_row["runs"].items()} == overview_scores
+    if count > 1:
+        assert all_row["human"] == session_rows[0]["human"]
+        assert session_rows[-1]["runs"][ids[1]]["na"] == {"reason": "no result"}
+
     lines = http.get("/v1/compare/lines", params={**params, "session": "all"}, headers=AUTH)
     both = lines.json()["sessions"]
     assert [s["session_id"] for s in both] == runs[0].items
     last = both[-1]
     if count > 1:
-        assert last["lanes"][ids[1]] == {"missing": "no result", "n": 0, "repeats": 0, "turns": {}}
+        assert last["lanes"][ids[1]] == {
+            "missing": "no result", "n": 0, "repeats": 0, "repeat_indices": [], "turns": {}, "reasons": {},
+            "supports_reasons": True,
+        }
     params["session"] = last["session_id"]
     one = http.get("/v1/compare/lines", params=params, headers=AUTH)
     assert one.json() == last
@@ -77,8 +97,8 @@ def test_line_comparison_uses_common_span_and_distinguishes_same_version_runs(na
     assert [turn["id"] for turn in payload["turns"]] == ["t3", "t4"]
     assert len({combo["label"] for combo in payload["combos"]}) == 2
     labels = {combo["combo_key"]: combo["label"] for combo in payload["combos"]}
-    assert labels[ids[0]].endswith("(v1) · Run 1")
-    assert labels[ids[1]].endswith("(v1) · Run 2")
+    assert labels[ids[0]].endswith("(engine-v1) · Run 1")
+    assert labels[ids[1]].endswith("(engine-v1) · Run 2")
     assert not any(rid in label for rid in ids for label in labels.values())
     overview = http.get("/v1/compare/reports/overview", params={
         "runs": ",".join(reversed(ids)),
@@ -192,3 +212,29 @@ def test_cache_uses_unordered_run_ids_and_expires_if_any_run_is_active():
     clock[0] = 1000.0
     assert cache.get(finished, cells) == "terminal projection"
     assert cache.get({"a": "partial", "b": "done"}, cells) is None
+
+
+def test_compare_excludes_unreadable_cell_when_a_report_tip_is_invalid(native_services, caplog):
+    scenario = load_scenario("lines")
+    scenario["engines"] = ["miti"]
+    scenario["combos"] = scenario["combos"][:1]
+    first_session = scenario["sessions"][0]["dataset_session_id"]
+    cell = next(cell for cell in scenario["cells"]
+                if cell["session"] == first_session and cell["repeat"] == 0
+                and cell["combo"] == combo_key("A") and cell["status"] == "done")
+    cell["report"]["tips"] = [{"rank": 1}]
+    saved = seed(native_services, scenario, eval_run_id="compare-malformed-tip")
+    cell_id = saved.cell_id(0, "miti", "A")
+
+    response = client(services=native_services).get(
+        "/v1/compare/reports/overview", params={"runs": saved.eval_run_id}, headers=AUTH,
+    )
+
+    assert response.status_code == 200, response.text
+    assert {
+        "combo_key": saved.eval_run_id,
+        "session_id": saved.items[0],
+        "repeat": 0,
+        "reason": "unparseable",
+    } in response.json()["meta"]["excluded"]
+    assert any(cell_id in record.message and "tip[0]" in record.message for record in caplog.records)

@@ -61,7 +61,12 @@ export interface RerunResult extends CreatedRun { launch_id: string }
 export interface DuplicateRun extends Omit<CreatedRun, 'status'> {
   status: 'done' | 'queued' | 'running'; created_at: string; engine_version: number;
 }
+export interface EngineChangelog {
+  installed: number;
+  entries: { version: number; date: string; lines: { tag: 'Engine' | 'Protocol'; text: string }[] }[];
+}
 export interface EvalApi extends CompareApi {
+  engineChangelog(after: number, upto: number, signal?: AbortSignal): Promise<EngineChangelog>;
   me(): Promise<unknown>;
   runs(signal?: AbortSignal, cursor?: string): Promise<{ runs: RunSummary[]; next_cursor?: string | null }>;
   run(id: string, signal?: AbortSignal): Promise<RunDetail>;
@@ -117,6 +122,7 @@ export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch:
   return {
     ...createCompareApi(request),
     me: () => request('/me'),
+    engineChangelog: (after, upto, signal) => request(`/engine/changelog?after=${after}&upto=${upto}`, { signal }),
     runs: (signal, cursor) => request(`/runs${cursor ? `?cursor=${id(cursor)}` : ''}`, { signal }),
     run: (runId, signal) => request(`/runs/${id(runId)}`, { signal }),
     output: (runId, unitId, signal) => request(`/runs/${id(runId)}/units/${id(unitId)}/output`, { signal }),

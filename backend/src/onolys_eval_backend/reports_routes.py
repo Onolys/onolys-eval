@@ -7,20 +7,24 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from onolys_engine import Engine
-from onolys_eval.constants import DEFAULT_EVALUATION
+from onolys_eval.constants import DEFAULT_EVALUATION, LINE_TABLE_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
+from onolys_eval.metrics.line_drilldown import instance_snippet, session_lanes, turn_lane
+from onolys_eval.metrics.line_table import line_table
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
 from onolys_eval_backend.compare.data import CompareData
-from onolys_eval_backend.compare.request import fail, load_view
+from onolys_eval_backend.compare.global_view import session_globals, verified_evidence
+from onolys_eval_backend.compare.loader import CompareLoader, CompareProjection
+from onolys_eval_backend.compare.request import fail, load_saved_view, load_view
 from onolys_eval_backend.reports import evaluate
 
 compare_router = APIRouter(prefix="/v1/compare")
 CompareView = Annotated[CompareData, Depends(load_view)]
+SavedView = Annotated[tuple[CompareLoader, CompareProjection, list[str]], Depends(load_saved_view)]
 
 
 def _line_matches(v):
@@ -82,12 +86,9 @@ def get_report(request: Request, tab_id: str, data: CompareView):
 
 def _snippet(run, instance):
     turn = next((t for t in run.turns if t.id == instance.turn_id), None)
-    verified = turn is not None and instance.quote in turn.text
-    text = run.parsed.rationales[instance.ref]
     return {"session_id": run.cell["sid"], "combo_key": run.cell["combo_key"],
             "repeat": run.cell["repeat"], "turn_id": instance.turn_id,
-            "quote": instance.quote if verified else None, "quote_verified": verified,
-            "rationale": text, "withheld": text == ""}
+            **instance_snippet(run.parsed, instance, turn)}
 
 
 def _cursor_decode(cursor, scope):
@@ -143,9 +144,7 @@ def reasoning(v: CompareView, code: str | None = None, combo: str | None = None,
                 rows.append((metric, "snippets", {"session_id": run.cell["sid"],
                     "combo_key": run.cell["combo_key"], "repeat": run.cell["repeat"],
                     "rationale": reason.reason, "withheld": reason.reason == "",
-                    "evidence": [{"turn_id": e.turn_id, "quote": e.quote}
-                                 for e in reason.evidence if e.turn_id in turns
-                                 and e.quote in turns[e.turn_id].text]}))
+                    "evidence": verified_evidence(reason, turns)}))
     # Gold notes share the same page budget and are omitted for AI-only/global requests.
     if combo is None and kind is None:
         rows.extend(_human_notes(v, code, session))
@@ -162,15 +161,17 @@ def _engines(v):
     return {c["combo_key"]: c["engine"] for c in v.combos}
 
 
-def _session(v, sid):
-    if sid not in v.projection.sessions:
-        fail(404, "not_found")
+def _checked_turns(read_turns, projection, sid):
     try:
-        turns = v.loader.session_turns(v.projection, sid)
+        return read_turns(projection, sid)
     except TranscriptChanged:
         fail(409, "transcript_changed")
     except SourceNotFound:
         fail(404, "not_found")
+
+
+def _session(v, sid):
+    turns = _checked_turns(v.loader.session_turns, v.projection, sid)
     s = next(s for s in v.sessions if s.session_id == sid)
     return s, turns
 
@@ -181,6 +182,14 @@ def _session_lines(v, sid):
     missing = "human" if s.human.utterance_codes is None else None
     lanes, disagreement = ({}, {}) if missing else session_lanes(
         s.human, s.runs, _engines(v), v.keys, turns)
+    if not missing:
+        for key in v.keys:
+            lanes[key]["repeat_indices"] = []
+        # Match the parseable projection order used to build s.runs.
+        for run in v.projection.runs:
+            cell = run.cell
+            if cell["sid"] == sid and run.parsed.status == "ok":
+                lanes[cell["combo_key"]]["repeat_indices"].append(cell["repeat"])
     return {**v.common, "session_id": sid, "turns": [t.to_dict() for t in turns],
             "gold": s.human.to_dict(), "missing": missing, "lanes": lanes,
             "disagreement": disagreement,
@@ -195,18 +204,46 @@ def line_matches(v: CompareView):
     return {"sessions": _line_matches(v)}
 
 
-@compare_router.get("/lines")
-def lines(v: CompareView, session: str | None = None):
-    if session not in (None, "all"):
-        return _session_lines(v, session)
+@compare_router.get("/line-table")
+def get_line_table(request: Request, v: CompareView):
+    if _report_file(request, v).id != LINE_TABLE_EVALUATION:
+        fail(422, "unsupported_evaluation")
+    return line_table(v)
+
+
+def _all_sessions(projection, build):
     sessions = []
-    for sid in v.projection.sessions:
+    for sid in projection.sessions:
         try:
-            sessions.append(_session_lines(v, sid))
+            sessions.append(build(sid))
         except HTTPException as exc:
             if exc.status_code not in (404, 409):  # changed transcript or missing source
                 raise
     return {"sessions": sessions}
+
+
+@compare_router.get("/lines")
+def lines(v: CompareView, session: str | None = None):
+    if session not in (None, "all"):
+        return _session_lines(v, session)
+    return _all_sessions(v.projection, lambda sid: _session_lines(v, sid))
+
+
+@compare_router.get("/globals")
+def globals_view(view: SavedView, session: str | None = None,
+                 global_ids: str | None = Query(None, alias="globals")):
+    selected = global_ids.split(",") if global_ids else GLOBAL_IDS
+    if any(key not in GLOBAL_IDS for key in selected):
+        fail(422, "invalid_filter")
+    loader, projection, run_ids = view
+
+    def build(sid):
+        turns = _checked_turns(loader.session_run_turns, projection, sid)
+        return session_globals(projection, sid, run_ids, selected, turns)
+
+    if session not in (None, "all"):
+        return {"sessions": [build(session)]}
+    return _all_sessions(projection, build)
 
 
 @compare_router.get("/turn")

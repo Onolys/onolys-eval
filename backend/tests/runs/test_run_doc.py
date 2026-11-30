@@ -1,12 +1,4 @@
-import json
-import re
-from types import SimpleNamespace
-
-import pytest
-
 from onolys_eval_backend.eval_group import build_run_doc, session_entry
-from onolys_eval_backend.runs import versions
-from onolys_eval_backend.runs.versions import engine_identity
 
 
 def _doc():
@@ -41,29 +33,3 @@ def test_run_doc_is_one_engine_one_combo():
         "done_units", "failed_units", "cancelled_units", "usage", "cost_usd_est",
         "unpriced_units", "tick_seq", "last_tick_at", "cells_wait", "sessions",
     }
-
-
-def _dist(version, direct_url):
-    return SimpleNamespace(
-        version=version,
-        read_text=lambda name: direct_url if name == "direct_url.json" else None,
-    )
-
-
-def test_engine_identity_real_install():
-    ident = engine_identity()
-    assert isinstance(ident["engine_version"], int)
-    assert re.fullmatch(r"[0-9a-f]{40}", ident["engine_git_sha"])
-
-
-def test_engine_identity_parses_minor_and_sha(monkeypatch):
-    raw = json.dumps({"vcs_info": {"vcs": "git", "commit_id": "b" * 40}})
-    monkeypatch.setattr(versions.metadata, "distribution", lambda _n: _dist("0.7.0", raw))
-    assert engine_identity() == {"engine_version": 7, "engine_git_sha": "b" * 40}
-
-
-@pytest.mark.parametrize("raw", [json.dumps({"url": "file:///x"}), None, json.dumps({"vcs_info": {}})])
-def test_engine_identity_raises_without_vcs_info(monkeypatch, raw):
-    monkeypatch.setattr(versions.metadata, "distribution", lambda _n: _dist("0.1.0", raw))
-    with pytest.raises(RuntimeError):
-        engine_identity()

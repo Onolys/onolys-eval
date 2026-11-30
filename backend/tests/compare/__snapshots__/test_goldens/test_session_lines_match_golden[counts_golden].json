@@ -8,7 +8,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · Run 1",
+          "label": "claude/synthetic-large/low (engine-v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -19,7 +19,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · Run 1",
+          "label": "openai/synthetic-mid/low (engine-v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -30,7 +30,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · Run 2",
+          "label": "claude/synthetic-large/low (engine-v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -41,7 +41,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · Run 2",
+          "label": "openai/synthetic-mid/low (engine-v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -284,7 +284,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · Run 1",
+          "label": "claude/synthetic-large/low (engine-v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -295,7 +295,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · Run 1",
+          "label": "openai/synthetic-mid/low (engine-v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -306,7 +306,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · Run 2",
+          "label": "claude/synthetic-large/low (engine-v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -317,7 +317,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · Run 2",
+          "label": "openai/synthetic-mid/low (engine-v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"

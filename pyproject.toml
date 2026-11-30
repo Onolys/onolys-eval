@@ -5,9 +5,9 @@ members = ["core", "backend"]
 
 # Both public packages use one immutable product revision. uv does not honour a git
 # dependency's own [tool.uv.sources] transitively, so both subdirectories are explicit.
-# Pinned to Onolys/onolys main at the commit below (product PR #88 merge). To bump: set both
+# Pinned to Onolys/onolys main at the commit below. To bump: set both
 # revs to the new main commit SHA, then run `uv lock`.
 [tool.uv.sources]
-onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "6d81bbb1d698c1005d553b3aa778cc7efba0ddae" }
-onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "6d81bbb1d698c1005d553b3aa778cc7efba0ddae" }
+onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "ef58608e34554f3ac72a23c587768702130740d7" }
+onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "ef58608e34554f3ac72a23c587768702130740d7" }
 onolys-eval = { workspace = true }

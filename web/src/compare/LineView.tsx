@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import type { CompareAllLines, CompareLines, CompareTurn, ModelLane, ReportCode } from './compareApi';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { CompareAllLines, CompareLines, CompareLineTable, CompareTurn, ModelLane, ReportCode } from './compareApi';
 import { ALL_SESSIONS } from './compareUrl';
 import { comboIndex, comboLetterOf } from './report/helpers';
 import { sessionLabel } from './sessionLabel';
@@ -8,13 +8,33 @@ import { LineFilters } from './line/LineFilters';
 import { LaneTable } from './line/LaneTable';
 import { LinePopup } from './line/LinePopup';
 import { SessionRatings } from './line/SessionRatings';
+import { LineTable } from './LineTable';
 import { LINE_MULTI, LINE_NONE } from '../constants';
 import './lineView.css';
 const category=(value:string[])=>value.length>1?LINE_MULTI:value[0]??LINE_NONE;
 const same=(a:string[],b:string[])=>a.length===b.length&&a.every(code=>b.includes(code));
-export function LineView({data,meta,state,navigate,legend,api,codes}:Omit<CompareTabProps<CompareLines>,'data'>&{data:CompareLines|CompareAllLines;codes:ReportCode[]}) {
+type LineLanesProps = CompareTabProps<CompareLines|CompareAllLines> & { codes: ReportCode[] };
+
+export function LineView({data,agreement,agreementFailure,fallback,...props}:Omit<LineLanesProps,'data'>&{
+ data?:CompareLines|CompareAllLines;
+ agreement?:CompareLineTable;
+ agreementFailure?:ReactNode;
+ fallback?:ReactNode;
+}) {
+ const single=data&&!('sessions' in data)?data:undefined;
+ const session=props.state.session??single?.session_id??(data?ALL_SESSIONS:undefined);
+ return <section className="line-view">
+  <h2>Line view</h2>
+  {agreement&&<LineTable data={agreement} state={{...props.state,session}} labels={props.meta.session_labels} legend={props.legend} navigate={props.navigate}/>}
+  {agreementFailure}
+  {data?<LineLanes {...props} data={data}/>:fallback}
+ </section>;
+}
+
+function LineLanes({data,meta,state,navigate,legend,api,codes}:LineLanesProps) {
  const all='sessions' in data,sessions=all?data.sessions:[data],single=all?undefined:data,first=sessions[0];
  const [popup,setPopup]=useState<{key:string;data?:CompareTurn;error?:unknown}>();const [attempt,setAttempt]=useState(0);
+ const [showReasons,setShowReasons]=useState(true);
  const returnFocus=useRef<HTMLElement|null>(null);const triggers=useRef<Record<string,HTMLButtonElement|null>>({});
  const selected=state.runs??[],keys=JSON.stringify(selected);
  const popupKey=JSON.stringify([single?.session_id,state.turn,keys]);
@@ -50,6 +70,7 @@ export function LineView({data,meta,state,navigate,legend,api,codes}:Omit<Compar
   return {human,lane,unavailable,isDisagreement,turns,unusable,differing:unusable?0:d.turns.filter(turn=>isDisagreement(turn.id)).length};
  };
  const derived=sessions.map(derive);
+ const canToggleReasons=derived.some(item=>selected.some(key=>item.lane(key)?.supports_reasons));
  if(single&&!single.has_human)return <p>no human reference</p>;
  if(single&&derived[0].unusable)return <p>no line-level output (human)</p>;
  const active=popup?.key===popupKey?popup:undefined;
@@ -60,13 +81,13 @@ export function LineView({data,meta,state,navigate,legend,api,codes}:Omit<Compar
  const section=(d:CompareLines,item:ReturnType<typeof derive>)=><Fragment key={d.session_id}>
   {all&&<h3>{sessionLabel(labels,d.session_id)}</h3>}
   {item.unusable?<p>{d.has_human?'no line-level output (human)':'no human reference'}</p>:<>
-   <LaneTable turns={item.turns} selected={selected} human={item.human} lane={item.lane} letter={letter} index={index} unavailable={item.unavailable} isDisagreement={id=>item.isDisagreement(id)} inspect={inspect(d.session_id)} setTrigger={(id,node)=>{triggers.current[id]=node;}}/>
+   <LaneTable turns={item.turns} selected={selected} human={item.human} lane={item.lane} showReasons={!canToggleReasons||showReasons} letter={letter} index={index} unavailable={item.unavailable} isDisagreement={id=>item.isDisagreement(id)} inspect={inspect(d.session_id)} setTrigger={(id,node)=>{triggers.current[id]=node;}}/>
    {d.dataset_notes.map((note,i)=><p key={i} className="line-verbatim">{note}</p>)}
    <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} selected={selected} letter={letter} index={index}/></>}
  </Fragment>;
- return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} comboLabel={state.combo?letter(state.combo):undefined} change={change}/>
+ return <><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} comboLabel={state.combo?letter(state.combo):undefined} reasons={canToggleReasons?{shown:showReasons,setShown:setShowReasons}:undefined} change={change}/>
  {sessions.map((d,i)=>all&&filtering&&derived[i].turns.length===0&&!derived[i].unusable?null:section(d,derived[i]))}
  {all&&filtering&&derived.every(item=>item.turns.length===0&&!item.unusable)&&<p>No matching lines</p>}
  <LinePopup turnId={single?state.turn:undefined} selected={selected} letter={letter} index={index} loaded={active} unavailable={single?derived[0].unavailable:()=>null} retry={()=>setAttempt(n=>n+1)} onClose={()=>navigate({...state,turn:undefined})} returnFocus={returnFocus}/>
- </section>;
+ </>;
 }

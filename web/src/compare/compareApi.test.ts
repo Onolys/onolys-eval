@@ -85,7 +85,9 @@ it.each([null, {}, {done_units:'11',total_units:15}])('rejects malformed saved p
 const malformedNested=[
  ['lines','missing global collections',()=>({...lines,globals:{}})],
  ['lines','invalid transcript text',()=>({...lines,turns:[{...lines.turns[0],text:{}}]})],
- ['lines','invalid repeat code array',()=>({...lines,lanes:{human:{},bad:{missing:null,n:1,repeats:1,turns:{t1:[{}]}}}})],
+ ['lines','invalid repeat code array',()=>({...lines,lanes:{human:{},bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{t1:[{}]},supports_reasons:true,reasons:{}}}})],
+ ['lines','invalid reason capability',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{},supports_reasons:1,reasons:{}}}})],
+ ['lines','invalid inline reason',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{},supports_reasons:true,reasons:{t1:[[{code:'sr',quote:null,rationale:0,withheld:false}]]}}}})],
  ['lines','invalid human codes',()=>({...lines,gold:{...lines.gold,utterance_codes:[{turn_id:'t1',codes:[1],note:null}]}})],
  ['turn','invalid popup code array',()=>({...turn,combos:{bad:{missing:null,codes:{},rationales:[],agree:null}}})],
  ['turn','invalid agreement',()=>({...turn,combos:{bad:{missing:null,codes:[[]],rationales:[],agree:{k:null,r:1}}}})],
@@ -132,4 +134,53 @@ it('discovers report ids and titles through the authenticated transport',async()
 it.each([null,{}, {evaluation:'miti',tabs:{} ,codes:[]}, {evaluation:'miti',tabs:[{id:'custom',title:1}],codes:[]}, {evaluation:'miti',tabs:[],codes:[{id:'gi',label:'Giving information',definition:1}]} , {reports:[]}])('rejects malformed discovery payload %j',async payload=>{
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
  await expect(api.compareReports(runs)).rejects.toBeInstanceOf(ComparePayloadError);
+});
+
+it('loads the agreement table for the selected runs with the supplied signal', async () => {
+ const payload = { rows: [{ session_id: 'all', human: { aligned: 4 }, runs: {
+  r1: { value: 0.75, aligned: 4 }, r2: { value: null, aligned: 0, na: { reason: 'no result' } },
+ } }] };
+ const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(payload)));
+ const api = createEvalApi('https://eval/', fetcher);
+ const signal = new AbortController().signal;
+ expect(await api.compareLineTable(runs, signal)).toEqual(payload);
+ const [url, init] = fetcher.mock.calls[0];
+ expect(url).toBe('https://eval/v1/compare/line-table?runs=r1%2Cr2');
+ expect(init.signal).toBe(signal);
+});
+
+it('accepts the agreement table missing note', async () => {
+ const payload = { rows: [], missing: 'human' };
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ expect(await api.compareLineTable(runs)).toEqual(payload);
+});
+
+it.each([
+ { rows: {} },
+ { rows: [], missing: false },
+ { rows: [{ session_id: 's1', human: { aligned: '4' }, runs: {} }] },
+ { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: { r1: { value: '0.75', aligned: 4 } } }] },
+])('rejects malformed agreement table payload %j', async payload => {
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ await expect(api.compareLineTable(runs)).rejects.toBeInstanceOf(ComparePayloadError);
+});
+
+it('requests saved global repeats for the supplied session and globals', async () => {
+ const repeat = { repeat: 0, globals: { cct: 3 }, reasons: { cct: { evidence: [{ turn_id: 't1', quote: 'Verified' }] } }, tips: [] };
+ const payload = { sessions: [{ session_id: 's/1', human: { cct: 4 }, runs: { r1: [repeat], r2: [] } }] };
+ const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(payload)));
+ const api = createEvalApi('https://eval', fetcher);
+ const signal = new AbortController().signal;
+ expect(await api.compareGlobals(runs, 's/1', 'cct,empathy', signal)).toEqual(payload);
+ const [url, init] = fetcher.mock.calls[0];
+ const parsed = new URL(String(url));
+ expect(parsed.pathname).toBe('/v1/compare/globals');
+ expect(Object.fromEntries(parsed.searchParams)).toEqual({ runs: 'r1,r2', session: 's/1', globals: 'cct,empathy' });
+ expect(init.signal).toBe(signal);
+});
+
+it('rejects a malformed saved global tip', async () => {
+ const payload = { sessions: [{ session_id: 's1', human: {}, runs: { r1: [{ repeat: 0, globals: {}, reasons: {}, tips: [{ rank: 1 }] }] } }] };
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ await expect(api.compareGlobals(runs, 'all', 'cct')).rejects.toBeInstanceOf(ComparePayloadError);
 });

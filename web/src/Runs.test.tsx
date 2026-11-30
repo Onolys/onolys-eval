@@ -162,6 +162,18 @@ it('history formats the run date for the locale instead of showing raw ISO', asy
   expect(await screen.findByText(new Date('2026-11-23T10:00:00Z').toLocaleString())).toBeTruthy();
   expect(screen.queryByText('2026-11-23T10:00:00Z')).toBeNull();
 });
+
+it('shows the engine version and short SHA with the full SHA in the tooltip', async () => {
+ const sha = 'abcdef0123456789abcdef0123456789abcdef01';
+ const runs = vi.fn().mockResolvedValue({ runs: [{ ...summary(), engine_git_sha: sha }] });
+ render(<History api={{ ...createEvalApi('', vi.fn()), runs }} onOpen={vi.fn()} />);
+ const version = await screen.findByText('engine-v5');
+ const cell = version.closest('td');
+ expect(cell?.textContent).toContain('abcdef0');
+ act(() => version.closest('button')?.focus());
+ expect((await screen.findByRole('tooltip')).textContent).toBe(sha);
+});
+
 it('history searches the complete saved configuration across cursor pages without fetching details', async () => {
  const remote = { ...summary(), run_id: 'remote', name: 'Evening', description: 'Rare metadata', combo: { model: 'gemini', tier: 'pro', effort: 'high' }, combo_key: 'gemini/pro/high', eval_git_sha: 'different-eval-sha' };
  const api = { ...createEvalApi('', vi.fn()), runs: vi.fn().mockResolvedValueOnce({ runs: [summary()], next_cursor: 'tail' }).mockResolvedValueOnce({ runs: [remote] }), run: vi.fn() };

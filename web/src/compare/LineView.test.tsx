@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { LineView } from './LineView';
 import { CompareApp } from './CompareApp';
-import type { CompareLines, CompareTurn } from './compareApi';
+import type { CompareLines, CompareTurn, ModelLane } from './compareApi';
 import linesFixture from './fixtures/lines.json';
 import { reportFixture, setCountError } from './testReports';
 import turnFixture from './fixtures/turn.json';
@@ -22,9 +22,72 @@ function props() {
  const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
- const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareAllLines:vi.fn().mockResolvedValue({sessions:[data,second]}),compareTurn:vi.fn().mockResolvedValue(popup),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
+ const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),compareLineTable:vi.fn().mockResolvedValue({rows:[],missing:'human'}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareAllLines:vi.fn().mockResolvedValue({sessions:[data,second]}),compareTurn:vi.fn().mockResolvedValue(popup),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
  return {data,second,report,get meta(){return report.meta;},api,state:{view:'compare' as const,runs:data.run_ids,tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key})),codes:testCodes};
 }
+it('shows inline reasons in repeat order and toggles them locally without changing the popup', async () => {
+ const p=props(), [key,quoteKey]=p.state.runs;
+ const lane=p.data.lanes[key] as ModelLane, quoteLane=p.data.lanes[quoteKey] as ModelLane;
+ lane.supports_reasons=true;
+ lane.repeats=3;
+ lane.repeat_indices=[0,1,2];
+ lane.reasons={t5:[
+  [{code:'sr',rationale:'Reflects the client.',quote:null,withheld:false}],
+  [{code:'cr',rationale:'',quote:'Saved evidence',withheld:true}],
+  [{code:'sr',rationale:'Restates the goal.',quote:null,withheld:false}],
+ ]};
+ quoteLane.supports_reasons=false;
+ quoteLane.repeats=1;
+ quoteLane.repeat_indices=[0];
+ quoteLane.reasons={t5:[[{code:'sr',quote:'Verified text'}]]};
+ const view=render(<LineView {...p}/>);
+ const toggle=screen.getByRole('switch',{name:'Show reasons'}) as HTMLInputElement;
+ expect(toggle.checked).toBe(true);
+ expect(screen.getByText('r1 sr: Reflects the client.')).toBeTruthy();
+ expect(screen.getByText('r2 cr: reason withheld')).toBeTruthy();
+ expect(screen.getByText('r3 sr: Restates the goal.')).toBeTruthy();
+ expect(screen.getByText('sr: "Verified text"')).toBeTruthy();
+ fireEvent.click(toggle);
+ expect(screen.queryByText(/Reflects the client|reason withheld|Restates the goal|Verified text/)).toBeNull();
+ expect(p.navigate).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Inspect turn t5'}));
+ expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({turn:'t5'}));
+ view.rerender(<LineView {...p} state={{...p.state,turn:'t5'}}/>);
+ await within(await screen.findByRole('dialog')).findByText('withheld');
+});
+
+it('labels reasons by the saved repeat when the first planned repeat failed', () => {
+ const p=props(), [key]=p.state.runs;
+ const lane=p.data.lanes[key] as ModelLane;
+ lane.repeat_indices=[1,2];
+ lane.reasons={t5:[
+  [{code:'sr',rationale:'Evidence from repeat two.',quote:null,withheld:false}],
+  [{code:'cr',rationale:'Evidence from repeat three.',quote:null,withheld:false}],
+ ]};
+ render(<LineView {...p}/>);
+ expect(screen.getByText('r2 sr: Evidence from repeat two.')).toBeTruthy();
+ expect(screen.getByText('r3 cr: Evidence from repeat three.')).toBeTruthy();
+});
+
+it.each(['miti-parts','miti-jev'])('keeps only verified quotes and omits the switch for %s', evaluation => {
+ const p=props(), [key,normalKey]=p.state.runs;
+ p.data.combos[0].engine=evaluation;
+ const lane=p.data.lanes[key] as ModelLane, normalLane=p.data.lanes[normalKey] as ModelLane;
+ lane.supports_reasons=false;
+ lane.reasons={t5:[[{code:'sr',quote:'Verified text'},{code:'cr',quote:null},{code:'question',quote:''}]]};
+ lane.repeats=1;
+ lane.repeat_indices=[0];
+ normalLane.supports_reasons=true;
+ const view=render(<LineView {...p}/>);
+ fireEvent.click(screen.getByRole('switch',{name:'Show reasons'}));
+ view.rerender(<LineView {...p} state={{...p.state,runs:[key]}}/>);
+ expect(screen.queryByRole('switch',{name:'Show reasons'})).toBeNull();
+ const row=screen.getByRole('button',{name:'Inspect turn t5'}).closest('tr')!;
+ const cell=within(row).getAllByRole('cell').at(-1)!;
+ expect(within(cell).getByText('sr: "Verified text"')).toBeTruthy();
+ expect(within(cell).queryByText(/cr:|question:|reason withheld/)).toBeNull();
+});
+
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{
  const p=props();p.data.lanes.human!.t3=[];const view=render(<LineView {...p}/>);
  expect(view.container.querySelector('[data-turn="t2"] [data-human]')?.textContent).toBe('');expect(view.container.querySelector('[data-turn="t3"] [data-human]')?.textContent).toBe('none');
@@ -92,8 +155,8 @@ it('preserves nonempty popup rationale and verified quote verbatim',async()=>{
 });
 it('keeps cancelled, failed and empty turn lanes out of agreement ',()=>{
  const p=props(),first=p.data.combos[0];p.data.combos=Array.from({length:3},(_,i)=>({...first,combo_key:`c${i}`}));p.legend=p.data.combos.map((combo,i)=>({combo,letter:String.fromCharCode(65+i),label:combo.combo_key}));p.data.lanes.human!.t3=[];
- for(const combo of p.data.combos)p.data.lanes[combo.combo_key]={missing:null,n:1,repeats:1,turns:{t3:[[]]}};
- p.data.lanes.c0={missing:null,n:0,repeats:0,turns:{t3:[]}};p.data.lanes.c1={missing:null,n:0,repeats:0,turns:{}};p.data.lanes.c2={missing:null,n:1,repeats:1,turns:{t3:[]}};
+ for(const combo of p.data.combos)p.data.lanes[combo.combo_key]={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t3:[[]]}};
+ p.data.lanes.c0={missing:null,n:0,repeats:0,repeat_indices:[],reasons:{},supports_reasons:true,turns:{t3:[]}};p.data.lanes.c1={missing:null,n:0,repeats:0,repeat_indices:[],reasons:{},supports_reasons:true,turns:{}};p.data.lanes.c2={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t3:[]}};
  p.state.runs=p.data.combos.map(combo=>combo.combo_key);
  p.data.excluded=[{session_id:p.data.session_id,combo_key:'c0',reason:'cancelled'},{session_id:p.data.session_id,combo_key:'c1',reason:'failed: provider error'}];
  const view=render(<LineView {...p}/>),row=view.container.querySelector('[data-turn="t3"]') as HTMLElement;
@@ -101,7 +164,7 @@ it('keeps cancelled, failed and empty turn lanes out of agreement ',()=>{
 });
 it('filters and marks disagreement for the selected combo instead of another combo',()=>{
  const p=props(),a=p.data.combos[0].combo_key,b=p.data.combos[1].combo_key;
- p.data.lanes[b]={missing:null,n:1,repeats:1,turns:{t5:[['sr']]}};
+ p.data.lanes[b]={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t5:[['sr']]}};
  const view=render(<LineView {...p} state={{...p.state,combo:b,only:'disagree'}}/>);expect(screen.queryByRole('button',{name:'Inspect turn t5'})).toBeNull();
  view.rerender(<LineView {...p} state={{...p.state,combo:a,only:'disagree'}}/>);expect(screen.getByRole('button',{name:'Inspect turn t5'})).toBeTruthy();
  view.rerender(<LineView {...p} state={{...p.state,combo:b}}/>);const row=view.container.querySelector('[data-turn="t5"]') as HTMLElement;expect(within(row).queryByLabelText('Disagreement')).toBeNull();
@@ -223,6 +286,10 @@ it('All lists lines from every session under a session heading',()=>{
  const p=allProps();render(<LineView {...p} data={allData(p)}/>);
  expect(screen.getAllByRole('table')).toHaveLength(2);expect(screen.getByRole('heading',{name:'syn-01'})).toBeTruthy();expect(screen.getByRole('heading',{name:'uploaded-real-id'})).toBeTruthy();
  expect(screen.getAllByRole('button',{name:'Inspect turn t5'})).toHaveLength(2);
+ const reason='r1 gi: Synthetic rationale for gi at t11.';
+ expect(screen.getAllByText(reason)).toHaveLength(2);
+ fireEvent.click(screen.getByRole('switch',{name:'Show reasons'}));
+ expect(screen.queryByText(reason)).toBeNull();
  expect((screen.getByLabelText('Session') as HTMLSelectElement).value).toBe('all');expect(screen.getByRole('option',{name:'All sessions'})).toBeTruthy();
 });
 it('All applies code, prediction and disagreement filters across every session',()=>{
@@ -241,4 +308,49 @@ it('All popup link carries session and turn in the URL',()=>{
 it('a confusion-cell jump lands on All and loads every session at once',async()=>{
  const p=props();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',code:'sr',metric:'cr',combo:p.data.combos[0].combo_key}} navigate={p.navigate}/>);
  await screen.findAllByRole('table');expect(p.api.compareAllLines).toHaveBeenCalledWith([...p.state.runs].sort(),expect.any(AbortSignal));expect(p.api.compareLines).not.toHaveBeenCalled();
+});
+
+it('keeps the transcript lanes available for report families without agreement by session', async () => {
+ const p = props();
+ p.api.compareReports.mockResolvedValue({ evaluation: 'miti-parts', tabs: [{ id: 'overview', title: 'Overview' }], codes: [] });
+ render(<CompareApp api={p.api} state={p.state} navigate={p.navigate}/>);
+ await screen.findByLabelText('Session');
+ expect(p.api.compareLines).toHaveBeenCalledWith([...p.state.runs].sort(), p.state.session, expect.any(AbortSignal));
+ expect(p.api.compareLineTable).not.toHaveBeenCalled();
+ expect(screen.queryByRole('button', { name: 'Agreement by session' })).toBeNull();
+});
+
+it('keeps the agreement panel open while navigating from its rows to a session or All', async () => {
+ const p = props();
+ const agreement = { rows: [p.data.session_id, p.second.session_id, 'all'].map(session_id => ({
+  session_id, human: { aligned: 4 }, runs: Object.fromEntries(p.state.runs.map(key => [key, { value: 0.75, aligned: 4 }])),
+ })) };
+ const api = {
+  ...p.api,
+  compareLineTable: vi.fn().mockResolvedValue(agreement),
+  compareLines: vi.fn(async (_runs: string[], session: string) => session === p.second.session_id ? p.second : p.data),
+ };
+ const view = render(<CompareApp api={api} state={p.state} navigate={p.navigate}/>);
+ await screen.findByLabelText('Session');
+ const toggle = await screen.findByRole('button', { name: 'Agreement by session' });
+ fireEvent.click(toggle);
+ const table = screen.getByRole('table', { name: 'Agreement by session' });
+ expect(toggle.compareDocumentPosition(screen.getByLabelText('Session')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(within(table).getByRole('link', { name: 'syn-01' }).getAttribute('aria-current')).toBe('true');
+ fireEvent.click(within(table).getByRole('link', { name: p.second.session_id }));
+ const next = { ...p.state, session: p.second.session_id, turn: undefined };
+ expect(p.navigate).toHaveBeenLastCalledWith(next);
+ view.rerender(<CompareApp api={api} state={next} navigate={p.navigate}/>);
+ expect(toggle.getAttribute('aria-expanded')).toBe('true');
+ expect(within(table).getByRole('link', { name: p.second.session_id }).getAttribute('aria-current')).toBe('true');
+ await screen.findByLabelText('Session');
+ expect(api.compareLines).toHaveBeenLastCalledWith([...p.state.runs].sort(), p.second.session_id, expect.any(AbortSignal));
+ fireEvent.click(within(table).getByRole('link', { name: 'All' }));
+ const all = { ...next, session: 'all' };
+ expect(p.navigate).toHaveBeenLastCalledWith(all);
+ view.rerender(<CompareApp api={api} state={all} navigate={p.navigate}/>);
+ await screen.findByRole('heading', { name: 'syn-01' });
+ expect(within(table).getByRole('link', { name: 'All' }).getAttribute('aria-current')).toBe('true');
+ expect(api.compareAllLines).toHaveBeenCalledWith([...p.state.runs].sort(), expect.any(AbortSignal));
+ expect(api.compareLineTable).toHaveBeenCalledExactlyOnceWith([...p.state.runs].sort(), expect.any(AbortSignal));
 });

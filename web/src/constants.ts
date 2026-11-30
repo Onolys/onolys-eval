@@ -12,8 +12,16 @@ export const MAX_UNITS = 499;
 export const LINE_NONE = 'none';
 export const LINE_MULTI = 'multi';
 
+/** The report family that supports the per-session line agreement endpoint. */
+export const LINE_TABLE_EVALUATION = 'miti';
+/** Unavailable score reason returned by core `metrics/lines.py`. */
+export const NO_LINE_OUTPUT = 'no line-level output';
+
 /** Id of the human reference column / chip (never a real combo key). */
 export const HUMAN = 'human';
 
 /** Maximum default comparison selection. */
 export const MAX_COMPARE_COMBOS = 4;
+
+/** Global rating ids accepted by the compare endpoint. */
+export const GLOBAL_RATING_IDS = ['cct', 'sst', 'partnership', 'empathy'] as const;

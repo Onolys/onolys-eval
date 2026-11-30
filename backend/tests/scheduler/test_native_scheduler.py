@@ -30,7 +30,8 @@ def test_each_evaluation_finishes_without_product_sessions(native_services, eval
         cell = next(c for c in services.repository.list_cells(rid) if c.status == "pending")
         assert cell.engine == evaluation
         assert asyncio.run(executor.execute(cell.cell_id)) == "done"
-        assert parse_report(evaluation, {"report": services.repository.get_report(cell.cell_id)}).status == "ok"
+        report = services.repository.get_report(cell.cell_id)
+        assert parse_report(evaluation, {"report": report}, run_id=cell.cell_id).status == "ok"
         tick(services, rid)
     saved = services.repository.get_run(rid)
     assert saved["status"] == "done" and saved["done_units"] == 3

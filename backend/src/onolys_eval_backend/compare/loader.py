@@ -1,13 +1,14 @@
 """Load a selection of comparable eval runs into a hash-checked projection."""
+import logging
 import re
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from onolys_eval.metrics.operations import final_attempts
 from onolys_eval.summary.gold_view import GoldProjection, project_gold
-from onolys_eval.summary.run_report import ParsedRun, parse_report
+from onolys_eval.summary.run_report import InvalidReportTip, ParsedRun, parse_report
 from onolys_eval.summary.source import EvalRunSource, SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged, TurnView, project_transcript
 
@@ -22,6 +23,8 @@ from onolys_eval_backend.constants import (
 )
 from onolys_eval_backend.costs import CostEstimate, PriceBook, estimate_route_cost
 from onolys_eval_backend.eval_sessions import canonical_sha256
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -57,7 +60,7 @@ def _label_combos(combos):
     labels = ["/".join(str(c[field]) for field in ("model", "tier", "effort") if c.get(field))
               for c in combos]
     counts = Counter(labels)
-    versioned = [f"{label} (v{c['engine_version']})" if counts[label] > 1 else label
+    versioned = [f"{label} (engine-v{c['engine_version']})" if counts[label] > 1 else label
                  for c, label in zip(combos, labels, strict=True)]
     counts = Counter(versioned)
     seen = Counter()
@@ -83,6 +86,26 @@ def _group(snapshots):
                                  if run["cancelled_at"]), default=None),
             "progress": {field: sum(run["progress"][field] for run in snapshots.values())
                          for field in ("done_units", "total_units")}}
+
+
+def _tip_failure(engine: str, error: InvalidReportTip) -> ParsedRun:
+    reason = str(error)
+    logger.warning("%s", reason)
+    return ParsedRun(engine=engine, status="unparseable", reason=reason)
+
+
+def verify_tip_quotes(parsed: ParsedRun, run_id: str, turns: Sequence[TurnView]) -> ParsedRun:
+    """Reject a report unless every tip quotes its saved clinician turn verbatim."""
+    if not parsed.tips:
+        return parsed
+    clinician_text = {turn.id: turn.text for turn in turns if turn.is_clinician}
+    for index, tip in enumerate(parsed.tips):
+        quote = tip.quote
+        text = clinician_text.get(quote.turn_id, "")
+        if (not quote.text or not 0 <= quote.start < quote.end <= len(text)
+                or text[quote.start:quote.end] != quote.text):
+            return _tip_failure(parsed.engine, InvalidReportTip(run_id, index))
+    return parsed
 
 
 class CompareLoader:
@@ -161,7 +184,10 @@ class CompareLoader:
                 report = self.source.report(sid, rid)
             except SourceNotFound:
                 report = {}
-            parsed = parse_report(engine, report)
+            try:
+                parsed = parse_report(engine, report, run_id=rid)
+            except InvalidReportTip as exc:
+                parsed = _tip_failure(engine, exc)
             if sid not in transcripts:
                 transcripts[sid] = self.source.transcript(sid)
             try:
@@ -176,24 +202,34 @@ class CompareLoader:
             session = sessions[sid]
             if not session.transcript_changed:
                 sessions[sid] = LoadedSession(session.gold, _common_turns(turns))
-        projection = CompareProjection(group, sessions, tuple(runs), tuple(dict(c) for c in cells))
+        checked_runs = tuple(
+            replace(run, parsed=verify_tip_quotes(run.parsed, run.cell["run_id"], run.turns))
+            if run.parsed.tips and not sessions[run.cell["sid"]].transcript_changed else run
+            for run in runs
+        )
+        projection = CompareProjection(group, sessions, checked_runs, tuple(dict(c) for c in cells))
         self.cache.put(statuses, cells, projection)
         return projection
 
-    def session_turns(self, projection: CompareProjection, sid: str) -> tuple[TurnView, ...]:
-        """Reverify saved transcripts on line reads, including after a terminal cache hit."""
+    def session_run_turns(self, projection: CompareProjection, sid: str
+                          ) -> dict[str, tuple[TurnView, ...]]:
+        """Reverify this session's saved transcripts after a terminal cache hit."""
         if sid not in projection.sessions:
             raise SourceNotFound(sid)
-        mine = [r for r in projection.runs if r.cell["sid"] == sid]
-        if not mine:
-            return ()
-        transcripts, turns = {}, []
-        for run in mine:
+        transcripts, turns = {}, {}
+        for run in projection.runs:
+            if run.cell["sid"] != sid:
+                continue
             source_sid = run.cell["source_sid"]
             if source_sid not in transcripts:
                 transcripts[source_sid] = self.source.transcript(source_sid)
-            turns.append(project_transcript(run.doc, transcripts[source_sid]))
-        return _common_turns(turns)
+            turns[run.cell["run_id"]] = project_transcript(run.doc, transcripts[source_sid])
+        return turns
+
+    def session_turns(self, projection: CompareProjection, sid: str) -> tuple[TurnView, ...]:
+        """Return the freshly verified turns that all selected results have in common."""
+        turns = self.session_run_turns(projection, sid)
+        return _common_turns(list(turns.values())) if turns else ()
 
 
 def _common_turns(turns_by_run):

@@ -187,14 +187,20 @@ def line_result(data) -> LineMetrics:
     return compute_line_metrics(paired, active, codes, data.projection.group.get("dataset_id"))
 
 
+def line_na_reason(result: LineMetrics, line: ComboLines | None) -> str:
+    """Explain why a line metric could not give a score."""
+    if result.missing:
+        return "no human line labels"
+    return (line.lane if line else None) or "no aligned clinician turns"
+
+
 def _line_rows(metric_id: str, field_name: str, data, combos: Sequence[str]) -> MetricResult:
     result = data.line_result
     rows = []
     for key in combos:
         line = result.combos.get(key)
         value = None if line is None else getattr(line, field_name)
-        reason = ("no human line labels" if result.missing else
-                  (line.lane if line else None) or "no aligned clinician turns")
+        reason = line_na_reason(result, line)
         rows.append(Row(metric_id, key, value=value,
                         n=line.sessions if value is not None else 0,
                         repeats=line.repeats if line else 0,
@@ -223,8 +229,7 @@ def line_detail(data, combos: Sequence[str], **opts) -> MetricResult:
     rows = []
     for key in combos:
         line = result.combos.get(key)
-        reason = ("no human line labels" if result.missing else
-                  (line.lane if line else None) or "no aligned clinician turns")
+        reason = line_na_reason(result, line)
         value = None if line is None else line.line_accuracy
         extra = {} if line is None else {
             "lane": line.lane, "aligned": line.aligned, "per_code": line.per_code,

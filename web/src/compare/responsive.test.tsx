@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { History } from '../Runs';
 import { Overview } from './Overview';
 import { DeepDive } from './DeepDive';
 import { MoreAnalysis } from './MoreAnalysis';
+import { GlobalView } from './GlobalView';
 import { LineView } from './LineView';
-import type { CompareLines } from './compareApi';
+import { LineTable } from './LineTable';
+import { LaneTable } from './line/LaneTable';
+import type { CompareGlobals, CompareLines, ModelLane } from './compareApi';
 import lines from './fixtures/lines.json';
 import { reportFixture } from './testReports';
 import { ComboValueTable } from './report/ComboValueTable';
@@ -72,9 +75,9 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
  expect(lineView.querySelector('.line-lanes [role="region"], .line-lanes .table-scroll')).toBeNull();
  expect(lineView.querySelector('.line-lanes td.line-verbatim, .line-lanes [data-transcript]')).toBeTruthy();
  const lineCss = css('lineView.css');
- expect(lineCss).toMatch(/\.line-view table\s*\{[^}]*table-layout:\s*fixed/);
- expect(lineCss).toMatch(/\.line-view table\s*\{[^}]*width:\s*100%/);
- expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[\s\S]*\.line-view tr[^{]*\{[^}]*display:\s*block/);
+ expect(lineCss).toMatch(/\.line-view \.line-lanes table\s*\{[^}]*table-layout:\s*fixed/);
+ expect(lineCss).toMatch(/\.line-view \.line-lanes table\s*\{[^}]*width:\s*100%/);
+ expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[\s\S]*\.line-view \.line-lanes tr[^{]*\{[^}]*display:\s*block/);
  expect(lineCss).toMatch(/td\[data-label\]::before/);
  expect(lineCss).not.toMatch(/\.line-view thead th:nth-child/); // column widths are scoped to the lane table only
  expect(lineCss).toMatch(/\.line-view \.line-lanes thead th:nth-child\(1\)/);
@@ -132,4 +135,95 @@ it('Run history keeps its core columns visible and uses the shared 1000px and 76
  const historyStyles = css('../runs.css');
  expect(historyStyles).toMatch(/\.history \.ui-table thead \{[^}]*clip-path: none/);
  expect(historyStyles).toMatch(/@media \(max-width: 760px\)\s*\{\s*\.history \.ui-table td\.ui-col-low\s*\{\s*display:\s*none/);
+});
+
+const fourRuns = ['r1', 'r2', 'r3', 'r4'];
+const meta = reportFixture('overview').meta;
+const fourRunLegend = fourRuns.map((key, i) => ({
+ combo: { ...meta.combos[0], combo_key: key },
+ letter: String.fromCharCode(65 + i),
+ label: key,
+}));
+const fourRunState = { view: 'compare' as const, runs: fourRuns };
+
+function expectScoreTableColumns(table: HTMLElement, core: string[]) {
+ const heads = within(table).getAllByRole('columnheader');
+ const low = ['Combo B', 'Combo C', 'Combo D'];
+ expect(heads.filter(head => !head.classList.contains('ui-col-low')).map(head => head.textContent)).toEqual(core);
+ expect(heads.filter(head => head.classList.contains('ui-col-low')).map(head => head.textContent)).toEqual(low);
+ for (const row of within(table).getAllByRole('row').slice(1)) {
+  const cells = within(row).getAllByRole('cell');
+  expect(cells.map(cell => cell.getAttribute('data-label'))).toEqual([...core, ...low]);
+  expect(cells.filter(cell => cell.classList.contains('ui-col-low')).map(cell => cell.getAttribute('data-label'))).toEqual(low);
+ }
+ expect(table.classList.contains('ui-table')).toBe(true);
+}
+
+const globalData: CompareGlobals = { sessions: [{
+ session_id: 's1', human: { cct: 5, empathy: 4 },
+ runs: Object.fromEntries(fourRuns.map((key, i) => [key, [{ repeat: 0, globals: { cct: i + 1, empathy: 4 - i }, reasons: {}, tips: [] }]])),
+}] };
+
+it('applies the shared responsive columns to a single session with four runs', () => {
+ const view = render(<GlobalView data={globalData} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
+  state={{ ...fourRunState, tab: 'global', session: 's1', globals: 'cct' }} />);
+ expectScoreTableColumns(view.getByRole('table', { name: 'Global scores' }), ['Global', 'Human', 'Combo A']);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('hides secondary scores inside each global at medium widths and keeps every score in the mobile cards', () => {
+ const view = render(<GlobalView data={globalData} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
+  state={{ ...fourRunState, tab: 'global', session: 'all', globals: 'cct,empathy' }} />);
+ const table = view.getByRole('table', { name: 'Global scores by session' });
+ expect(table.classList.contains('ui-table')).toBe(true);
+ const [, ...globals] = within(table).getAllByRole('cell');
+ expect(globals.map(cell => cell.getAttribute('data-label'))).toEqual(['Cultivating change talk', 'Empathy']);
+ for (const cell of globals) {
+  expect(within(cell).getByText(/^Human:/).classList.contains('global-matrix-score-low')).toBe(false);
+  expect(within(cell).getByText(/^Combo A:/).classList.contains('global-matrix-score-low')).toBe(false);
+  expect([...cell.querySelectorAll('.global-matrix-score-low')].map(score => score.textContent?.split(':')[0]))
+   .toEqual(['Combo B', 'Combo C', 'Combo D']);
+ }
+ expect(css('compare.css')).toMatch(/@media \(760px < width <= 1000px\)\s*\{\s*\.global-matrix-score-low\s*\{\s*display:\s*none/);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('applies the shared responsive columns to Agreement by session with four runs', () => {
+ const data = { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: Object.fromEntries(fourRuns.map(key => [key, { value: 0.75, aligned: 4 }])) }] };
+ const view = render(<LineTable data={data} state={fourRunState} legend={fourRunLegend} navigate={vi.fn()} />);
+ fireEvent.click(view.getByRole('button', { name: 'Agreement by session' }));
+ expectScoreTableColumns(view.getByRole('table', { name: 'Agreement by session' }), ['Session', 'Human', 'Combo A']);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('hides secondary transcript lanes at 1000px and restores their inline reasons in the 760px cards', () => {
+ const longReason = 'unbroken'.repeat(30);
+ const lanes = new Map<string, ModelLane>(fourRuns.map(key => [key, {
+  missing: null, n: 1, repeats: 1, repeat_indices: [0], turns: { t1: [['sr']] }, supports_reasons: true,
+  reasons: { t1: [[{ code: 'sr', quote: null, rationale: `${key} ${longReason}` }]] },
+ }]));
+ const index = (key: string) => fourRuns.indexOf(key);
+ const view = render(<div className="line-view">
+  <LaneTable turns={[{ id: 't1', speaker: 'A', is_clinician: true, text: 'A transcript line.' }]}
+   selected={fourRuns} human={{ t1: ['sr'] }} lane={key => lanes.get(key)} showReasons index={index}
+   letter={key => fourRunLegend[index(key)].letter} unavailable={() => null} isDisagreement={() => false}
+   inspect={vi.fn()} setTrigger={vi.fn()} />
+ </div>);
+ const table = view.getByRole('table', { name: 'Transcript and saved line codes' });
+ const headers = within(table).getAllByRole('columnheader');
+ const cells = within(table).getAllByRole('cell');
+ expect(headers.map(header => header.classList.contains('line-lane-low')))
+  .toEqual([false, false, false, false, false, true, true, true]);
+ expect(cells.filter(cell => cell.classList.contains('line-lane-low')).map(cell => cell.getAttribute('data-label')))
+  .toEqual(['Combo B', 'Combo C', 'Combo D']);
+ fourRuns.forEach((key, i) => {
+  const reason = within(table).getByText(`sr: ${key} ${longReason}`);
+  expect(reason.closest('td')?.dataset.label).toBe(`Combo ${fourRunLegend[i].letter}`);
+  expect(reason.classList.contains('line-verbatim')).toBe(true);
+ });
+ const lineCss = css('lineView.css');
+ expect(lineCss).toMatch(/@media \(max-width: 1000px\)\s*\{\s*\.line-view \.line-lanes \.line-lane-low\s*\{\s*display:\s*none/);
+ expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[^]*\.line-view \.line-lanes td\.line-lane-low\s*\{\s*display:\s*block/);
+ expect(lineCss).toMatch(/\.line-view \.line-verbatim[^{]*\{[^}]*overflow-wrap:\s*anywhere/);
+ expect(view.queryByRole('region')).toBeNull();
 });

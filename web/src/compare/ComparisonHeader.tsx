@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { Button, StatusChip, Disclosure } from '@onolys/common';
-import type { RunDetail } from '../api';
+import type { EvalApi, RunDetail } from '../api';
+import { engineVersionLabel } from '../run/engineVersion';
 import { PartialBadge } from '../RunStatus';
 import { RunConfigDialog } from '../RunConfigDialog';
 import { SummaryCard } from '../ui/SummaryCard';
 import type { ReportMeta } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';
+import { EngineChangesDialog } from './EngineChangesDialog';
 import { failedCombos } from './failedCombos';
 import type { ComboLegendEntry } from './compareTypes';
 import { sessionLabel } from './sessionLabel';
@@ -32,12 +34,18 @@ function CoverageChips({ cohorts }: { cohorts: ReportMeta['cohorts'] }) {
 }
 
 /** Title, partial badge and four compact summary cards. Full coverage sits behind "Show all"; Config opens the saved-configuration popup. */
-export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }: {
- data: ReportMeta; run?: RunDetail; runId?: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
+export function ComparisonHeader({ api, data, run, runId, navigate, legend, cohorts }: {
+ api: Pick<EvalApi, 'engineChangelog'>; data: ReportMeta; run?: RunDetail; runId?: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
  cohorts?: ReportMeta['cohorts'];
 }) {
  const [config, setConfig] = useState<RunDetail | null>(null);
  const trigger = useRef<HTMLElement | null>(null);
+ const [showChanges, setShowChanges] = useState(false);
+ const changesTrigger = useRef<HTMLButtonElement>(null);
+ const versions = data.combos.map(combo => combo.engine_version);
+ const after = Math.min(...versions);
+ const upto = Math.max(...versions);
+ const enginesDiffer = after < upto;
  const cov = data.coverage;
  const failed = failedCombos(data);
  const letter = (key: string) => legend.find(item => item.combo.combo_key === key)?.letter ?? key;
@@ -52,6 +60,10 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
     <h1>{runId ? `Compare - ${data.header.name || runId}` : 'Compare runs'}</h1>
     <PartialBadge run={{ status: cov.eval_status, cancelled_at: cov.cancelled_at, ...data.header.progress }}/>
     {data.header.pairing.paired < data.header.pairing.of && <StatusChip tone="muted">paired on {data.header.pairing.paired} of {data.header.pairing.of} sessions</StatusChip>}
+    {enginesDiffer && <>
+     <StatusChip tone="wait">Engine differs: {engineVersionLabel(after)} to {engineVersionLabel(upto)}</StatusChip>
+     <Button type="button" variant="outline" size="sm" ref={changesTrigger} onClick={() => setShowChanges(true)}>Show changes</Button>
+    </>}
     {run && <Button type="button" variant="outline" size="sm" onClick={event => { trigger.current = event.currentTarget; setConfig(run); }}>Config</Button>}</div>
   </div>
   <div className="compare-cards">
@@ -60,6 +72,8 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
    <SummaryCard title="Coverage" value={<CoverageChips cohorts={cohorts ?? data.cohorts}/>} sub={`${cov.runs_done} of ${cov.runs_total} runs done`}/>
    <SummaryCard title="Excluded" value={total} sub={<>{excludedItems.length > 0 && <span className="compare-chips">{excludedItems.map(item => <StatusChip key={item.key} tone={item.tone}>{item.text}</StatusChip>)}</span>}<span>{sub}</span></>}/>
   </div>
+  {enginesDiffer && <EngineChangesDialog load={api.engineChangelog} after={after} upto={upto} open={showChanges}
+   onClose={() => setShowChanges(false)} returnFocus={changesTrigger} />}
   <RunConfigDialog run={config} returnFocus={trigger} onClose={() => setConfig(null)}/>
  </header>;
 }
