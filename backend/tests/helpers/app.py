@@ -10,7 +10,7 @@ ENV = {
     "ENV": "staging",
     "GCP_PROJECT": "onolys-test",
     "AUTH_PROJECT": "onolys-test",
-    "EVAL_ALLOWED_EMAILS": "Alice@Example.com",
+    "ALLOWED_EMAILS": "Alice@Example.com",
     "CORS_ORIGINS": "https://eval.example",
     "DATASETS_BUCKET": "datasets-test",
     "AUDIO_BUCKET": "audio-eval-test",

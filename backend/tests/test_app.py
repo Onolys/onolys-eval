@@ -74,8 +74,8 @@ def test_eval_config_defaults_and_overrides():
     assert (config.router_allowed_fails, config.router_cooldown_s) == (5, 30)
     assert config.audio_bucket == ENV["AUDIO_BUCKET"]
     over = EvalConfig(**{
-        **ENV, "EVAL_MAX_PER_PROVIDER": "3", "EVAL_INTERNAL_RETRIES": "0",
-        "EVAL_ROUTER_ALLOWED_FAILS": "2", "EVAL_ROUTER_COOLDOWN_S": "60",
+        **ENV, "MAX_PER_PROVIDER": "3", "INTERNAL_RETRIES": "0",
+        "ROUTER_ALLOWED_FAILS": "2", "ROUTER_COOLDOWN_S": "60",
     })
     assert (over.max_per_provider, over.internal_retries) == (3, 0)
     assert (over.router_allowed_fails, over.router_cooldown_s) == (2, 60)
@@ -89,7 +89,7 @@ def test_audio_bucket_fails_closed_without_falling_back_to_datasets():
 @pytest.mark.parametrize("bad", ["0", "x"])
 def test_eval_config_bad_numbers_fail(bad):
     with pytest.raises(ValidationError):
-        EvalConfig(**{**ENV, "EVAL_MAX_PER_PROVIDER": bad})
+        EvalConfig(**{**ENV, "MAX_PER_PROVIDER": bad})
 
 
 def test_app_constructs_without_provider_credentials(monkeypatch):

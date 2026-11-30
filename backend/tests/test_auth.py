@@ -72,8 +72,9 @@ def test_allowed_me_and_health():
 @pytest.mark.parametrize(
     "env",
     [
-        {"EVAL_ALLOWED_EMAILS": ""},
-        {"EVAL_ALLOWED_EMAILS": " , "},
+        {"ALLOWED_EMAILS": ""},
+        {"ALLOWED_EMAILS": " "},
+        {"ALLOWED_EMAILS": " , "},
         {"GCP_PROJECT": "", "AUTH_PROJECT": ""},
     ],
 )

@@ -30,7 +30,7 @@ def firestore_services(root: Path):
     repository = FirestoreEvalRepository(client, blobs)
     env = {
         "ENV": "test", "GCP_PROJECT": "demo-test", "REGION": "europe-west1",
-        "AUTH_PROJECT": "demo-test", "EVAL_ALLOWED_EMAILS": "allowed@example.test",
+        "AUTH_PROJECT": "demo-test", "ALLOWED_EMAILS": "allowed@example.test",
         "AUDIO_BUCKET": "", "DATASETS_BUCKET": "datasets-test", "UID_HMAC_KEY": "test-key",
         "TASKS_QUEUE": "eval", "TASKS_SA": "tasks@demo-test.iam.gserviceaccount.com",
         "SERVICE_URL": "https://backend.example", "WORKER_URL": "https://worker.example",

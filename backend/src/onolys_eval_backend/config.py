@@ -22,7 +22,7 @@ class EvalConfig(BaseSettings):
 
     auth_project: str = Field(min_length=1, validation_alias="AUTH_PROJECT")
     allowed_emails: Annotated[frozenset[str], NoDecode] = Field(
-        min_length=1, validation_alias="EVAL_ALLOWED_EMAILS"
+        min_length=1, validation_alias="ALLOWED_EMAILS"
     )
     cors_origins: Annotated[tuple[str, ...], NoDecode] = Field(
         default=(), validation_alias="CORS_ORIGINS"
@@ -42,16 +42,16 @@ class EvalConfig(BaseSettings):
     routes_file: str = Field(min_length=1, validation_alias="ROUTES_FILE")
     prod_engine: str = Field(default=DEFAULT_EVALUATION, validation_alias="PROD_ENGINE")
     git_sha: str = Field(default="dev", validation_alias="GIT_SHA")
-    max_per_provider: int = Field(default=2, ge=1, validation_alias="EVAL_MAX_PER_PROVIDER")
-    internal_retries: int = Field(default=1, ge=0, validation_alias="EVAL_INTERNAL_RETRIES")
+    max_per_provider: int = Field(default=2, ge=1, validation_alias="MAX_PER_PROVIDER")
+    internal_retries: int = Field(default=1, ge=0, validation_alias="INTERNAL_RETRIES")
     cell_timeout_s: float = Field(
-        default=CELL_TIMEOUT_S, gt=0, validation_alias="EVAL_CELL_TIMEOUT_S"
+        default=CELL_TIMEOUT_S, gt=0, validation_alias="CELL_TIMEOUT_S"
     )
     router_allowed_fails: int = Field(
-        default=ROUTER_ALLOWED_FAILS, ge=0, validation_alias="EVAL_ROUTER_ALLOWED_FAILS"
+        default=ROUTER_ALLOWED_FAILS, ge=0, validation_alias="ROUTER_ALLOWED_FAILS"
     )
     router_cooldown_s: float = Field(
-        default=ROUTER_COOLDOWN_S, ge=0, validation_alias="EVAL_ROUTER_COOLDOWN_S"
+        default=ROUTER_COOLDOWN_S, ge=0, validation_alias="ROUTER_COOLDOWN_S"
     )
     fake_blob_dir: str = Field(default="", validation_alias="FAKE_BLOB_DIR")
     fake_blob_base_url: str = Field(default="", validation_alias="FAKE_BLOB_BASE_URL")

@@ -15,7 +15,7 @@ VALUES = {
     "UID_HMAC_KEY": "test-hmac-key",
     "BLOB_SIGNER_EMAIL": "api@onolys-test.iam.gserviceaccount.com",
     "CORS_ORIGINS": "https://eval.example", "SERVICE_URL": "https://backend.example",
-    "DATASETS_BUCKET": "datasets", "EVAL_ALLOWED_EMAILS": "a@example.com",
+    "DATASETS_BUCKET": "datasets", "ALLOWED_EMAILS": "a@example.com",
     "ROUTES_FILE": "config/staging/routes.yaml", "DEFAULT_PRESET": "configured-prod",
 }
 
@@ -32,7 +32,7 @@ def test_native_settings_use_worker_audience_without_product_credentials():
 @pytest.mark.parametrize("name", [
     "ENV", "REGION", "AUDIO_BUCKET", "WORKER_URL", "SERVICE_URL", "TASKS_QUEUE",
     "TASKS_SA", "DATASETS_BUCKET", "AUTH_PROJECT", "GCP_PROJECT", "TASKS_OIDC_AUDIENCE",
-    "ROUTES_FILE", "DEFAULT_PRESET", "UID_HMAC_KEY",
+    "ROUTES_FILE", "DEFAULT_PRESET", "UID_HMAC_KEY", "ALLOWED_EMAILS",
 ])
 def test_missing_cloud_setting_fails_closed(name):
     env = {key: value for key, value in VALUES.items() if key != name}
@@ -43,19 +43,25 @@ def test_missing_cloud_setting_fails_closed(name):
 def test_reads_the_environment_and_keyword_arguments_win(monkeypatch):
     for name, value in VALUES.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.setenv("EVAL_MAX_PER_PROVIDER", "3")
+    monkeypatch.setenv("MAX_PER_PROVIDER", "3")
     config = EvalConfig()
     assert config.max_per_provider == 3 and config.task_audience == VALUES["WORKER_URL"]
     assert config.cors_origins == ("https://eval.example",)
-    assert EvalConfig(EVAL_MAX_PER_PROVIDER="4").max_per_provider == 4
+    assert EvalConfig(MAX_PER_PROVIDER="4").max_per_provider == 4
     monkeypatch.delenv("WORKER_URL")
     with pytest.raises(ValidationError, match="WORKER_URL"):
         EvalConfig()
 
 
+def test_ignores_old_eval_prefixed_setting(monkeypatch):
+    old_name = "_".join(("EVAL", "MAX_PER_PROVIDER"))
+    monkeypatch.setenv(old_name, "0")
+    assert EvalConfig(**VALUES).max_per_provider == 2
+
+
 def test_normalizes_allowlist_and_endpoint_slashes():
     config = EvalConfig(**{
-        **VALUES, "EVAL_ALLOWED_EMAILS": " Alice@Example.com, ,alice@example.com, Bob@Example.com ",
+        **VALUES, "ALLOWED_EMAILS": " Alice@Example.com, ,alice@example.com, Bob@Example.com ",
         "WORKER_URL": " https://worker.example/// ", "TASKS_OIDC_AUDIENCE": " https://worker.example/ ",
     })
     assert config.allowed_emails == frozenset({"alice@example.com", "bob@example.com"})
@@ -63,10 +69,11 @@ def test_normalizes_allowlist_and_endpoint_slashes():
 
 
 @pytest.mark.parametrize("name, field, minimum", [
-    ("EVAL_MAX_PER_PROVIDER", "max_per_provider", 1),
-    ("EVAL_INTERNAL_RETRIES", "internal_retries", 0),
-    ("EVAL_ROUTER_ALLOWED_FAILS", "router_allowed_fails", 0),
-    ("EVAL_ROUTER_COOLDOWN_S", "router_cooldown_s", 0),
+    ("MAX_PER_PROVIDER", "max_per_provider", 1),
+    ("INTERNAL_RETRIES", "internal_retries", 0),
+    ("CELL_TIMEOUT_S", "cell_timeout_s", 1),
+    ("ROUTER_ALLOWED_FAILS", "router_allowed_fails", 0),
+    ("ROUTER_COOLDOWN_S", "router_cooldown_s", 0),
 ])
 def test_settings_validate_numeric_bounds(name, field, minimum):
     assert getattr(EvalConfig(**{**VALUES, name: str(minimum)}), field) == minimum

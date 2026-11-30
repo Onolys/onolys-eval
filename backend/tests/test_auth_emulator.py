@@ -60,7 +60,7 @@ def _client(project, email, **kwargs):
         "ENV": "staging",
         "GCP_PROJECT": "different-data-project",
         "AUTH_PROJECT": project,
-        "EVAL_ALLOWED_EMAILS": email,
+        "ALLOWED_EMAILS": email,
         "DATASETS_BUCKET": "datasets-test",
         "AUDIO_BUCKET": "audio-test",
         "REGION": "europe-west1",
