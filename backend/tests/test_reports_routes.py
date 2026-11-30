@@ -7,7 +7,6 @@ from helpers.compare_edits import (
     add_attempt,
     change_transcript,
     drop_cost_and_price,
-    edit_cell,
     edit_group,
     edit_report,
 )
@@ -101,6 +100,66 @@ def test_lines_popup_safe_projections_and_fresh_hash(routes):
         assert response.json()["error"]["code"] == "transcript_changed"
 
 
+
+@pytest.mark.parametrize("name,with_gold", [
+    ("lines", True), ("lines", False), ("twelve_sessions", True),
+])
+@pytest.mark.parametrize("selected", [False, True])
+def test_all_lines_matches_every_session_payload(routes, name, with_gold, selected):
+    seeded, _, c, base = routes(name, with_gold=with_gold)
+    params = {"combos": seeded.keys[-1]} if selected else {}
+    response = c.get(base + "/lines", params=params, headers=AUTH)
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert set(payload) == {"sessions"}
+    assert [session["session_id"] for session in payload["sessions"]] == seeded.sids
+    for session in payload["sessions"]:
+        sibling = c.get(base + f"/sessions/{session['session_id']}/lines",
+                        params=params, headers=AUTH)
+        assert sibling.status_code == 200, sibling.text
+        assert session == sibling.json()
+        expected_keys = [seeded.keys[-1]] if selected else seeded.keys
+        assert [combo["combo_key"] for combo in session["combos"]] == expected_keys
+        assert set(session["lanes"]) == (
+            set(expected_keys) | {"human"} if session["missing"] is None else set())
+
+
+def test_all_lines_errors_match_session_lines(routes):
+    seeded, _, c, base = routes("lines", own=True)
+    sibling = base + f"/sessions/{seeded.sids[0]}/lines"
+    for path in (base + "/lines", sibling):
+        assert c.get(path).status_code == 401
+        response = c.get(path, params={"combos": "unknown"}, headers=AUTH)
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "invalid_combos"
+    missing = "/v1/eval-runs/no-such-run/compare"
+    for path in (missing + "/lines", missing + "/sessions/outside/lines"):
+        response = c.get(path, headers=AUTH)
+        assert response.status_code == 404
+        assert response.json()["error"]["code"] == "not_found"
+    # A terminal cache hit must still detect a change in any session's transcript.
+    assert c.get(base + "/lines", headers=AUTH).status_code == 200
+    change_transcript(seeded, 1)
+    response = c.get(base + f"/sessions/{seeded.sids[1]}/lines", headers=AUTH)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "transcript_changed"
+    # "All" skips the changed session instead of failing the whole response.
+    response = c.get(base + "/lines", headers=AUTH)
+    assert response.status_code == 200
+    assert [s["session_id"] for s in response.json()["sessions"]] == [
+        sid for i, sid in enumerate(seeded.sids) if i != 1]
+
+
+@pytest.mark.parametrize("limit", ["max_runs", "max_attempts"])
+def test_all_lines_preserves_compare_read_limits(routes, monkeypatch, limit):
+    seeded, _, c, base = routes("lines")
+    monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services:
+                        ServiceEvalRunSource(services, **{limit: 1}))
+    for path in (base + "/lines", base + f"/sessions/{seeded.sids[0]}/lines"):
+        response = c.get(path, headers=AUTH)
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "compare_limit_exceeded"
+
 def test_unparseable_latest_attempt_excluded_and_not_replaced_by_earlier_done(routes):
     seeded, _, c, base = routes(own=True)
     add_attempt(seeded, 0, "miti", "A", {})
@@ -136,48 +195,6 @@ def test_line_session_choices_without_gold_are_zero(routes):
     _, _, c, base = routes("lines", with_gold=False)
     header = c.get(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
     assert all(row["matched_lines"] == 0 for row in header["line_sessions"])
-
-
-def test_line_matches_drill_uses_matrix_alignment_repeats_and_plan_order(routes):
-    seeded, source, c, base = routes("lines", record=True)
-    combo = seeded.key("miti", "A")
-    deep = c.get(reports(base) + "/deep-dive", headers=AUTH).json()
-    detail = next(r for section in deep["sections"] for r in section["rows"]
-                  if r["metric"] == "line_detail" and r["combo"] == combo)
-    before = len(source.calls)
-    for human, columns in detail["extra"]["confusion"].items():
-        for model, count in columns.items():
-            response = c.get(base + "/line-matches", params={
-                "combo": combo, "code": human, "metric": model}, headers=AUTH)
-            assert response.status_code == 200
-            ids = response.json()["session_ids"]
-            assert bool(ids) == bool(count)
-            assert ids == [sid for sid in seeded.sids if sid in ids]
-            assert set(response.json()) == {"session_ids"}
-    # Terminal projection is reused; no per-session reads or text are required.
-    assert all(call[0] in {"eval_run", "cells"} for call in source.calls[before:])
-    multi = c.get(base + "/line-matches", params={
-        "combo": combo, "code": "multi", "metric": "multi"}, headers=AUTH).json()
-    assert multi == {"session_ids": [seeded.sids[0]]}
-
-
-def test_line_matches_validates_filters_and_serves_every_evaluation_lane(routes):
-    seeded, _, c, base = routes("lines")
-    combo = seeded.key("miti", "A")
-    params = {"combo": combo, "code": "question", "metric": "question"}
-    assert c.get(base + "/line-matches", params=params).status_code == 401
-    for field in ("combo", "code", "metric"):
-        assert c.get(base + "/line-matches", params={**params, field: "unknown"},
-                     headers=AUTH).status_code == 422
-    # Every evaluation saves counted instances, so the oneshot combo has a line lane too: only
-    # session 1 has a model "question" line (t9) on a human "question" turn.
-    params["combo"] = seeded.key("oneshot-single", "B")
-    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {
-        "session_ids": [seeded.sids[0]]}
-    # No line matches when gold rows are missing.
-    _, _, c, base = routes("lines", with_gold=False)
-    params["combo"] = combo
-    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {"session_ids": []}
 
 
 def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes):
@@ -242,25 +259,6 @@ def test_reasoning_global_session_filter_and_cursor_scope(routes):
     assert c.get(base + "/reasoning", params={"session": sid, "kind": "global",
                  "cursor": first["next_cursor"]},
                  headers=AUTH).status_code == 422
-
-
-def test_line_matches_uses_selected_cohort_and_omits_transcript_conflicts(routes):
-    seeded, _, c, base = routes("lines", own=True)
-    first, second = seeded.sids
-    combo = seeded.key("miti", "A")
-    # The first session misses every other combo, so it leaves the paired cohort of all combos.
-    for cell in seeded.services.repository.list_cells(seeded.eval_run_id):
-        if cell.sid == first and f"{cell.engine}|{cell.combo_key}" != combo:
-            edit_cell(seeded, cell.cell_id, {"status": "cancelled"})
-    params = {"combo": combo, "code": "question", "metric": "question"}
-    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {
-        "session_ids": [second]}
-    assert c.get(base + "/line-matches", params={**params, "combos": combo},
-                 headers=AUTH).json() == {"session_ids": [first, second]}
-    seeded, _, c, base = routes("lines", own=True)
-    change_transcript(seeded, 0)
-    assert c.get(base + "/line-matches", params=params, headers=AUTH).json() == {
-        "session_ids": [seeded.sids[1]]}
 
 
 def test_every_projection_carries_dataset_session_labels(routes):

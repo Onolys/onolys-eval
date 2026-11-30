@@ -108,9 +108,8 @@ def _table(comparison, metadata) -> str:
             label = key + (' (global)' if group == 'globals' else '')
             lines.append(f"{label:27} {_number(row['gold']):>8} {_number(row['ours']):>8} "
                          f"{_number(row['diff']):>8}")
-    mae, n_counts, within, n_globals = summarize_comparison(comparison)
-    lines.append(f'count MAE {_number(mae)} (n={n_counts}) | '
-                 f'globals within 1: {within}/{n_globals}')
+    mae, n_counts = summarize_comparison(comparison)
+    lines.append(f'count MAE {_number(mae)} (n={n_counts})')
     lines.extend('Note: ' + note for note in comparison['notes'])
     return '\n'.join(lines)
 

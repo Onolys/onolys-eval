@@ -1,10 +1,9 @@
 import { Copy } from 'lucide-react';
 import { useState, type RefObject } from 'react';
-import { Button, StatusChip } from '@onolys/common';
+import { Button, StatusChip, Disclosure } from '@onolys/common';
 import type { RunSummary } from './api';
 import { prettyJson } from './JsonViewer';
 import { AppDialog } from './ui/AppDialog';
-import { Disclosure } from './ui/Disclosure';
 import { StatTile } from './ui/StatTile';
 
 /** The saved public configuration, without unit output or private storage references. */

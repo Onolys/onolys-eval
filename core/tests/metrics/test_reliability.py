@@ -12,7 +12,6 @@ from onolys_eval.metrics.reliability import (
     baseline,
     build_verdict,
     frontier,
-    head_to_head,
     observed_range,
 )
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
@@ -88,17 +87,6 @@ def test_repeat_agreement_uses_global_and_labeled_clinician_turn_units():
     single = replace(s, runs={"A": [a]})
     one = by_item("repeat_agreement", data([single], line_sessions=[replace(ls, runs=single.runs)]))
     assert all(row.value is None and row.na for row in one.values())
-
-
-def test_head_to_head_counts_shared_sessions_once_with_ties():
-    sessions = [session("win", A=[run(1)] * 3, B=[run(2)]),
-                session("tie", A=[run(1)], B=[run(1)]),
-                session("lose", A=[run(3)], B=[run(1)]),
-                session("missing", A=[run()], B=[]),
-                session("unparseable", A=[replace(run(), status="unparseable")], B=[run()])]
-    pair = head_to_head(sessions, ["A", "B"])[0]
-    assert pair == {"a": "A", "b": "B", "a_closer": 1, "b_closer": 1, "ties": 1, "n": 3,
-                    "na": None}
 
 
 def test_grid_and_length_rows_retain_observed_values():

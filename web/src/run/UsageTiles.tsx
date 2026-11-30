@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { RunSummary } from '../api';
 import { isActiveStatus } from '../constants';
-import { Disclosure } from '../ui/Disclosure';
 import { StatTile } from '../ui/StatTile';
 import './run.css';
-import { NOTE } from '@onolys/common';
+import { NOTE, Disclosure } from '@onolys/common';
 
 const number = (n: number) => n.toLocaleString('en-US');
 const duration = (ms: number) => {

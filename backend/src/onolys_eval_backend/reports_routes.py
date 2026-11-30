@@ -1,12 +1,14 @@
 """Report and compare endpoints: list and evaluate the shipped reports, and the read-only
-line matches, reasoning, session lines and turn popup drill-downs."""
+reasoning, session lines and turn popup drill-downs."""
 import base64
 import binascii
 import json
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
+from onolys_engine import Engine
+from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
+from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
@@ -38,31 +40,41 @@ def envelope(v):
     return {**v.common, "header": header}
 
 
+def _report_file(request, data):
+    families = [request.app.state.reports[combo["engine"]]
+                for combo in data.projection.group["combos"]]
+    if len({family.id for family in families}) != 1:
+        fail(422, "mixed_evaluation_families")
+    return families[0]
+
+
+def _codes():
+    items = Engine.load(DEFAULT_EVALUATION).protocol().data["items"]
+    return [{key: item[key] for key in ("id", "label", "definition")}
+            for item in items if item["kind"] == "count"] + [
+        {"id": NONE, "label": "None", "definition": "No count code assigned to this turn."},
+        {"id": MULTI, "label": "Multiple",
+         "definition": "More than one count code assigned to this turn."}]
+
+
 @reports_router.get("")
 def list_reports(request: Request, eval_run_id: str):
-    return {"reports": [{"id": r.report, "title": r.title}
-                        for r in request.app.state.reports.values()]}
+    data = load_view(request, eval_run_id, None)
+    family = _report_file(request, data)
+    return {"evaluation": family.id,
+            "tabs": [{"id": tab.id, "title": tab.title} for tab in family.tabs],
+            "codes": _codes()}
 
 
-@reports_router.get("/{report_id}")
-def get_report(request: Request, eval_run_id: str, report_id: str, combos: str | None = None):
-    report = request.app.state.reports.get(report_id)
-    if report is None:
-        fail(404, "not_found")
+@reports_router.get("/{tab_id}")
+def get_report(request: Request, eval_run_id: str, tab_id: str, combos: str | None = None):
     data = load_view(request, eval_run_id, combos)
-    return {**evaluate(report, data, data.keys),
+    family = _report_file(request, data)
+    tab = next((tab for tab in family.tabs if tab.id == tab_id), None)
+    if tab is None:
+        fail(404, "not_found")
+    return {**evaluate(tab, data, data.keys),
             "meta": {**envelope(data), "cohorts": data.metrics.cohorts}}
-
-
-@compare_router.get("/line-matches")
-def line_matches(request: Request, eval_run_id: str, combo: str, code: str, metric: str,
-                 combos: str | None = None):
-    """Bounded session IDs for a confusion cell, or the aggregate multi bucket."""
-    v = load_view(request, eval_run_id, combos)
-    allowed = (*COUNT_IDS, NONE, MULTI)
-    if combo not in v.keys or code not in allowed or metric not in allowed:
-        fail(422, "invalid_filter")
-    return {"session_ids": confusion_cell_sessions(v, combo, code, metric)}
 
 
 def _snippet(run, instance):
@@ -163,9 +175,8 @@ def _session(v, sid):
     return s, turns
 
 
-@compare_router.get("/sessions/{sid}/lines")
-def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
-    v = load_view(request, eval_run_id, combos)
+def _session_lines(v, sid):
+    """Build one session's line payload from the shared compare view."""
     s, turns = _session(v, sid)
     missing = "human" if s.human.utterance_codes is None else None
     lanes, disagreement = ({}, {}) if missing else session_lanes(
@@ -177,6 +188,24 @@ def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | No
                 key: [dict(r.globals) for r in s.runs.get(key, ())] for key in v.keys}},
             "dataset_notes": [DATASET_NOTES[v.projection.group["dataset_id"]]]
             if v.projection.group.get("dataset_id") in DATASET_NOTES else []}
+
+
+@compare_router.get("/lines")
+def all_lines(request: Request, eval_run_id: str, combos: str | None = None):
+    v = load_view(request, eval_run_id, combos)
+    sessions = []
+    for sid in v.projection.sessions:
+        try:
+            sessions.append(_session_lines(v, sid))
+        except HTTPException as exc:
+            if exc.status_code not in (404, 409):  # changed transcript or missing source
+                raise
+    return {"sessions": sessions}
+
+
+@compare_router.get("/sessions/{sid}/lines")
+def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
+    return _session_lines(load_view(request, eval_run_id, combos), sid)
 
 
 @compare_router.get("/sessions/{sid}/lines/{turn_id}")

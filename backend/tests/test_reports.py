@@ -2,12 +2,14 @@
 
 Refresh deliberately with `--snapshot-update`.
 """
-from shutil import copytree
-
 import pytest
+import yaml
 from compare.data import SCENARIOS
 from helpers.app import AUTH, client
 from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
+from onolys_engine import Engine
+from onolys_eval.constants import EVALUATION_IDS
+from onolys_eval.gold import COUNT_IDS
 
 from onolys_eval_backend.reports import REPORTS_DIR, load_reports
 
@@ -31,64 +33,87 @@ def write(tmp_path, name, text):
 
 
 MINIMAL = """
-report: {id}
+evaluations: [miti, oneshot-single, oneshot-split]
 title: Mine
-sections:
-  - id: a
-    title: A
-    metrics: [{metrics}]
-    chart: {{use: table.ranked}}
+tabs:
+  - id: mine
+    title: Mine
+    sections:
+      - id: a
+        title: A
+        metrics: [{metrics}]
+        chart: {{use: table.ranked}}
 """
 
 
 def test_shipped_reports_load():
     reports = load_reports()
-    assert set(reports) == {path.stem for path in REPORTS_DIR.glob("*.yaml")}
-    assert {"analysis", "deep-dive", "overview"} <= reports.keys()
-    assert REPORTS_DIR.is_dir()
+    assert set(reports) == set(EVALUATION_IDS)
+    assert {r.id for r in reports.values()} == {"miti"}
+    assert {p.stem for p in REPORTS_DIR.glob("*.yaml")} == {"miti"}
+    assert [t.id for t in reports["miti"].tabs] == ["overview", "deep-dive", "more-analysis"]
+    sections = {s.id: s for t in reports["miti"].tabs for s in t.sections}
+    assert set(sections) == {
+        "leaderboard", "verdict", "heatmap", "globals", "lines", "confusion", "rationales",
+        "analysis-verdict", "frontier", "reliability", "grid", "error-vs-length", "baseline"}
+    assert sections["globals"].chart.model_dump(by_alias=True) == {
+        "use": "table.ranked", "with": {"per": "per_session"}}
+    assert [m.use for m in sections["globals"].metrics] == ["global_ratings"]
+    assert "globals_exact" in [m.use for m in sections["leaderboard"].metrics]
+    assert sections["leaderboard"].chart.with_["sort"] == "count_error"
 
 
 def test_unknown_metric_is_a_load_error(tmp_path):
-    write(tmp_path, "mine", MINIMAL.format(id="mine", metrics="no_such_metric"))
+    write(tmp_path, "mine", MINIMAL.format(metrics="no_such_metric"))
     with pytest.raises(ValueError, match="unknown metric 'no_such_metric'"):
         load_reports(tmp_path)
 
 
-def test_duplicate_section_ids_are_a_load_error(tmp_path):
-    text = MINIMAL.format(id="mine", metrics="count_error") + """
-  - id: a
-    title: Again
-    metrics: [count_error]
-    chart: {use: table.ranked}
-"""
-    write(tmp_path, "mine", text)
-    with pytest.raises(ValueError, match="duplicate section ids"):
+@pytest.mark.parametrize("duplicate", ["tab", "section"])
+def test_duplicate_ids_are_a_load_error(tmp_path, duplicate):
+    doc = yaml.safe_load(MINIMAL.format(metrics="count_error"))
+    tab = doc["tabs"][0]
+    doc["tabs"].append({**tab, "id": tab["id"] if duplicate == "tab" else "other"})
+    write(tmp_path, "mine", yaml.safe_dump(doc))
+    with pytest.raises(ValueError, match=f"duplicate {duplicate} ids"):
         load_reports(tmp_path)
 
 
-def test_report_id_must_match_file_name(tmp_path):
-    write(tmp_path, "one", MINIMAL.format(id="two", metrics="count_error"))
-    with pytest.raises(ValueError, match="must match the file name"):
+def test_unclaimed_evaluation_is_a_load_error(tmp_path):
+    write(tmp_path, "mine", MINIMAL.format(metrics="count_error").replace(
+        "miti, oneshot-single, oneshot-split", "miti, oneshot-single"))
+    with pytest.raises(ValueError, match="unclaimed.*oneshot-split"):
+        load_reports(tmp_path)
+
+
+def test_duplicate_evaluation_claim_is_a_load_error(tmp_path):
+    for name in ("one", "two"):
+        write(tmp_path, name, MINIMAL.format(metrics="count_error"))
+    with pytest.raises(ValueError, match="claimed.*more than once"):
+        load_reports(tmp_path)
+
+
+def test_unknown_evaluation_is_a_load_error(tmp_path):
+    write(tmp_path, "mine", MINIMAL.format(metrics="count_error").replace(
+        "oneshot-split]", "oneshot-split, unknown]"))
+    with pytest.raises(ValueError, match="unknown evaluation"):
         load_reports(tmp_path)
 
 
 def test_unknown_key_is_a_load_error(tmp_path):
-    write(tmp_path, "mine", MINIMAL.format(id="mine", metrics="count_error") + "extra: 1\n")
+    write(tmp_path, "mine", MINIMAL.format(metrics="count_error") + "extra: 1\n")
     with pytest.raises(ValueError):
         load_reports(tmp_path)
 
 
 def test_new_report_is_one_yaml_with_no_code(tmp_path, served, monkeypatch):
     from onolys_eval_backend import app
-
-    directory = copytree(REPORTS_DIR, tmp_path / "reports")
-    write(directory, "mine", MINIMAL.format(id="mine", metrics="count_error, ops_cost"))
-    reports = load_reports(directory)
-    assert set(reports) == {*load_reports(), "mine"}
-    monkeypatch.setattr(app, "load_reports", lambda: load_reports(directory))
-
+    write(tmp_path, "another-family", MINIMAL.format(metrics="count_error, ops_cost"))
+    assert {r.id for r in load_reports(tmp_path).values()} == {"another-family"}
+    monkeypatch.setattr(app, "load_reports", lambda: load_reports(tmp_path))
     get, _, _, seeded = served("counts_golden")
-    assert {r["id"] for r in get().json()["reports"]} == set(reports)
+    assert get().json()["evaluation"] == "another-family"
+    assert get().json()["tabs"] == [{"id": "mine", "title": "Mine"}]
     response = get("/mine")
     assert response.status_code == 200
     out = response.json()
@@ -103,9 +128,20 @@ def test_new_report_is_one_yaml_with_no_code(tmp_path, served, monkeypatch):
 def test_list_and_get_report(served):
     get, c, base, _ = served("lines")
     assert c.get(base).status_code == 401
-    listed = get().json()["reports"]
-    assert [r["id"] for r in listed] == sorted(load_reports())
-    assert {"analysis", "deep-dive", "overview"} <= {r["id"] for r in listed}
+    listed = get().json()
+    assert listed["evaluation"] == "miti"
+    assert listed["tabs"] == [
+        {"id": "overview", "title": "Overview"},
+        {"id": "deep-dive", "title": "Deep dive"},
+        {"id": "more-analysis", "title": "More analysis"}]
+    expected = [{key: item[key] for key in ("id", "label", "definition")}
+                for item in Engine.load("miti").protocol().data["items"] if item["kind"] == "count"]
+    assert len(expected) == 10
+    assert listed["codes"][:10] == expected
+    assert {c["id"] for c in listed["codes"][10:]} == {"none", "multi"}
+    assert all(c["label"] and c["definition"] for c in listed["codes"])
+    assert get("/more-analysis").status_code == 200
+    assert get("/analysis").status_code == 404
     body = get("/overview").json()
     assert body["title"] == "Overview"
     section = body["sections"][0]
@@ -127,8 +163,18 @@ def test_combos_param_limits_rows(served):
     assert {r["combo"] for s in only["sections"] for r in s["rows"]} == {one}
 
 
+def test_rationales_section_carries_human_count_rows(served):
+    """The reasoning roll-up shows each code's paired human count from `item_miss` rows."""
+    get, _, _, _ = served("lines")
+    section = next(s for s in get("/deep-dive").json()["sections"] if s["id"] == "rationales")
+    rows = [r for r in section["rows"] if r["metric"] == "item_miss"]
+    assert {r["item"] for r in rows} == set(COUNT_IDS)
+    assert all(r["extra"]["paired_human"]["n"] >= 0 for r in rows)
+    assert {r["metric"] for r in section["rows"]} == {"rationale_count", "item_miss"}
+
+
 @pytest.mark.parametrize("name", SCENARIOS)
-@pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
+@pytest.mark.parametrize("report", ["overview", "deep-dive", "more-analysis"])
 def test_report_matches_snapshot(served, snapshot, name, report):
     """Every shipped report on every saved scenario: status and body (numbers must not move).
 

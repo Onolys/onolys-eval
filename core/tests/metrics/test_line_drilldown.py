@@ -1,8 +1,8 @@
 """Confusion-cell session lookup, per-turn lanes and popup entries (pure)."""
 from types import SimpleNamespace
 
-from onolys_eval.metrics.line_drilldown import confusion_cell_sessions, session_lanes, turn_lane
-from onolys_eval.metrics.lines import NO_LINE_OUTPUT, LineSession, no_line_output
+from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
+from onolys_eval.metrics.lines import NO_LINE_OUTPUT, no_line_output
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
 from onolys_eval.summary.projections import ParsedRun, TurnView
 
@@ -26,27 +26,6 @@ def run(rows, has_lines=True):
 
 def data(sessions, keys):
     return SimpleNamespace(sessions=sessions, line_sessions=sessions, keys=keys)
-
-
-def test_cell_sessions_match_a_confusion_cell_and_the_multi_bucket():
-    s1 = LineSession("s1", human({"t1": ["question"], "t3": ["sr"]}), turns(4),
-                     {"A": [run({"t1": ["question"], "t3": ["cr"]})]})
-    s2 = LineSession("s2", human({"t1": ["cr"]}), turns(2),
-                     {"A": [run({"t1": ["cr", "sr"]})]})  # two combo labels -> multi
-    d = data([s1, s2], ["A"])
-    assert confusion_cell_sessions(d, "A", "sr", "cr") == ["s1"]
-    assert confusion_cell_sessions(d, "A", "question", "question") == ["s1"]
-    assert confusion_cell_sessions(d, "A", "multi", "multi") == ["s2"]
-    assert confusion_cell_sessions(d, "A", "cr", "sr") == []
-
-
-def test_cell_sessions_are_empty_without_line_output_or_when_combo_is_unselected():
-    s = LineSession("s", human({"t1": ["question"]}), turns(2),
-                    {"A": [run({}, has_lines=False)], "B": [run({"t1": ["question"]})]})
-    d = data([s], ["A", "B"])
-    assert confusion_cell_sessions(d, "A", "question", "none") == []
-    assert confusion_cell_sessions(d, "C", "question", "question") == []
-    assert confusion_cell_sessions(d, "B", "question", "question") == ["s"]
 
 
 def test_no_line_output_rule():

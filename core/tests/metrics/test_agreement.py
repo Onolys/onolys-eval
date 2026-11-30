@@ -96,16 +96,6 @@ def test_global_tolerance_edges(misses, ok):
     assert cell["within_tolerance"] is ok and cell["value"] is None
 
 
-def test_global_buckets_per_interview_then_averaged():
-    s1 = sess("s1", human(), A=[run(globals_={**G3, "cct": 3}), run(globals_={**G3, "cct": 4}),
-                                 run(globals_={**G3, "cct": 5}), run(globals_={**G3, "cct": 3})])
-    s2 = sess("s2", human(), A=[run(globals_={**G3, "cct": 5})])
-    cell = compute_metrics([s1, s2], ["A"]).cells["cct"]["A"]
-    assert cell["buckets"] == {"same": pytest.approx((0.5 + 0) / 2), "off1": pytest.approx(0.25 / 2),
-                               "off2plus": pytest.approx((0.25 + 1) / 2)}
-    assert cell["within_1"] == pytest.approx(cell["buckets"]["same"] + cell["buckets"]["off1"])
-
-
 def test_count_error_sums_codes_then_averages_sessions():
     s1 = sess("s1", human(), A=[run({"question": 2, "sr": 1}), run({"question": 4})])
     s2 = sess("s2", human(), A=[run({"sr": 2})])

@@ -6,13 +6,12 @@ within session first. Repeat agreement counts (session, global) / (session, alig
 units with at least two successful repeats. No confidence intervals or composite score.
 """
 from collections.abc import Mapping, Sequence
-from itertools import combinations
 from typing import Any
 
 from onolys_engine import label_for
 
 from ..gold import COUNT_IDS, GLOBAL_IDS
-from .agreement import NO_PAIRED, NOT_LABELED, SessionInput
+from .agreement import NOT_LABELED, SessionInput
 from .formulas import SUMMARY_REFERENCES, compute_summaries
 from .lines import LineSession
 from .operations import frontier, valid
@@ -64,20 +63,6 @@ def interview_grid(sessions: Sequence[SessionInput], combos: Sequence[str]) -> l
                             "na": {"reason": reason} if reason else None}
         rows.append({"session_id": s.session_id, "cells": cells})
     return rows
-
-
-def head_to_head(sessions: Sequence[SessionInput], combos: Sequence[str]) -> list[dict[str, Any]]:
-    """Pairwise shared cohort, one vote per session, with ties explicitly counted."""
-    grid = interview_grid(sessions, combos)
-    pairs = []
-    for a, b in combinations(combos, 2):
-        shared = [(row["cells"][a]["off"], row["cells"][b]["off"]) for row in grid
-                  if valid(row["cells"][a], "off") and valid(row["cells"][b], "off")]
-        pairs.append({"a": a, "b": b, "a_closer": sum(x < y for x, y in shared),
-                      "b_closer": sum(y < x for x, y in shared),
-                      "ties": sum(x == y for x, y in shared), "n": len(shared),
-                      "na": None if shared else {"reason": NO_PAIRED}})
-    return pairs
 
 
 def length_series(grid: Sequence[Mapping[str, Any]], line_sessions: Sequence[LineSession]
@@ -185,15 +170,6 @@ def repeat_agreement(data, combos: Sequence[str], **opts) -> MetricResult:
         for item, cell in _repeat_agreement(data.sessions, data.line_sessions, combo).items():
             rows.append(Row("repeat_agreement", combo, item=item, value=cell["value"],
                             n=cell["n"], na=cell["na"], extra={"agree": cell["agree"]}))
-    return MetricResult(rows)
-
-
-@register_metric("head_to_head", better="higher")
-def head_to_head_rows(data, combos: Sequence[str], **opts) -> MetricResult:
-    """Pairwise shared cohort: `combo` is a, `item` is b, `value` counts sessions where a is closer."""
-    rows = [Row("head_to_head", p["a"], item=p["b"], value=p["a_closer"], n=p["n"], na=p["na"],
-                extra={"b_closer": p["b_closer"], "ties": p["ties"]})
-            for p in head_to_head(data.sessions, combos)]
     return MetricResult(rows)
 
 

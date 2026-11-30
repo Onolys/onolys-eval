@@ -12,24 +12,47 @@ def _data(sessions, keys):
     return SimpleNamespace(keys=keys, sessions=sessions, metrics=compute_metrics(sessions, keys))
 
 
-def test_globals_within_1_rows_session_balanced_best_and_reasons():
+def test_globals_exact_averages_repeats_then_sessions_and_marks_best():
     from onolys_eval.metrics.registry import run_metric
-    sessions = [SessionInput("s1", human(), {"a": [run()], "b": [run(globals_=dict.fromkeys(GLOBAL_IDS, 5))]})]
+    exact = run()
+    off_one = run(globals_=dict.fromkeys(GLOBAL_IDS, 4))
+    # Repeat means equal the human, but none of those repeats match exactly.
+    off_either_side = [run(globals_=dict.fromkeys(GLOBAL_IDS, n)) for n in (2, 4)]
+    sessions = [
+        SessionInput("s1", human(), {"a": [exact, off_one, off_one], "b": off_either_side}),
+        SessionInput("s2", human(), {"a": [exact], "b": [off_one]}),
+    ]
     data = _data(sessions, ["a", "b"])
-    rows = {r.combo: r for r in run_metric("globals_within_1", data, data.keys).rows}
-    assert rows["a"].value == 1.0 and rows["a"].best and rows["a"].n == 1
-    assert rows["b"].value == 0.0 and not rows["b"].best
-    unlabeled = _data([SessionInput("s1", human(globals_={}), {"a": [run()]})], ["a"])
-    (row,) = run_metric("globals_within_1", unlabeled, ["a"]).rows
-    assert row.value is None and row.na == {"reason": "not labeled in this dataset"}
+    rows = {r.combo: r for r in run_metric("globals_exact", data, data.keys).rows}
+    assert rows["a"].value == pytest.approx((1 / 3 + 1) / 2)
+    assert rows["a"].n == 2 and rows["a"].repeats == 3 and rows["a"].best
+    assert rows["b"].value == 0 and not rows["b"].best
 
 
-def test_count_bias_pct_and_paired_human():
-    from onolys_eval.metrics.report_metrics import count_bias_pct, paired_human
+def test_globals_exact_compares_each_labeled_rating():
+    from onolys_eval.metrics.registry import run_metric
+    data = _data([SessionInput("s1", human(globals_={"cct": 3, "sst": 3}),
+                               {"a": [run(globals_={"cct": 3, "sst": 4})]})], ["a"])
+    (row,) = run_metric("globals_exact", data, data.keys).rows
+    assert row.value == .5 and row.n == 1
+
+
+@pytest.mark.parametrize("sessions,reason", [
+    ([SessionInput("s1", human(globals_={}), {"a": [run()]})], "not labeled in this dataset"),
+    ([SessionInput("s1", human(), {"a": []})], "no paired sessions"),
+    ([], "not labeled in this dataset"),
+])
+def test_globals_exact_unavailable_cases(sessions, reason):
+    from onolys_eval.metrics.registry import run_metric
+    data = _data(sessions, ["a"])
+    (row,) = run_metric("globals_exact", data, data.keys).rows
+    assert row.value is None and row.na == {"reason": reason}
+    assert row.n == 0 and row.repeats == 0 and not row.best
+
+
+def test_paired_human():
+    from onolys_eval.metrics.report_metrics import paired_human
     h = human({**ZERO, "question": 10})
     sessions = [SessionInput("s1", h, {"a": [run({"question": 12})]})]
     data = _data(sessions, ["a"])
-    bias = count_bias_pct(data)
-    assert bias["question"]["a"]["value"] == pytest.approx(20.0)
-    assert bias["sr"]["a"]["na"] == {"reason": "human count is zero"}
     assert paired_human(data.metrics, "question")["value"] == pytest.approx(10.0)

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { ComboTag } from '../../ui/ComboTag';
-import type { Column } from '../../ui/DataTable';
 import type { ComboLegendEntry } from '../compareTypes';
-import type { NA, ReportRow } from './types';
+import type { NA, PivotCell, PivotSpec, ReportRow } from './types';
 
 export const METRIC_LABELS: Record<string, string> = {
-  count_error: 'Count error', globals_within_1: 'Globals within ±1', line_accuracy: 'Line match accuracy', macro_f1: 'Line match macro F1',
+  count_error: 'Count error', globals_exact: 'Globals exact match', line_accuracy: 'Line match accuracy', macro_f1: 'Line match macro F1',
   ops_cost: 'Cost', ops_time: 'Time', ops_failures: 'Fails', level_agreement: 'Same MITI level', repeat_agreement: 'Repeat agreement',
   baseline: 'Inter-rater agreement', frontier: 'Cost per run', error_vs_length: 'Count error', interview_miss: 'Count error',
 };
@@ -28,15 +27,36 @@ export const comboTag = (combos: ComboLegendEntry[], key: string): ReactNode => 
 export const num = (v: unknown): number | null => (typeof v === 'number' ? v : null);
 export const uniq = <T,>(values: Iterable<T>): T[] => [...new Set(values)];
 
-/** The default table twin: one line per row, with the raw values from `extra` added by the chart. */
-export function flatColumns(combos: ComboLegendEntry[], labels: Record<string, string> | undefined, more: Column<ReportRow>[] = []): Column<ReportRow>[] {
-  return [
-    { key: 'metric', header: 'Metric', value: r => metricLabel(r) },
-    { key: 'session', header: 'Session', value: r => (r.session ? labels?.[r.session] ?? r.session : null) },
-    { key: 'combo', header: 'Combo', value: r => (r.combo ? comboLetterOf(combos, r.combo) : null) },
-    { key: 'value', header: 'Value', value: r => (r.na || r.value === null ? naText(r.na) : round2(r.value)) },
-    ...more,
-    { key: 'n', header: 'n', value: r => r.n },
-    { key: 'repeats', header: 'Repeats', value: r => r.repeats },
-  ];
+const PERCENT = new Set(['globals_exact', 'line_accuracy', 'level_agreement', 'repeat_agreement']);
+/** A row's value as the tables show it. */
+export function fmtRow(row: ReportRow): string {
+  if (row.value === null) return 'n/a';
+  if (PERCENT.has(row.metric)) return pct(row.value);
+  if (row.metric === 'ops_cost') return usd(row.value);
+  if (row.metric === 'ops_time') return seconds(row.value);
+  return String(round2(row.value));
+}
+
+/**
+ * Default pivot of uniform report rows: one item per metric/item/session, one column per combo (a trailing "All" column when rows carry no combo).
+ * `note` adds chart-specific detail beneath the value; n, best and the n/a reason are added here.
+ */
+export function pivotRows(rows: ReportRow[], combos: ComboLegendEntry[], o: { itemHeader?: string; item?: (r: ReportRow) => { key: string; label: string }; note?: (r: ReportRow) => string | null | undefined; notes?: string[] } = {}): PivotSpec {
+  const itemOf = o.item ?? ((r: ReportRow) => ({ key: `${r.metric}|${r.item ?? ''}|${r.session ?? ''}`, label: `${metricLabel(r)}${r.session ? ` · ${r.session}` : ''}` }));
+  const items: { key: string; label: string }[] = [];
+  const cells = new Map<string, PivotCell>();
+  const at = (item: string, combo: string) => `${item}\u0000${combo}`;
+  for (const r of rows) {
+    const base = itemOf(r);
+    let key = base.key;
+    for (let k = 2; cells.has(at(key, r.combo)); k++) key = `${base.key}#${k}`;
+    if (!items.some(i => i.key === key)) items.push({ key, label: base.label });
+    const usable = !r.na && r.value !== null;
+    const note = [usable ? o.note?.(r) : null, usable ? (r.of > 0 ? `${r.n} of ${r.of} paired` : `n=${r.n}`) : r.na?.reason, r.best ? '★ best' : null].filter(Boolean).join(' · ');
+    cells.set(at(key, r.combo), { value: usable ? r.value : null, text: usable ? fmtRow(r) : 'n/a', note: note || undefined, na: !usable });
+  }
+  const present = new Set(rows.map(r => r.combo));
+  const keys = [...combos.map(c => c.combo.combo_key).filter(k => present.has(k)), ...[...present].filter(k => k && !combos.some(c => c.combo.combo_key === k))];
+  if (present.has('')) keys.push('');
+  return { itemHeader: o.itemHeader ?? 'Item', items, combos: keys, cell: (item, combo) => cells.get(at(item, combo)), notes: o.notes };
 }

@@ -8,7 +8,7 @@
 .chart-na { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .2rem; font-size: .8rem; color: var(--ui-muted-fg); }
 .chart-na li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
 .chart-na-text { color: var(--ui-muted-fg); }
-.chart-svg, .chart-dot-svg { display: block; width: 100%; height: auto; max-height: 24rem; overflow: visible; }
+.chart-svg { display: block; width: 100%; height: auto; max-height: 24rem; overflow: visible; }
 .chart-excluded { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .25rem; font-size: .8rem; color: var(--ui-muted-fg); }
 .chart-excluded li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .chart-toggles { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
@@ -60,9 +60,9 @@
 .chart-conf-row:last-child { grid-template-columns: minmax(5rem, 1.4fr) minmax(0, 1fr); }
 
 /* bars.grouped */
-.chart-bars-grid, .chart-dots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; min-width: 0; }
-.chart-bars-card, .chart-dot-card { min-width: 0; scroll-margin-top: 1rem; }
-.chart-bars-card h4, .chart-dot-card h4 { margin: 0 0 .4rem; font-size: .95rem; }
+.chart-bars-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; min-width: 0; }
+.chart-bars-card { min-width: 0; scroll-margin-top: 1rem; }
+.chart-bars-card h4 { margin: 0 0 .4rem; font-size: .95rem; }
 .chart-bars-grid > p { grid-column: 1 / -1; }
 .chart-bar-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; gap: .2rem .6rem; margin: .55rem 0; }
 .chart-bar-label { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; font-weight: 600; font-size: .8125rem; }
@@ -70,25 +70,7 @@
 .chart-bar-track > span { display: block; height: 100%; border-radius: 4px; }
 .chart-bar-value { font-variant-numeric: tabular-nums; font-size: .875rem; white-space: nowrap; }
 .chart-bar-value small { color: var(--ui-muted-fg); font-size: .75rem; }
-.chart-bar-bias { grid-column: 2 / -1; min-width: 0; }
-.chart-human-swatch { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--foreground, #171c1c); background: #fff; flex: none; }
-.chart-bucket-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 7.5rem; align-items: center; gap: .75rem; margin: .6rem 0; }
-.chart-bucket-row > [data-slot="badge"] { grid-column: 2 / -1; justify-self: start; }
-.chart-bucket-legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .8rem; }
-.chart-bucket-stats { display: grid; font-size: .8125rem; color: var(--ui-muted-fg); }
-.chart-bucket-stats strong { font-size: 1rem; color: var(--foreground, #171c1c); }
-.chart-stack { display: flex; min-width: 0; height: 1.75rem; border-radius: 4px; overflow: hidden; background: var(--muted, #f7f9f9); }
-.chart-seg { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; font-size: .8125rem; font-weight: 700; }
-.chart-same { background: #1f7a56; color: #fff; }
-.chart-off1 { background: #e0aa3e; color: #171c1c; }
-.chart-off2plus { background: #b04040; color: #fff; }
-.chart-pairs { display: grid; gap: .8rem; }
-.chart-pair { display: grid; gap: .3rem; min-width: 0; }
-.chart-pair small { color: var(--ui-muted-fg); }
 
-/* dots.per_item */
-.chart-miss-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-.chart-miss-chip { display: inline-flex; max-width: 100%; }
 
 /* stat.tiles and text.clauses */
 .chart-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
@@ -96,7 +78,5 @@
 .chart-claim { margin-left: .4rem; color: var(--ui-muted-fg); }
 
 @media (max-width: 760px) {
-  .chart-bars-grid, .chart-dots-grid { grid-template-columns: minmax(0, 1fr); }
-  .chart-bucket-row { grid-template-columns: auto minmax(0, 1fr); }
-  .chart-bucket-stats { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: start; gap: .75rem; }
+  .chart-bars-grid { grid-template-columns: minmax(0, 1fr); }
 }

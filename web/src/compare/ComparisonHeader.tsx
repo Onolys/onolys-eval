@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { Button, StatusChip } from '@onolys/common';
+import { Button, StatusChip, Disclosure } from '@onolys/common';
 import type { RunDetail } from '../api';
 import { PartialBadge } from '../RunStatus';
 import { RunConfigDialog } from '../RunConfigDialog';
-import { Disclosure } from '../ui/Disclosure';
 import { SummaryCard } from '../ui/SummaryCard';
 import type { ReportMeta } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';

@@ -3,17 +3,16 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { DeepDive } from './DeepDive';
-import { CompareApp } from './CompareApp';
 import { parseCompareUrl } from './compareUrl';
 import reasoning from './fixtures/reasoning.json';
-import { failAll, legendOf } from './report/testChart';
-import type { ReportRow } from './report/types';
+import { legendOf } from './report/testChart';
 import { reportFixture } from './testReports';
+import type { ReportCode } from './compareApi';
 afterEach(cleanup);
-const state = parseCompareUrl('?run=r1&view=compare&tab=deep');
-const countError = (): ReportRow[] => reportFixture('overview').sections[0].rows.filter(r => r.metric === 'count_error');
-const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue([{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'analysis',title:'More analysis'}]), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
-function props(data = reportFixture('deep-dive')) { return { data, meta: data.meta, countError: countError(), state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
+const codes: ReportCode[] = ['question', 'affirm', 'gi', 'none', 'multi'].map(id => ({ id, label: id, definition: '' }));
+const state = parseCompareUrl('?run=r1&view=compare&tab=deep-dive');
+const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
+function props(data = reportFixture('deep-dive')) { return { data, codes, meta: data.meta, state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
 const openCode = (code: string) => { fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); fireEvent.click(screen.getByRole('button', { name: code })); };
 const pages = (p: ReturnType<typeof props>) => {
   const group = reasoning.groups.find(g => g.code === 'question')!;
@@ -21,12 +20,10 @@ const pages = (p: ReturnType<typeof props>) => {
   return group;
 };
 
-it('draws the deep-dive report with the combo picker and a collapsed roll-up; reasoning loads only when a code is expanded', async () => {
+it('draws the deep-dive report with a collapsed roll-up; reasoning loads only when a code is expanded', async () => {
   const p = props(); render(<DeepDive {...p} />);
   expect(screen.getByRole('heading', { level: 2, name: 'Deep dive' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Human' })).toHaveProperty('disabled', true);
-  expect(screen.getAllByText('under-counts 50%')[0]).toBeTruthy();
-  expect(screen.getByText('paired 2 of 2 sessions', { exact: false })).toBeTruthy();
+  expect(screen.queryByRole('group', { name: 'Combos to compare' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'question' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); expect(p.api.compareReasoning).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'question' })); await act(async () => {});
@@ -38,6 +35,13 @@ it('loads reasoning on demand, preserves verbatim and withheld text and follows 
   render(<DeepDive {...p} />); openCode('question');
   expect(await screen.findByText('withheld')).toBeTruthy(); fireEvent.click(await screen.findByRole('button', { name: 'Load more' })); expect(await screen.findByText(group.snippets[1].rationale)).toBeTruthy();
   expect(p.api.compareReasoning).toHaveBeenLastCalledWith('r1', expect.objectContaining({ code: 'question', combo: p.data.meta.combos[0].combo_key, cursor: 'page2' }), expect.any(AbortSignal));
+});
+it('shows the Human count and n for each code from the report', async () => {
+  const p = props(); render(<DeepDive {...p} />); openCode('question');
+  const row = p.data.sections.flatMap(s => s.rows).find(r => r.metric === 'item_miss' && r.item === 'question')!;
+  const human = row.extra.paired_human as { value: number | null; n: number };
+  expect(screen.getByText(`Count: ${human.value} · n=${human.n}`)).toBeTruthy();
+  await act(async () => {});
 });
 it('keeps loaded reasoning pages when a code is collapsed and reopened', async () => {
   const p = props(); const group = pages(p);
@@ -63,29 +67,14 @@ it('loads Human gold notes without a combo filter and labels them with the datas
   expect(p.api.compareReasoning).toHaveBeenCalledWith('r1', expect.objectContaining({ code: 'affirm', combo: undefined }), expect.any(AbortSignal));
   expect(screen.getByText('syn-01 · t7')).toBeTruthy(); expect(screen.queryByText(/synthetic-s01/)).toBeNull();
 });
-it('shows no human reference and no charts for unlabelled runs, but keeps the picker', () => {
+it('lists the roll-up codes from the report codes, not from report rows, and leaves out none and multi', () => {
+  const p = props(); p.data.sections.forEach(section => { section.rows = section.rows.filter(row => row.metric !== 'rationale_count'); });
+  render(<DeepDive {...p} />); fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' }));
+  expect(['question', 'affirm', 'gi'].every(code => screen.queryByRole('button', { name: code }))).toBe(true);
+  expect(screen.queryByRole('button', { name: 'none' })).toBeNull(); expect(screen.queryByRole('button', { name: 'multi' })).toBeNull();
+});
+it('shows no human reference and no charts for unlabelled runs', () => {
   const p = props(); p.data.meta.has_human = false; p.meta = p.data.meta;
   const view = render(<DeepDive {...p} />);
-  expect(screen.getByText('no human reference')).toBeTruthy(); expect(view.container.querySelector('svg[role="img"]')).toBeNull(); expect(screen.getByRole('group', { name: 'Combos to compare' })).toBeTruthy();
-});
-it('greys an all-failed combo in the picker and leaves it out of the dot plots', () => {
-  const p = props(), bad = p.data.meta.combos[1].combo_key; failAll(p.data, bad); p.meta = p.data.meta;
-  const view = render(<DeepDive {...p} />);
-  expect(screen.getByRole('button', { name: /B · .*failed: invalid_parameters/ })).toHaveProperty('disabled', true);
-  expect(view.container.querySelectorAll(`[data-global-dot="${bad}"]`).length).toBe(0);
-  expect(view.container.querySelectorAll(`[data-global-dot="${p.data.meta.combos[0].combo_key}"]`).length).toBeGreaterThan(0);
-});
-it('defaults to the three best available Count errors, refetches picker changes and caches effective subsets', async () => {
-  const ov = reportFixture('overview'), original = ov.meta.combos[0];
-  ov.meta.combos = Array.from({ length: 5 }, (_, i) => ({ ...original, combo_key: `c${i}` }));
-  const base = ov.sections[0].rows.find(r => r.metric === 'count_error')!;
-  ov.sections[0].rows = ov.meta.combos.map((c, i) => ({ ...base, combo: c.combo_key, value: [9, 1, 2, 3, 0][i], na: i === 4 ? { reason: 'unavailable' } : null }));
-  const api = { ...client(), compareReport: vi.fn(async (_r: string, id: string) => (id === 'overview' ? ov : { ...reportFixture('deep-dive'), meta: ov.meta })) }; const navigate = vi.fn();
-  const view = render(<CompareApp api={api} runId="r1" state={state} navigate={navigate} />); await act(async () => {});
-  expect(api.compareReport).toHaveBeenLastCalledWith('r1', 'deep-dive', { combos: ['c1', 'c2', 'c3'] }, expect.any(AbortSignal));
-  fireEvent.click(screen.getByRole('button', { name: /^A ·/})); expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({ combos: ['c1', 'c2', 'c3', 'c0'] }));
-  view.rerender(<CompareApp api={api} runId="r1" state={{ ...state, combos: ['c1', 'c2', 'c3', 'c0'] }} navigate={navigate} />); await act(async () => {});
-  expect(api.compareReport.mock.calls.filter(c => c[1] === 'deep-dive')).toHaveLength(2);
-  view.rerender(<CompareApp api={api} runId="r1" state={{ ...state, combos: ['c1', 'c2', 'c3'] }} navigate={navigate} />); await act(async () => {});
-  expect(api.compareReport.mock.calls.filter(c => c[1] === 'deep-dive')).toHaveLength(2);
+  expect(screen.getByText('no human reference')).toBeTruthy(); expect(view.container.querySelector('svg[role="img"]')).toBeNull(); expect(screen.queryByRole('group', { name: 'Combos to compare' })).toBeNull();
 });

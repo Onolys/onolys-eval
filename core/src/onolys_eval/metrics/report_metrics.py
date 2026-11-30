@@ -9,9 +9,9 @@ from .registry import MetricResult, Row
 from .registry import metric as register_metric
 
 
-@register_metric("globals_within_1", better="higher")
-def globals_within_1(data, combos: Sequence[str], **opts) -> MetricResult:
-    """Share of global ratings within one point of the human's (session-balanced)."""
+@register_metric("globals_exact", better="higher")
+def globals_exact(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Share of global ratings equal to the human's (session-balanced)."""
     paired = [s for s in data.sessions if s.human.globals and all(s.runs.get(k) for k in data.keys)]
     rows = []
     for key in combos:
@@ -19,34 +19,16 @@ def globals_within_1(data, combos: Sequence[str], **opts) -> MetricResult:
         for session in paired:
             runs = session.runs[key]
             repeats = max(repeats, len(runs))
-            shares.append(sum(abs(run.globals[name] - human) <= 1
+            shares.append(sum(run.globals[name] == human
                               for name, human in session.human.globals.items()
                               for run in runs) / (len(session.human.globals) * len(runs)))
         reason = "not labeled in this dataset"
         if not paired and any(s.human.globals for s in data.sessions):
             reason = "no paired sessions"
         value = sum(shares) / len(shares) if shares else None
-        rows.append(Row("globals_within_1", key, value=value, n=len(shares), repeats=repeats,
+        rows.append(Row("globals_exact", key, value=value, n=len(shares), repeats=repeats,
                         na=None if value is not None else {"reason": reason}))
     return MetricResult(rows)
-
-
-def count_bias_pct(data) -> dict[str, dict[str, dict[str, Any]]]:
-    """Per count code and combo: signed bias as a percent of the paired sessions' human mean."""
-    out: dict[str, dict[str, dict[str, Any]]] = {}
-    for name in COUNT_IDS:
-        out[name] = {}
-        for key in data.keys:
-            cell = data.metrics.cells[name][key]
-            # Bias percent uses the same paired sessions as the underlying cell.
-            paired = [s for s in data.sessions
-                      if name in s.human.counts and all(s.runs.get(k) for k in data.keys)]
-            human = sum(s.human.counts[name] for s in paired) / len(paired) if paired else 0
-            out[name][key] = {"value": cell["bias"] / human * 100
-                              if cell["bias"] is not None and human else None,
-                              "n": cell["n"], "na": cell["na"] or (
-                                  None if human else {"reason": "human count is zero"})}
-    return out
 
 
 def paired_human(metrics: Metrics, name: str) -> dict[str, Any]:
@@ -125,15 +107,6 @@ def item_miss(data, combos: Sequence[str], items: Sequence[str] = tuple(ITEM_GRO
     return MetricResult(rows)
 
 
-@register_metric("count_bias", better="lower")
-def count_bias(data, combos: Sequence[str], **opts) -> MetricResult:
-    """Signed bias per count code as a percent of the paired sessions' human mean."""
-    pct = count_bias_pct(data)
-    return MetricResult([Row("count_bias", key, item=name, value=pct[name][key]["value"],
-                             n=pct[name][key]["n"], na=pct[name][key]["na"])
-                         for name in COUNT_IDS for key in combos])
-
-
 @register_metric("global_ratings", better="lower")
 def global_ratings(data, combos: Sequence[str], **opts) -> MetricResult:
     """Each repeat's rating per session, combo and global item; `value` is the repeat mean."""
@@ -148,22 +121,6 @@ def global_ratings(data, combos: Sequence[str], **opts) -> MetricResult:
                                 repeats=len(runs),
                                 na=None if runs else {"reason": NO_RUNS},
                                 extra={"human": s.human.globals.get(name), "values": values}))
-    return MetricResult(rows)
-
-
-@register_metric("count_totals", better="lower")
-def count_totals(data, combos: Sequence[str], **opts) -> MetricResult:
-    """Each repeat's counts per session and combo; `value` is the mean total over repeats."""
-    rows = []
-    for s in data.sessions:
-        for key in combos:
-            runs = s.runs.get(key, ())
-            totals = [sum(r.counts.values()) for r in runs]
-            rows.append(Row("count_totals", key, session=s.session_id,
-                            value=mean(totals) if totals else None, n=int(bool(runs)),
-                            repeats=len(runs), na=None if runs else {"reason": NO_RUNS},
-                            extra={"human": dict(s.human.counts),
-                                   "values": [dict(r.counts) for r in runs]}))
     return MetricResult(rows)
 
 

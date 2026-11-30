@@ -24,4 +24,6 @@ export function showSection(id: 'overview' | 'deep-dive' | 'analysis', sectionId
   return { ...view, report, section, navigate };
 }
 export const openData = () => fireEvent.click(screen.getByRole('button', { name: 'Show data' }));
+/** The opened "Show data" twin of a card must be the shared ComboValueTable (one per chart type). */
+export const dataTwin = (title: string) => screen.getByRole('group', { name: `${title} data` }).querySelector('.combo-value-table');
 export const rowsOf = (section: ReportSection, metric: string): ReportRow[] => section.rows.filter(r => r.metric === metric);

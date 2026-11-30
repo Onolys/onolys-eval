@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, NOTE, StatusChip, type ChipTone } from '@onolys/common';
+import { Button, NOTE, StatusChip, type ChipTone, DataTable, type Column } from '@onolys/common';
 import { Loader2 } from 'lucide-react';
 import type { EvalApi, RunDetail, RunUnit } from '../api';
 import { JsonDialog } from '../JsonViewer';
 import { CopyField } from '../ui/CopyField';
-import { DataTable, type Column } from '../ui/DataTable';
 import { comboFields } from './comboFields';
 import { UnitErrorBadge } from './UnitErrorDialog';
 import './run.css';

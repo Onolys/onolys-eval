@@ -17,7 +17,7 @@ it('draws the overview report: leaderboard, verbatim verdict with n, heatmap col
  expect(screen.getByText(String(data.sections[1].rows[0].extra.text))).toBeTruthy();
  const table=screen.getByRole('table',{name:'Ranked combos'});
  expect(within(table).queryAllByRole('button')).toHaveLength(0);
- for(const name of ['Count error','Globals within ±1','Line match accuracy','Line match macro F1','Fails','Cost','Time'])expect(within(table).getByRole('columnheader',{name})).toBeTruthy();
+ for(const name of ['Count error','Globals exact match','Line match accuracy','Line match macro F1','Fails','Cost','Time'])expect(within(table).getByRole('columnheader',{name})).toBeTruthy();
  expect(screen.getByText('Sessions have equal weight; repeats are averaged within each session.').className).toContain('ui-chart-caption');
  const toggle=screen.getByRole('button',{name:'Show metric heatmap'});expect(toggle.getAttribute('aria-expanded')).toBe('false');
  expect(screen.queryByRole('table',{name:'Metric heatmap'})).toBeNull();

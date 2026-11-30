@@ -30,14 +30,6 @@ def test_499_runs_payload_cache_and_cold_timing(isolated_world, monkeypatch):
     before = len(source.calls)
     assert c.get(path, headers=AUTH).json() == response.json()
     assert [call[0] for call in source.calls[before:]] == ["eval_run", "cells"]
-    combo = seeded.keys[0]
-    matched = c.get(f"/v1/eval-runs/{seeded.eval_run_id}/compare/line-matches",
-                    params={"combo": combo, "code": "question", "metric": "question"},
-                    headers=AUTH)
-    assert matched.status_code == 200
-    assert len(matched.json()["session_ids"]) <= 499
-    assert len(matched.content) < 30_000
-    assert all(call[0] in {"eval_run", "cells"} for call in source.calls[before:])
     print(f"499-run cold compute: {elapsed:.3f}s; overview: {len(response.content):,} bytes")
     # Every document is read from the emulator here, so this budget is a sanity bound; real
     # cold loading after deployment remains an owner measurement.

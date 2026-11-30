@@ -110,11 +110,11 @@ it('opens Compare separately and restores tab URL navigation and browser back',a
  const analysis=(await import('./compare/fixtures/report-analysis.json')).default;
  window.history.replaceState({},'', '/?run=r1&view=compare&tab=overview');
  const baseFetch=vi.fn(async(input:RequestInfo|URL)=>{
-  const path=String(input);return new Response(JSON.stringify(path.endsWith('/reports')?{reports:[{id:'overview',title:'Overview'},{id:'analysis',title:'More analysis'}]}:path.includes('/reports/overview')?overview:path.includes('/reports/analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},combo_labels:{},units:[]}));
+  const path=String(input);return new Response(JSON.stringify(path.endsWith('/reports')?{evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'more-analysis',title:'More analysis'}],codes:[]}:path.includes('/reports/overview')?overview:path.includes('/reports/more-analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},combo_labels:{},units:[]}));
  });
  render(<Root service={await signedInService()} baseFetch={baseFetch}/>);
  expect(await screen.findByRole('heading',{name:'Compare - Synthetic lines'})).toBeTruthy();expect(screen.queryByRole('heading',{name:'Unit progress'})).toBeNull();
- fireEvent.click(screen.getByRole('tab',{name:'More analysis'}));await waitFor(()=>expect(window.location.search).toContain('tab=more'));
+ fireEvent.click(screen.getByRole('tab',{name:'More analysis'}));await waitFor(()=>expect(window.location.search).toContain('tab=more-analysis'));
  await waitFor(()=>expect(screen.getByRole('tab',{name:'More analysis'}).getAttribute('aria-selected')).toBe('true'));
  window.history.back();await waitFor(()=>expect(screen.getByRole('tab',{name:'Overview'}).getAttribute('aria-selected')).toBe('true'));
 });

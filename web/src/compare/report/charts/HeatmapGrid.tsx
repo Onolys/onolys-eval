@@ -3,7 +3,7 @@ import { ComboTag } from '../../../ui/ComboTag';
 import { EvalLink } from '../../CompareLink';
 import { buildCompareUrl, type CompareUrlState } from '../../compareUrl';
 import { useReportContext } from '../context';
-import { comboIndex, comboLetterOf, flatColumns, itemLabel, naText, num, round2, signed, uniq } from '../helpers';
+import { comboIndex, comboLetterOf, itemLabel, metricLabel, num, pivotRows, round2, signed, uniq } from '../helpers';
 import { registerChart } from '../registry';
 import type { ChartProps, ReportRow } from '../types';
 import { StatusChip } from '@onolys/common';
@@ -25,7 +25,7 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
   const kindOf = (id: string) => rows.find(r => r[by] === id)?.extra.kind as string | undefined;
   const humanOf = (id: string) => (rows.find(r => r[by] === id)?.extra.human ?? undefined) as Human | undefined;
   const showHuman = ids.some(id => humanOf(id));
-  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep', combos: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
+  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep-dive', combos: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
   const open = (combo: string, id: string): CompareUrlState => (by === 'session'
     ? { run: runId, view: 'compare', tab: 'lines', session: id } : drill(combo, id));
   if (!ids.length) return <p className="chart-empty">No results available</p>;
@@ -79,7 +79,7 @@ function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
   const conf = confusionOf(current), multi = num(current.extra.multi) ?? 0;
   const letter = comboLetterOf(combos, current.combo);
   const humans = Object.keys(conf), preds = uniq(Object.values(conf).flatMap(row => Object.keys(row)));
-  const go = (code: string, metric: string) => navigate({ ...state, run: runId, view: 'compare', tab: 'lines', combos: usable.map(r => r.combo), combo: current.combo, code, metric, session: undefined, turn: undefined, only: 'disagree' });
+  const go = (code: string, metric: string) => navigate({ ...state, run: runId, view: 'compare', tab: 'lines', combos: usable.map(r => r.combo), combo: current.combo, code, metric, session: 'all', turn: undefined, only: 'disagree' });
   const shade = (value: number, total: number, agree: boolean) => {
     if (value <= 0) return undefined; const share = total > 0 ? value / total : 0;
     return agree ? { background: `rgba(23,91,66,${(0.15 + share * 0.55).toFixed(2)})`, color: share > 0.45 ? '#fff' : undefined } : { background: `rgba(180,83,9,${(0.1 + share * 0.5).toFixed(2)})` };
@@ -104,8 +104,8 @@ function HeatmapGrid(props: ChartProps<Options>) {
 
 registerChart<Options>({
   id: 'heatmap.grid', Component: HeatmapGrid,
-  columns: ({ combos, options }) => flatColumns(combos, undefined, options.cell === 'confusion'
-    ? [{ key: 'confusion', header: 'Human → combo: lines', value: r => Object.entries(confusionOf(r)).flatMap(([h, row]) => Object.entries(row).map(([p, v]) => `${h}→${p}: ${round2(v)}`)).join(', ') || naText(r.na) }]
-    : [{ key: 'item', header: 'Item', value: r => r.item }, { key: 'bias', header: 'Bias', value: r => { const b = num(r.extra.bias); return b === null ? null : round2(b); } },
-       { key: 'status', header: 'Status', value: r => (r.na ? naText(r.na) : r.extra.within_tolerance === true ? 'within tolerance' : null) }]),
+  pivot: ({ rows, combos, options }) => pivotRows(rows, combos, options.cell === 'confusion'
+    ? { itemHeader: 'Metric', item: r => ({ key: r.metric, label: metricLabel(r) }), note: r => Object.entries(confusionOf(r)).flatMap(([h, row]) => Object.entries(row).map(([p, v]) => `${h}→${p}: ${round2(v)}`)).join(', ') || null }
+    : { itemHeader: 'Item', item: r => ({ key: `${r.metric}|${r.item ?? ''}|${r.session ?? ''}`, label: `${r.item ? itemLabel(r.item) : metricLabel(r)}${r.session ? ` · ${r.session}` : ''}` }),
+        note: r => { const b = num(r.extra.bias); return [b === null ? null : `bias ${round2(b)}`, r.extra.within_tolerance === true ? 'within tolerance' : null].filter(Boolean).join(' · ') || null; } }),
 });

@@ -1,13 +1,10 @@
-"""Report definitions: one YAML file per report, loaded and checked once at startup.
-
-A report is a list of sections; each section names registered metrics and one chart. The
-backend evaluates the metrics; the web draws the chart. A new view is a new YAML file.
-"""
+"""Report families: one checked YAML per evaluation family, with nested tabs."""
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 import yaml
+from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.metrics import lines, operations, reliability, report_metrics  # noqa: F401  (register)
 from onolys_eval.metrics.registry import METRICS, MetricResult, run_metric
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -50,34 +47,51 @@ class Section(_Model):
         return [{"use": m} if isinstance(m, str) else m for m in value]
 
 
-class Report(_Model):
-    report: str
+class ReportTab(_Model):
+    id: str
     title: str
     sections: list[Section]
 
+
+class ReportFile(_Model):
+    id: str
+    evaluations: list[str] = Field(min_length=1)
+    title: str
+    tabs: list[ReportTab] = Field(min_length=1)
+
     @model_validator(mode="after")
-    def unique_section_ids(self) -> "Report":
-        ids = [s.id for s in self.sections]
-        if len(ids) != len(set(ids)):
-            raise ValueError(f"report {self.report!r}: duplicate section ids")
+    def unique_ids(self) -> "ReportFile":
+        tabs = [tab.id for tab in self.tabs]
+        if len(tabs) != len(set(tabs)):
+            raise ValueError("duplicate tab ids")
+        sections = [section.id for tab in self.tabs for section in tab.sections]
+        if len(sections) != len(set(sections)):
+            raise ValueError("duplicate section ids")
         return self
 
 
-def load_reports(directory: Path = REPORTS_DIR) -> dict[str, Report]:
-    """Every `*.yaml` in `directory`, keyed by report id (= file name). Any problem raises."""
-    reports: dict[str, Report] = {}
+def load_reports(directory: Path = REPORTS_DIR) -> dict[str, ReportFile]:
+    """Load families keyed by evaluation id; each supported evaluation must be claimed once."""
+    reports: dict[str, ReportFile] = {}
     for path in sorted(directory.glob("*.yaml")):
         try:
-            report = Report.model_validate(yaml.safe_load(path.read_text()))
-        except ValueError as exc:
+            document = yaml.safe_load(path.read_text())
+            report = ReportFile.model_validate({**document, "id": path.stem})
+        except (ValueError, TypeError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
-        if report.report != path.stem:
-            raise ValueError(f"{path.name}: report id {report.report!r} must match the file name")
-        reports[report.report] = report
+        for evaluation in report.evaluations:
+            if evaluation not in EVALUATION_IDS:
+                raise ValueError(f"{path.name}: unknown evaluation {evaluation!r}")
+            if evaluation in reports:
+                raise ValueError(f"{path.name}: evaluation {evaluation!r} claimed more than once")
+            reports[evaluation] = report
+    missing = set(EVALUATION_IDS) - reports.keys()
+    if missing:
+        raise ValueError(f"unclaimed evaluation ids: {', '.join(sorted(missing))}")
     return reports
 
 
-def evaluate(report: Report, data, combos: list[str]) -> dict[str, Any]:
+def evaluate(report: ReportTab, data, combos: list[str]) -> dict[str, Any]:
     """Run every section's metrics and return `{title, sections: [...]}` for the web."""
     sections = []
     for section in report.sections:

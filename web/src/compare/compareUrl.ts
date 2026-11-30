@@ -1,4 +1,6 @@
 export type CompareTab = string;
+/** `session=all` in Line view: every session, one lane table each. */
+export const ALL_SESSIONS = 'all';
 export interface CompareUrlState {
  run?: string; view: 'run' | 'compare' | 'history' | 'new'; tab?: CompareTab;
  combos?: string[]; combo?: string; code?: string; metric?: string; session?: string; turn?: string; only?: string;

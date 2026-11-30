@@ -10,3 +10,9 @@ export const MAX_UNITS = 499;
 /** Line-view bucket ids for empty / multi-code label sets; mirror core `metrics/lines.py` NONE / MULTI. */
 export const LINE_NONE = 'none';
 export const LINE_MULTI = 'multi';
+
+/** Id of the human reference column / chip (never a real combo key). */
+export const HUMAN = 'human';
+
+/** Maximum default comparison selection. */
+export const MAX_COMPARE_COMBOS = 4;
