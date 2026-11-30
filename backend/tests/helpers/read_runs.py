@@ -12,6 +12,7 @@ from onolys_eval.metrics.comparison import Scores
 from onolys_eval.metrics.formulas import compute_summaries
 
 from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
+from onolys_eval_backend.storage import read_json, write_json
 
 LOW = "claude/claude-sonnet-5-5/low"
 MED, HIGH = "claude/claude-sonnet-5-5/medium", "claude/claude-sonnet-5-5/high"
@@ -100,9 +101,9 @@ def units_of(body, **match):
 
 
 def two_session_services(services):
-    source = services.datasets.read_json("datasets/synthetic/manifest.json")
+    source = read_json(services.datasets, "datasets/synthetic/manifest.json")
     source["sessions"].append({**deepcopy(source["sessions"][0]), "session_id": "two"})
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
-    other = services.datasets.read_json("datasets/synthetic/one/transcript.json")
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
+    other = read_json(services.datasets, "datasets/synthetic/one/transcript.json")
     other["turns"][0]["text"] = "a distinct opening " + "actual speech " * 30
-    services.datasets.write_json("datasets/synthetic/two/transcript.json", other)
+    write_json(services.datasets, "datasets/synthetic/two/transcript.json", other)

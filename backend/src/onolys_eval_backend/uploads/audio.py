@@ -6,16 +6,17 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
+from onolys_engine import MAX_CHANGE_GOAL_CHARS
 from onolys_eval.gold import Gold
 from pydantic import ValidationError
 
 from onolys_eval_backend.constants import (
     MAX_AUDIO_BYTES,
-    MAX_CHANGE_GOAL_CHARS,
     MAX_GOLD_BYTES,
     SIGNED_URL_TTL_S,
     UPLOADS_PREFIX,
 )
+from onolys_eval_backend.storage import write_json
 from onolys_eval_backend.uploads.common import bundle, error, read_upload, response, utc_now
 from onolys_eval_backend.uploads.stt_state import ensure_audio_dispatch
 from onolys_eval_backend.uploads.validation import AUDIO_TYPES, audio_matches, validate_gold
@@ -96,19 +97,26 @@ async def start_audio_upload(request: Request):
         "stt_params": params.model_dump(mode="json"),
     }
     target = await asyncio.to_thread(
-        services.audio_bucket.signed_upload_url,
+        services.audio_bucket.signed_upload,
         saved["input_path"],
         content_type,
-        expires_s=SIGNED_URL_TTL_S,
         max_bytes=MAX_AUDIO_BYTES,
+        expires_in=SIGNED_URL_TTL_S,
+        min_bytes=1,
+        create_only=True,
     )
     if gold:
         await asyncio.to_thread(
-            services.audio_bucket.write_json, saved["gold_path"],
-            gold.model_dump(mode="json", by_alias=True)
+            write_json,
+            services.audio_bucket,
+            saved["gold_path"],
+            gold.model_dump(mode="json", by_alias=True),
         )
     await asyncio.to_thread(services.repository.create_upload, uid, saved)
-    return {**response(uid, saved), "upload": target}
+    return {
+        **response(uid, saved),
+        "upload": {"url": target.url, "method": target.method, "headers": target.headers},
+    }
 
 
 @router.post("/v1/uploads/{upload_id}/complete")
@@ -128,7 +136,7 @@ async def complete_audio_upload(upload_id: str, request: Request):
     ext = Path(saved["input_path"]).suffix
     head = b""
     if 0 < size <= MAX_AUDIO_BYTES:
-        head = await asyncio.to_thread(services.audio_bucket.read_head, saved["input_path"], 16)
+        head = await asyncio.to_thread(services.audio_bucket.read_range, saved["input_path"], 0, 16)
     if not 0 < size <= MAX_AUDIO_BYTES or not audio_matches(ext, head):
         failed = {
             "status": "failed",

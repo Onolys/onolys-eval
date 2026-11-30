@@ -2,11 +2,11 @@
 
 import re
 
+from onolys_engine import MAX_CHANGE_GOAL_CHARS
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 from onolys_eval_backend.catalog import IDENTIFIER
 from onolys_eval_backend.constants import (
-    MAX_CHANGE_GOAL_CHARS,
     MAX_DESCRIPTION_CHARS,
     MAX_RUN_NAME_CHARS,
 )

@@ -9,6 +9,8 @@ from helpers.native import manifest
 from helpers.uploads import gold, transcript
 from onolys_engine import load_models, load_registry
 
+from onolys_eval_backend.storage import write_json
+
 REPO_CONFIG = Path(__file__).parents[3] / "config"
 
 
@@ -47,9 +49,9 @@ def configure_services(s):
     s.queue.enqueue = record
     selected = manifest()
     selected["sessions"][0]["coded_span"]["end_turn"] = 2
-    s.datasets.write_json("datasets/synthetic/manifest.json", selected)
-    s.datasets.write_json("datasets/synthetic/one/transcript.json", transcript())
-    s.datasets.write_json("datasets/synthetic/one/gold.json", gold())
+    write_json(s.datasets, "datasets/synthetic/manifest.json", selected)
+    write_json(s.datasets, "datasets/synthetic/one/transcript.json", transcript())
+    write_json(s.datasets, "datasets/synthetic/one/gold.json", gold())
     return s
 
 
@@ -78,9 +80,9 @@ def start(c, **overrides):
 
 
 def saved_upload(services, *, ready=True, has_gold=False):
-    services.audio_bucket.write_json("uploads/saved/transcript.json", transcript())
+    write_json(services.audio_bucket, "uploads/saved/transcript.json", transcript())
     if has_gold:
-        services.audio_bucket.write_json("uploads/saved/gold.json", gold())
+        write_json(services.audio_bucket, "uploads/saved/gold.json", gold())
     services.repository.create_upload(
         "saved",
         {

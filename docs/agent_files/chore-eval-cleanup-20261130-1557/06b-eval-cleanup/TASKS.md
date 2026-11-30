@@ -11,7 +11,7 @@ Source of truth: [PRD.md](PRD.md). Repo Onolys/onolys-eval, branch `chore/eval-c
 | 1 | Rename app settings and operator env (drop `EVAL_`) | none | done |
 | 2 | Rename in Terraform, workflows, `release_target.py` | 1 | done |
 | 3 | `git_sha` out of tfvars, `live-tfvars.py`, free `staging` renames | 2 | done |
-| 4 | Pin bump, `MAX_CHANGE_GOAL_CHARS` import, delete `Bucket` | 06a merged | todo |
+| 4 | Pin bump, `MAX_CHANGE_GOAL_CHARS` import, delete `Bucket` | 06a merged | done |
 | 5 | Seed test data through real `create_run` / tick / `CellWorker` | 03 merged | todo |
 | 6 | Docs: `backend-api.md`, user guide, datasets, isolated envs, `AGENTS.md` | 1, 2, 3, 4, 5, 04 merged | todo |
 | 7 | Single-cut rollout: vars, merge, Terraform, deploy | 2, 3, 4, 5, 6 | todo |

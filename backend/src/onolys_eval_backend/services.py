@@ -5,7 +5,7 @@ from functools import cached_property
 from pathlib import Path
 from threading import Lock
 
-from onolys_api.data.blobs import build_blobs
+from onolys_api.data.blobs import BlobStore, build_blobs
 from onolys_api.transcription.providers import FixtureStt, RealStt, load_stt_config, select_stt
 from onolys_engine import load_models, load_registry, models_path, resolve_preset
 
@@ -13,13 +13,13 @@ from onolys_eval_backend.config import EvalConfig
 from onolys_eval_backend.costs import PriceBook
 from onolys_eval_backend.queue import TaskQueue
 from onolys_eval_backend.repository.firestore import FirestoreEvalRepository
-from onolys_eval_backend.storage import Bucket
 
 
 class EvalServices:
     def __init__(
-        self, config: EvalConfig, *, queue=None, stt_factory=None, blobs=None, repository=None,
-        datasets=None, audio_bucket=None, worker=None,
+        self, config: EvalConfig, *, queue=None, stt_factory=None, blobs: BlobStore | None = None,
+        repository=None, datasets: BlobStore | None = None,
+        audio_bucket: BlobStore | None = None, worker=None,
     ):
         self.config = config
         self._worker, self._worker_lock = worker, Lock()
@@ -35,7 +35,7 @@ class EvalServices:
         return PriceBook.from_yaml()
 
     @cached_property
-    def blobs(self):
+    def blobs(self) -> BlobStore:
         config = self.config
         return build_blobs(
             bucket=config.audio_bucket, project=config.project,
@@ -44,14 +44,14 @@ class EvalServices:
         )
 
     @cached_property
-    def datasets(self):
-        return Bucket(build_blobs(
+    def datasets(self) -> BlobStore:
+        return build_blobs(
             bucket=self.config.datasets_bucket, project=self.config.project
-        ))
+        )
 
     @cached_property
-    def audio_bucket(self):
-        return Bucket(self.blobs)
+    def audio_bucket(self) -> BlobStore:
+        return self.blobs
 
     @cached_property
     def repository(self):

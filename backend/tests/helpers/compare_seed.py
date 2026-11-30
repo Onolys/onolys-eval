@@ -23,6 +23,7 @@ from onolys_eval_backend.eval_sessions import SessionSource, canonical_sha256, e
 from onolys_eval_backend.matrix import combo_key
 from onolys_eval_backend.runs.create import _session_set
 from onolys_eval_backend.scheduler.plan import plan_cells, run_id_for
+from onolys_eval_backend.storage import write_json
 
 CREATED_AT = "2026-11-20T10:00:00+00:00"
 OWNER = "synthetic-worker"
@@ -74,11 +75,11 @@ def _route(spec: dict) -> dict:
 
 def _import_session(services, scenario, rid, order, spec, with_gold):
     base = f"datasets/{rid}/{spec['dataset_session_id']}"
-    services.datasets.write_json(f"{base}/transcript.json", spec["transcript"])
+    write_json(services.datasets, f"{base}/transcript.json", spec["transcript"])
     gold_path = None
     if with_gold and spec["gold"] is not None:
         gold_path = f"{base}/gold.json"
-        services.datasets.write_json(gold_path, spec["gold"])
+        write_json(services.datasets, gold_path, spec["gold"])
     return ensure_session(services, SessionSource(
         dataset_id=scenario["dataset_id"], dataset_session_id=spec["dataset_session_id"],
         source="dataset", title=spec["title"], transcript_path=f"{base}/transcript.json",

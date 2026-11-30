@@ -12,6 +12,7 @@ from onolys_engine import Engine, RouteRegistry, load_models, load_registry, res
 
 from onolys_eval_backend import create_app
 from onolys_eval_backend.config import EvalConfig
+from onolys_eval_backend.storage import write_json
 
 MODELS_YAML = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
 STAGING_ROUTES = Path(__file__).resolve().parents[2] / "config" / "staging" / "routes.yaml"
@@ -22,7 +23,7 @@ STAGING_ROUTES = Path(__file__).resolve().parents[2] / "config" / "staging" / "r
 @pytest.fixture
 def services(native_services, eval_routes):
     selected = configure_services(native_services)
-    for path in selected.datasets.list("datasets/"):
+    for path in selected.datasets.list_keys("datasets/"):
         selected.datasets.delete(path)
     return selected
 
@@ -127,10 +128,10 @@ def test_missing_upload_and_invalid_mode(services):
 
 def test_dataset_list_detail_and_gold_presence(services):
     source = manifest()
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
-    services.datasets.write_json("datasets/synthetic/one/gold.json", {})
-    services.datasets.write_json("datasets/ignored/nested/manifest.json", source)
-    services.audio_bucket.write_json("eval-uploads/ignored/manifest.json", source)
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
+    write_json(services.datasets, "datasets/synthetic/one/gold.json", {})
+    write_json(services.datasets, "datasets/ignored/nested/manifest.json", source)
+    write_json(services.audio_bucket, "eval-uploads/ignored/manifest.json", source)
     c = client(services)
     response = c.get("/v1/datasets", headers=AUTH)
     assert response.status_code == 200
@@ -162,7 +163,7 @@ def test_invalid_manifests_fail_with_fixed_message(services, change):
         source["dataset_id"] = "different"
     else:
         source["sessions"][0]["coded_span"] = {"start_turn": 10, "end_turn": 1}
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
     c = client(services)
     for path in ["/v1/datasets", "/v1/datasets/synthetic"]:
         response = c.get(path, headers=AUTH)
@@ -198,7 +199,7 @@ def test_bucket_failures_never_expose_details(services):
     def fail(prefix):
         raise RuntimeError("private paths and credentials")
 
-    services.datasets.list = fail
+    services.datasets.list_keys = fail
     response = client(services).get("/v1/datasets", headers=AUTH)
     assert response.status_code == 503
     assert response.json() == {"detail": "Dataset catalog unavailable."}
@@ -216,7 +217,7 @@ def test_all_shipped_engine_options_use_public_protocol_metadata(services):
 def test_native_repository_and_blob_composition_use_explicit_project(services):
     assert services.repository.client.project == services.config.project == "demo-test"
     assert services.repository.db.blobs is services.blobs
-    assert services.audio_bucket.blobs is services.blobs
+    assert services.audio_bucket is services.blobs
     assert services.repository is services.repository
     assert services.audio_bucket is services.audio_bucket
 
@@ -242,7 +243,7 @@ def test_catalog_lists_wider_label_schemes(services):
     ):
         data = {**manifest(), "dataset_id": dataset_id, "miti_version": version,
                 "label_scheme": scheme}
-        services.datasets.write_json(f"datasets/{dataset_id}/manifest.json", data)
+        write_json(services.datasets, f"datasets/{dataset_id}/manifest.json", data)
     rows = {r["dataset_id"]: r for r in client(services).get("/v1/datasets", headers=AUTH).json()["datasets"]}
     assert rows["miti-four"]["miti_version"] == "4.0"
     assert rows["not-miti"]["miti_version"] is None
@@ -264,7 +265,7 @@ def test_catalog_lists_committed_public_datasets(services):
                 "clinician_labels": ["helper"], "code_header": None, "change_goal": "x",
                 "change_goal_source": "curated", "coded_span": None, "notes": ""}
                 for n in range(2000)]
-        services.datasets.write_json(f"datasets/{ident}/manifest.json", data)
+        write_json(services.datasets, f"datasets/{ident}/manifest.json", data)
     c = client(services)
     rows = {r["dataset_id"]: r for r in c.get("/v1/datasets", headers=AUTH).json()["datasets"]}
     assert rows["casaa-miti-practice"]["session_count"] == 12

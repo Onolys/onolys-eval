@@ -8,6 +8,7 @@ from helpers.read_runs import make_run, two_session_services
 from helpers.runs import SEL1, SEL2, queued, saved_upload, start
 
 from onolys_eval_backend.runs import create
+from onolys_eval_backend.storage import read_json, write_json
 
 
 def test_launch_collects_all_matches_before_writing_any_runs(services):
@@ -106,9 +107,9 @@ def test_manifest_settings_for_each_item_affect_only_dedupe_key(services, field,
     first_id, first_sids = make_run(c, **selection)
 
     path = "datasets/synthetic/manifest.json"
-    manifest = services.datasets.read_json(path)
+    manifest = read_json(services.datasets, path)
     manifest["sessions"][1][field] = value
-    services.datasets.write_json(path, manifest)
+    write_json(services.datasets, path, manifest)
     second_id, second_sids = make_run(c, **selection)
     first, second = (repo.get_run(run_id) for run_id in (first_id, second_id))
     assert first_sids["one"] == second_sids["one"]
@@ -152,8 +153,8 @@ def test_dataset_language_override_keeps_item_set(services):
 
 def test_session_set_ignores_order_and_distinguishes_dataset_items(services):
     two_session_services(services)
-    first = services.datasets.read_json("datasets/synthetic/one/transcript.json")
-    services.datasets.write_json("datasets/synthetic/two/transcript.json", first)
+    first = read_json(services.datasets, "datasets/synthetic/one/transcript.json")
+    write_json(services.datasets, "datasets/synthetic/two/transcript.json", first)
     services.datasets.delete("datasets/synthetic/one/gold.json")
     c = client(services=services)
 
@@ -181,9 +182,9 @@ def test_different_content_changes_item_identity(services, change):
         services.datasets.delete("datasets/synthetic/one/gold.json")
     else:
         path = "datasets/synthetic/one/transcript.json"
-        changed = services.datasets.read_json(path)
+        changed = read_json(services.datasets, path)
         changed["turns"][0]["text"] += " More context."
-        services.datasets.write_json(path, changed)
+        write_json(services.datasets, path, changed)
 
     new_id, _ = make_run(c)
     old, new = (services.repository.get_run(run_id) for run_id in (rid, new_id))

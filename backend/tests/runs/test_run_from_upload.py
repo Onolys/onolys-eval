@@ -6,6 +6,7 @@ from helpers.runs import queued, saved_upload, start
 from helpers.uploads import transcript
 
 from onolys_eval_backend.eval_sessions import read_transcript
+from onolys_eval_backend.storage import read_json, write_json
 
 
 @pytest.mark.parametrize("clients", [["Morgan"], ["Morgan", "Sam"]])
@@ -31,7 +32,7 @@ def test_named_text_upload_with_multiple_clients_runs_without_losing_speakers(se
     )
     assert ready.status_code == 200 and ready.json()["status"] == "ready"
     uploaded = services.repository.get_upload(upload_id)
-    confirmed = services.audio_bucket.read_json(uploaded["transcript_path"])
+    confirmed = read_json(services.audio_bucket, uploaded["transcript_path"])
     assert [turn["speaker"] for turn in confirmed["turns"]] == labels
     assert [turn["text"] for turn in confirmed["turns"]] == [text.strip() for text in texts]
     assert [turn["role"] for turn in confirmed["turns"]] == ["clinician", *["client"] * len(clients), "clinician", *["client"] * len(clients)]
@@ -53,7 +54,7 @@ def test_run_still_rejects_unresolved_or_missing_client(services, invalid_speake
     if invalid_speakers == "no_client":
         for turn in data["turns"]:
             turn.update(speaker="T", role="clinician")
-    services.audio_bucket.write_json("uploads/saved/transcript.json", data)
+    write_json(services.audio_bucket, "uploads/saved/transcript.json", data)
     response = start(client(services=services), input={"upload_id": "saved"}, engines=["miti"])
     assert response.status_code == 422
     assert services.repository.list_runs() == {} and queued(services) == []
@@ -81,7 +82,7 @@ def test_upload_readiness_and_override_snapshot(services):
     assert session.coded_span.model_dump() == {"start_turn": 0, "end_turn": 1}
     assert session.gold_ref is not None  # gold copied once (the compare-time reference)
     # The session snapshot is immutable: corrupting the upload cannot change it.
-    services.audio_bucket.write_json("uploads/saved/transcript.json", {"corrupted": True})
+    write_json(services.audio_bucket, "uploads/saved/transcript.json", {"corrupted": True})
     assert read_transcript(services.blobs, services.repository.get_session(sid)) is not None
     services.repository.update_upload("saved", {"status": "awaiting_speakers"})
     assert start(c, input={"upload_id": "saved"}, engines=["miti"]).status_code == 409
@@ -89,7 +90,7 @@ def test_upload_readiness_and_override_snapshot(services):
 
 def test_bad_upload_span_before_writes(services):
     saved_upload(services)
-    before = services.audio_bucket.list("")
+    before = services.audio_bucket.list_keys("")
     response = start(
         client(services=services),
         input={"upload_id": "saved"},
@@ -97,4 +98,4 @@ def test_bad_upload_span_before_writes(services):
         coded_span={"start_turn": 0, "end_turn": 900},
     )
     assert response.status_code == 422
-    assert services.audio_bucket.list("") == before and services.repository.list_runs() == {}
+    assert services.audio_bucket.list_keys("") == before and services.repository.list_runs() == {}

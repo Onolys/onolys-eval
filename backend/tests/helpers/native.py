@@ -18,7 +18,7 @@ from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
 from onolys_eval_backend.eval_sessions import SessionSource, ensure_session
 from onolys_eval_backend.repository.firestore import FirestoreEvalRepository
 from onolys_eval_backend.services import EvalServices
-from onolys_eval_backend.storage import Bucket
+from onolys_eval_backend.storage import write_json
 
 
 def firestore_services(root: Path):
@@ -40,7 +40,7 @@ def firestore_services(root: Path):
     }
     services = EvalServices(
         EvalConfig(**env), blobs=blobs, repository=repository,
-        datasets=Bucket(LocalBlobStore(root / "datasets")),
+        datasets=LocalBlobStore(root / "datasets"),
     )
     return services, client
 
@@ -123,7 +123,7 @@ def source(services, **overrides):
     for turn in data["turns"]:
         turn["role"] = "clinician" if turn["speaker"] == "A" else "client"
     path = f"datasets/{uuid4().hex}/transcript.json"
-    services.datasets.write_json(path, data)
+    write_json(services.datasets, path, data)
     return SessionSource(**{
         "dataset_id": "synthetic", "dataset_session_id": "one", "source": "dataset",
         "title": "Synthetic session", "transcript_path": path, "gold_path": None,
