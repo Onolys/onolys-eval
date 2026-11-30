@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createEvalApi } from '../api';
 import { History } from '../Runs';
@@ -9,6 +9,7 @@ import { Overview } from './Overview';
 import { DeepDive } from './DeepDive';
 import { MoreAnalysis } from './MoreAnalysis';
 import { LineView } from './LineView';
+import { LineTable } from './LineTable';
 import type { CompareLines } from './compareApi';
 import lines from './fixtures/lines.json';
 import { reportFixture } from './testReports';
@@ -72,9 +73,9 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
  expect(lineView.querySelector('.line-lanes [role="region"], .line-lanes .table-scroll')).toBeNull();
  expect(lineView.querySelector('.line-lanes td.line-verbatim, .line-lanes [data-transcript]')).toBeTruthy();
  const lineCss = css('lineView.css');
- expect(lineCss).toMatch(/\.line-view table\s*\{[^}]*table-layout:\s*fixed/);
- expect(lineCss).toMatch(/\.line-view table\s*\{[^}]*width:\s*100%/);
- expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[\s\S]*\.line-view tr[^{]*\{[^}]*display:\s*block/);
+ expect(lineCss).toMatch(/\.line-view \.line-lanes table\s*\{[^}]*table-layout:\s*fixed/);
+ expect(lineCss).toMatch(/\.line-view \.line-lanes table\s*\{[^}]*width:\s*100%/);
+ expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[\s\S]*\.line-view \.line-lanes tr[^{]*\{[^}]*display:\s*block/);
  expect(lineCss).toMatch(/td\[data-label\]::before/);
  expect(lineCss).not.toMatch(/\.line-view thead th:nth-child/); // column widths are scoped to the lane table only
  expect(lineCss).toMatch(/\.line-view \.line-lanes thead th:nth-child\(1\)/);
@@ -132,4 +133,22 @@ it('Run history keeps its core columns visible and uses the shared 1000px and 76
  const historyStyles = css('../runs.css');
  expect(historyStyles).toMatch(/\.history \.ui-table thead \{[^}]*clip-path: none/);
  expect(historyStyles).toMatch(/@media \(max-width: 760px\)\s*\{\s*\.history \.ui-table td\.ui-col-low\s*\{\s*display:\s*none/);
+});
+
+it('Agreement by session keeps the session, Human and first run at 1000px and includes every run in the 760px cards', () => {
+ const keys = ['r1', 'r2', 'r3', 'r4'];
+ const legend = keys.map((key, i) => ({ combo: { ...reportFixture('overview').meta.combos[0], combo_key: key }, letter: String.fromCharCode(65 + i), label: key }));
+ const data = { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: Object.fromEntries(keys.map(key => [key, { value: 0.75, aligned: 4 }])) }] };
+ const view = render(<LineTable data={data} state={{ view: 'compare', runs: keys }} legend={legend} navigate={vi.fn()} />);
+ fireEvent.click(view.getByRole('button', { name: 'Agreement by session' }));
+ const table = view.getByRole('table', { name: 'Agreement by session' });
+ const heads = within(table).getAllByRole('columnheader');
+ const cells = within(table).getAllByRole('cell');
+ expect(heads.filter(cell => !cell.classList.contains('ui-col-low')).map(cell => cell.textContent)).toEqual(['Session', 'Human', 'Combo A']);
+ expect(cells.filter(cell => cell.classList.contains('ui-col-low')).map(cell => cell.getAttribute('data-label'))).toEqual(['Combo B', 'Combo C', 'Combo D']);
+ expect(cells.map(cell => cell.getAttribute('data-label'))).toEqual(['Session', 'Human', 'Combo A', 'Combo B', 'Combo C', 'Combo D']);
+ const base = readFileSync(resolve(process.cwd(), 'node_modules/@onolys/common/dist/base.css'), 'utf8');
+ expect(base).toMatch(/@media \(max-width: 1000px\)\s*\{\s*\.ui-table \.ui-col-low\s*\{\s*display:\s*none/);
+ expect(base).toMatch(/@media \(max-width: 760px\)\s*\{[^]*\.ui-table td\.ui-col-low\s*\{\s*display:\s*grid/);
+ expect(view.queryByRole('region')).toBeNull();
 });

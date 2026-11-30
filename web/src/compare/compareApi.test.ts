@@ -135,3 +135,32 @@ it.each([null,{}, {evaluation:'miti',tabs:{} ,codes:[]}, {evaluation:'miti',tabs
  const api=createEvalApi('',vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
  await expect(api.compareReports(runs)).rejects.toBeInstanceOf(ComparePayloadError);
 });
+
+it('loads the agreement table for the selected runs with the supplied signal', async () => {
+ const payload = { rows: [{ session_id: 'all', human: { aligned: 4 }, runs: {
+  r1: { value: 0.75, aligned: 4 }, r2: { value: null, aligned: 0, na: { reason: 'no result' } },
+ } }] };
+ const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(payload)));
+ const api = createEvalApi('https://eval/', fetcher);
+ const signal = new AbortController().signal;
+ expect(await api.compareLineTable(runs, signal)).toEqual(payload);
+ const [url, init] = fetcher.mock.calls[0];
+ expect(url).toBe('https://eval/v1/compare/line-table?runs=r1%2Cr2');
+ expect(init.signal).toBe(signal);
+});
+
+it('accepts the agreement table missing note', async () => {
+ const payload = { rows: [], missing: 'human' };
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ expect(await api.compareLineTable(runs)).toEqual(payload);
+});
+
+it.each([
+ { rows: {} },
+ { rows: [], missing: false },
+ { rows: [{ session_id: 's1', human: { aligned: '4' }, runs: {} }] },
+ { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: { r1: { value: '0.75', aligned: 4 } } }] },
+])('rejects malformed agreement table payload %j', async payload => {
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ await expect(api.compareLineTable(runs)).rejects.toBeInstanceOf(ComparePayloadError);
+});

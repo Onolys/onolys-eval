@@ -12,6 +12,11 @@ export const MAX_UNITS = 499;
 export const LINE_NONE = 'none';
 export const LINE_MULTI = 'multi';
 
+/** The report family that supports the per-session line agreement endpoint. */
+export const LINE_TABLE_EVALUATION = 'miti';
+/** Unavailable score reason returned by core `metrics/lines.py`. */
+export const NO_LINE_OUTPUT = 'no line-level output';
+
 /** Id of the human reference column / chip (never a real combo key). */
 export const HUMAN = 'human';
 

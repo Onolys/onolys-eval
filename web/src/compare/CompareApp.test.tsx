@@ -15,7 +15,7 @@ const runs = overview().meta.run_ids.sort();
 const state = (tab = 'overview', selected = runs) => ({ ...parseCompareUrl(`?view=compare&runs=r1&tab=${tab}`), runs: selected });
 const withMeta = (patch: (meta: ReportMeta) => void): Report => { const report = overview(); patch(report.meta); return report; };
 const discovered = {evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]};
-const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string[],id:string)=>reportFixture(id==='more-analysis'?'analysis':id as 'overview'))});
+const api = () => ({...createEvalApi('',vi.fn()), compareReports:vi.fn().mockResolvedValue(discovered), run:vi.fn().mockRejectedValue(new Error('detail unavailable')), compareReport:vi.fn(async(_r:string[],id:string)=>reportFixture(id==='more-analysis'?'analysis':id as 'overview')), compareLineTable:vi.fn().mockResolvedValue({rows:[],missing:'human'})});
 const calls = (client:ReturnType<typeof api>, id:string) => client.compareReport.mock.calls.filter(c=>c[1]===id);
 it('renders overview header, cohorts and stable letters beyond Z',async()=>{
  const partial=withMeta(meta=>{meta.header.progress={done_units:11,total_units:15};Object.assign(meta.coverage,{eval_status:'partial',runs_done:3,runs_total:8});meta.excluded=[{session_id:'s1',combo_key:null,reason:'cancelled'}];});
@@ -92,6 +92,7 @@ it('rejects malformed report payloads with local Retry and keeps other tabs usab
   if(path.endsWith('/reports'))return new Response(JSON.stringify(discovered));
   if(path.endsWith('/reports/overview'))return new Response(JSON.stringify(reportFixture('overview')));
   if(path.endsWith('/reports/more-analysis'))return new Response(JSON.stringify(reportFixture('analysis')));
+  if(path.endsWith('/line-table'))return new Response(JSON.stringify({rows:[],missing:'human'}));
   if(path.endsWith('/lines'))return new Response(JSON.stringify(++lineAttempts===1?{...lines,globals:{}}:lines));
   if(path.endsWith('/reasoning'))return new Response(JSON.stringify({...lines,groups:[],next_cursor:null}));
   return new Response(JSON.stringify({detail:{code:'not_found'}}),{status:404});

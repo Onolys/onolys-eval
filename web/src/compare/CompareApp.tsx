@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@onolys/common';
 import { ApiError, type EvalApi, type RunDetail } from '../api';
-import type { CompareAllLines, CompareLines, Reports } from './compareApi';
+import type { CompareAllLines, CompareLines, CompareLineTable, Reports } from './compareApi';
+import { LINE_TABLE_EVALUATION } from '../constants';
 import type { Report } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';
 import type { ComboLegendEntry } from './compareTypes';
@@ -41,6 +42,7 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const [candidates,setCandidates]=useState<Candidate[]>([]);
  const [run,setRun]=useState<RunDetail>();
  const [cache,setCache]=useState<Record<string,Entry<Projection>>>({});
+ const [agreementCache,setAgreementCache]=useState<Record<string,Entry<CompareLineTable>>>({});
  const tabRefs=useRef<(HTMLButtonElement|null)[]>([]);
  const cohort=cohorts[runsKey];
  const data=cohort?.data?.overview;
@@ -58,6 +60,8 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const activeState={...state,tab,...(staleSession?{session:undefined,turn:undefined}:{})};
  const cacheKey=JSON.stringify([runsKey,tab,tab==='lines'?session:null]);
  const entry=cache[cacheKey];
+ const agreement=agreementCache[runsKey];
+ const showAgreement=tab==='lines'&&reports?.evaluation===LINE_TABLE_EVALUATION;
 
  useEffect(()=>{
   if(cohort)return;
@@ -95,6 +99,15 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  useEffect(()=>{
   if(staleSession)navigate({...state,session:undefined,turn:undefined},true);
  },[navigate,staleSession,state]);
+ useEffect(()=>{
+  if(!showAgreement||agreement)return;
+  const controller=new AbortController();
+  const selected=JSON.parse(runsKey) as string[];
+  api.compareLineTable(selected,controller.signal)
+   .then(data=>{if(!controller.signal.aborted)setAgreementCache(previous=>({...previous,[runsKey]:{data}}));})
+   .catch(error=>{if(!controller.signal.aborted)setAgreementCache(previous=>({...previous,[runsKey]:{error}}));});
+  return ()=>controller.abort();
+ },[api,runsKey,showAgreement,agreement]);
 
  const changeRuns=(next:string[])=>{
   const clear=state.combo&&!next.includes(state.combo);
@@ -114,6 +127,14 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const props={state:tab==='lines'?{...activeState,session}:activeState,navigate,legend,api};
  const coverage=tab==='deep-dive'&&active&&'meta' in active?active.meta.cohorts:data?.meta.cohorts;
  const retryTab=()=>setCache(previous=>{const next={...previous};delete next[cacheKey];return next;});
+ const retryAgreement=()=>setAgreementCache(previous=>{const next={...previous};delete next[runsKey];return next;});
+ const tabFailure=entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:undefined;
+ const loadingTab=<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>;
+ const lineView=data&&tab==='lines'&&<LineView {...props} meta={data.meta} codes={reports?.codes??[]}
+  data={entry?.data as CompareLines|CompareAllLines|undefined}
+  agreement={agreement?.data}
+  agreementFailure={agreement?.error?<Failure error={agreement.error} runId={runId} navigate={navigate} retry={retryAgreement}/>:undefined}
+  fallback={tabFailure??(session?loadingTab:<p>No sessions available</p>)}/>;
 
  return <section className="compare-app">{data&&<ComparisonHeader key={runsKey} data={data.meta} run={run?.run_id===runId?run:undefined} runId={runId} navigate={navigate} legend={legend} cohorts={coverage}/>}
  {pick}
@@ -123,5 +144,5 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
   event.preventDefault();tabRefs.current[next]?.focus();navigate({...activeState,tab:tabs[next].id});
  }}>{item.label}</button>)}</div>
  <CodeLegend codes={reports?.codes??[]}/>
- <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{entry?.error?<Failure error={entry.error} runId={runId} navigate={navigate} retry={retryTab}/>:tab==='overview'&&active?<Overview {...props} meta={data.meta} data={active as Report}/>:tab==='lines'&&!session?<p>No sessions available</p>:!active?<p role="status">Loading {tabs.find(item=>item.id===tab)?.label}…</p>:tab==='deep-dive'?<DeepDive {...props} meta={data.meta} codes={reports?.codes??[]} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} meta={data.meta} data={active as Report}/>:tab==='lines'?<LineView {...props} meta={data.meta} codes={reports?.codes??[]} data={active as CompareLines|CompareAllLines}/>:<ReportView report={active as Report} legend={legend} state={activeState} navigate={navigate}/>}</div></>:cohort?.error?<Failure error={cohort.error} runId={runId} navigate={navigate} retry={retryOverview}/>:<p role="status">Loading Compare…</p>}</section>;
+ <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{lineView||tabFailure||(tab==='overview'&&active?<Overview {...props} meta={data.meta} data={active as Report}/>:!active?loadingTab:tab==='deep-dive'?<DeepDive {...props} meta={data.meta} codes={reports?.codes??[]} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} meta={data.meta} data={active as Report}/>:<ReportView report={active as Report} legend={legend} state={activeState} navigate={navigate}/>)}</div></>:cohort?.error?<Failure error={cohort.error} runId={runId} navigate={navigate} retry={retryOverview}/>:<p role="status">Loading Compare…</p>}</section>;
 }

@@ -22,7 +22,7 @@ function props() {
  const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
- const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareAllLines:vi.fn().mockResolvedValue({sessions:[data,second]}),compareTurn:vi.fn().mockResolvedValue(popup),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
+ const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),compareLineTable:vi.fn().mockResolvedValue({rows:[],missing:'human'}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareAllLines:vi.fn().mockResolvedValue({sessions:[data,second]}),compareTurn:vi.fn().mockResolvedValue(popup),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
  return {data,second,report,get meta(){return report.meta;},api,state:{view:'compare' as const,runs:data.run_ids,tab:'lines' as const,session:data.session_id},navigate:vi.fn(),legend:data.combos.map((combo,index)=>({combo,letter:String.fromCharCode(65+index),label:combo.combo_key})),codes:testCodes};
 }
 it('shows inline reasons in repeat order and toggles them locally without changing the popup', async () => {
@@ -291,4 +291,49 @@ it('All popup link carries session and turn in the URL',()=>{
 it('a confusion-cell jump lands on All and loads every session at once',async()=>{
  const p=props();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',code:'sr',metric:'cr',combo:p.data.combos[0].combo_key}} navigate={p.navigate}/>);
  await screen.findAllByRole('table');expect(p.api.compareAllLines).toHaveBeenCalledWith([...p.state.runs].sort(),expect.any(AbortSignal));expect(p.api.compareLines).not.toHaveBeenCalled();
+});
+
+it('keeps the transcript lanes available for report families without agreement by session', async () => {
+ const p = props();
+ p.api.compareReports.mockResolvedValue({ evaluation: 'miti-parts', tabs: [{ id: 'overview', title: 'Overview' }], codes: [] });
+ render(<CompareApp api={p.api} state={p.state} navigate={p.navigate}/>);
+ await screen.findByLabelText('Session');
+ expect(p.api.compareLines).toHaveBeenCalledWith([...p.state.runs].sort(), p.state.session, expect.any(AbortSignal));
+ expect(p.api.compareLineTable).not.toHaveBeenCalled();
+ expect(screen.queryByRole('button', { name: 'Agreement by session' })).toBeNull();
+});
+
+it('keeps the agreement panel open while navigating from its rows to a session or All', async () => {
+ const p = props();
+ const agreement = { rows: [p.data.session_id, p.second.session_id, 'all'].map(session_id => ({
+  session_id, human: { aligned: 4 }, runs: Object.fromEntries(p.state.runs.map(key => [key, { value: 0.75, aligned: 4 }])),
+ })) };
+ const api = {
+  ...p.api,
+  compareLineTable: vi.fn().mockResolvedValue(agreement),
+  compareLines: vi.fn(async (_runs: string[], session: string) => session === p.second.session_id ? p.second : p.data),
+ };
+ const view = render(<CompareApp api={api} state={p.state} navigate={p.navigate}/>);
+ await screen.findByLabelText('Session');
+ const toggle = await screen.findByRole('button', { name: 'Agreement by session' });
+ fireEvent.click(toggle);
+ const table = screen.getByRole('table', { name: 'Agreement by session' });
+ expect(toggle.compareDocumentPosition(screen.getByLabelText('Session')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(within(table).getByRole('link', { name: 'syn-01' }).getAttribute('aria-current')).toBe('true');
+ fireEvent.click(within(table).getByRole('link', { name: p.second.session_id }));
+ const next = { ...p.state, session: p.second.session_id, turn: undefined };
+ expect(p.navigate).toHaveBeenLastCalledWith(next);
+ view.rerender(<CompareApp api={api} state={next} navigate={p.navigate}/>);
+ expect(toggle.getAttribute('aria-expanded')).toBe('true');
+ expect(within(table).getByRole('link', { name: p.second.session_id }).getAttribute('aria-current')).toBe('true');
+ await screen.findByLabelText('Session');
+ expect(api.compareLines).toHaveBeenLastCalledWith([...p.state.runs].sort(), p.second.session_id, expect.any(AbortSignal));
+ fireEvent.click(within(table).getByRole('link', { name: 'All' }));
+ const all = { ...next, session: 'all' };
+ expect(p.navigate).toHaveBeenLastCalledWith(all);
+ view.rerender(<CompareApp api={api} state={all} navigate={p.navigate}/>);
+ await screen.findByRole('heading', { name: 'syn-01' });
+ expect(within(table).getByRole('link', { name: 'All' }).getAttribute('aria-current')).toBe('true');
+ expect(api.compareAllLines).toHaveBeenCalledWith([...p.state.runs].sort(), expect.any(AbortSignal));
+ expect(api.compareLineTable).toHaveBeenCalledExactlyOnceWith([...p.state.runs].sort(), expect.any(AbortSignal));
 });

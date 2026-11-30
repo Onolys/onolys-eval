@@ -35,6 +35,13 @@ export interface CompareLines extends CompareCommon {
 export interface CompareAllLines {sessions:CompareLines[]}
 export interface LineMatch { session_id: string; matched_lines: number | null }
 export interface CompareLineMatches { sessions: LineMatch[] }
+export interface LineAgreementCell { value: number | null; aligned: number; na?: { reason: string } }
+export interface LineAgreementRow {
+ session_id: string;
+ human: { aligned: number };
+ runs: Record<string, LineAgreementCell>;
+}
+export interface CompareLineTable { rows: LineAgreementRow[]; missing?: string }
 /** Unlike the other projections, the popup's `combos` is a keyed lane map. */
 export interface CompareTurn extends Omit<CompareCommon,'combos'> {
  session_id:string;turn_id:string;text:string;human:{codes:string[];note:string|null}|null;missing:string|null;
@@ -48,6 +55,7 @@ export interface CompareApi {
  compareReports(runIds:string[],signal?:AbortSignal):Promise<Reports>;
  compareReport(runIds:string[],reportId:string,signal?:AbortSignal):Promise<Report>;
  compareLineMatches(runIds:string[],signal?:AbortSignal):Promise<CompareLineMatches>;
+ compareLineTable(runIds:string[],signal?:AbortSignal):Promise<CompareLineTable>;
  compareReasoning(runIds:string[],options?:CompareOptions,signal?:AbortSignal):Promise<CompareReasoning>;
  compareLines(runIds:string[],sessionId:string,signal?:AbortSignal):Promise<CompareLines>;
  compareAllLines(runIds:string[],signal?:AbortSignal):Promise<CompareAllLines>;
@@ -72,6 +80,10 @@ const excluded=array(shape({session_id:string,combo_key:nullable(string),reason:
 const pairing=shape({paired:number,of:number});
 const cohorts=record(pairing);
 const lineMatch=shape({session_id:string,matched_lines:nullable(number)});
+const lineAgreementCell=shape({value:nullable(number),aligned:number},{na:shape({reason:string})});
+const lineAgreementTable=shape({
+ rows:array(shape({session_id:string,human:shape({aligned:number}),runs:record(lineAgreementCell)})),
+},{missing:string});
 const note=shape({turn_id:string,codes:strings,note:nullable(string)});
 const snippet=shape({session_id:string,combo_key:string,repeat:number,rationale:string,withheld:boolean},{turn_id:string,quote:nullable(string),quote_verified:boolean,evidence:array(shape({turn_id:string,quote:string}))});
 const popupLane=shape({missing:nullable(string),codes:array(strings),rationales:array(snippet),agree:nullable(shape({k:number,r:number}))});
@@ -125,6 +137,11 @@ export function createCompareApi(request:<T>(path:string,init?:RequestInit)=>Pro
    const value=await fetchCompare(runs,'line-matches',{},signal);
    if(!shape({sessions:array(lineMatch)})(value))throw new ComparePayloadError();
    return value as CompareLineMatches;
+  },
+  compareLineTable:async(runs,signal)=>{
+   const value=await fetchCompare(runs,'line-table',{},signal);
+   if(!lineAgreementTable(value))throw new ComparePayloadError();
+   return value as CompareLineTable;
   },
   compareAllLines:async(runs,signal)=>{
    const value=await fetchCompare(runs,'lines',{session:'all'},signal);
