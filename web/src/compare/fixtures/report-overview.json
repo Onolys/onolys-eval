@@ -146,11 +146,11 @@
    "line_sessions": [
     {
      "matched_lines": 5,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7"
+     "session_id": "item:syn-01"
     },
     {
      "matched_lines": 4,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194"
+     "session_id": "item:syn-02"
     }
    ],
    "name": "Synthetic lines",
@@ -174,8 +174,8 @@
    "eval-lines-1"
   ],
   "session_labels": {
-   "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-   "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+   "item:syn-01": "syn-01",
+   "item:syn-02": "syn-02"
   }
  },
  "sections": [
@@ -443,7 +443,7 @@
         "value": 0.0
        }
       ],
-      "text": "Lowest Count error: eval-lines-1 (0.0; 2 sessions)."
+      "text": "Lowest Count error: openai/synthetic-mid/low (0.0; 2 sessions)."
      },
      "item": null,
      "metric": "verdict",
@@ -486,11 +486,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -535,11 +535,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -584,11 +584,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -633,11 +633,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -682,11 +682,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -731,11 +731,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -780,11 +780,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 2
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -829,11 +829,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 2
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -878,11 +878,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -927,11 +927,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -976,11 +976,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1025,11 +1025,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1074,11 +1074,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1123,11 +1123,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1172,11 +1172,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1221,11 +1221,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1270,11 +1270,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1319,11 +1319,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1368,11 +1368,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1417,11 +1417,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1466,11 +1466,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1508,11 +1508,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1550,11 +1550,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1592,11 +1592,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1634,11 +1634,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1676,11 +1676,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1718,11 +1718,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1760,11 +1760,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1802,11 +1802,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1.0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 2.0
         }
        ]
@@ -1844,11 +1844,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1.0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 2.0
         }
        ]
@@ -1886,11 +1886,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0.5
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0.5
         }
        ]
@@ -1928,11 +1928,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0.5
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0.5
         }
        ]

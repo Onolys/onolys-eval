@@ -87,7 +87,7 @@ def test_reasoning_paged_filtered_verbatim_and_withheld(routes):
 
 def test_lines_popup_safe_projections_and_fresh_hash(routes):
     seeded, _, c, base = routes("lines", own=True)
-    params = {"session": seeded.sids[0]}
+    params = {"session": seeded.items[0]}
     response = c(base + "/lines", params=params)
     assert response.status_code == 200
     data = response.json()
@@ -117,7 +117,7 @@ def test_all_lines_matches_every_session_payload(routes, name, with_gold, select
     assert response.status_code == 200, response.text
     payload = response.json()
     assert set(payload) == {"sessions"}
-    assert [session["session_id"] for session in payload["sessions"]] == seeded.sids
+    assert [session["session_id"] for session in payload["sessions"]] == seeded.items
     for session in payload["sessions"]:
         sibling = c(base + "/lines", params={**params, "session": session["session_id"]})
         assert sibling.status_code == 200, sibling.text
@@ -130,7 +130,7 @@ def test_all_lines_matches_every_session_payload(routes, name, with_gold, select
 
 def test_all_lines_errors_match_session_lines(routes):
     seeded, _, c, base = routes("lines", own=True)
-    for params in ({}, {"session": seeded.sids[0]}):
+    for params in ({}, {"session": seeded.items[0]}):
         assert c(base + "/lines", params=params, headers={}).status_code == 401
         response = c(base + "/lines", params={**params, "combos": "unknown"})
         assert response.status_code == 422
@@ -142,14 +142,14 @@ def test_all_lines_errors_match_session_lines(routes):
     # A terminal cache hit must still detect a change in any session's transcript.
     assert c(base + "/lines", headers=AUTH).status_code == 200
     change_transcript(seeded, 1)
-    response = c(base + "/lines", params={"session": seeded.sids[1]})
+    response = c(base + "/lines", params={"session": seeded.items[1]})
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "transcript_changed"
     # "All" skips the changed session instead of failing the whole response.
     response = c(base + "/lines", headers=AUTH)
     assert response.status_code == 200
     assert [s["session_id"] for s in response.json()["sessions"]] == [
-        sid for i, sid in enumerate(seeded.sids) if i != 1]
+        sid for i, sid in enumerate(seeded.items) if i != 1]
 
 
 @pytest.mark.parametrize("limit", ["max_runs", "max_attempts"])
@@ -157,7 +157,7 @@ def test_all_lines_preserves_compare_read_limits(routes, monkeypatch, limit):
     seeded, _, c, base = routes("lines")
     monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services:
                         ServiceEvalRunSource(services, **{limit: 1}))
-    for params in ({}, {"session": seeded.sids[0]}):
+    for params in ({}, {"session": seeded.items[0]}):
         response = c(base + "/lines", params=params)
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "compare_limit_exceeded"
@@ -181,7 +181,7 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
     scenario["sessions"][0]["gold"]["utterance_codes"] += [
         {"turn_id": tid, "codes": [], "note": None} for tid in ("t2", "t1")]
     seeded, _, c, base = routes(scenario=scenario)
-    first, second = seeded.sids
+    first, second = seeded.items
     edit_group(seeded, {"done_units": 11, "total_units": 15})
     change_transcript(seeded, 1)
     header = c(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
@@ -217,7 +217,7 @@ def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes)
                                         "note": f"Human note {i}"})
     spec["coded_span"] = {"start_turn": 1, "end_turn": len(turns)}
     seeded, _, c, base = routes(scenario=scenario)
-    sid = seeded.sids[0]
+    sid = seeded.items[0]
     notes, cursor = [], None
     while True:
         params = {"code": "question", **({"cursor": cursor} if cursor else {})}
@@ -239,7 +239,7 @@ def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes)
 
 def test_reasoning_global_session_filter_and_cursor_scope(routes):
     seeded, _, c, base = routes("lines")
-    sid = seeded.sids[0]
+    sid = seeded.items[0]
     params = {"session": sid, "kind": "global"}
     response = c(base + "/reasoning", params=params, headers=AUTH)
     assert response.status_code == 200
@@ -255,7 +255,7 @@ def test_reasoning_global_session_filter_and_cursor_scope(routes):
     assert c(base + "/reasoning", params={"kind": "unknown"},
                  headers=AUTH).status_code == 422
     seeded, _, c, base = routes()
-    sid = seeded.sids[0]
+    sid = seeded.items[0]
     first = c(base + "/reasoning", headers=AUTH).json()
     assert first["next_cursor"]
     assert c(base + "/reasoning", params={"session": sid, "kind": "global",

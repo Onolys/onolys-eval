@@ -27,7 +27,7 @@ def test_web_fixture_matches_backend(compare_world, fixture, endpoint):
     params = {}
     if fixture in {"lines", "turn"}:
         run_ids[1] = seeded.key("oneshot-single", "B")
-        params["session"] = seeded.sids[0]
+        params["session"] = seeded.items[0]
     if fixture == "turn":
         params["turn_id"] = "t3"
 

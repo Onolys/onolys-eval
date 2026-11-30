@@ -7,10 +7,10 @@ import type { SessionLabels } from '../sessionLabel';
 /** Run-level facts charts read without prop drilling: links, labels, failed combos. */
 export interface ReportContext {
   state: CompareUrlState; navigate: CompareNavigate; labels?: SessionLabels;
-  failed: ReadonlyMap<string, FailedCombo>; hasHuman: boolean;
+  comboLabels: ReadonlyMap<string, string>; failed: ReadonlyMap<string, FailedCombo>; hasHuman: boolean;
 }
 export const defaultContext: ReportContext = {
-  state: { view: 'compare' }, navigate: () => undefined, failed: new Map(), hasHuman: true,
+  state: { view: 'compare' }, navigate: () => undefined, comboLabels: new Map(), failed: new Map(), hasHuman: true,
 };
 export const ReportCtx = createContext<ReportContext>(defaultContext);
 export const useReportContext = () => useContext(ReportCtx);

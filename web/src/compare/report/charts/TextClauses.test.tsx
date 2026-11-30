@@ -6,9 +6,11 @@ import { dataTwin, failAll, openData, showSection } from '../testChart';
 afterEach(cleanup);
 
 it('prints each sentence verbatim with its n', () => {
-  const { section } = showSection('overview', 'verdict');
+  const { section, report } = showSection('overview', 'verdict');
   expect(screen.getByText(String(section.rows[0].extra.text))).toBeTruthy();
-  expect(screen.getByText('n=2').title).toContain('count_error');
+  const combo = report.meta.combos.find(c => c.combo_key === section.rows[0].combo)!;
+  expect(screen.getByText('n=2').title).toBe(`count_error: ${combo.label}`);
+  expect(screen.getByText('n=2').title).not.toContain(combo.combo_key);
 });
 it('twin table has the sentences', () => {
   const { section } = showSection('overview', 'verdict');

@@ -113,6 +113,10 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook,
             ops[key]["cost"] = cost_cell(costs, unknown)
     final = final_attempts(projection.attempts)
     cov = coverage(group, final, bad)
+    progress = group["progress"]
+    if (progress["done_units"] < progress["total_units"]
+            or any(c["status"] != "done" for c in selected)):
+        cov["eval_status"] = "partial"
     common = {
         "run_ids": keys,
         "pairing": {"paired": sum(all(key in result for key in keys) for result in runs.values()),
@@ -124,8 +128,7 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook,
             "combo_key", "label", "engine", "engine_version", "status", "failed_units",
             "model", "tier", "effort")} for c in selected],
         "coverage": cov,
-        # Readable dataset session name (e.g. "high-001") per internal sid, for display only.
-        "session_labels": {s["session_id"]: s.get("dataset_session_id") or s["session_id"]
+        "session_labels": {s["session_id"]: s["dataset_session_id"]
                            for s in group["sessions"]},
         "excluded": excluded(final, bad) + metrics.excluded,
     }

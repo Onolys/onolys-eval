@@ -253,3 +253,21 @@ it('replaces a stale line session and turn when the selected runs change the ses
  expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[runs[1]],session:undefined,turn:undefined}),true);
  expect(client.compareTurn).not.toHaveBeenCalled();
 });
+
+it('keeps the displayed interview when removing a run changes the default interview',async()=>{
+ const selected=linesFixture.session_id;
+ const other='item:other-interview';
+ const prior=overview(), next=overview();
+ prior.meta.header.line_sessions=[{session_id:selected,matched_lines:5},{session_id:other,matched_lines:2}];
+ next.meta.header.line_sessions=[{session_id:selected,matched_lines:5},{session_id:other,matched_lines:8}];
+ const client={...api(),compareReport:vi.fn(async(ids:string[])=>ids.length===1?next:prior),compareLines:vi.fn().mockResolvedValue(linesFixture)};
+ const navigate=vi.fn();
+ const view=render(<CompareApp api={client} state={state('lines')} navigate={navigate}/>);
+ await screen.findByLabelText('Session');
+ const chips=within(screen.getByRole('group',{name:'Runs to compare'}));
+ fireEvent.click(chips.getByRole('button',{name:new RegExp(prior.meta.combos.find(combo=>combo.combo_key===runs[0])!.label)}));
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[runs[1]],session:selected}));
+ view.rerender(<CompareApp api={client} state={navigate.mock.lastCall![0]} navigate={navigate}/>);
+ await screen.findByLabelText('Session');
+ expect(client.compareLines).toHaveBeenLastCalledWith([runs[1]],selected,expect.any(AbortSignal));
+});

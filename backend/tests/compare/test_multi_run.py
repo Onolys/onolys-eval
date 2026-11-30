@@ -48,7 +48,7 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     assert matches.json()["sessions"] == meta["header"]["line_sessions"]
     lines = http.get("/v1/compare/lines", params={**params, "session": "all"}, headers=AUTH)
     both = lines.json()["sessions"]
-    assert [s["session_id"] for s in both] == runs[0].sids
+    assert [s["session_id"] for s in both] == runs[0].items
     last = both[-1]
     if count > 1:
         assert last["lanes"][ids[1]] == {"missing": "no result", "n": 0, "repeats": 0, "turns": {}}
@@ -70,13 +70,70 @@ def test_line_comparison_uses_common_span_and_distinguishes_same_version_runs(na
     ids = [first.eval_run_id, second.eval_run_id]
     http = client(services=native_services)
     response = http.get("/v1/compare/lines", params={
-        "runs": ",".join(ids), "session": first.sids[0],
+        "runs": ",".join(ids), "session": first.items[0],
     }, headers=AUTH)
     assert response.status_code == 200, response.text
     payload = response.json()
     assert [turn["id"] for turn in payload["turns"]] == ["t3", "t4"]
     assert len({combo["label"] for combo in payload["combos"]}) == 2
-    assert all(f"(v1) · {combo['combo_key']}" in combo["label"] for combo in payload["combos"])
+    labels = {combo["combo_key"]: combo["label"] for combo in payload["combos"]}
+    assert labels[ids[0]].endswith("(v1) · Run 1")
+    assert labels[ids[1]].endswith("(v1) · Run 2")
+    assert not any(rid in label for rid in ids for label in labels.values())
+    overview = http.get("/v1/compare/reports/overview", params={
+        "runs": ",".join(reversed(ids)),
+    }, headers=AUTH).json()
+    assert {combo["combo_key"]: combo["label"] for combo in overview["meta"]["combos"]} == labels
+    verdict = next(section for section in overview["sections"] if section["id"] == "verdict")
+    assert verdict["rows"]
+    for row in verdict["rows"]:
+        assert labels[row["combo"]] in row["extra"]["text"]
+        assert row["extra"]["claims"][0]["combo"] == row["combo"]
+
+
+@pytest.mark.parametrize("status", ["partial", "cancelled"])
+def test_compare_exposes_repeat_shortfall_even_when_all_interviews_pair(native_services, status):
+    scenario = load_scenario("lines")
+    scenario["engines"] = ["miti"]
+    scenario["combos"] = scenario["combos"][:1]
+    scenario["status"] = status
+    if status == "cancelled":
+        scenario["cancelled_at"] = "2026-11-25T01:00:00Z"
+    for cell in scenario["cells"]:
+        if cell["repeat"] == 1:
+            cell.update(status="failed" if status == "partial" else "cancelled",
+                        report=None, error="invalid_parameters" if status == "partial" else None)
+    incomplete = seed(native_services, scenario, eval_run_id="compare-incomplete")
+    complete = selections(native_services, 1)[0]
+    report = client(services=native_services).get("/v1/compare/reports/overview", params={
+        "runs": f"{incomplete.eval_run_id},{complete.eval_run_id}",
+    }, headers=AUTH)
+    assert report.status_code == 200, report.text
+    meta = report.json()["meta"]
+    assert meta["pairing"] == {"paired": 2, "of": 2}
+    assert meta["coverage"]["eval_status"] == "partial"
+    assert meta["coverage"]["cancelled_at"] == scenario["cancelled_at"]
+    assert meta["header"]["progress"] == {"done_units": 6, "total_units": 8}
+
+
+def test_interview_can_be_opened_by_same_id_after_dropping_anchor_run(native_services):
+    first, second = selections(native_services, 2)
+    http = client(services=native_services)
+    assert first.sids != second.sids
+    params = {"runs": f"{first.eval_run_id},{second.eval_run_id}"}
+    report = http.get("/v1/compare/reports/overview", params=params, headers=AUTH)
+    assert report.status_code == 200, report.text
+    matches = report.json()["meta"]["header"]["line_sessions"]
+    focused = min(matches, key=lambda item: item["matched_lines"])
+    assert focused["matched_lines"] < max(item["matched_lines"] for item in matches)
+    params["session"] = focused["session_id"]
+    original = http.get("/v1/compare/lines", params=params, headers=AUTH)
+    assert original.status_code == 200, original.text
+    narrowed = http.get("/v1/compare/lines", params={**params, "runs": second.eval_run_id},
+                        headers=AUTH)
+    assert narrowed.status_code == 200, narrowed.text
+    assert narrowed.json()["session_id"] == original.json()["session_id"]
+    assert narrowed.json()["turns"] == original.json()["turns"]
 
 
 def test_compare_rejects_invalid_selection(native_services):

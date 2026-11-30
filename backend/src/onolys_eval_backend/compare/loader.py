@@ -60,8 +60,13 @@ def _label_combos(combos):
     versioned = [f"{label} (v{c['engine_version']})" if counts[label] > 1 else label
                  for c, label in zip(combos, labels, strict=True)]
     counts = Counter(versioned)
-    return [{**c, "label": f"{label} · {c['combo_key']}" if counts[label] > 1 else label}
-            for c, label in zip(combos, versioned, strict=True)]
+    seen = Counter()
+    result = []
+    for combo, label in zip(combos, versioned, strict=True):
+        seen[label] += 1
+        display = f"{label} · Run {seen[label]}" if counts[label] > 1 else label
+        result.append({**combo, "label": display})
+    return result
 
 
 def _item(entry):
@@ -100,19 +105,22 @@ class CompareLoader:
             or len(set(run_ids)) != len(run_ids)
         ):
             raise CompareError(422, "invalid_runs")
-        # Anchor the session IDs and cached projection in a request-order-independent order.
+        # Keep projection order and duplicate labels independent of request order.
         snapshots = {rid: self.source.eval_run(rid) for rid in sorted(run_ids)}
         statuses = {rid: run["status"] for rid, run in snapshots.items()}
         if len({run["session_set_hash"] for run in snapshots.values()}) != 1:
             raise CompareError(422, "runs_not_comparable")
         group = _group(snapshots)
-        anchor_ids = {_item(entry): entry["session_id"] for entry in group["sessions"]}
+        # Compare uses the requested item ID. Saved SIDs also depend on launch settings.
+        item_ids = {_item(entry): f"item:{entry['dataset_session_id']}" for entry in group["sessions"]}
+        group["sessions"] = [{**entry, "session_id": item_ids[_item(entry)]}
+                             for entry in group["sessions"]]
         cells = []
         for rid, snapshot in snapshots.items():
             session_ids = {_item(entry): entry["session_id"] for entry in snapshot["sessions"]}
-            if session_ids.keys() != anchor_ids.keys():
+            if session_ids.keys() != item_ids.keys():
                 raise CompareError(422, "runs_not_comparable")
-            canonical = {sid: anchor_ids[item] for item, sid in session_ids.items()}
+            canonical = {sid: item_ids[item] for item, sid in session_ids.items()}
             attempts = self.source.cells(rid)
             if (len(snapshot["sessions"]) > self.max_runs or len(attempts) > self.max_attempts
                     or len(final_attempts(attempts)) > self.max_runs):
@@ -172,8 +180,7 @@ class CompareLoader:
 
     def session_turns(self, projection: CompareProjection, sid: str) -> tuple[TurnView, ...]:
         """Reverify saved transcripts on line reads, including after a terminal cache hit."""
-        entry = next((s for s in projection.group["sessions"] if s["session_id"] == sid), None)
-        if entry is None:
+        if sid not in projection.sessions:
             raise SourceNotFound(sid)
         mine = [r for r in projection.runs if r.cell["sid"] == sid]
         if not mine:

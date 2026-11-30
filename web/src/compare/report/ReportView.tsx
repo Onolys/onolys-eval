@@ -15,6 +15,7 @@ export function ReportView({ report, legend, state, navigate, footer }: { report
   const { meta } = report;
   const ctx = useMemo<ReportContext>(() => ({
     state, navigate, labels: meta.session_labels, hasHuman: meta.has_human,
+    comboLabels: new Map(meta.combos.map(combo => [combo.combo_key, combo.label])),
     failed: new Map(failedCombos(meta).filter(f => f.all).map(f => [f.combo_key, f])),
   }), [state, navigate, meta]);
   useEffect(() => { if (state.metric) document.querySelector(`[data-item="${CSS.escape(state.metric)}"]`)?.scrollIntoView?.({ block: 'start' }); }, [state.metric, report]);

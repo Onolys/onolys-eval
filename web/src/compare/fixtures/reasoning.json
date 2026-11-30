@@ -40,7 +40,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for gi at t11.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t11",
      "withheld": false
     },
@@ -50,7 +50,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for gi at t3.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
     },
@@ -60,7 +60,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for gi at t3.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
     }
@@ -75,7 +75,7 @@
      "quote_verified": true,
      "rationale": "",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": true
     },
@@ -85,7 +85,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t9.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t9",
      "withheld": false
     },
@@ -95,7 +95,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t3.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
     },
@@ -105,7 +105,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t9.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t9",
      "withheld": false
     },
@@ -115,7 +115,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t1.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t1",
      "withheld": false
     },
@@ -125,7 +125,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t1.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t1",
      "withheld": false
     },
@@ -135,7 +135,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t9.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t9",
      "withheld": false
     },
@@ -145,7 +145,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t11.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t11",
      "withheld": false
     },
@@ -155,7 +155,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t9.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t9",
      "withheld": false
     },
@@ -165,7 +165,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for question at t11.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t11",
      "withheld": false
     }
@@ -180,7 +180,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for sr at t5.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t5",
      "withheld": false
     },
@@ -190,7 +190,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for sr at t3.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t3",
      "withheld": false
     },
@@ -200,7 +200,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for sr at t3.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t3",
      "withheld": false
     },
@@ -210,7 +210,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for sr at t11.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t11",
      "withheld": false
     },
@@ -220,7 +220,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for sr at t11.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t11",
      "withheld": false
     }
@@ -235,7 +235,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t7.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t7",
      "withheld": false
     },
@@ -245,7 +245,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t5.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t5",
      "withheld": false
     },
@@ -255,7 +255,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t7.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t7",
      "withheld": false
     },
@@ -265,7 +265,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t5.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t5",
      "withheld": false
     },
@@ -275,7 +275,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t5.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t5",
      "withheld": false
     },
@@ -285,7 +285,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t3.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
     },
@@ -295,7 +295,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t3.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
     }
@@ -318,7 +318,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -335,7 +335,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -352,7 +352,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -369,7 +369,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -386,7 +386,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -403,7 +403,7 @@
      ],
      "rationale": "Synthetic reason for cct.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     }
    ]
@@ -425,7 +425,7 @@
      ],
      "rationale": "Synthetic reason for sst.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -442,7 +442,7 @@
      ],
      "rationale": "Synthetic reason for sst.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -459,7 +459,7 @@
      ],
      "rationale": "Synthetic reason for sst.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -476,7 +476,7 @@
      ],
      "rationale": "Synthetic reason for sst.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -493,7 +493,7 @@
      ],
      "rationale": "Synthetic reason for sst.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     }
    ]
@@ -515,7 +515,7 @@
      ],
      "rationale": "Synthetic reason for partnership.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -532,7 +532,7 @@
      ],
      "rationale": "Synthetic reason for partnership.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -549,7 +549,7 @@
      ],
      "rationale": "Synthetic reason for partnership.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -566,7 +566,7 @@
      ],
      "rationale": "Synthetic reason for partnership.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -583,7 +583,7 @@
      ],
      "rationale": "Synthetic reason for partnership.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     }
    ]
@@ -605,7 +605,7 @@
      ],
      "rationale": "Synthetic reason for empathy.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -622,7 +622,7 @@
      ],
      "rationale": "Synthetic reason for empathy.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     },
     {
@@ -639,7 +639,7 @@
      ],
      "rationale": "Synthetic reason for empathy.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -656,7 +656,7 @@
      ],
      "rationale": "Synthetic reason for empathy.",
      "repeat": 1,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "withheld": false
     },
     {
@@ -673,7 +673,7 @@
      ],
      "rationale": "Synthetic reason for empathy.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "withheld": false
     }
    ]
@@ -687,7 +687,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for affirm at t7.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t7",
      "withheld": false
     },
@@ -697,7 +697,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for affirm at t5.",
      "repeat": 0,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t5",
      "withheld": false
     },
@@ -707,7 +707,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for affirm at t5.",
      "repeat": 1,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "session_id": "item:syn-01",
      "turn_id": "t5",
      "withheld": false
     }
@@ -722,7 +722,7 @@
      "quote_verified": true,
      "rationale": "Synthetic rationale for confront at t7.",
      "repeat": 0,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194",
+     "session_id": "item:syn-02",
      "turn_id": "t7",
      "withheld": false
     }
@@ -740,7 +740,7 @@
   "eval-lines-1"
  ],
  "session_labels": {
-  "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-  "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+  "item:syn-01": "syn-01",
+  "item:syn-02": "syn-02"
  }
 }

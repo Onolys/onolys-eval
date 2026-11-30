@@ -44,10 +44,14 @@ class Seeded:
     run_ids: dict[tuple[str, str], str]
 
     @property
+    def items(self) -> list[str]:
+        return list(self.labels)
+
+    @property
     def labels(self) -> dict[str, str]:
-        """Readable dataset session name per internal session id."""
-        return {sid: spec["dataset_session_id"]
-                for sid, spec in zip(self.sids, self.scenario["sessions"], strict=True)}
+        """Readable dataset session name per public Compare ID."""
+        return {f"item:{spec['dataset_session_id']}": spec["dataset_session_id"]
+                for spec in self.scenario["sessions"]}
 
     @property
     def keys(self) -> list[str]:

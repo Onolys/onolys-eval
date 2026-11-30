@@ -8,7 +8,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -41,7 +41,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -49,7 +49,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -60,61 +60,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -198,20 +198,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "d2fdecdefeae63be76720a7c96b04633",
+      "session_id": "item:syn-01",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -275,7 +275,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -308,7 +308,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -316,7 +316,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -327,61 +327,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -465,20 +465,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "037e2e1e23402a0c408656948c7e8f55",
+      "session_id": "item:syn-02",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -542,7 +542,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -575,7 +575,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -583,7 +583,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -594,61 +594,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -732,20 +732,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "a6c6292a312bd97fc7eff6080702f65b",
+      "session_id": "item:syn-03",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -809,7 +809,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -842,7 +842,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -850,7 +850,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -861,61 +861,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -999,20 +999,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "60e142637c791377cd980eb27f6905de",
+      "session_id": "item:syn-04",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -1076,7 +1076,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1109,7 +1109,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1117,7 +1117,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -1128,61 +1128,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -1252,20 +1252,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "d75a0f2a54627f03c1f123f71aeeff52",
+      "session_id": "item:syn-05",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -1329,7 +1329,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1362,7 +1362,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1370,7 +1370,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -1381,61 +1381,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -1519,20 +1519,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "28d61430311c9441e4105a931096dfd8",
+      "session_id": "item:syn-06",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -1596,7 +1596,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1629,7 +1629,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1637,7 +1637,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -1648,61 +1648,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -1786,20 +1786,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "aa41972a6367d7db2297c5e90fa2bdb0",
+      "session_id": "item:syn-07",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -1863,7 +1863,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1896,7 +1896,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -1904,7 +1904,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -1915,61 +1915,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -2053,20 +2053,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "d4e3bee768af4f914c1b5dde505e4cc4",
+      "session_id": "item:syn-08",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -2130,7 +2130,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2163,7 +2163,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2171,7 +2171,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -2182,61 +2182,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -2320,20 +2320,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "ba356f2d53a84d21188f043dc77bc5af",
+      "session_id": "item:syn-09",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -2397,7 +2397,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2430,7 +2430,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2438,7 +2438,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -2449,61 +2449,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -2587,20 +2587,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "5452c9e39dd5a0027ce0b047dcb21be4",
+      "session_id": "item:syn-10",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -2664,7 +2664,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2697,7 +2697,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2705,7 +2705,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -2716,61 +2716,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -2854,20 +2854,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "388e31c172572c64cd616ac14555f095",
+      "session_id": "item:syn-11",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {
@@ -2931,7 +2931,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2964,7 +2964,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 1,
-          "label": "claude/synthetic-large/low (v1) · eval-twelve_sessions-3",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "partial",
           "tier": "synthetic-large"
@@ -2972,7 +2972,7 @@
       ],
       "coverage": {
         "cancelled_at": null,
-        "eval_status": "done",
+        "eval_status": "partial",
         "runs_done": 46,
         "runs_total": 48
       },
@@ -2983,61 +2983,61 @@
           "combo_key": "eval-twelve_sessions",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "reason": "failed:invalid_output",
           "repeat": 0,
-          "session_id": "d75a0f2a54627f03c1f123f71aeeff52"
+          "session_id": "item:syn-05"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "a6c6292a312bd97fc7eff6080702f65b"
+          "session_id": "item:syn-03"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "28d61430311c9441e4105a931096dfd8"
+          "session_id": "item:syn-06"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "ba356f2d53a84d21188f043dc77bc5af"
+          "session_id": "item:syn-09"
         },
         {
           "combo_key": "eval-twelve_sessions",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         },
         {
           "combo_key": "eval-twelve_sessions-3",
           "metric": "pct_cr",
           "reason": "no reflections in this session",
-          "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2"
+          "session_id": "item:syn-12"
         }
       ],
       "globals": {
@@ -3121,20 +3121,20 @@
         "eval-twelve_sessions-2",
         "eval-twelve_sessions-3"
       ],
-      "session_id": "61e6e0d8cb49ae60bf25fbe5d09a20f2",
+      "session_id": "item:syn-12",
       "session_labels": {
-        "037e2e1e23402a0c408656948c7e8f55": "syn-02",
-        "28d61430311c9441e4105a931096dfd8": "syn-06",
-        "388e31c172572c64cd616ac14555f095": "syn-11",
-        "5452c9e39dd5a0027ce0b047dcb21be4": "syn-10",
-        "60e142637c791377cd980eb27f6905de": "syn-04",
-        "61e6e0d8cb49ae60bf25fbe5d09a20f2": "syn-12",
-        "a6c6292a312bd97fc7eff6080702f65b": "syn-03",
-        "aa41972a6367d7db2297c5e90fa2bdb0": "syn-07",
-        "ba356f2d53a84d21188f043dc77bc5af": "syn-09",
-        "d2fdecdefeae63be76720a7c96b04633": "syn-01",
-        "d4e3bee768af4f914c1b5dde505e4cc4": "syn-08",
-        "d75a0f2a54627f03c1f123f71aeeff52": "syn-05"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03",
+        "item:syn-04": "syn-04",
+        "item:syn-05": "syn-05",
+        "item:syn-06": "syn-06",
+        "item:syn-07": "syn-07",
+        "item:syn-08": "syn-08",
+        "item:syn-09": "syn-09",
+        "item:syn-10": "syn-10",
+        "item:syn-11": "syn-11",
+        "item:syn-12": "syn-12"
       },
       "turns": [
         {

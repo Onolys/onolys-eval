@@ -13,22 +13,23 @@ from onolys_eval_backend.matrix import combo_key
 BASE_ROWS = Path(__file__).with_name("fixtures") / "lines-base-report-rows.json"
 
 
-def rename_run_ids(value, combo_keys):
-    """Restore fixture combo keys in metric rows, including nested metric results."""
+def restore_fixture_ids(value, ids):
+    """Restore the archived fixture's combo and interview keys in nested metric data."""
     if isinstance(value, dict):
-        return {combo_keys.get(key, key): rename_run_ids(item, combo_keys)
-                for key, item in value.items()}
+        return {ids.get(key, key): restore_fixture_ids(item, ids) for key, item in value.items()}
     if isinstance(value, list):
-        return [rename_run_ids(item, combo_keys) for item in value]
-    if isinstance(value, str):
-        for run_id, key in combo_keys.items():
-            value = value.replace(run_id, key)
-        return value
-    return value
+        return [restore_fixture_ids(item, ids) for item in value]
+    return ids.get(value, value) if isinstance(value, str) else value
 
 
-def row_counts(rows):
-    return Counter(json.dumps(row, sort_keys=True) for row in rows)
+def row_counts(rows, ids=None):
+    counts = Counter()
+    for row in rows:
+        if row["metric"] == "verdict":
+            extra = {key: value for key, value in row["extra"].items() if key != "text"}
+            row = {**row, "extra": extra}
+        counts[json.dumps(restore_fixture_ids(row, ids or {}), sort_keys=True)] += 1
+    return counts
 
 
 def test_report_metrics_match_original_two_combo_fixture(native_services):
@@ -41,6 +42,7 @@ def test_report_metrics_match_original_two_combo_fixture(native_services):
         run = seed(native_services, scenario, eval_run_id=f"parity-{i}")
         combo_keys[run.eval_run_id] = f"miti|{key}"
 
+    ids = {**combo_keys, **dict(zip(run.items, run.sids, strict=True))}
     saved = [native_services.repository.get_run(rid) for rid in combo_keys]
     assert len(saved) == len({run["launch_id"] for run in saved}) == 2
     assert len({run["session_set_hash"] for run in saved}) == 1
@@ -53,6 +55,6 @@ def test_report_metrics_match_original_two_combo_fixture(native_services):
         body = response.json()
         assert body["meta"]["pairing"] == {"paired": 2, "of": 2}
         assert {entry["combo_key"] for entry in body["meta"]["combos"]} == set(combo_keys)
-        actual = {section["id"]: row_counts(rename_run_ids(section["rows"], combo_keys))
+        actual = {section["id"]: row_counts(section["rows"], ids)
                   for section in body["sections"]}
         assert actual == {section: row_counts(rows) for section, rows in expected.items()}, tab

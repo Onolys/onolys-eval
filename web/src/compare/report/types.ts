@@ -31,7 +31,7 @@ export interface Report { title: string; sections: ReportSection[]; meta: Report
 /** What every chart receives: the section's rows, its `with` options, the combo legend, the cohort and notes. */
 export interface ChartProps<O = Record<string, unknown>> {
   rows: ReportRow[]; options: O; combos: ComboLegendEntry[]; cohort: Cohort | null; notes: string[];
-  /** Display name per internal session id. */
+  /** Display name per Compare item ID. */
   labels?: Record<string, string>;
 }
 export interface ChartDef<O = Record<string, unknown>> {

@@ -8,7 +8,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -19,7 +19,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-1",
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -30,7 +30,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial-2",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -41,7 +41,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-3",
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -77,19 +77,19 @@
           "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
@@ -441,11 +441,11 @@
         "eval-annomi_partial-2",
         "eval-annomi_partial-3"
       ],
-      "session_id": "439a486f98f3f08cf1f13bf7c2a11277",
+      "session_id": "item:syn-01",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {
@@ -573,7 +573,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -584,7 +584,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-1",
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -595,7 +595,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial-2",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -606,7 +606,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-3",
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -640,19 +640,19 @@
           "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
@@ -955,11 +955,11 @@
         "eval-annomi_partial-2",
         "eval-annomi_partial-3"
       ],
-      "session_id": "b337d5a5a7c0ce969343c11ac137de86",
+      "session_id": "item:syn-02",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {
@@ -1071,7 +1071,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -1082,7 +1082,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-1",
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -1093,7 +1093,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-annomi_partial-2",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -1104,7 +1104,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-annomi_partial-3",
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -1132,19 +1132,19 @@
           "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
@@ -1356,11 +1356,11 @@
         "eval-annomi_partial-2",
         "eval-annomi_partial-3"
       ],
-      "session_id": "3242bbcbd261fed980b9617fed70227b",
+      "session_id": "item:syn-03",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {

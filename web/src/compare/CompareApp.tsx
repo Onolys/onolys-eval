@@ -98,7 +98,7 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
 
  const changeRuns=(next:string[])=>{
   const clear=state.combo&&!next.includes(state.combo);
-  navigate({...activeState,runs:next,turn:undefined,...(clear?{combo:undefined,code:undefined,metric:undefined,only:undefined}:{})});
+  navigate({...activeState,runs:next,turn:undefined,...(tab==='lines'?{session}:{}),...(clear?{combo:undefined,code:undefined,metric:undefined,only:undefined}:{})});
  };
  const pick=candidates.length>0&&<ComboSelector legend={candidates.map(item=>item.legend)} failed={candidates.flatMap(item=>item.failure?[item.failure]:[])} selected={runs} onChange={changeRuns}/>;
  const retryOverview=()=>setCohorts(previous=>{const next={...previous};delete next[runsKey];return next;});

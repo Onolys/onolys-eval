@@ -8,7 +8,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -19,7 +19,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-1",
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -30,7 +30,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc-2",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -41,7 +41,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-3",
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -116,10 +116,10 @@
         "eval-no_labels_hlqc-2",
         "eval-no_labels_hlqc-3"
       ],
-      "session_id": "b7ed33a41e0464056f22300db6516478",
+      "session_id": "item:syn-01",
       "session_labels": {
-        "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
-        "b7ed33a41e0464056f22300db6516478": "syn-01"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02"
       },
       "turns": [
         {
@@ -183,7 +183,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc",
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -194,7 +194,7 @@
           "engine": "miti",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-1",
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -205,7 +205,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc-2",
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
           "status": "done",
           "tier": "synthetic-large"
@@ -216,7 +216,7 @@
           "engine": "oneshot-single",
           "engine_version": 1,
           "failed_units": 0,
-          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-3",
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
           "status": "done",
           "tier": "synthetic-mid"
@@ -291,10 +291,10 @@
         "eval-no_labels_hlqc-2",
         "eval-no_labels_hlqc-3"
       ],
-      "session_id": "0ff1f7071dbecad429064ebf4993ee32",
+      "session_id": "item:syn-02",
       "session_labels": {
-        "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
-        "b7ed33a41e0464056f22300db6516478": "syn-01"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02"
       },
       "turns": [
         {

@@ -86,7 +86,7 @@ def test_transcript_change_is_explicit_and_does_not_block_saved_counts(mutable):
     loaded = loader.load(seeded.keys)
     assert loaded.runs[0].parsed.counts
     with pytest.raises(TranscriptChanged):
-        loaded.sessions[seeded.sids[0]].require_turns()
+        loaded.sessions[seeded.items[0]].require_turns()
 
 
 def test_reject_oversized_source_before_loading_documents(setup):
@@ -162,7 +162,7 @@ def test_lines_reverify_transcript_even_after_terminal_cache_hit(mutable):
     loaded = loader.load(ids)
     sid = next(iter(loaded.sessions))
     assert loader.session_turns(loaded, sid)
-    change_transcript(seeded, seeded.sids.index(sid))
+    change_transcript(seeded, seeded.items.index(sid))
     assert loader.load(list(reversed(ids))) is loaded
     with pytest.raises(TranscriptChanged):
         loader.session_turns(loaded, sid)

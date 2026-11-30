@@ -251,10 +251,10 @@
   "eval-lines",
   "eval-lines-3"
  ],
- "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+ "session_id": "item:syn-01",
  "session_labels": {
-  "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-  "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+  "item:syn-01": "syn-01",
+  "item:syn-02": "syn-02"
  },
  "turns": [
   {
