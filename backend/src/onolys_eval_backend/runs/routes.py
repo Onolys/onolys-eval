@@ -21,19 +21,14 @@ router = APIRouter()
 
 @router.post("/v1/runs")
 def post_run(request: Request, body: RunRequest):
-    services = request.app.state.services
     try:
-        rid, status = create_run(
-            services,
+        launch_id, runs = create_run(
+            request.app.state.services,
             request.app.state.config,
             body,
             request.state.user_email,
         )
-        return {
-            "run_id": rid,
-            "status": status,
-            "engines": [services.repository.get_run(rid)["engine"]],
-        }
+        return {"launch_id": launch_id, "runs": runs}
     except HTTPException:
         raise
     except (SelectionError, RunTooLarge) as error:

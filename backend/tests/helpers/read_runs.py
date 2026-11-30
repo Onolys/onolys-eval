@@ -43,7 +43,8 @@ def make_run(c, **overrides):
     """Create through the real endpoint; returns (eval run id, {dataset id: prod sid})."""
     response = start(c, **overrides)
     assert response.status_code == 200, response.text
-    rid = response.json()["run_id"]
+    (row,) = response.json()["runs"]
+    rid = row["run_id"]
     doc = c.app.state.services.repository.get_run(rid)
     return rid, {e["dataset_session_id"]: sid for sid, e in doc["sessions"].items()}
 

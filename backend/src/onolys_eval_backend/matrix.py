@@ -24,13 +24,12 @@ def combo_key(combo: dict) -> str:
     return f"{combo['model']}/{combo['tier']}/{combo['effort']}"
 
 
-def validate_selection(models: dict, selection: dict, needs_combos: bool = True):
+def validate_selection(models: dict, selection: dict):
     """Return (combos, dropped) for a selection.
 
     models: {model_id: {tier_id: [efforts]}}; selection: {models, tiers, efforts}.
     dropped lists combos removed because the tier lacks the effort. Raises
-    SelectionError with a specific message; an empty product is an error only
-    when needs_combos (some non-human engine is selected).
+    SelectionError with a specific message; an empty product is an error.
     """
     sel_models, sel_tiers, sel_efforts = (
         list(selection.get(k) or []) for k in ("models", "tiers", "efforts")
@@ -66,43 +65,33 @@ def validate_selection(models: dict, selection: dict, needs_combos: bool = True)
             for e in sel_efforts:
                 target = combos if e in models[m][t] else dropped
                 target.append({"model": m, "tier": t, "effort": e})
-    if needs_combos and not combos:
+    if not combos:
         raise SelectionError("Selection has no valid model, tier and effort combination.")
     return combos, dropped
 
 
 def plan_units(sessions: list, engines: list, combos: list, repeats: int) -> list:
-    """Expand sessions x engines x combos x repeats; human has one unit per session.
+    """Expand engines x combos x sessions x repeats (one run per engine x combo).
 
-    sessions: [{session_id}]. Raises RunTooLarge above MAX_UNITS.
+    sessions: [{session_id}]. Human is never a unit. Raises RunTooLarge when one run's
+    sessions x repeats, or the whole launch's units, exceed MAX_UNITS (before any write).
     """
-    ai = sum(e != "human" for e in engines)
-    count = len(sessions) * (int("human" in engines) + ai * len(combos) * repeats)
-    if count > MAX_UNITS:
-        raise RunTooLarge(count)
-    units = []
-    for session in sessions:
-        for engine in engines:
-            if engine == "human":
-                units.append(
-                    {
-                        "session_id": session["session_id"],
-                        "engine": engine,
-                        "combo": None,
-                        "combo_key": None,
-                        "repeat": 0,
-                    }
-                )
-                continue
-            for combo in combos:
-                for repeat in range(repeats):
-                    units.append(
-                        {
-                            "session_id": session["session_id"],
-                            "engine": engine,
-                            "combo": dict(combo),
-                            "combo_key": combo_key(combo),
-                            "repeat": repeat,
-                        }
-                    )
-    return units
+    per_run = len(sessions) * repeats
+    if per_run > MAX_UNITS:
+        raise RunTooLarge(per_run)
+    total = per_run * len(engines) * len(combos)
+    if total > MAX_UNITS:
+        raise RunTooLarge(total)
+    return [
+        {
+            "session_id": session["session_id"],
+            "engine": engine,
+            "combo": dict(combo),
+            "combo_key": combo_key(combo),
+            "repeat": repeat,
+        }
+        for engine in engines
+        for combo in combos
+        for session in sessions
+        for repeat in range(repeats)
+    ]

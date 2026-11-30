@@ -2,13 +2,14 @@
 
 import pytest
 from helpers.app import client
-from helpers.runs import queued, saved_upload, start
+from helpers.runs import SEL1, SEL2, queued, saved_upload, start
 
 
 @pytest.mark.parametrize(
     "overrides",
     [
         {"engines": ["unknown"]},
+        {"engines": ["human", "miti"]},
         {"selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["xhigh"]}},
         {"repeats": 2},
         {"input": {"dataset_id": "synthetic", "session_ids": ["missing"]}},
@@ -24,34 +25,24 @@ def test_bad_selection_never_writes(services, overrides):
     assert (services.audio_bucket.list(""), services.datasets.list("")) == before
 
 
-def test_firestore_batch_capacity_checked_before_writes(services):
-    from helpers.app import ENV
-
-    from onolys_eval_backend.config import EvalConfig
-    from onolys_eval_backend.runs.create import create_run
-    from onolys_eval_backend.runs.models import RunRequest
-
-    body = RunRequest.model_validate(
-        {
-            "input": {"dataset_id": "synthetic", "session_ids": [f"s-{i}" for i in range(500)]},
-            "engines": ["human"],
-            "selection": {},
-            "repeats": 1,
-        }
+@pytest.mark.parametrize(
+    "selection, count", [(SEL1, 500), (SEL2, 250)],
+    ids=["per-run-cap", "total-launch-cap"],
+)
+def test_exceeding_units_cap_creates_no_runs_sessions_blobs_or_ticks(services, selection, count):
+    before = sorted(services.blobs.list_keys(""))
+    response = start(
+        client(services=services),
+        input={"dataset_id": "synthetic", "session_ids": [f"s-{i}" for i in range(count)]},
+        selection=selection,
     )
-    before = services.datasets.list("")
-    with pytest.raises(ValueError, match="maximum is 499"):
-        create_run(services, EvalConfig(**ENV), body, "alice@example.com")
-    assert services.repository.list_runs() == {} and services.datasets.list("") == before
-
-
-def test_explicit_human_without_gold_is_422_without_orphans(services):
-    services.datasets.delete("datasets/synthetic/one/gold.json")
-    before = services.audio_bucket.list("")
-    response = start(client(services=services), engines=["human", "miti"])
-    assert response.status_code == 422 and "gold" in response.text
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "Run has 500 units; the maximum is 499. Remove sessions, combos or repeats."
+    )
     assert services.repository.list_runs() == {} and queued(services) == []
-    assert services.audio_bucket.list("") == before
+    assert list(services.repository.sessions.stream()) == []
+    assert sorted(services.blobs.list_keys("")) == before
 
 
 def test_oneshot_without_change_goal_is_422_before_writes(services):

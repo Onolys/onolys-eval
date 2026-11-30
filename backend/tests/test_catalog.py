@@ -40,15 +40,14 @@ def test_options_exact_ids_config_prod_and_mode_defaults(services):
     response = c.get("/v1/options?mode=dataset", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
-    assert [e["id"] for e in data["engines"]] == ["human", "miti", "oneshot-single", "oneshot-split"]
-    human, lean, oneshot, split = data["engines"]
-    assert human["engine"] == "human" and human["prod"] is False
+    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split"]
+    lean, oneshot, split = data["engines"]
     assert lean["prod"] is False and "(prod)" not in lean["label"]
     assert oneshot["engine"] == "oneshot-single" and split["engine"] == "oneshot-split"
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
     assert oneshot["version"]
     assert data["defaults"] == {
-        "dataset": {"engines": ["human", "oneshot-single"], "selection": SELECTION,
+        "dataset": {"engines": ["oneshot-single"], "selection": SELECTION,
                     "label": "Claude / claude-sonnet-5-5 / low (prod)"},
         "upload": {"engines": ["oneshot-single"], "selection": SELECTION,
                    "label": "Claude / claude-sonnet-5-5 / low (prod)"},
@@ -106,15 +105,15 @@ def test_mid_route_outside_models_yaml_makes_options_unavailable(services):
 def test_miti_production_flag_follows_config(services):
     data = client(services).get("/v1/options?mode=dataset", headers=AUTH).json()
     assert [e["id"] for e in data["engines"] if e["prod"]] == ["miti"]
-    assert data["defaults"]["dataset"]["engines"] == ["human", "miti"]
+    assert data["defaults"]["dataset"]["engines"] == ["miti"]
 
 
 @pytest.mark.parametrize("has_gold", [False, True])
-def test_human_upload_gate_uses_saved_record(services, has_gold):
+def test_upload_gold_does_not_change_engine_choices(services, has_gold):
     services.repository.create_upload("saved", {"has_gold": has_gold})
     c = client(services)
     data = c.get("/v1/options?mode=upload&upload_id=saved&has_gold=true", headers=AUTH).json()
-    assert ("human" in [e["id"] for e in data["engines"]]) is has_gold
+    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split"]
     assert data["defaults"]["upload"]["engines"] == ["miti"]
     data = c.get("/v1/options?mode=upload&has_gold=true", headers=AUTH).json()
     assert "human" not in [e["id"] for e in data["engines"]]

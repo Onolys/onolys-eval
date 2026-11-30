@@ -103,15 +103,12 @@ def _upload(request: Request, upload_id: str) -> dict:
 def options(
     request: Request, mode: Literal["dataset", "upload"] = "dataset", upload_id: str | None = None,
 ) -> OptionsResponse:
-    show_human = mode == "dataset"
     if mode == "upload" and upload_id is not None:
-        show_human = _upload(request, upload_id).get("has_gold") is True
+        _upload(request, upload_id)
     config = request.app.state.config
     services = request.app.state.services
     try:
         engines = []
-        if show_human:
-            engines.append(EngineOption(id="human", label="Human score", engine="human"))
         for name in EVALUATION_IDS:
             protocol = Engine.load(name).protocol()
             prod = name == config.prod_engine
@@ -140,8 +137,7 @@ def options(
     except Exception:
         raise HTTPException(503, "Engine options unavailable.") from None
     return OptionsResponse(engines=engines, models=models, defaults=ModeDefaults(
-        dataset=SelectionDefaults(engines=["human", config.prod_engine],
-                                  selection=selection, label=label),
+        dataset=SelectionDefaults(engines=[config.prod_engine], selection=selection, label=label),
         upload=SelectionDefaults(engines=[config.prod_engine], selection=selection, label=label),
     ))
 
