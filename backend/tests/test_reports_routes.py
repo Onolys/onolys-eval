@@ -623,7 +623,7 @@ def test_globals_omits_quote_only_reasons_and_marks_unavailable_modes(routes, mo
     seeded, _, get, base = routes("lines", own=True)
     key = seeded.key("miti", "A")
     engines = {seeded.cell_id(0, "miti", "A", repeat=0): "miti-parts",
-               seeded.cell_id(0, "miti", "A", repeat=1): "miti-jev"}
+               seeded.cell_id(0, "miti", "A", repeat=1): "unregistered-test-evaluation"}
     run_doc = ServiceEvalRunSource.run_doc
 
     def document(source, sid, run_id):
