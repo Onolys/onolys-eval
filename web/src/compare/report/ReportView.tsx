@@ -11,7 +11,7 @@ import { getChart } from './registry';
 import type { Report } from './types';
 
 /** Draws a report: one card per section, looping the sections; the chart comes from the registry by `chart.use`. No per-report code. */
-export function ReportView({ report, legend, runId, state, navigate, header, footer }: { report: Report; legend: ComboLegendEntry[]; runId: string; state: CompareUrlState; navigate: CompareNavigate; header?: ReactNode; footer?: ReactNode }) {
+export function ReportView({ report, legend, runId, state, navigate, footer }: { report: Report; legend: ComboLegendEntry[]; runId: string; state: CompareUrlState; navigate: CompareNavigate; footer?: ReactNode }) {
   const { meta } = report;
   const ctx = useMemo<ReportContext>(() => ({
     runId, state, navigate, labels: meta.session_labels, hasHuman: meta.has_human,
@@ -20,7 +20,6 @@ export function ReportView({ report, legend, runId, state, navigate, header, foo
   useEffect(() => { if (state.metric) document.querySelector(`[data-item="${CSS.escape(state.metric)}"]`)?.scrollIntoView?.({ block: 'start' }); }, [state.metric, report]);
   return <ReportCtx.Provider value={ctx}><div className="report-view" data-report={report.title}>
     <h2>{report.title}</h2>
-    {header}
     {report.sections.map(section => {
       const chart = getChart(section.chart.use);
       if (!chart) return <p key={section.id} role="alert">Unknown chart {section.chart.use}</p>;

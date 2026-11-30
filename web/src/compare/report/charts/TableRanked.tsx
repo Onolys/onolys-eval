@@ -7,6 +7,7 @@ import { registerChart } from '../registry';
 import type { ChartProps, PivotSpec, ReportRow } from '../types';
 import { DataTable, StatusChip, type Column } from '@onolys/common';
 import { ComboValueTable } from '../ComboValueTable';
+import { HUMAN } from '../../../constants';
 
 interface Options { sort?: string; order?: 'asc' | 'desc'; per?: 'per_code' | 'per_session' }
 const failureList = (row: ReportRow) => (Array.isArray(row.extra.cell) ? (row.extra.cell as { code: string; count: number }[]) : []);
@@ -75,7 +76,6 @@ function perCodePivot({ rows, combos }: ChartProps<Options>): PivotSpec {
   };
 }
 
-const HUMAN = 'human';
 const reps = (row: ReportRow) => (Array.isArray(row.extra.values) ? (row.extra.values as number[]) : []);
 
 /** Global ratings pivot: one row per session and global, a Human column and one column per combo (repeat mean, repeats beneath). */
