@@ -107,6 +107,21 @@ class FirestoreEvalRepository(LeaseOps, CellOps):
         )
         return {doc.id: doc.model_dump(mode="json", exclude={"id"}) for doc in page.items}
 
+    def find_duplicate_runs(self, dedupe_key: str) -> list[dict]:
+        fields = ("combo_key", "engine", "status", "created_at", "engine_version")
+        page = query_unowned(
+            self.db, self.runs.id, _Record,
+            where=(
+                ("dedupe_key", "==", dedupe_key),
+                ("status", "in", sorted({*ACTIVE_RUN_STATES, "done"})),
+            ),
+            projection=fields,
+        )
+        return [
+            {"run_id": doc.id, **doc.model_dump(mode="json", include=set(fields))}
+            for doc in page.items
+        ]
+
     def list_runs_page(self, limit=100, after=None):
         if limit < 1:
             raise ValueError('limit must be positive')

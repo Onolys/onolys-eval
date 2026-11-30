@@ -14,7 +14,7 @@ from onolys_eval_backend.matrix import (
     SelectionError,
 )
 from onolys_eval_backend.runs.create import create_run
-from onolys_eval_backend.runs.models import RunInputError, RunRequest, SavedInputUnavailable
+from onolys_eval_backend.runs.models import DuplicateRuns, RunInputError, RunRequest
 
 router = APIRouter()
 
@@ -35,8 +35,8 @@ def post_run(request: Request, body: RunRequest):
         raise HTTPException(422, str(error)) from None
     except (RunInputError, SessionImportError) as error:
         raise HTTPException(422, str(error)) from None
-    except SavedInputUnavailable as error:
-        raise HTTPException(409, str(error)) from None
+    except DuplicateRuns as error:
+        raise HTTPException(409, {"code": "duplicate_runs", "matches": error.matches}) from None
     except (ValueError, BlobNotFoundError, InputError, InvalidCodedSpan, SessionTooLong):
         raise HTTPException(422, "Invalid run selection or input.") from None
     except Exception:

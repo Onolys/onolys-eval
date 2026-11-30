@@ -5,7 +5,7 @@ from onolys_api.data.blobs import BlobNotFoundError
 
 from onolys_eval_backend.catalog import read_dataset
 from onolys_eval_backend.eval_sessions import (
-    SessionImportError,
+    EvalSession,
     SessionSource,
     read_transcript,
 )
@@ -64,27 +64,27 @@ def upload_sources(services, body):
     ]
 
 
-def pinned_sessions(services, body, pinned):
-    """Rerun: reuse the saved sids if each still exists with the same transcript hash."""
-    ref = body.input
+def pinned_sessions(services, ref, pinned) -> list[EvalSession]:
+    """Read the original sessions in order and verify their pinned transcripts."""
+    gone = "A saved input session is no longer available. Create a new run."
     entries = sorted(pinned.items(), key=lambda item: item[1]["order"])
     expected = ref.session_ids if ref.dataset_id else [ref.upload_id]
     if [entry["dataset_session_id"] for _, entry in entries] != expected:
-        raise ValueError("Saved input sessions do not match input reference")
-    gone = "A saved input session is no longer available. Create a new run."
-    out = []
+        raise SavedInputUnavailable(gone)
+
+    changed = "A saved input transcript has changed. Create a new run."
+    sessions = []
     for sid, entry in entries:
         session = services.repository.get_session(sid)
-        if session is None:
+        if session is None or session.sid != sid:
             raise SavedInputUnavailable(gone)
+        if session.transcript_ref.sha256 != entry["transcript_sha256"]:
+            raise SavedInputUnavailable(changed)
         try:
             read_transcript(services.blobs, session)
-        except (BlobNotFoundError, SessionImportError):
+        except BlobNotFoundError:
             raise SavedInputUnavailable(gone) from None
-        sha = session.transcript_ref.sha256
-        if sha != entry.get("transcript_sha256"):
-            raise SavedInputUnavailable(
-                "A saved input transcript has changed. Create a new run."
-            )
-        out.append((sid, entry["dataset_session_id"], sha, session.gold_ref))
-    return out
+        except ValueError:
+            raise SavedInputUnavailable(changed) from None
+        sessions.append(session)
+    return sessions

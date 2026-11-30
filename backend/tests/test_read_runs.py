@@ -80,7 +80,7 @@ def test_large_report_is_resolved_through_its_blob_pointer(services):
 def test_output_rejects_unknown_foreign_and_malformed_units(services):
     c = client(services=services)
     rid, by = make_run(c)
-    other_rid, other_by = make_run(c)
+    other_rid, other_by = make_run(c, allow_duplicates=True)
     foreign = put_run(services, other_rid, other_by["one"], LOW, report=lean_report(scores()))
     failed = put_run(services, rid, by["one"], LOW, status="failed", error="internal_error")
     for unit in [foreign, failed, "missing", "bad.id", "human-nope", f"human-{other_by['one']}x"]:

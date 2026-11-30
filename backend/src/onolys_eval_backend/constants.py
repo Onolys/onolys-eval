@@ -39,6 +39,7 @@ MAX_BODY_BYTES = MAX_MULTIPART_AUDIO_BYTES + MAX_GOLD_BYTES + 65536
 # The engine does not export its change-goal limit, so the API keeps its own copy.
 MAX_CHANGE_GOAL_CHARS = 4000
 MAX_DESCRIPTION_CHARS = 4000
+MAX_RUN_NAME_CHARS = 200
 SIGNED_URL_TTL_S = 900
 TRANSCRIBE_DEADLINE_S = 2 * 3600
 ZERO_USAGE = {"input_tokens": 0, "output_tokens": 0, "calls": 0}

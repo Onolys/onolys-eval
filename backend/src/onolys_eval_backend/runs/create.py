@@ -2,7 +2,6 @@
 
 import logging
 import os
-from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -12,6 +11,9 @@ from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval_backend.eval_cells import RouteSnapshot
 from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import (
+    EvalSession,
+    canonical_bytes,
+    canonical_sha256,
     ensure_session,
 )
 from onolys_eval_backend.matrix import (
@@ -19,7 +21,12 @@ from onolys_eval_backend.matrix import (
     plan_units,
     validate_selection,
 )
-from onolys_eval_backend.runs.models import RunInputError
+from onolys_eval_backend.runs.models import (
+    DuplicateRuns,
+    InputRef,
+    RunInputError,
+    SavedInputUnavailable,
+)
 from onolys_eval_backend.runs.sources import dataset_sources, pinned_sessions, upload_sources
 from onolys_eval_backend.runs.versions import engine_identity
 from onolys_eval_backend.scheduler.routes import route_snapshot
@@ -65,16 +72,79 @@ def _enqueue_tick(services, rid):
         )
 
 
-def create_run(
-    services, config, body, created_by, *, pinned=None, saved_config=None
-):
-    """Expand a launch into one run doc per engine x combo and enqueue one tick each.
+def _session_set(sessions: list[EvalSession]) -> str:
+    identities = [
+        (
+            session.source,
+            session.dataset_id if session.source == "dataset" else session.dataset_session_id,
+            session.dataset_session_id,
+            session.transcript_ref.sha256,
+            session.gold_ref.sha256 if session.gold_ref else None,
+        )
+        for session in sessions
+    ]
+    return canonical_sha256(sorted(identities, key=canonical_bytes))
 
-    Sessions and complete execution routes are pinned once and shared by the launch. No launch
-    doc is written (the shared `launch_id` is a tag) and no per-cell docs are created here;
-    the scheduler admits them. Human is never a run. Returns (launch_id, [{run_id, engine,
-    combo_key, status}]).
-    """
+
+def _run_doc(
+    settings, *, engine, combo, snapshot, provenance, launch_id, created_by, sessions,
+    session_set_hash,
+):
+    ref = settings["input"]
+    input_id = "dataset_id" if "dataset_id" in ref else "upload_id"
+    execution = {
+        field: settings[field] for field in ("repeats", "change_goal", "language", "coded_span")
+    }
+    dedupe_key = canonical_sha256({
+        "input": {input_id: ref[input_id]},
+        "session_set_hash": session_set_hash,
+        "engine": engine,
+        "engine_version": provenance["engine_version"],
+        "route_alias": snapshot.alias,
+        **execution,
+    })
+    doc = build_run_doc(
+        name=settings["name"],
+        description=settings["description"],
+        input=ref,
+        created_by=created_by,
+        created_at=now(),
+        launch_id=launch_id,
+        engine=engine,
+        combo=combo,
+        combo_key=combo_key(combo),
+        route_snapshot=snapshot.model_dump(mode="json"),
+        sessions=sessions,
+        total_units=len(sessions) * execution["repeats"],
+        **execution,
+        **provenance,
+    )
+    return {**doc, "session_set_hash": session_set_hash, "dedupe_key": dedupe_key}
+
+
+def _session_entries(sessions: list[EvalSession]) -> dict:
+    return {
+        session.sid: session_entry(
+            session.dataset_session_id, order, session.transcript_ref.sha256
+        )
+        for order, session in enumerate(sessions)
+    }
+
+
+def _persist_run(services, doc):
+    rid = uuid4().hex
+    services.repository.create_group(rid, {**doc, "eval_run_id": rid})
+    _enqueue_tick(services, rid)
+    return {
+        "run_id": rid,
+        "engine": doc["engine"],
+        "combo_key": doc["combo_key"],
+        "status": services.repository.get_run(rid)["status"],
+    }
+
+
+def create_run(services, config, body, created_by):
+    """Pin sessions, check all combinations for duplicates, then create and queue the runs."""
     choices = set(EVALUATION_IDS)
     engines = list(body.engines)
     if any(e not in choices for e in engines):
@@ -90,77 +160,63 @@ def create_run(
     n_requested = len(ref.session_ids or [ref.upload_id])
     plan_units([{"session_id": str(i)} for i in range(n_requested)], engines, combos, body.repeats)
 
-    sources = None
-    if pinned is not None:
-        sessions_in = pinned_sessions(services, body, pinned)
-    else:
-        sources = dataset_sources(services, body) if ref.dataset_id else (
-            upload_sources(services, body)
-        )
-    if sources is not None and any(e.startswith("oneshot") for e in engines):
-        if any(not (src.change_goal or "").strip() for src in sources):
-            # The one-shot schema requires a non-empty change_goal; fail now, not per run.
-            raise RunInputError("A change goal is required for the one-shot engine.")
+    sources = dataset_sources(services, body) if ref.dataset_id else upload_sources(services, body)
+    if any(e.startswith("oneshot") for e in engines) and any(
+        not (src.change_goal or "").strip() for src in sources
+    ):
+        raise RunInputError("A change goal is required for the one-shot engine.")
 
-    base = (saved_config or {}).get("base_preset") or config.default_preset
-    previous = (saved_config or {}).get("resolved_combos") or {}
-    resolved_combos = {
-        combo_key(c): (
-            RouteSnapshot.model_validate(previous[combo_key(c)])
-            if combo_key(c) in previous else route_snapshot(services, base, c)
-        ).model_dump(mode="json")
-        for c in combos
-    }
-
-    if sources is not None:
-        sessions_in = []
-        for source in sources:
-            sid = ensure_session(services, source)
-            session = services.repository.get_session(sid)
-            sha = session.transcript_ref.sha256
-            sessions_in.append((sid, source.dataset_session_id, sha, session.gold_ref))
-
+    snapshots = [route_snapshot(services, config.default_preset, combo) for combo in combos]
+    sessions = [
+        services.repository.get_session(ensure_session(services, source)) for source in sources
+    ]
+    session_set_hash = _session_set(sessions)
+    entries = _session_entries(sessions)
     launch_id = uuid4().hex
-    identity = engine_identity()
-    sessions = {
-        sid: session_entry(dataset_session_id, order, sha)
-        for order, (sid, dataset_session_id, sha, _) in enumerate(sessions_in)
-    }
-    eval_git_sha = _git_sha()
-    runs = []
+    provenance = {**engine_identity(), "eval_git_sha": _git_sha()}
+    settings = body.model_dump()
+    settings["input"] = ref.model_dump(exclude_none=True)
+    docs = []
     for engine in engines:
         protocol_version = str(Engine.load(engine).protocol().version)
-        for combo in combos:
-            rid = uuid4().hex
-            key = combo_key(combo)
-            doc = build_run_doc(
-                name=body.name,
-                description=body.description,
-                input=ref.model_dump(exclude_none=True),
-                created_by=created_by,
-                created_at=now(),
-                launch_id=launch_id,
-                engine=engine,
-                combo=combo,
-                combo_key=key,
-                route_snapshot=resolved_combos[key],
-                repeats=body.repeats,
-                eval_git_sha=eval_git_sha,
-                protocol_version=protocol_version,
-                change_goal=body.change_goal,
-                language=body.language,
-                coded_span=body.coded_span,
-                sessions=deepcopy(sessions),
-                total_units=len(sessions) * body.repeats,
-                **identity,
-            )
-            doc["eval_run_id"] = rid
-            services.repository.create_group(rid, doc)
-            _enqueue_tick(services, rid)
-            runs.append({
-                "run_id": rid,
-                "engine": engine,
-                "combo_key": key,
-                "status": services.repository.get_run(rid)["status"],
-            })
-    return launch_id, runs
+        for combo, snapshot in zip(combos, snapshots, strict=True):
+            docs.append(_run_doc(
+                settings, engine=engine, combo=combo, snapshot=snapshot,
+                provenance={**provenance, "protocol_version": protocol_version},
+                launch_id=launch_id, created_by=created_by,
+                sessions=entries, session_set_hash=session_set_hash,
+            ))
+
+    # Check the whole launch before writing its first run. Concurrent launches may both pass.
+    if not body.allow_duplicates:
+        keys = dict.fromkeys(doc["dedupe_key"] for doc in docs)
+        matches = [
+            match for key in keys for match in services.repository.find_duplicate_runs(key)
+        ]
+        if matches:
+            raise DuplicateRuns(matches)
+    return launch_id, [_persist_run(services, doc) for doc in docs]
+
+
+def rerun_saved(services, saved, body, created_by):
+    """Queue one fresh run with the saved route and verified pinned sessions."""
+    ref = InputRef.model_validate(saved["input"])
+    sessions = pinned_sessions(services, ref, saved.get("sessions") or {})
+    session_set_hash = _session_set(sessions)
+    if session_set_hash != saved["session_set_hash"]:
+        raise SavedInputUnavailable("The saved input sessions have changed. Create a new run.")
+    engine = saved["engine"]
+    snapshot = RouteSnapshot.model_validate(saved["route_snapshot"])
+    provenance = {
+        **engine_identity(),
+        "eval_git_sha": _git_sha(),
+        "protocol_version": str(Engine.load(engine).protocol().version),
+    }
+    settings = saved if body is None else {**saved, **body.model_dump(exclude_unset=True)}
+    launch_id = uuid4().hex
+    doc = _run_doc(
+        settings, engine=engine, combo=saved["combo"], snapshot=snapshot,
+        provenance=provenance, launch_id=launch_id, created_by=created_by,
+        sessions=_session_entries(sessions), session_set_hash=session_set_hash,
+    )
+    return {"launch_id": launch_id, **_persist_run(services, doc)}

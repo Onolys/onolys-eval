@@ -7,21 +7,10 @@ import logging
 import re
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from onolys_api.data.blobs import BlobNotFoundError
-from onolys_engine import InputError
-from pydantic import ConfigDict, Field, StrictInt
 
 from onolys_eval_backend import eval_view
-from onolys_eval_backend.eval_sessions import SessionImportError
-from onolys_eval_backend.matrix import RunTooLarge, SelectionError
-from onolys_eval_backend.runs.create import create_run
-from onolys_eval_backend.runs.models import (
-    RunInputError,
-    RunMetadata,
-    RunRequest,
-    SavedInputUnavailable,
-    Selection,
-)
+from onolys_eval_backend.runs.create import rerun_saved
+from onolys_eval_backend.runs.models import RerunRequest, SavedInputUnavailable
 from onolys_eval_backend.scheduler.recovery import ensure_tick
 
 router = APIRouter()
@@ -139,55 +128,15 @@ def unit_output(request: Request, run_id: str, unit_id: str):
     return output
 
 
-class RerunRequest(RunMetadata):
-    model_config = ConfigDict(extra="forbid")
-    engines: list[str] = Field(min_length=1)
-    selection: Selection = Field(default_factory=Selection)
-    repeats: StrictInt = 1
-
-
 @router.post("/v1/runs/{run_id}/rerun")
-def rerun(request: Request, run_id: str, body: RerunRequest):
+def rerun(request: Request, run_id: str, body: RerunRequest | None = None):
     services = request.app.state.services
     saved = _run(services.repository, run_id)
-    if not saved.get("sessions"):
-        # Runs saved before the grouping doc carry no pinned sessions to reuse.
-        raise HTTPException(422, "Invalid run selection or saved input.")
     try:
-        selection = RunRequest.model_validate(
-            {
-                **body.model_dump(),
-                **{
-                    key: saved.get(key)
-                    for key in ("name", "description")
-                    if key not in body.model_fields_set
-                },
-                "input": saved["input"],
-                **{key: saved.get(key) for key in ("change_goal", "language", "coded_span")},
-            }
-        )
-        rid, status = create_run(
-            services,
-            request.app.state.config,
-            selection,
-            request.state.user_email,
-            pinned=saved.get("sessions") or None,
-            saved_config=saved.get("saved_config"),
-        )
-        return {
-            "run_id": rid,
-            "status": status,
-            "engines": services.repository.get_run(rid)["engines"],
-        }
-    except HTTPException:
-        raise
-    except (SelectionError, RunTooLarge) as error:
-        raise HTTPException(422, str(error)) from None
-    except (RunInputError, SessionImportError) as error:
-        raise HTTPException(422, str(error)) from None
+        return rerun_saved(services, saved, body, request.state.user_email)
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
-    except (ValueError, KeyError, BlobNotFoundError, InputError):
-        raise HTTPException(422, "Invalid run selection or saved input.") from None
+    except (ValueError, KeyError):
+        raise HTTPException(422, "Invalid saved run configuration.") from None
     except Exception:
         raise HTTPException(503, "Run creation unavailable.") from None

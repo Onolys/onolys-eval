@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 
 from helpers.app import AUTH, client
-from helpers.runs import SEL1, SEL2, queued, start
+from helpers.runs import SEL2, queued, start
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.eval_group import build_run_doc, session_entry
@@ -13,7 +13,7 @@ from onolys_eval_backend.eval_group import build_run_doc, session_entry
 def rerun(c, rid, **changes):
     return c.post(
         f"/v1/runs/{rid}/rerun", headers=AUTH,
-        json={"engines": ["human", "miti"], "selection": SEL1, "repeats": 1, **changes},
+        json=changes,
     )
 
 
@@ -85,7 +85,7 @@ def test_enqueue_failure_marks_the_run_failed(services):
 def test_same_inputs_reuse_one_session_across_runs(services):
     c = client(services=services)
     a = start(c).json()["runs"][0]["run_id"]
-    b = start(c).json()["runs"][0]["run_id"]
+    b = start(c, allow_duplicates=True).json()["runs"][0]["run_id"]
     assert list(services.repository.get_run(a)["sessions"]) == list(
         services.repository.get_run(b)["sessions"])
     assert len(sessions_of(services)) == 1
@@ -98,12 +98,17 @@ def test_rerun_reuses_pinned_sid_and_keeps_response_shape(services):
     before = len(sessions_of(services))
     r = rerun(c, rid)
     assert r.status_code == 200, r.text
-    assert set(r.json()) == {"run_id", "status", "engines"}
+    assert set(r.json()) == {"run_id", "status", "engine", "combo_key", "launch_id"}
     new = services.repository.get_run(r.json()["run_id"])
     assert new["name"] == old["name"]
     assert list(new["sessions"]) == list(old["sessions"]) and len(sessions_of(services)) == before
-    assert new["saved_config"] == old["saved_config"] and new["input"] == old["input"]
-    assert (services.repository.list_cells(rid) == [])
+    assert new["route_snapshot"] == old["route_snapshot"] and new["input"] == old["input"]
+    assert new["session_set_hash"] == old["session_set_hash"]
+    assert new["dedupe_key"] == old["dedupe_key"]
+    assert new["launch_id"] == r.json()["launch_id"] != old["launch_id"]
+    assert r.json()["run_id"] != rid and services.repository.get_run(rid) == old
+    assert len(services.repository.list_runs()) == 2
+    assert queued(services)[-1]["payload"]["eval_run_id"] == r.json()["run_id"]
 
 
 def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(services):
@@ -139,15 +144,14 @@ def test_rerun_refused_when_pinned_transcript_blob_is_gone(services):
 def test_rerun_uses_frozen_resolved_route_instead_of_current_deployment(services):
     c = client(services=services)
     rid = start(c).json()["runs"][0]["run_id"]
-    saved = services.repository.get_run(rid)["saved_config"]
-    key = next(iter(saved["resolved_combos"]))
-    saved["resolved_combos"][key]["route"]["litellm_id"] = "openai/historical-model"
-    services.repository.update_run(rid, {"saved_config": saved})
+    saved = services.repository.get_run(rid)["route_snapshot"]
+    services.models.clear()
+    c.app.state.config = c.app.state.config.model_copy(update={"default_preset": "removed"})
     before = len(services.repository.list_runs())
     r = rerun(c, rid)
     assert r.status_code == 200, r.text
     rerun_doc = services.repository.get_run(r.json()["run_id"])
-    assert rerun_doc["saved_config"]["resolved_combos"][key]["route"]["litellm_id"] == "openai/historical-model"
+    assert rerun_doc["route_snapshot"] == saved
     assert len(services.repository.list_runs()) == before + 1
 
 
@@ -215,4 +219,17 @@ def test_rerun_of_a_run_without_pinned_sessions_is_refused(services):
     c = client(services=services)
     rid = start(c).json()["runs"][0]["run_id"]
     services.repository.update_run(rid, {"sessions": {}})
-    assert rerun(c, rid).status_code == 422
+    assert rerun(c, rid).status_code == 409
+
+
+def test_rerun_refuses_changed_transcript_blob_with_original_reference(services):
+    c = client(services=services)
+    rid = start(c).json()["runs"][0]["run_id"]
+    (sid,) = services.repository.get_run(rid)["sessions"]
+    path = services.repository.get_session(sid).transcript_ref.path
+    original = json.loads(services.blobs.get_bytes(path))
+    original["turns"][0]["text"] += " Unexpected change."
+    services.blobs.put_bytes(path, json.dumps(original).encode(), "application/json")
+
+    assert rerun(c, rid).status_code == 409
+    assert len(services.repository.list_runs()) == 1 and len(queued(services)) == 1
