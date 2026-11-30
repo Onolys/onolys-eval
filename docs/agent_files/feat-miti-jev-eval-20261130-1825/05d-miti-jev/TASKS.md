@@ -138,6 +138,8 @@ Repo: eval. What it is / what it means: PRD acceptance; agent, no owner click-th
 What changes at a high level: after the key exists (owner says "typesafe key added"), apply and deploy, then start one `miti-jev` run on a staged session through the eval API and watch it to completion; if 429s appear, lower `max_concurrency` in models.yaml per O2. Record the outcome in the PR thread. No code unless tuning.
 Done when: the run reaches done, usage shows `typesafe/jev-1.14.0`, and the report holds `classifier` probabilities; a failure is reported with run id and error rather than hidden.
 
+The user waived the hosted evaluation and its hosted authentication steps. Task 17 remains pending for infrastructure adoption, deployment, and read-only deployment metadata verification. Read-only preflight confirmed enabled TypeSafe secret version 1. The simulated adoption plan showed the existing TypeSafe shell, its provider label, the worker-only secret access grant and environment reference, and zero deletions.
+
 ## Owner-only steps (not tasks)
 - OA3: create the TypeSafe account and API key; paste it as secret `typesafe-api-key` in the eval project after the agent creates the secret shell (Task 12) and gives the project id. Blocks Task 17 and the eval deploy check only; Tasks 1-16 run on `FixtureClient`.
 - No other owner-actions.md row applies (OA4 prod approval is for prod deploys of other sub-projects; the old click-through is Task 17, done by the agent).
