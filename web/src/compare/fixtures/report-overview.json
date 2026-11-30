@@ -310,6 +310,58 @@
      "value": 0.05
     },
     {
+     "best": true,
+     "combo": "eval-lines",
+     "extra": {},
+     "item": null,
+     "metric": "slot_accuracy",
+     "n": 2,
+     "na": null,
+     "of": 0,
+     "repeats": 2,
+     "session": null,
+     "value": 0.7875
+    },
+    {
+     "best": false,
+     "combo": "eval-lines-1",
+     "extra": {},
+     "item": null,
+     "metric": "slot_accuracy",
+     "n": 2,
+     "na": null,
+     "of": 0,
+     "repeats": 2,
+     "session": null,
+     "value": 0.1
+    },
+    {
+     "best": true,
+     "combo": "eval-lines",
+     "extra": {},
+     "item": null,
+     "metric": "slot_macro_f1",
+     "n": 2,
+     "na": null,
+     "of": 0,
+     "repeats": 2,
+     "session": null,
+     "value": 0.7708333333333334
+    },
+    {
+     "best": false,
+     "combo": "eval-lines-1",
+     "extra": {},
+     "item": null,
+     "metric": "slot_macro_f1",
+     "n": 2,
+     "na": null,
+     "of": 0,
+     "repeats": 2,
+     "session": null,
+     "value": 0.05
+    },
+    {
      "best": false,
      "combo": "eval-lines",
      "extra": {

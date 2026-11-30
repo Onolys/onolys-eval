@@ -13,7 +13,7 @@ Source of truth: 05a-per-slot-metric/PRD.md. Repo is eval (Onolys/onolys-eval, b
 | 3 | Aggregation: aligned volleys, repeats, sessions, n/a | 2 | done |
 | 4 | `data.slot_result` and the three registered metrics | 3 | done |
 | 5 | `reports/miti.yaml`: leaderboard columns and "Slot-level agreement" section | 4, 02, 03 | done |
-| 6 | Snapshots, fixtures, `miti`-vs-`miti-parts` fixture, grep gate | 5 | todo |
+| 6 | Snapshots, fixtures, `miti`-vs-`miti-parts` fixture, grep gate | 5 | done |
 
 ## Task 1 — Eval pin bump to engine with public exports
 What it is / what it means: Blocked-on table, Decision 3, R2/R3. Eval may only use `onolys_engine.{build_volleys, merge_codes, segment_params}` from the public surface.
