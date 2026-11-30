@@ -73,13 +73,15 @@ it('handles a tab-local transcript conflict and aborts in-flight requests on unm
  view.unmount();expect((client.compareLines.mock.calls[0] as unknown as [string,string,unknown,AbortSignal])[3].aborted).toBe(true);
  expect((client.compareReport.mock.calls[0] as unknown as [string,string,unknown,AbortSignal])[3].aborted).toBe(true);
 });
-it('retries an overview failure and keeps exact saved combo labels with distinct engines',async()=>{
- const client={...api(),run:vi.fn().mockResolvedValue({input:{dataset_id:'saved',session_ids:['s1']},combo_labels:{[overview().meta.combos[0].combo_key]:'Saved model / tier / effort'}})};
+it('retries an overview failure and uses the report model when saved details omit labels',async()=>{
+ const client={...api(),run:vi.fn().mockResolvedValue({input:{dataset_id:'saved',session_ids:['s1']}})};
  client.compareReport.mockRejectedValueOnce(new Error('temporary'));
  render(<CompareApp api={client} runId="r1" state={state()} navigate={vi.fn()}/>);
  expect((await screen.findByRole('alert')).textContent).toContain('temporary');
  fireEvent.click(screen.getByRole('button',{name:'Retry'}));
- expect(await screen.findByRole('button',{name:/miti · Saved model \/ tier \/ effort/})).toBeTruthy();expect(client.run).toHaveBeenCalledTimes(1);
+ const combo = overview().meta.combos[0];
+ expect(await screen.findByRole('button',{name:new RegExp([combo.engine,combo.model,combo.tier,combo.effort].join(' · '))})).toBeTruthy();
+ expect(client.run).toHaveBeenCalledTimes(1);
 });
 it('uses saved progress for the cancelled partial badge while retaining AI coverage',async()=>{
  const cancelled_at='2026-11-25T01:00:00Z';

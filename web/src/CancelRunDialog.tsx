@@ -11,7 +11,7 @@ export function mergeRunStatus<T extends RunSummary>(previous: T, fresh: T): T {
   return { ...fresh, cancel_requested: isActiveRun(fresh) && Boolean(previous.cancel_requested || fresh.cancel_requested) };
 }
 export function CancellationNote({ run }: { run: RunSummary }) {
-  return run.cancel_requested && isActiveRun(run) ? <p>{CANCELLATION_NOTE}</p> : null;
+  return run.cancel_requested && isActiveRun(run) ? <span className="block">{CANCELLATION_NOTE}</span> : null;
 }
 export function CancelRunDialog({ api, run, onClose, onUpdated, returnFocus }: {
   api: EvalApi; run: RunSummary | null; onClose: () => void;

@@ -4,7 +4,6 @@ import { Loader2 } from 'lucide-react';
 import type { EvalApi, RunDetail, RunUnit } from '../api';
 import { JsonDialog } from '../JsonViewer';
 import { CopyField } from '../ui/CopyField';
-import { comboFields } from './comboFields';
 import { UnitErrorBadge } from './UnitErrorDialog';
 import './run.css';
 
@@ -52,9 +51,9 @@ function UnitFilters({ units, modelOf, setFilter }: { units: readonly RunUnit[];
 
 /** Unit progress: searchable, filterable, sortable fixed-layout table. Failed units show an error badge; done units open their output in a popup. */
 export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; run: RunDetail }) {
-  const comboOf = (unit: RunUnit) => unit.combo ?? comboFields(run, unit.combo_key);
+  const comboOf = (unit: RunUnit) => unit.combo ?? run.combo;
   const modelOf = (unit: RunUnit) => comboOf(unit).model || '';
-  const attempt = (unit: RunUnit) => unit.engine === 'human' ? 'Once' : unit.repeat == null ? null : `${unit.repeat + 1} / ${run.repeats}`;
+  const attempt = (unit: RunUnit) => unit.repeat == null ? null : `${unit.repeat + 1} / ${run.repeats}`;
   const result = (unit: RunUnit) => unit.error ? unitErrorCode(unit) || 'unknown' : unit.status === 'done' ? 'Output' : null;
   const columns: Column<RunUnit>[] = [
     { key: 'session', width: '14%', header: 'Session', value: u => u.session_id },
@@ -70,7 +69,7 @@ export function UnitTable({ api, runId, run }: { api: EvalApi; runId: string; ru
   ];
   return <section className="run-units" aria-label="Unit progress">
     <h2 className="run-units-heading">Unit progress</h2>
-    <p className="run-units-explainer">One unit = session × engine × model/tier/effort × attempt. Human reference runs once.</p>
+    <p className="run-units-explainer">Each unit is one attempt for a session.</p>
     <DataTable rows={run.units} columns={columns} rowKey={u => u.unit_id} searchLabel="Search units" empty="No units match."
       rowTone={u => u.status === 'failed' ? 'danger' : undefined}
       filters={({ setFilter }) => <UnitFilters units={run.units} modelOf={modelOf} setFilter={setFilter} />} />

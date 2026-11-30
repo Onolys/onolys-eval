@@ -2,10 +2,10 @@ export type CompareTab = string;
 /** `session=all` in Line view: every session, one lane table each. */
 export const ALL_SESSIONS = 'all';
 export interface CompareUrlState {
- run?: string; view: 'run' | 'compare' | 'history' | 'new'; tab?: CompareTab;
+ run?: string; runs?: string[]; view: 'run' | 'compare' | 'history' | 'new'; tab?: CompareTab;
  combos?: string[]; combo?: string; code?: string; metric?: string; session?: string; turn?: string; only?: string;
 }
-const keys = ['run', 'view', 'tab', 'combos', 'combo', 'code', 'metric', 'session', 'turn', 'only'] as const;
+const keys = ['run', 'runs', 'view', 'tab', 'combos', 'combo', 'code', 'metric', 'session', 'turn', 'only'] as const;
 export function parseCompareUrl(search: string | URLSearchParams): CompareUrlState & { tab: CompareTab; combos: string[] } {
  const params = new URLSearchParams(search);
  const run = params.get('run') || undefined, combo = params.get('combo') || undefined;
@@ -21,6 +21,13 @@ export function parseCompareUrl(search: string | URLSearchParams): CompareUrlSta
 export function buildCompareUrl(state: CompareUrlState, base: string | URLSearchParams = ''): string {
  const params = new URLSearchParams(base);
  keys.forEach(key => params.delete(key));
+ if (state.view === 'compare' && state.runs?.length) {
+  params.set('view', 'compare');
+  params.set('runs', state.runs.join(','));
+  if (state.tab) params.set('tab', state.tab);
+  const query = params.toString();
+  return `?${query}`;
+ }
  if (state.run) params.set('run', state.run);
  if (state.view === 'compare' && state.run) {
   params.set('view', 'compare'); params.set('tab', state.tab ?? 'overview');

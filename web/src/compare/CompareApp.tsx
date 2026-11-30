@@ -69,7 +69,7 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
  },[api,runId,overviewAttempt]);
  useEffect(()=>{
   const controller=new AbortController();
-  api.run(runId,controller.signal).then(value=>{if(!controller.signal.aborted)setRun(value);}).catch(()=>{/* Supplemental saved labels do not block the Compare projection. */});
+  api.run(runId,controller.signal).then(value=>{if(!controller.signal.aborted)setRun(value);}).catch(()=>{/* Supplemental run details do not block the Compare projection. */});
   return ()=>controller.abort();
  },[api,runId]);
  useEffect(()=>{
@@ -85,10 +85,9 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
  if(!overview.data)return <p role="status">Loading Compare…</p>;
  const data=overview.data;
  const active=unfilteredOverview?data:entry?.data;
- const legend:ComboLegendEntry[]=data.meta.combos.map((combo,index)=>{
-  const savedLabel=run?.combo_labels?.[combo.combo_key] ?? run?.combo_labels?.[combo.combo_key.slice(combo.combo_key.indexOf('|')+1)];
-  return {letter:comboLetter(index),combo,label:savedLabel ? `${combo.engine} · ${savedLabel}` : [combo.engine,combo.model,combo.tier,combo.effort].filter(Boolean).join(' · ')};
- });
+ const legend:ComboLegendEntry[]=data.meta.combos.map((combo,index)=>({
+  letter:comboLetter(index),combo,label:[combo.engine,combo.model,combo.tier,combo.effort].filter(Boolean).join(' · '),
+ }));
  const failed=failedCombos(data.meta);
  const props={meta:data.meta,run,state:tab==='lines'?{...activeState,session}:activeState,navigate,legend,api,runId};
  const cohorts=tab==='deep-dive'&&active&&'meta' in active?active.meta.cohorts:data.meta.cohorts;

@@ -3,32 +3,30 @@
 .history-search { display: grid; gap: .4rem; max-width: 44rem; }
 .history-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem 1rem; }
 .history-filters label { display: grid; margin: 0; gap: .35rem; }
-.history-table { table-layout: fixed; }
-.history-table th, .history-table td { padding: .7rem .5rem; overflow-wrap: anywhere; white-space: normal; }
-.history-table th:last-child { width: 9rem; }
-.history-table .history-actions > span { font-size: .8125rem; color: var(--muted-foreground); }
-.history-table a { color: var(--primary); text-decoration: underline; text-underline-offset: .15rem; }
-.history-table .sort { color: inherit; background: none; padding: 0; margin: 0; font-weight: 650; }
-.history-table [data-slot=badge] { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.history-compare, .history-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.history-compare { margin: .75rem 0; }
+.history .ui-table a { color: var(--primary); text-decoration: underline; text-underline-offset: .15rem; }
+.history .ui-table tr:has(.history-select[title="different sessions"]) td:not(:last-child) { color: var(--muted-foreground); background: var(--muted); }
+.history-select[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
 .eval-config-json pre { margin: 0; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: .8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .eval-config-dialog { width: min(90vw, 52rem); max-width: 52rem; max-height: 90dvh; display: flex; flex-direction: column; }
 .eval-config-json { min-height: 0; max-height: 60dvh; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; border: 1px solid var(--border); border-radius: .5rem; padding: 1rem; background: var(--muted); }
 @media (max-width: 1000px) { .history-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) {
-  .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
-  .history-table thead, .history-table thead tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .history-table thead th { display: block; width: auto; }
-  .history-table thead th:last-child { display: none; }
-  .history-table tbody tr { position: relative; margin-top: .75rem; border: 1px solid var(--border); border-radius: .5rem; padding: .4rem 0; }
-  .history-table td { border: 0; display: grid; grid-template-columns: minmax(4.5rem, 25%) minmax(0, 1fr); gap: .6rem; }
-  .history-table td::before { content: attr(data-label); font-weight: 650; }
-  .history-table .history-actions { display: flex; align-items: center; justify-content: space-between; }
-}
 @media (max-width: 420px) { .history-filters { grid-template-columns: minmax(0, 1fr); } }
+}
+/* Keep history-specific overrides with the shared table's unlayered styles. */
+.history .ui-th-label { white-space: normal; }
+.history .ui-table [data-slot=badge],
+.history .ui-table td[data-label="Status"] .ui-cell { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .history .ui-table td.ui-col-low { display: none; }
+  .history .ui-table thead { display: block; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .history .ui-table thead tr { display: flex; flex-wrap: wrap; width: auto; }
+  .history .ui-table th:not([aria-sort]), .history .ui-table th.ui-col-low { display: none; }
+  .history .ui-table th[aria-sort] { flex: 0 1 max-content; }
 }
 .ui-config { display: grid; gap: 1rem; min-width: 0; }
 .ui-config-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; }
 .ui-config-heading { margin: 0 0 .4rem; font-size: .95rem; }
-.ui-config-combos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.ui-config-combos li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.ui-config-combo { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
 .ui-config-status { margin-right: auto; font-size: .8rem; color: var(--muted-foreground); }

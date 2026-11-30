@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button, Checkbox, Input, Select, SlowStartNotice, Textarea } from '@onolys/common';
 import { sourceLine, originalMedia } from './sourceMedia';
-import type { CodedSpan, Dataset, DatasetMetadata, EvalApi, Mode, Options, RunInput, RunSummary, Selection, Upload, UploadInput } from './api';
+import type { CodedSpan, Dataset, DatasetMetadata, EvalApi, Mode, Options, RunInput, Selection, Upload, UploadInput } from './api';
 import { MAX_UNITS } from './constants';
 import { countText, effortsFor, modelMap, planCount, skippedText, tiersFor, tooLargeMessage, validateSelection, comboKey } from './matrix';
 
@@ -20,11 +20,10 @@ function Check({ checked, disabled, onChange, children }: { checked: boolean; di
   return <label><Checkbox className="size-5 min-h-5 min-w-5" checked={checked} disabled={disabled} onCheckedChange={value => onChange(value === true)} />{children}</label>;
 }
 
-export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunCreated: (id: string) => void; initialRun?: RunSummary }) {
-  const rerunSourceID = initialRun?.run_id;
-  const [name, setName] = useState(initialRun?.name ?? '');
-  const [description, setDescription] = useState(initialRun?.description ?? '');
-  const [mode, setMode] = useState<Mode>(initialRun && 'upload_id' in initialRun.input ? 'upload' : 'dataset');
+export function NewRun({ api, onRunCreated }: { api: EvalApi; onRunCreated: (id: string) => void }) {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [mode, setMode] = useState<Mode>('dataset');
   const [options, setOptions] = useState<Options>();
   const [optionsLoading, setOptionsLoading] = useState(true);
   const [datasets, setDatasets] = useState<DatasetMetadata[]>([]);
@@ -33,7 +32,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
   const [sessionLimit, setSessionLimit] = useState(0);
   const [engines, setEngines] = useState<string[]>([]);
   const [selection, setSelection] = useState<Selection>(emptySelection);
-  const [repeats, setRepeats] = useState<1 | 3>(initialRun?.repeats ?? 1);
+  const [repeats, setRepeats] = useState<1 | 3>(1);
   const [file, setFile] = useState<File>();
   const [gold, setGold] = useState<File>();
   const [goal, setGoal] = useState('');
@@ -51,7 +50,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
   const [errorKind, setErrorKind] = useState<'load' | 'action'>('load');
   const [pollError, setPollError] = useState('');
   const lastAction = useRef<(() => Promise<void>) | undefined>(undefined);
-  const uploadId = upload?.upload_id ?? (initialRun && 'upload_id' in initialRun.input ? initialRun.input.upload_id : undefined);
+  const uploadId = upload?.upload_id;
   const uploadStatus = upload?.status;
 
   useEffect(() => {
@@ -59,33 +58,32 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
     api.options(mode, mode === 'upload' ? uploadId : undefined).then(result => {
       if (!active) return;
       setOptions(result);
-      setEngines(initialRun?.engines ?? result.defaults[mode].engines);
-      setSelection(initialRun ? (!initialRun.selection ? emptySelection : initialRun.selection) : result.defaults[mode].selection);
+      setEngines(result.defaults[mode].engines);
+      setSelection(result.defaults[mode].selection);
       setOptionsLoading(false);
     }).catch(e => { if (active) { setErrorKind('load'); setError(message(e)); setOptions(undefined); setEngines([]); setSelection(emptySelection); setOptionsLoading(false); } });
     return () => { active = false; };
-  }, [api, mode, uploadId, loadAttempt, initialRun]);
+  }, [api, mode, uploadId, loadAttempt]);
 
   useEffect(() => {
     let active = true;
-    if (rerunSourceID) return;
     api.datasets().then(result => {
       if (!active) return;
       setDatasets(result.datasets);
       setDatasetId(current => result.datasets.some(d => d.dataset_id === current) ? current : (result.datasets[0]?.dataset_id ?? ''));
     }).catch(e => { if (active) { setErrorKind('load'); setError(message(e)); } });
     return () => { active = false; };
-  }, [api, loadAttempt, rerunSourceID]);
+  }, [api, loadAttempt]);
 
   useEffect(() => {
-    if (rerunSourceID || !datasetId || mode !== 'dataset') return;
+    if (!datasetId || mode !== 'dataset') return;
     let active = true;
     api.dataset(datasetId).then(result => {
       if (!active) return;
       setDataset(result); setSessionLimit(Math.min(DEFAULT_SESSIONS, result.sessions.length));
     }).catch(e => { if (active) { setErrorKind('load'); setError(message(e)); } });
     return () => { active = false; };
-  }, [api, datasetId, mode, loadAttempt, rerunSourceID]);
+  }, [api, datasetId, mode, loadAttempt]);
 
   useEffect(() => {
     if (!uploadId || uploadStatus !== 'transcribing' || mode !== 'upload') return;
@@ -119,8 +117,8 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
     setDataset(undefined); setSessionLimit(0);
   };
   const datasetReady = !!dataset && dataset.dataset_id === datasetId;
-  const visibleEngines = (options?.engines ?? []).filter(e => e.id !== 'human' || mode === 'dataset' || upload?.has_gold || !!rerunSourceID);
-  const humanAvailable = !!initialRun || mode !== 'dataset' || !datasetReady || dataset.sessions.some(hasGold);
+  const visibleEngines = (options?.engines ?? []).filter(e => e.id !== 'human' || mode === 'dataset' || upload?.has_gold);
+  const humanAvailable = mode !== 'dataset' || !datasetReady || dataset.sessions.some(hasGold);
   const unavailableEngines = engines.filter(id => !visibleEngines.some(e => e.id === id));
   const unavailableModels = selection.models.filter(id => !options?.models.some(m => m.id === id));
   const availableTiers = (options?.models ?? []).filter(m => selection.models.includes(m.id)).flatMap(m => m.tiers);
@@ -136,7 +134,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
   const startNumber = Number(spanStart), endNumber = Number(spanEnd);
   const spanValid = !overrideSpan || (spanStart !== '' && spanEnd !== '' && Number.isInteger(startNumber) && Number.isInteger(endNumber) && startNumber >= 0 && endNumber > startNumber);
   const codedSpan: CodedSpan | undefined = !overrideSpan || !spanValid ? undefined : spanUnit === 'turns' ? { start_turn: startNumber, end_turn: endNumber } : { start_ms: startNumber, end_ms: endNumber };
-  const sessionCount = initialRun ? ('session_ids' in initialRun.input ? initialRun.input.session_ids.length : 1) : mode === 'dataset' ? sessionIds.length : 1;
+  const sessionCount = mode === 'dataset' ? sessionIds.length : 1;
   const needsCombos = finalEngines.some(e => e !== 'human');
   const validation = validateSelection(modelMap(options?.models ?? []), selection, needsCombos);
   const combos = validation.error === undefined ? validation.combos : [];
@@ -155,7 +153,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
   const toggleTier = (id: string) => setSelection(cur => cur.tiers.includes(id) ? pruneEfforts({ ...cur, tiers: cur.tiers.filter(t => t !== id) }) : { ...cur, tiers: [...cur.tiers, id] });
   const toggleEffort = (id: string) => setSelection(cur => ({ ...cur, efforts: toggle(cur.efforts, id) }));
   const canPrepare = !!file && !!goal.trim() && !!language.trim() && spanValid && !busy && !upload;
-  const canStart = unavailable.length === 0 && !busy && !optionsLoading && unitCount > 0 && !tooLarge && finalEngines.length > 0 && validation.error === undefined && (!!rerunSourceID || (mode === 'dataset' ? datasetReady && sessionIds.length > 0 : upload?.status === 'ready' && !!goal.trim() && !!language.trim() && spanValid));
+  const canStart = unavailable.length === 0 && !busy && !optionsLoading && unitCount > 0 && !tooLarge && finalEngines.length > 0 && validation.error === undefined && (mode === 'dataset' ? datasetReady && sessionIds.length > 0 : upload?.status === 'ready' && !!goal.trim() && !!language.trim() && spanValid);
 
   const mutate = async (operation: () => Promise<void>) => {
     if (inFlight.current) return;
@@ -171,13 +169,9 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
       setOptionsLoading(true); setUpload(saved); setClinician('');
     });
   };
-  const runDetails = { ...(name || initialRun?.name !== undefined ? { name: name || null } : {}), ...(description || initialRun?.description !== undefined ? { description: description || null } : {}) };
+  const runDetails = { ...(name ? { name } : {}), ...(description ? { description } : {}) };
   const startRun = () => {
     if (!canStart) return;
-    if (rerunSourceID) {
-      void mutate(async () => { const run = await api.rerun(rerunSourceID, { engines: finalEngines, selection, repeats, ...runDetails }); onRunCreated(run.run_id); });
-      return;
-    }
     const input: RunInput = {
       input: mode === 'dataset' ? { dataset_id: datasetId, session_ids: sessionIds } : { upload_id: upload!.upload_id },
       engines: finalEngines, selection, repeats, ...runDetails,
@@ -197,7 +191,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
         <label>Name (optional)<Input value={name} maxLength={200} onChange={event => setName(event.target.value)} /></label>
         <label>Description (optional)<Textarea value={description} maxLength={4000} rows={3} onChange={event => setDescription(event.target.value)} /></label>
       </fieldset>
-      {initialRun ? <fieldset><legend>Saved input</legend><p>Rerun of {rerunSourceID}. Original input and session configuration are preserved.</p><p>{'dataset_id' in initialRun.input ? `Dataset: ${initialRun.input.dataset_id} · ${initialRun.input.session_ids.length} saved sessions` : `Upload: ${initialRun.input.upload_id}`}</p></fieldset> : <fieldset disabled={busy}><legend>Input</legend>
+      <fieldset disabled={busy}><legend>Input</legend>
         <div className="choice-row">{(['dataset', 'upload'] as const).map(value => <label key={value}><input type="radio" name="mode" checked={mode === value} onChange={() => changeMode(value)} />{value === 'dataset' ? 'Dataset' : 'Upload'}</label>)}</div>
         {mode === 'dataset' ? <>
           <label>Choose dataset<Select value={datasetId} onChange={event => { setDatasetId(event.target.value); setDataset(undefined); setSessionLimit(0); setError(''); }}><option value="" disabled>Select a dataset</option>{datasets.map(d => <option key={d.dataset_id} value={d.dataset_id}>{d.title} ({originalMedia(d.source_media)})</option>)}</Select></label>
@@ -229,7 +223,7 @@ export function NewRun({ api, onRunCreated, initialRun }: { api: EvalApi; onRunC
             <Button type="button" disabled={!clinician || busy} onClick={() => void mutate(async () => { setUpload(await api.speakers(upload.upload_id, clinician)); })}>Confirm clinician</Button>
           </fieldset>}
         </>}
-      </fieldset>}
+      </fieldset>
       <div className="configuration-row">
       <fieldset disabled={busy || optionsLoading}><legend>Engines</legend>{optionsLoading && <p role="status">Loading choices…</p>}<SlowStartNotice pending={optionsLoading && !error} />{unavailableEngines.map(id => <Check key={id} checked onChange={() => setEngines(ids => ids.filter(e => e !== id))}>{id} (unavailable)</Check>)}{visibleEngines.map(e => <Check key={e.id} checked={finalEngines.includes(e.id)} disabled={e.id === 'human' && !humanAvailable} onChange={() => setEngines(ids => toggle(ids, e.id))}>{e.label}</Check>)}</fieldset>
       <fieldset disabled={busy || optionsLoading}><legend>Models</legend>{unavailableModels.map(id => <Check key={id} checked onChange={() => toggleModel(id)}>{id} (unavailable)</Check>)}{options?.models.map(m => <Check key={m.id} checked={selection.models.includes(m.id)} onChange={() => toggleModel(m.id)}>{m.label}</Check>)}</fieldset>

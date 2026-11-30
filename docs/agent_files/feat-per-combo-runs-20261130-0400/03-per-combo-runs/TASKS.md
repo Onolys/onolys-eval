@@ -13,7 +13,7 @@ Source of truth: 03-per-combo-runs/PRD.md. Repo is eval (Onolys/onolys-eval, bra
 | 3 | Launch expansion into N run docs | 1, 2 | done |
 | 4 | Per-run Cancel and Delete | 2 | done |
 | 5 | `session_set_hash`, `dedupe_key`, duplicate guard, Re-run | 3 | done |
-| 6 | Web: Runs page (select, columns, actions) | 4, 5, 02 | todo |
+| 6 | Web: Runs page (select, columns, actions) | 4, 5, 02 | done |
 | 7 | Web: NewRun duplicate popup, rerun prefill removed | 5, 6 | todo |
 | 8 | Backend: multi-run compare loader and `/v1/compare/*` | 3, 5, 02 | todo |
 | 9 | Web: `runs=` compare state, picker, "paired on k of N" | 6, 8, 02 | todo |

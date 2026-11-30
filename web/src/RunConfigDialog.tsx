@@ -11,32 +11,13 @@ export function savedConfiguration(run: RunSummary) {
   return {
     name: run.name, description: run.description, input: run.input,
     change_goal: run.change_goal, language: run.language, coded_span: run.coded_span,
-    engines: run.engines, selection: run.selection, combos: run.combos,
-    combo_keys: run.combo_keys, combo_labels: run.combo_labels,
-    repeats: run.repeats, engine_versions: run.engine_versions,
-    engine_git_sha: run.engine_git_sha, base_preset: run.base_preset,
-    resolved_combos: run.resolved_combos,
+    engine: run.engine, combo: run.combo, combo_key: run.combo_key, repeats: run.repeats,
+    engine_version: run.engine_version, engine_git_sha: run.engine_git_sha, eval_git_sha: run.eval_git_sha,
   };
 }
 const dash = '—';
-const versions = (run: RunSummary) => {
-  const out = Object.entries(run.engine_versions ?? {}).map(([engine, v]) => `${engine} ${v}`);
-  return [out.join(' · '), run.engine_git_sha].filter(Boolean).join(' · ') || dash;
-};
 
-function ComboList({ run }: { run: RunSummary }) {
-  const engines = run.engines.filter(engine => engine !== 'human');
-  const rows = run.combos?.length
-    ? run.combos.map(c => ({ key: `${c.model}/${c.tier}/${c.effort}`, engines, model: c.model, tier: c.tier, effort: c.effort }))
-    : run.combo_keys.map(key => ({ key, engines: [] as string[], model: run.combo_labels?.[key] ?? key, tier: '', effort: '' }));
-  if (!rows.length) return null;
-  return <div><h3 className="ui-config-heading">Combos</h3><ul className="ui-config-combos">{rows.map((r, i) => <li key={`${r.key}-${i}`}>
-    {r.engines.map(engine => <StatusChip key={engine} className="font-mono">{engine}</StatusChip>)}<strong>{r.model}</strong>
-    {r.tier && <StatusChip tone="neutral">{r.tier}</StatusChip>}{r.effort && <StatusChip tone="neutral">{r.effort}</StatusChip>}
-  </li>)}</ul></div>;
-}
-
-/** Shared "Config" popup (run page, History): key-fact tiles, combo list, raw JSON behind a disclosure, Copy. */
+/** Shared "Config" popup (run page, History): key-fact tiles, combo, raw JSON behind a disclosure, Copy. */
 export function RunConfigDialog({ run, onClose, returnFocus }: { run: RunSummary | null; onClose: () => void; returnFocus: RefObject<HTMLElement | null> }) {
   const [status, setStatus] = useState('');
   const json = run ? prettyJson(savedConfiguration(run)) : '';
@@ -52,9 +33,12 @@ export function RunConfigDialog({ run, onClose, returnFocus }: { run: RunSummary
         <StatTile label="Attempts / cell" value={run.repeats} />
         <StatTile label="Change goal" value={run.change_goal || dash} />
         <StatTile label="Language" value={run.language || dash} />
-        <StatTile label="Engine versions" value={versions(run)} />
+        <StatTile label="Engine version" value={`v${run.engine_version} · ${run.engine_git_sha}`} />
       </div>
-      <ComboList run={run} />
+      <div><h3 className="ui-config-heading">Combo</h3><div className="ui-config-combo">
+        <StatusChip className="font-mono">{run.engine}</StatusChip><strong>{run.combo.model}</strong>
+        <StatusChip tone="neutral">{run.combo.tier}</StatusChip><StatusChip tone="neutral">{run.combo.effort}</StatusChip>
+      </div></div>
       <Disclosure label="Show raw JSON"><div className="eval-config-json" role="textbox" aria-readonly="true" aria-multiline="true" tabIndex={0} aria-label="Run configuration (JSON)"><pre>{json}</pre></div></Disclosure>
     </div>}
   </AppDialog>;

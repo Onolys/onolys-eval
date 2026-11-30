@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import fixture from '../../fixtures/selection_cases.json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NewRun } from './NewRun';
-import { createEvalApi, type EvalApi, type Options, type RunSummary, type Upload } from './api';
+import { createEvalApi, type EvalApi, type Options, type Upload } from './api';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const sonnetLow = { models: ['claude'], tiers: ['claude-sonnet-5-5'], efforts: ['low'] };
@@ -331,31 +331,4 @@ it('saves optional run details only after explicit submit', async () => {
   expect(api.start).not.toHaveBeenCalled();
   fireEvent.click(start());
   await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ name: 'Baseline', description: 'Compare the same sessions' })));
-});
-
-it('prefills saved details and keeps unavailable engines visible until removed', async () => {
-  const api = makeApi();
-  const saved = { run_id: 'saved', input: { upload_id: 'old-upload' }, engines: ['miti', 'retired'], selection: sonnetLow, repeats: 3, name: 'Saved name', description: 'Saved description' } as RunSummary;
-  render(<NewRun api={api} initialRun={saved} onRunCreated={vi.fn()} />);
-  await screen.findByLabelText('retired (unavailable)');
-  expect((screen.getByLabelText('Name (optional)') as HTMLInputElement).value).toBe('Saved name');
-  expect((screen.getByLabelText('Description (optional)') as HTMLTextAreaElement).value).toBe('Saved description');
-  expect(start().disabled).toBe(true);
-  expect(api.rerun).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByLabelText('retired (unavailable)'));
-  fireEvent.change(screen.getByLabelText('Name (optional)'), { target: { value: '' } });
-  fireEvent.click(start());
-  await waitFor(() => expect(api.rerun).toHaveBeenCalledWith('saved', { engines: ['miti'], selection: sonnetLow, repeats: 3, name: null, description: 'Saved description' }));
-});
-
-it('retains unavailable saved model, tier and effort values visibly', async () => {
-  const api = makeApi();
-  const saved = { run_id: 'retired', input: { upload_id: 'saved-upload' }, engines: ['miti'], selection: { models: ['retired-model'], tiers: ['retired-tier'], efforts: ['retired-effort'] }, repeats: 1 } as RunSummary;
-  render(<NewRun api={api} initialRun={saved} onRunCreated={vi.fn()} />);
-  for (const value of ['retired-model', 'retired-tier', 'retired-effort']) {
-    const choice = await screen.findByLabelText(`${value} (unavailable)`);
-    expect(choice.getAttribute('aria-checked')).toBe('true');
-  }
-  expect(start().disabled).toBe(true);
-  expect(api.rerun).not.toHaveBeenCalled();
 });

@@ -45,7 +45,9 @@ it('restores an existing backend run from its URL after reload and handles brows
     return new Response(JSON.stringify(path.endsWith('/me') ? {} : path.includes('/runs/') ? {
       run_id: 'saved/run', status: 'done', completed_units: 0, total_units: 0, failed_units: 0, cancelled_units: 0,
       usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: 0, unpriced_units: 0, units: [],
-      input: { upload_id: 'saved-upload' },
+      launch_id: 'launch', created_at: '2026-11-23T10:00:00Z', input: { upload_id: 'saved-upload' },
+      engine: 'miti', combo: { model: 'claude', tier: 'sonnet', effort: 'low' }, combo_key: 'claude/sonnet/low',
+      session_count: 1, session_set_hash: 'hash', repeats: 1, done_units: 0, engine_version: 5, engine_git_sha: 'engine-sha', eval_git_sha: 'eval-sha',
     } : { runs: [] }));
   });
   const view = render(<Root service={await signedInService()} baseFetch={baseFetch} />);
@@ -65,22 +67,6 @@ it('offers avatar signout when access is denied', async () => {
   fireEvent.keyDown(screen.getByRole('button', { name: 'Account menu' }), { key: 'Enter' });
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
   await screen.findByRole('button', { name: 'Log in' });
-});
-
-it('restores a rerun draft through history navigation without starting it', async () => {
-  const saved = { run_id: 'saved', input: { dataset_id: 'sample', session_ids: ['s1'] }, engines: ['human'], selection: { models: [], tiers: [], efforts: [] }, repeats: 3, name: 'Saved draft', description: 'Keep this context' };
-  window.history.replaceState({ initialRun: saved }, '', '/?other=keep');
-  const baseFetch = vi.fn(async (input: RequestInfo | URL) => new Response(JSON.stringify(String(input).includes('/options') ? { engines: [{ id: 'human', label: 'Human', engine: 'human', prod: false }], models: [], defaults: { dataset: { engines: [], selection: { models: [], tiers: [], efforts: [] } } } } : String(input).endsWith('/runs') ? { runs: [] } : {})));
-  render(<Root service={await signedInService()} baseFetch={baseFetch} />);
-  expect((await screen.findByLabelText('Name (optional)') as HTMLInputElement).value).toBe('Saved draft');
-  fireEvent.click(screen.getByRole('link', { name: 'History' }));
-  await screen.findByRole('heading', { name: 'History' });
-  expect(window.location.search).toContain('other=keep');
-  window.history.back();
-  await waitFor(() => expect((screen.getByLabelText('Name (optional)') as HTMLInputElement).value).toBe('Saved draft'));
-  expect((screen.getByLabelText('Runs per cell') as HTMLSelectElement).value).toBe('3');
-  expect(baseFetch.mock.calls.every(call => !String(call[0]).endsWith('/rerun'))).toBe(true);
-  window.history.replaceState({}, '', '/');
 });
 
 it('403 not_allowlisted shows the no-access screen with owner wording and a Sign out button', async () => {
@@ -110,7 +96,7 @@ it('opens Compare separately and restores tab URL navigation and browser back',a
  const analysis=(await import('./compare/fixtures/report-analysis.json')).default;
  window.history.replaceState({},'', '/?run=r1&view=compare&tab=overview');
  const baseFetch=vi.fn(async(input:RequestInfo|URL)=>{
-  const path=String(input);return new Response(JSON.stringify(path.endsWith('/reports')?{evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'more-analysis',title:'More analysis'}],codes:[]}:path.includes('/reports/overview')?overview:path.includes('/reports/more-analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},combo_labels:{},units:[]}));
+  const path=String(input);return new Response(JSON.stringify(path.endsWith('/reports')?{evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'more-analysis',title:'More analysis'}],codes:[]}:path.includes('/reports/overview')?overview:path.includes('/reports/more-analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},units:[]}));
  });
  render(<Root service={await signedInService()} baseFetch={baseFetch}/>);
  expect(await screen.findByRole('heading',{name:'Compare - Synthetic lines'})).toBeTruthy();expect(screen.queryByRole('heading',{name:'Unit progress'})).toBeNull();
