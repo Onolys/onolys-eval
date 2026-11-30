@@ -15,18 +15,19 @@ from onolys_eval_backend.runs.models import RunRequest
 from onolys_eval_backend.scheduler.tick import run_tick
 
 
-def group(services, engine=EVALUATION_IDS[0], *, sessions=1, repeats=1):
+def group(services, engine=EVALUATION_IDS[0], *, sessions=1, repeats=1, model_id=None, coded_end_turn=None):
     dataset_id = f"synthetic-{uuid4().hex}"
     transcript = fixture_transcript("miti").model_dump(mode="json")
     for turn in transcript["turns"]:
         turn["role"] = "clinician" if turn["speaker"] == "A" else "client"
+    end_turn = len(transcript["turns"]) if coded_end_turn is None else coded_end_turn
     specs = [{
         "dataset_session_id": f"session-{i}", "title": f"Synthetic session {i}",
         "transcript": transcript,
-        "coded_span": {"start_turn": 0, "end_turn": len(transcript["turns"])},
+        "coded_span": {"start_turn": 0, "end_turn": end_turn},
     } for i in range(sessions)]
     write_dataset(services, dataset_id, specs, change_goal="Synthetic goal")
-    model = next(iter(services.models.values()))
+    model = services.models[model_id] if model_id else next(iter(services.models.values()))
     tier = next(iter(model.tiers.values()))
     body = RunRequest(
         input={"dataset_id": dataset_id, "session_ids": [s["dataset_session_id"] for s in specs]},

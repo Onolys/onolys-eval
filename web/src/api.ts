@@ -1,10 +1,11 @@
 import { createCompareApi, type CompareApi } from './compare/compareApi';
 export type Mode = 'dataset' | 'upload';
 export type CodedSpan = { start_turn: number; end_turn: number } | { start_ms: number; end_ms: number };
-export interface EngineOption { id: string; label: string; engine: string; config?: string; prod: boolean; version?: string }
+export type ModelKind = 'chat' | 'classifier';
+export interface EngineOption { id: string; label: string; engine: string; model_kind: ModelKind; config?: string; prod: boolean; version?: string }
 export interface Selection { models: string[]; tiers: string[]; efforts: string[] }
 export interface Combo { model: string; tier: string; effort: string }
-export interface ModelOption { id: string; label: string; context_tokens: number; max_output_tokens: number; tiers: { id: string; efforts: string[]; default_effort: string }[] }
+export interface ModelOption { id: string; label: string; kind: ModelKind; context_tokens: number; max_output_tokens: number; tiers: { id: string; efforts: string[]; default_effort: string }[] }
 export interface Options {
   engines: EngineOption[];
   models: ModelOption[];

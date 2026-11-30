@@ -58,6 +58,7 @@ variable "llm_secrets" {
     GEMINI_API_KEY    = "gemini-api-key"
     ANTHROPIC_API_KEY = "anthropic-api-key"
     OPENAI_API_KEY    = "openai-api-key"
+    TYPESAFE_API_KEY  = "typesafe-api-key"
   }
 }
 

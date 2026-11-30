@@ -13,8 +13,16 @@ const duplicates = ['done', 'running', 'queued'].map(status => ({
   ...createdRun, run_id: status + '/run', status, created_at: '2026-11-23T10:00:00Z', engine_version: 5,
 }));
 const options: Options = {
-  engines: [{ id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true }, { id: 'oneshot-single', engine: 'oneshot-single', label: 'One-shot single', prod: false }, { id: 'oneshot-split', engine: 'oneshot-split', label: 'One-shot split', prod: false }],
-  models: Object.entries(fixture.models).map(([id, tiers]) => ({ id, label: id === 'claude' ? 'Claude' : 'Gemini', context_tokens: 1000, max_output_tokens: 100, tiers: Object.entries(tiers).map(([tier, efforts]) => ({ id: tier, efforts, default_effort: 'low' })) })),
+  engines: [
+    { id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true, model_kind: 'chat' },
+    { id: 'oneshot-single', engine: 'oneshot-single', label: 'One-shot single', prod: false, model_kind: 'chat' },
+    { id: 'oneshot-split', engine: 'oneshot-split', label: 'One-shot split', prod: false, model_kind: 'chat' },
+    { id: 'miti-jev', engine: 'miti-jev', label: 'MITI Jev', prod: false, model_kind: 'classifier' },
+  ],
+  models: [
+    ...Object.entries(fixture.models).map(([id, tiers]) => ({ id, label: id === 'claude' ? 'Claude' : 'Gemini', kind: 'chat' as const, context_tokens: 1000, max_output_tokens: 100, tiers: Object.entries(tiers).map(([tier, efforts]) => ({ id: tier, efforts, default_effort: 'low' })) })),
+    { id: 'typesafe', label: 'TypeSafe', kind: 'classifier', context_tokens: 1000, max_output_tokens: 100, tiers: [{ id: 'jev-1.14.0', efforts: ['none'], default_effort: 'none' }] },
+  ],
   defaults: { dataset: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' }, upload: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' } },
 };
 function makeApi(sessionCount = 2) {
@@ -100,6 +108,67 @@ describe('new run', () => {
     fireEvent.click(start());
     await waitFor(() => expect(api.start).toHaveBeenCalledWith({ input: { dataset_id: 'sample', session_ids: ['s1', 's2'] }, engines: ['miti'], selection: sonnetLow, repeats: 1 }));
     expect(onLaunchCreated).toHaveBeenCalledWith(['run-1']);
+  });
+  it('blocks mixed engine kinds and keeps the chat choices when the classifier is removed', async () => {
+    const { api } = await mount();
+    const chatModel = screen.getByRole('checkbox', { name: 'Claude' }) as HTMLButtonElement;
+    const classifierModel = screen.getByRole('checkbox', { name: 'TypeSafe' }) as HTMLButtonElement;
+    const classifierEngine = screen.getByRole('checkbox', { name: 'MITI Jev' });
+    expect(chatModel.disabled).toBe(false);
+    expect(classifierModel.disabled).toBe(true);
+
+    fireEvent.click(classifierEngine);
+    expect(screen.getByText('A chat evaluation and a classifier evaluation cannot use the same model. Start them as separate runs.')).toBeTruthy();
+    expect(chatModel.disabled).toBe(true);
+    expect(classifierModel.disabled).toBe(true);
+    expect(start().disabled).toBe(true);
+    fireEvent.submit(start().closest('form')!);
+    expect(api.start).not.toHaveBeenCalled();
+
+    fireEvent.click(classifierEngine);
+    expect(screen.queryByText(/Start them as separate runs/)).toBeNull();
+    expect(checked('Claude')).toBe(true);
+    expect(checked('claude-sonnet-5-5')).toBe(true);
+    expect(checked('low')).toBe(true);
+    expect(start().disabled).toBe(false);
+  });
+  it('clears incompatible choices when switching kinds and launches with TypeSafe', async () => {
+    const { api } = await mount();
+    const chatEngine = screen.getByRole('checkbox', { name: 'MITI lean (prod)' });
+    const classifierEngine = screen.getByRole('checkbox', { name: 'MITI Jev' });
+    const chatModel = screen.getByRole('checkbox', { name: 'Claude' }) as HTMLButtonElement;
+    const classifierModel = screen.getByRole('checkbox', { name: 'TypeSafe' }) as HTMLButtonElement;
+
+    fireEvent.click(classifierEngine);
+    fireEvent.click(chatEngine);
+    expect(chatModel.disabled).toBe(true);
+    expect(checked('Claude')).toBe(false);
+    expect(screen.queryByLabelText('claude-sonnet-5-5')).toBeNull();
+    expect(screen.queryByLabelText('low')).toBeNull();
+    expect(classifierModel.disabled).toBe(false);
+    expect(start().disabled).toBe(true);
+
+    fireEvent.click(classifierModel);
+    fireEvent.click(screen.getByLabelText('jev-1.14.0'));
+    fireEvent.click(screen.getByLabelText('none'));
+    expect(start().disabled).toBe(false);
+    fireEvent.click(start());
+    await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({
+      engines: ['miti-jev'],
+      selection: { models: ['typesafe'], tiers: ['jev-1.14.0'], efforts: ['none'] },
+    })));
+
+    fireEvent.click(chatEngine);
+    fireEvent.click(classifierEngine);
+    expect(classifierModel.disabled).toBe(true);
+    expect(checked('TypeSafe')).toBe(false);
+    expect(screen.queryByLabelText('jev-1.14.0')).toBeNull();
+    expect(screen.queryByLabelText('none')).toBeNull();
+    expect(chatModel.disabled).toBe(false);
+    fireEvent.click(chatModel);
+    fireEvent.click(screen.getByLabelText('claude-sonnet-5-5'));
+    fireEvent.click(screen.getByLabelText('low'));
+    expect(start().disabled).toBe(false);
   });
   it('deselecting a model drops its tiers and the efforts only they offered', async () => {
     await mount();

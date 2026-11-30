@@ -8,6 +8,6 @@ members = ["core", "backend"]
 # Pinned to Onolys/onolys main at the commit below. To bump: set both
 # revs to the new main commit SHA, then run `uv lock`.
 [tool.uv.sources]
-onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "d5405ee08d359816fb5a3abaaf1a036d7e3198fa" }
-onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "d5405ee08d359816fb5a3abaaf1a036d7e3198fa" }
+onolys-api = { git = "https://github.com/Onolys/onolys", subdirectory = "api", rev = "b40cf8a8c6346a18a61fc32bc4de85500475bb58" }
+onolys-engine = { git = "https://github.com/Onolys/onolys", subdirectory = "engine", rev = "b40cf8a8c6346a18a61fc32bc4de85500475bb58" }
 onolys-eval = { workspace = true }

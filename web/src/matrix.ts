@@ -1,5 +1,5 @@
 import { MAX_UNITS } from './constants';
-import type { Combo, ModelOption, Selection } from './api';
+import type { Combo, ModelOption, Options, Selection } from './api';
 
 /** Client mirror of backend matrix.py (validate_selection / plan count). Server stays authoritative;
  * both are tested against fixtures/selection_cases.json. */
@@ -44,3 +44,19 @@ export const effortsFor = (models: ModelOption[], tiers: string[]) => {
   for (const t of models.flatMap(m => m.tiers)) if (tiers.includes(t.id)) for (const e of t.efforts) if (!out.includes(e)) out.push(e);
   return out;
 };
+
+export function modelChoices(options: Pick<Options, 'engines' | 'models'> | undefined, engineIds: string[]) {
+  const kinds = new Set(options?.engines.filter(engine => engineIds.includes(engine.id)).map(engine => engine.model_kind));
+  const mixed = kinds.size > 1;
+  const models = (options?.models ?? []).filter(model => kinds.size === 0 || (!mixed && kinds.has(model.kind)));
+  return { mixed, models };
+}
+
+export function restrictSelection(allowedModels: ModelOption[], selection: Selection): Selection {
+  const models = selection.models.filter(id => allowedModels.some(model => model.id === id));
+  const availableTiers = tiersFor(allowedModels, models);
+  const tiers = selection.tiers.filter(id => availableTiers.some(tier => tier.id === id));
+  const availableEfforts = effortsFor(allowedModels, tiers);
+  const efforts = selection.efforts.filter(id => availableEfforts.includes(id));
+  return { models, tiers, efforts };
+}

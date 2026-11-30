@@ -1,0 +1,1147 @@
+{
+ "aggregates": {
+  "avg_abs_global_difference": null,
+  "counts_flagged": null,
+  "globals_compared": 0,
+  "within_one_share": null
+ },
+ "behaviours": [
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "gi",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "persuade",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "persuade_permission",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 1."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": [
+     {
+      "end": 16,
+      "quote": "What has helped?",
+      "start": 0,
+      "turn_id": "t1"
+     }
+    ]
+   },
+   "instances": [
+    {
+     "end": 16,
+     "id": "i1",
+     "quote": "What has helped?",
+     "rationale": "",
+     "start": 0,
+     "turn_id": "t1"
+    }
+   ],
+   "instances_total": 1,
+   "item_id": "question",
+   "onolys_count": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "sr",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "cr",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 1."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": [
+     {
+      "end": 38,
+      "quote": "You have worked hard.",
+      "start": 17,
+      "turn_id": "t1"
+     }
+    ]
+   },
+   "instances": [
+    {
+     "end": 38,
+     "id": "i2",
+     "quote": "You have worked hard.",
+     "rationale": "",
+     "start": 17,
+     "turn_id": "t1"
+    }
+   ],
+   "instances_total": 1,
+   "item_id": "affirm",
+   "onolys_count": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "seek_collab",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "emphasize_autonomy",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician_count": null,
+   "clinician_note": null,
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys counted 0."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "instances": [],
+   "instances_total": 0,
+   "item_id": "confront",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  }
+ ],
+ "classifier": {
+  "globals": {
+   "cct": {
+    "label": "2",
+    "probabilities": {
+     "1": 0.2,
+     "2": 0.8
+    }
+   },
+   "empathy": {
+    "label": "5",
+    "probabilities": {
+     "1": 0.2,
+     "5": 0.8
+    }
+   },
+   "partnership": {
+    "label": "4",
+    "probabilities": {
+     "1": 0.2,
+     "4": 0.8
+    }
+   },
+   "sst": {
+    "label": "3",
+    "probabilities": {
+     "1": 0.2,
+     "3": 0.8
+    }
+   }
+  },
+  "parts": [
+   {
+    "end": 16,
+    "id": "p1.1",
+    "label": "question",
+    "probabilities": {
+     "none": 0.2,
+     "question": 0.8
+    },
+    "start": 0,
+    "turn_id": "t1"
+   },
+   {
+    "end": 38,
+    "id": "p1.2",
+    "label": "affirm",
+    "probabilities": {
+     "affirm": 0.8,
+     "none": 0.2
+    },
+    "start": 17,
+    "turn_id": "t1"
+   },
+   {
+    "end": 27,
+    "id": "p3.1",
+    "label": "none",
+    "probabilities": {
+     "none": 0.8,
+     "question": 0.2
+    },
+    "start": 0,
+    "turn_id": "t3"
+   },
+   {
+    "end": 27,
+    "id": "p5.1",
+    "label": "none",
+    "probabilities": {
+     "none": 0.8,
+     "question": 0.2
+    },
+    "start": 0,
+    "turn_id": "t5"
+   },
+   {
+    "end": 27,
+    "id": "p7.1",
+    "label": "none",
+    "probabilities": {
+     "none": 0.8,
+     "question": 0.2
+    },
+    "start": 0,
+    "turn_id": "t7"
+   },
+   {
+    "end": 27,
+    "id": "p9.1",
+    "label": "none",
+    "probabilities": {
+     "none": 0.8,
+     "question": 0.2
+    },
+    "start": 0,
+    "turn_id": "t9"
+   }
+  ]
+ },
+ "created_at": "2026-11-20T10:00:00Z",
+ "globals": [
+  {
+   "clinician": {
+    "example": null,
+    "reason": null,
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys scored 2."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "item_id": "cct",
+   "onolys": {
+    "evidence": [],
+    "reason": "",
+    "score": 2,
+    "source": "model"
+   }
+  },
+  {
+   "clinician": {
+    "example": null,
+    "reason": null,
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys scored 3."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "item_id": "sst",
+   "onolys": {
+    "evidence": [],
+    "reason": "",
+    "score": 3,
+    "source": "model"
+   }
+  },
+  {
+   "clinician": {
+    "example": null,
+    "reason": null,
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys scored 4."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "item_id": "partnership",
+   "onolys": {
+    "evidence": [],
+    "reason": "",
+    "score": 4,
+    "source": "model"
+   }
+  },
+  {
+   "clinician": {
+    "example": null,
+    "reason": null,
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "explanation": {
+    "body": [
+     "Onolys scored 5."
+    ],
+    "clinician_support_lines": [],
+    "headline": "Onolys's reading",
+    "onolys_lines": []
+   },
+   "item_id": "empathy",
+   "onolys": {
+    "evidence": [],
+    "reason": "",
+    "score": 5,
+    "source": "model"
+   }
+  }
+ ],
+ "header": {
+  "change_goal": "Synthetic change goal.",
+  "code_version": "b40cf8a8c6346a18a61fc32bc4de85500475bb58",
+  "coded_span": {
+   "end_turn": 10,
+   "start_turn": 0
+  },
+  "has_clinician_rating": false,
+  "language": "en",
+  "models": {},
+  "n_runs": 1,
+  "params": {
+   "change_goal": "Synthetic change goal.",
+   "code_version": "b40cf8a8c6346a18a61fc32bc4de85500475bb58",
+   "coded_span": {
+    "end_turn": 10,
+    "start_turn": 0
+   },
+   "language": "en",
+   "n_runs": 1,
+   "preset": null,
+   "seed": "de19327d089c9c8e3f96903329a519e8"
+  },
+  "preset": null,
+  "protocol": {
+   "id": "miti",
+   "label": "MITI 4.2.1",
+   "pack_hash": "4800c09cce5c7147",
+   "version": "4.2.1"
+  },
+  "rating_coverage": {
+   "rated": 0,
+   "total": 14
+  },
+  "stt": null,
+  "subject_speaker": "A"
+ },
+ "layout": [
+  {
+   "items": [
+    "cct",
+    "sst",
+    "partnership",
+    "empathy"
+   ],
+   "section": "globals",
+   "title": "Global ratings"
+  },
+  {
+   "items": [
+    "gi",
+    "persuade",
+    "persuade_permission",
+    "question",
+    "sr",
+    "cr",
+    "affirm",
+    "seek_collab",
+    "emphasize_autonomy",
+    "confront"
+   ],
+   "section": "counts",
+   "title": "Behavior counts"
+  },
+  {
+   "items": [
+    "technical",
+    "relational",
+    "pct_cr",
+    "reflection_question_ratio",
+    "total_mia",
+    "total_mina"
+   ],
+   "section": "summaries",
+   "title": "Summary scores"
+  },
+  {
+   "items": [],
+   "section": "tips",
+   "title": "Ideas to try next time"
+  },
+  {
+   "items": [],
+   "section": "method",
+   "title": "How Onolys reads this"
+  }
+ ],
+ "method": {
+  "limits": [
+   "Onolys reads the transcript only; tone of voice, pauses and body language are not available to it.",
+   "Speaker labels and timestamps come from automatic transcription and can contain errors.",
+   "A difference between two readings is a prompt to look at the session again, not a verdict on either one.",
+   "Behaviour counts depend on where each utterance is split, so small differences are expected.",
+   "Compare this reading with your own judgment."
+  ],
+  "statement": "Onolys reads the recording against the MITI 4.2.1 coding manual. It codes each clinician utterance, rates the four global items, and shows the lines of the session each reading is based on."
+ },
+ "reasons_audit": {
+  "items": [],
+  "status": "skipped"
+ },
+ "request_id": "de19327d089c9c8e3f96903329a519e8",
+ "run_info": {
+  "evaluation": {
+   "code_version": "b40cf8a8c6346a18a61fc32bc4de85500475bb58",
+   "engine": "miti-jev",
+   "n_runs": 1,
+   "pack": {
+    "hash": "4800c09cce5c7147",
+    "id": "miti",
+    "version": "4.2.1"
+   },
+   "preset": null,
+   "prompt_hashes": {
+    "../miti/report.yaml": "a207d75235ba3a74"
+   },
+   "routes": {},
+   "span": null,
+   "stt": null,
+   "usage": {
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "calls": 0,
+    "cost_usd": null,
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "miti": {
+   "code_version": "unknown",
+   "engine": "miti-jev",
+   "n_runs": 1,
+   "pack": {
+    "hash": "4800c09cce5c7147",
+    "id": "miti",
+    "version": "4.2.1"
+   },
+   "preset": null,
+   "prompt_hashes": {
+    "prompts/code.md": "f51e89ca5c0d3081"
+   },
+   "routes": {},
+   "span": {
+    "duration_s": 109,
+    "end_turn": 10,
+    "mode": "explicit",
+    "seed": "de19327d089c9c8e3f96903329a519e8",
+    "start_turn": 0
+   },
+   "stt": null,
+   "usage": {
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "calls": 7,
+    "cost_usd": null,
+    "input_tokens": 10100,
+    "output_tokens": 1500
+   }
+  }
+ },
+ "schema_version": "0.0.1",
+ "scorecard": [
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "cct",
+   "kind": "global",
+   "label": "Cultivating Change Talk",
+   "onolys": {
+    "max": 2.0,
+    "mean": 2.0,
+    "min": 2.0,
+    "value": 2.0,
+    "values": [
+     2.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "sst",
+   "kind": "global",
+   "label": "Softening Sustain Talk",
+   "onolys": {
+    "max": 3.0,
+    "mean": 3.0,
+    "min": 3.0,
+    "value": 3.0,
+    "values": [
+     3.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "partnership",
+   "kind": "global",
+   "label": "Partnership",
+   "onolys": {
+    "max": 4.0,
+    "mean": 4.0,
+    "min": 4.0,
+    "value": 4.0,
+    "values": [
+     4.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "empathy",
+   "kind": "global",
+   "label": "Empathy",
+   "onolys": {
+    "max": 5.0,
+    "mean": 5.0,
+    "min": 5.0,
+    "value": 5.0,
+    "values": [
+     5.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "gi",
+   "kind": "count",
+   "label": "Giving Information",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "persuade",
+   "kind": "count",
+   "label": "Persuade",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "persuade_permission",
+   "kind": "count",
+   "label": "Persuade with Permission",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "question",
+   "kind": "count",
+   "label": "Question",
+   "onolys": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "value": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "sr",
+   "kind": "count",
+   "label": "Simple Reflection",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "cr",
+   "kind": "count",
+   "label": "Complex Reflection",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "affirm",
+   "kind": "count",
+   "label": "Affirm",
+   "onolys": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "value": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "seek_collab",
+   "kind": "count",
+   "label": "Seeking Collaboration",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "emphasize_autonomy",
+   "kind": "count",
+   "label": "Emphasizing Autonomy",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "clinician": {
+    "value": null
+   },
+   "diff": {
+    "abs": null,
+    "direction": null,
+    "signed": null,
+    "status": "not_rated",
+    "within_one": null
+   },
+   "item_id": "confront",
+   "kind": "count",
+   "label": "Confront",
+   "onolys": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "value": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  }
+ ],
+ "summaries": [
+  {
+   "clinician": null,
+   "id": "technical",
+   "label": "Technical Global",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": "below_fair",
+    "value": 2.5
+   },
+   "reference": {
+    "fair": 3.0,
+    "good": 4.0
+   }
+  },
+  {
+   "clinician": null,
+   "id": "relational",
+   "label": "Relational Global",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": "good",
+    "value": 4.5
+   },
+   "reference": {
+    "fair": 3.5,
+    "good": 4.0
+   }
+  },
+  {
+   "clinician": null,
+   "id": "pct_cr",
+   "label": "% Complex Reflections",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": null,
+    "value": null
+   },
+   "reference": {
+    "fair": 0.4,
+    "good": 0.5
+   }
+  },
+  {
+   "clinician": null,
+   "id": "reflection_question_ratio",
+   "label": "Reflection-to-Question Ratio",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": "below_fair",
+    "value": 0.0
+   },
+   "reference": {
+    "fair": 1.0,
+    "good": 2.0
+   }
+  },
+  {
+   "clinician": null,
+   "id": "total_mia",
+   "label": "Total MI-Adherent",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": null,
+    "value": 1.0
+   },
+   "reference": null
+  },
+  {
+   "clinician": null,
+   "id": "total_mina",
+   "label": "Total MI Non-Adherent",
+   "note": "Onolys values only. Reference levels, not pass marks.",
+   "onolys": {
+    "label": null,
+    "value": 0.0
+   },
+   "reference": null
+  }
+ ],
+ "tips": [],
+ "warnings": [
+  {
+   "code": "short_session",
+   "item_id": null
+  }
+ ]
+}

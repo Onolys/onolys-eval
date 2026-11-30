@@ -149,8 +149,8 @@ it('opens History after a launch creates multiple runs', async () => {
     const data = {
       '/v1/me': {},
       '/v1/options': {
-        engines: defaults.engines.map(id => ({ id, label: id, engine: id, prod: id === 'miti' })),
-        models: [{ id: 'claude', label: 'Claude', tiers: [{ id: 'sonnet', efforts: ['low'] }] }],
+        engines: defaults.engines.map(id => ({ id, label: id, engine: id, prod: id === 'miti', model_kind: 'chat' })),
+        models: [{ id: 'claude', label: 'Claude', kind: 'chat', context_tokens: 1000, max_output_tokens: 100, tiers: [{ id: 'sonnet', efforts: ['low'], default_effort: 'low' }] }],
         defaults: { dataset: defaults, upload: defaults },
       },
       '/v1/datasets': { datasets: [{ dataset_id: 'sample', title: 'Sample' }] },

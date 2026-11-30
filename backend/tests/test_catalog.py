@@ -41,12 +41,18 @@ def test_options_exact_ids_config_prod_and_mode_defaults(services):
     response = c.get("/v1/options?mode=dataset", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
-    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
-    lean, oneshot, split, parts = data["engines"]
+    assert [e["id"] for e in data["engines"]] == [
+        "miti", "oneshot-single", "oneshot-split", "miti-parts", "miti-jev",
+    ]
+    lean, oneshot, split, parts, jev = data["engines"]
     assert lean["prod"] is False and "(prod)" not in lean["label"]
     assert oneshot["engine"] == "oneshot-single" and split["engine"] == "oneshot-split"
     assert parts["engine"] == "miti-parts" and parts["prod"] is False
+    assert jev["engine"] == "miti-jev" and jev["prod"] is False
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
+    assert [e["model_kind"] for e in data["engines"]] == [
+        "chat", "chat", "chat", "chat", "classifier",
+    ]
     assert oneshot["version"]
     assert data["defaults"] == {
         "dataset": {"engines": ["oneshot-single"], "selection": SELECTION,
@@ -62,14 +68,16 @@ SELECTION = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["
 def test_options_models_match_models_yaml(services):
     data = client(services).get("/v1/options", headers=AUTH).json()
     expected = [
-        {"id": m.id, "label": m.label, "context_tokens": m.context_tokens,
+        {"id": m.id, "label": m.label, "kind": m.kind, "context_tokens": m.context_tokens,
          "max_output_tokens": m.max_output_tokens,
          "tiers": [{"id": t.id, "efforts": list(t.efforts), "default_effort": t.default_effort}
                    for t in m.tiers.values()]}
         for m in load_models(MODELS_YAML).values()
     ]
     assert data["models"] == expected
-    assert [m["id"] for m in data["models"]] == ["claude", "gemini", "openai"]
+    assert {m["id"]: m["kind"] for m in data["models"]} == {
+        "claude": "chat", "gemini": "chat", "openai": "chat", "typesafe": "classifier",
+    }
 
 
 def test_default_selection_equals_resolved_mid_route_of_staging_config(services):
@@ -115,7 +123,9 @@ def test_upload_gold_does_not_change_engine_choices(services, has_gold):
     services.repository.create_upload("saved", {"has_gold": has_gold})
     c = client(services)
     data = c.get("/v1/options?mode=upload&upload_id=saved&has_gold=true", headers=AUTH).json()
-    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
+    assert [e["id"] for e in data["engines"]] == [
+        "miti", "oneshot-single", "oneshot-split", "miti-parts", "miti-jev",
+    ]
     assert data["defaults"]["upload"]["engines"] == ["miti"]
     data = c.get("/v1/options?mode=upload&has_gold=true", headers=AUTH).json()
     assert "human" not in [e["id"] for e in data["engines"]]
@@ -192,7 +202,10 @@ def test_default_composition_is_lazy_but_usable_without_cloud(tmp_path, monkeypa
     assert c.get("/v1/datasets").status_code == 401
     response = c.get("/v1/options?mode=dataset", headers=AUTH)
     assert response.status_code == 200
-    assert "miti-parts" in [engine["id"] for engine in response.json()["engines"]]
+    options = response.json()
+    assert {"miti-parts", "miti-jev"} <= {engine["id"] for engine in options["engines"]}
+    jev = next(model for model in options["models"] if model["id"] == "typesafe")
+    assert jev["tiers"] == [{"id": "jev-1.14.0", "efforts": ["none"], "default_effort": "none"}]
     registry = c.app.state.services.routes
     assert c.app.state.services.routes is registry
     assert Engine.load("oneshot-single").output_schema()
@@ -211,7 +224,9 @@ def test_bucket_failures_never_expose_details(services):
 def test_all_shipped_engine_options_use_public_protocol_metadata(services):
     data = client(services).get("/v1/options", headers=AUTH).json()
     ai = [entry for entry in data["engines"] if entry["engine"] != "human"]
-    assert [entry["id"] for entry in ai] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
+    assert [entry["id"] for entry in ai] == [
+        "miti", "oneshot-single", "oneshot-split", "miti-parts", "miti-jev",
+    ]
     for entry in ai:
         assert entry["version"] == Engine.load(entry["id"]).protocol().version
         assert entry["engine"] == entry["id"]

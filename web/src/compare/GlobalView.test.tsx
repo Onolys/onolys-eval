@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { GlobalView } from './GlobalView';
-import type { CompareGlobals, GlobalSession } from './compareApi';
+import type { CompareGlobals, CompareLines, GlobalSession } from './compareApi';
+import jevFixture from './fixtures/miti-jev.json';
 import { reportFixture } from './testReports';
 
 afterEach(cleanup);
@@ -147,4 +148,21 @@ it.each([2, 3])('keeps the human rating and first of %i runs visible at medium w
  expect(headers.map(header => header.classList.contains('ui-col-low'))).toEqual([
   false, false, false, ...Array<boolean>(count - 1).fill(true),
  ]);
+});
+
+it('shows saved Jev global scores without reasons or tips', () => {
+ const [combo] = (jevFixture.lines as CompareLines).combos;
+ const [session] = jevFixture.globals.sessions;
+ const jevLegend = [{ combo, letter: 'A', label: combo.label }];
+ const jevMeta = { ...meta, session_labels: jevFixture.lines.session_labels };
+ render(<GlobalView data={jevFixture.globals} meta={jevMeta}
+  state={{ view: 'compare', tab: 'global', runs: [combo.combo_key], session: session.session_id }}
+  legend={jevLegend} navigate={vi.fn()} />);
+
+ const table = screen.getByRole('table', { name: 'Global scores' });
+ const rows = within(table).getAllByRole('row').slice(1);
+ expect(rows.map(row => within(row).getAllByRole('cell').at(-1)?.textContent))
+  .toEqual(['2', '3', '4', '5']);
+ expect(screen.queryByRole('region', { name: /Reasons|Tips/ })).toBeNull();
+ expect(screen.queryByRole('button', { name: /Reasons|Tips/ })).toBeNull();
 });

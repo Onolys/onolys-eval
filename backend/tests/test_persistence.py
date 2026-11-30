@@ -5,7 +5,7 @@ import pytest
 from onolys_api.data.blobs import BlobNotFoundError
 from onolys_api.data.local_blobs import LocalBlobStore
 
-from onolys_eval_backend.costs import PriceBook
+from onolys_eval_backend.costs import PriceBook, estimate_route_cost
 from onolys_eval_backend.storage import read_json, write_json
 
 
@@ -86,6 +86,18 @@ def test_prices_prefer_provider_zero_and_token_fallback(tmp_path):
                              'anthropic/claude-sonnet-5-5')
     assert known.cost_usd == 12 and known.is_estimate
     assert 'LiteLLM 1.110.2' in known.source
+
+
+def test_prices_typesafe_cell_usage_with_bundled_rates():
+    cell = {
+        "route_snapshot": {"route": {"litellm_id": "typesafe/jev-1.14.0"}},
+        "usage": {"input_tokens": 25_000, "output_tokens": 500, "calls": 8, "cost_usd": None},
+    }
+    estimate = estimate_route_cost(PriceBook.from_yaml(), cell)
+    assert estimate.cost_usd == pytest.approx(0.00105)
+    assert estimate.is_estimate
+    assert estimate.rate_as_of
+    assert "LiteLLM" in estimate.source
 
 
 def test_history_index():

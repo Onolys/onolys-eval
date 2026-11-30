@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from helpers.native import create_cell
 from helpers.scheduler import group, reply, tick
+from helpers.scripted_reply import decision_reply
 from onolys_engine import FixtureClient, fixture_client
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.summary.run_report import parse_report
@@ -18,13 +19,15 @@ pytestmark = pytest.mark.emulator
 
 
 
-
 @pytest.mark.parametrize("evaluation", EVALUATION_IDS)
 def test_each_evaluation_finishes_without_product_sessions(native_services, evaluation):
     services = native_services
-    rid = group(services, evaluation, repeats=3)
+    is_jev = evaluation == "miti-jev"
+    # The shared transcript exceeds Jev's 20-minute limit, so use only its opening turns.
+    rid = group(services, evaluation, repeats=3, model_id="typesafe" if is_jev else None,
+                coded_end_turn=10 if is_jev else None)
     executor = CellWorker(services.repository, services.config,
-                          llm_factory=lambda cell: FixtureClient(replies=reply))
+                          llm_factory=lambda cell: FixtureClient(replies=decision_reply if is_jev else reply))
     tick(services, rid)
     for _ in range(3):
         cell = next(c for c in services.repository.list_cells(rid) if c.status == "pending")

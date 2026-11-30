@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 
 from onolys_eval_backend import eval_view
 from onolys_eval_backend.runs.create import rerun_saved
-from onolys_eval_backend.runs.models import RerunRequest, SavedInputUnavailable
+from onolys_eval_backend.runs.models import ModelKindMismatch, RerunRequest, SavedInputUnavailable
 from onolys_eval_backend.scheduler.recovery import ensure_tick
 
 router = APIRouter()
@@ -134,6 +134,8 @@ def rerun(request: Request, run_id: str, body: RerunRequest | None = None):
     saved = _run(services.repository, run_id)
     try:
         return rerun_saved(services, saved, body, request.state.user_email)
+    except ModelKindMismatch as error:
+        raise HTTPException(422, error.detail) from None
     except SavedInputUnavailable as error:
         raise HTTPException(409, str(error)) from None
     except (ValueError, KeyError):

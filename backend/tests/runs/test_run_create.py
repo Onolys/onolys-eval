@@ -3,8 +3,9 @@
 import json
 from copy import deepcopy
 
+import pytest
 from helpers.app import AUTH, client
-from helpers.runs import SEL2, queued, start
+from helpers.runs import SEL1, SEL2, SELECTION_JEV, queued, start
 from onolys_engine import MAX_CHANGE_GOAL_CHARS
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
@@ -105,12 +106,62 @@ def test_rerun_reuses_pinned_sid_and_keeps_response_shape(services):
     assert new["name"] == old["name"]
     assert list(new["sessions"]) == list(old["sessions"]) and len(sessions_of(services)) == before
     assert new["route_snapshot"] == old["route_snapshot"] and new["input"] == old["input"]
+    assert new["model_kind"] == old["model_kind"] == "chat"
     assert new["session_set_hash"] == old["session_set_hash"]
     assert new["dedupe_key"] == old["dedupe_key"]
     assert new["launch_id"] == r.json()["launch_id"] != old["launch_id"]
     assert r.json()["run_id"] != rid and services.repository.get_run(rid) == old
     assert len(services.repository.list_runs()) == 2
     assert queued(services)[-1]["payload"]["eval_run_id"] == r.json()["run_id"]
+
+
+def test_classifier_launch_and_rerun_queue_the_typesafe_route(services):
+    c = client(services=services)
+    response = start(c, engines=["miti-jev"], selection=SELECTION_JEV)
+    assert response.status_code == 200, response.text
+    (launch,) = response.json()["runs"]
+    assert launch["engine"] == "miti-jev" and launch["status"] == "queued"
+    saved = services.repository.get_run(launch["run_id"])
+    assert saved["combo_key"] == "typesafe/jev-1.14.0/none"
+    route = saved["route_snapshot"]["route"]
+    assert route["litellm_id"] == "typesafe/jev-1.14.0"
+    assert "reasoning_effort" not in route["extra_params"]
+
+    response = rerun(c, launch["run_id"])
+    assert response.status_code == 200, response.text
+    repeated = services.repository.get_run(response.json()["run_id"])
+    assert repeated["route_snapshot"] == saved["route_snapshot"]
+    assert repeated["model_kind"] == saved["model_kind"] == "classifier"
+    assert list(repeated["sessions"]) == list(saved["sessions"])
+    assert len(queued(services)) == 2
+
+
+@pytest.mark.parametrize(
+    "engine, selection, saved_kind, model",
+    [
+        ("miti", SEL1, "classifier", "claude"),
+        ("miti-jev", SELECTION_JEV, "chat", "typesafe"),
+    ],
+)
+def test_rerun_rejects_saved_model_kind_mismatch(
+    services, engine, selection, saved_kind, model,
+):
+    c = client(services=services)
+    response = start(c, engines=[engine], selection=selection)
+    assert response.status_code == 200, response.text
+    rid = response.json()["runs"][0]["run_id"]
+    services.repository.update_run(rid, {"model_kind": saved_kind})
+    before = services.repository.list_runs()
+    response = rerun(c, rid)
+    assert response.status_code == 422, response.text
+    assert response.json()["error"] == {
+        "code": "model_kind_mismatch",
+        "message": f"Evaluation {engine!r} cannot use model {model!r}.",
+        "engine": engine,
+        "model": model,
+    }
+    assert services.repository.list_runs() == before
+    assert len(sessions_of(services)) == 1 and len(queued(services)) == 1
 
 
 def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(services):
@@ -192,7 +243,8 @@ def test_worst_case_group_doc_is_under_one_mib():
         name="n" * 200, description="d" * 4000, input={"dataset_id": "d", "session_ids": ["s"]},
         created_by="a@example.com", created_at="2026-11-25T00:00:00+00:00", launch_id="L",
         engine="miti", combo={"model": "claude", "tier": "t", "effort": "low"},
-        combo_key="claude/t/low", route_snapshot={"litellm_id": "x" * 40}, repeats=3,
+        combo_key="claude/t/low", model_kind="chat", route_snapshot={"litellm_id": "x" * 40},
+        repeats=3,
         eval_git_sha="a" * 40, protocol_version="1", engine_version=1, engine_git_sha="a" * 40,
         change_goal="g" * MAX_CHANGE_GOAL_CHARS, language="en", coded_span=None, sessions=sessions,
         total_units=MAX_UNITS,

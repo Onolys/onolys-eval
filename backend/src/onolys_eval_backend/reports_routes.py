@@ -7,7 +7,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from onolys_engine import Engine
-from onolys_eval.constants import DEFAULT_EVALUATION, LINE_TABLE_EVALUATION
+from onolys_eval.constants import (
+    DEFAULT_EVALUATION,
+    EVALUATIONS_WITHOUT_REASONS,
+    LINE_TABLE_EVALUATION,
+)
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.line_drilldown import instance_snippet, session_lanes, turn_lane
 from onolys_eval.metrics.line_table import line_table
@@ -138,13 +142,17 @@ def reasoning(v: CompareView, code: str | None = None, combo: str | None = None,
             for inst in run.parsed.instances:
                 if code is None or code == inst.code:
                     rows.append((inst.code, "snippets", _snippet(run, inst)))
+        quote_only = run.parsed.engine in EVALUATIONS_WITHOUT_REASONS
+        turns = {t.id: t for t in run.turns}
         for metric, reason in run.parsed.global_reasons.items():
             if code is None or code == metric:
-                turns = {t.id: t for t in run.turns}
+                evidence = verified_evidence(reason, turns)
+                if quote_only and not evidence:
+                    continue
                 rows.append((metric, "snippets", {"session_id": run.cell["sid"],
                     "combo_key": run.cell["combo_key"], "repeat": run.cell["repeat"],
-                    "rationale": reason.reason, "withheld": reason.reason == "",
-                    "evidence": verified_evidence(reason, turns)}))
+                    "rationale": "" if quote_only else reason.reason,
+                    "withheld": not quote_only and reason.reason == "", "evidence": evidence}))
     # Gold notes share the same page budget and are omitted for AI-only/global requests.
     if combo is None and kind is None:
         rows.extend(_human_notes(v, code, session))

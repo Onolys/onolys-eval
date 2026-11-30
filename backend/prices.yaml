@@ -33,3 +33,8 @@ models:
     output_usd_per_million: 0.5
     rate_as_of: "2026-11-25"
     source: "https://developers.openai.com/api/docs/models/gpt-6-luna (Standard text rates; cache and long-context adjustments excluded)"
+  typesafe/jev-1.14.0:
+    input_usd_per_million: 0.042
+    output_usd_per_million: 0
+    rate_as_of: "2026-11-30"
+    source: "LiteLLM 1.111.0 bundled pricing, model_cost[typesafe/jev-1.14.0]; snapshot date"

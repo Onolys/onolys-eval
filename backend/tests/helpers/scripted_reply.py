@@ -7,6 +7,25 @@ from types import SimpleNamespace
 from onolys_engine import FixtureClient, LLMBadOutput, LLMError, LLMUnavailable, fixture_reply
 
 
+def decision_reply(request, report=None):
+    """Classify marked quotes and globals from the scenario's scripted scores."""
+    report = report or {}
+    codes = {entry["quote"]: item["item_id"]
+             for item in report.get("behaviours", []) for entry in item["instances"]}
+    scores = {item["item_id"]: str(item["onolys"]["score"]) for item in report.get("globals", [])}
+    answers = {}
+    for question in request.questions:
+        if question.name == "code":
+            part = request.input.partition("[[")[2].partition("]]")[0]
+            choice = codes.get(part, "none")
+            alternative = "question" if choice == "none" else "none"
+        else:
+            choice = scores.get(question.name, "3")
+            alternative = "2" if choice == "1" else "1"
+        answers[question.name] = {"choice": choice, "probabilities": {choice: 0.8, alternative: 0.2}}
+    return answers
+
+
 def reply(request, evaluation, report=None):
     name = request.response_model.__name__
     user = json.loads(next(message.content for message in request.messages if message.role == "user"))
@@ -74,6 +93,8 @@ class ScriptedFixture(FixtureClient):
                 error_type = (LLMUnavailable if error in {"provider_error", "provider_unavailable"}
                               else LLMBadOutput)
                 raise error_type("Synthetic provider failure")
+            if evaluation == "miti-jev":
+                return decision_reply(request, report)
             return reply(request, evaluation, report)
 
         super().__init__(replies=scripted)
@@ -95,6 +116,14 @@ class ScriptedFixture(FixtureClient):
         self._set_usage(result.usage, first_call)
         if metrics is not None:
             metrics.record(req, result.model, result.usage, 0.0, 1, True)
+        return result
+
+    async def decide(self, req, metrics=None):
+        first_call = not self.received
+        result = await super().decide(req)
+        self._set_usage(result.usage, first_call)
+        if metrics is not None:
+            metrics.record(req, result.model, result.usage, result.latency_ms, result.attempts, True)
         return result
 
     def _set_usage(self, usage, first_call):

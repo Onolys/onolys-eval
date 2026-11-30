@@ -1052,7 +1052,7 @@ wheels = [
 [[package]]
 name = "onolys-api"
 version = "0.1.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=api&rev=d5405ee08d359816fb5a3abaaf1a036d7e3198fa#d5405ee08d359816fb5a3abaaf1a036d7e3198fa" }
+source = { git = "https://github.com/Onolys/onolys?subdirectory=api&rev=b40cf8a8c6346a18a61fc32bc4de85500475bb58#b40cf8a8c6346a18a61fc32bc4de85500475bb58" }
 dependencies = [
     { name = "cachecontrol" },
     { name = "cachetools" },
@@ -1076,8 +1076,8 @@ dependencies = [
 
 [[package]]
 name = "onolys-engine"
-version = "0.6.0"
-source = { git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=d5405ee08d359816fb5a3abaaf1a036d7e3198fa#d5405ee08d359816fb5a3abaaf1a036d7e3198fa" }
+version = "0.7.0"
+source = { git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=b40cf8a8c6346a18a61fc32bc4de85500475bb58#b40cf8a8c6346a18a61fc32bc4de85500475bb58" }
 dependencies = [
     { name = "jinja2" },
     { name = "jsonschema" },
@@ -1114,7 +1114,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "google-cloud-storage", specifier = ">=2.18" },
-    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=d5405ee08d359816fb5a3abaaf1a036d7e3198fa" },
+    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=b40cf8a8c6346a18a61fc32bc4de85500475bb58" },
     { name = "pdfplumber", marker = "extra == 'convert'", specifier = ">=0.11" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pyyaml", specifier = ">=6" },
@@ -1170,8 +1170,8 @@ requires-dist = [
     { name = "google-cloud-logging", specifier = ">=3.10" },
     { name = "google-cloud-storage", specifier = ">=2.18" },
     { name = "google-cloud-tasks", specifier = ">=2.16" },
-    { name = "onolys-api", git = "https://github.com/Onolys/onolys?subdirectory=api&rev=d5405ee08d359816fb5a3abaaf1a036d7e3198fa" },
-    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=d5405ee08d359816fb5a3abaaf1a036d7e3198fa" },
+    { name = "onolys-api", git = "https://github.com/Onolys/onolys?subdirectory=api&rev=b40cf8a8c6346a18a61fc32bc4de85500475bb58" },
+    { name = "onolys-engine", git = "https://github.com/Onolys/onolys?subdirectory=engine&rev=b40cf8a8c6346a18a61fc32bc4de85500475bb58" },
     { name = "onolys-eval", editable = "core" },
     { name = "pydantic-settings", specifier = ">=2.8" },
     { name = "python-multipart", specifier = ">=0.0.20" },

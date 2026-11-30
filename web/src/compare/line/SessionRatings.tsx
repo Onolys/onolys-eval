@@ -13,7 +13,16 @@ export function ratingChip(value: number | undefined, human: number | undefined)
  return off === 0 ? { tone: 'agree', text: 'exact' } : off === 1 ? { tone: 'flagged', text: 'off 1' } : { tone: 'differs', text: 'off 2+' };
 }
 
-function Ratings({ data, api, selected, letter, index }: { data: CompareLines; api: CompareTabProps<CompareLines>['api']; selected: string[]; letter: (key: string) => string; index: (key: string) => number }) {
+type RatingsProps = {
+ data: CompareLines;
+ api: CompareTabProps<CompareLines>['api'];
+ selected: string[];
+ letter: (key: string) => string;
+ index: (key: string) => number;
+ supportsReasons: (key: string) => boolean;
+};
+
+function Ratings({ data, api, selected, letter, index, supportsReasons }: RatingsProps) {
  const [page, setPage] = useState<CompareReasoning>(); const [error, setError] = useState<unknown>(); const [attempt, setAttempt] = useState(0); const [cursor, setCursor] = useState<string>(); const [pending, setPending] = useState(true);
  const keys = JSON.stringify(selected);
  useEffect(() => {
@@ -41,12 +50,23 @@ function Ratings({ data, api, selected, letter, index }: { data: CompareLines; a
   <p className={`${NOTE} mt-2`}>How to read: Each chip is one repeat, shown in repeat order, with its distance from the human rating: exact, off 1, or off 2+. Reasons are saved output; evidence quotes are verified by the server.</p>
   {pending && <p role="status">Loading global reasons…</p>}
   {error !== undefined && <ErrorNotice error={error} retry={() => { setPending(true); setAttempt(n => n + 1); }} />}
-  {withReasons.length > 0 && <Disclosure label="Show reasoning">{withReasons.map(metric => <section key={metric}><h4>{metric}</h4>{selected.map(key => { const snippets = page?.groups.filter(group => group.code === metric).flatMap(group => group.snippets.filter(snippet => snippet.combo_key === key)) ?? []; return snippets.length ? <section key={key}><h5>{letter(key)} · {data.combos.find(combo => combo.combo_key === key)?.label}</h5><Snippets snippets={snippets} /></section> : null; })}</section>)}</Disclosure>}
+  {withReasons.length > 0 && <Disclosure label="Show reasoning">
+   {withReasons.map(metric => <section key={metric}><h4>{metric}</h4>
+    {selected.map(key => {
+     const snippets = page?.groups.filter(group => group.code === metric)
+      .flatMap(group => group.snippets.filter(snippet => snippet.combo_key === key)) ?? [];
+     return snippets.length ? <section key={key}>
+      <h5>{letter(key)} · {data.combos.find(combo => combo.combo_key === key)?.label}</h5>
+      <Snippets snippets={snippets} showRationale={supportsReasons(key)} />
+     </section> : null;
+    })}
+   </section>)}
+  </Disclosure>}
   {page?.next_cursor && <Button disabled={pending} onClick={() => { setPending(true); setCursor(page.next_cursor!); }}>Load more global reasons</Button>}
  </>;
 }
 
 /** Session global ratings, collapsed by default; ratings and reasons are only requested once opened. */
-export function SessionRatings(props: { data: CompareLines; api: CompareTabProps<CompareLines>['api']; selected: string[]; letter: (key: string) => string; index: (key: string) => number }) {
+export function SessionRatings(props: RatingsProps) {
  return <section className="line-ratings"><h3>Session globals</h3><Disclosure label="Show global ratings"><Ratings {...props} /></Disclosure></section>;
 }
