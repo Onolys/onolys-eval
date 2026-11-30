@@ -55,6 +55,9 @@ function ByCombo({ rows, options, combos }: ChartProps<Options>) {
 type Stats = { p: number | null; r: number | null; f1: number | null };
 const stat = (v: number | null | undefined) => (v === null || v === undefined ? 'n/a' : v.toFixed(2));
 const perCode = (row: ReportRow) => (row.extra.per_code ?? {}) as Record<string, Stats>;
+const perCodeLabels = (rows: ReportRow[]) => rows[0]?.metric === 'slot_detail'
+  ? { agreement: 'Slot agreement', aligned: 'volleys', recall: 'slots' }
+  : { agreement: 'Line agreement', aligned: 'lines', recall: 'lines' };
 
 /** Per-code F1 pivot: one row per code, one column per combo with the F1 bar and P/R beneath. */
 function perCodePivot({ rows, combos }: ChartProps<Options>): PivotSpec {
@@ -62,6 +65,7 @@ function perCodePivot({ rows, combos }: ChartProps<Options>): PivotSpec {
   const codes = uniq(rows.flatMap(r => Object.keys(perCode(r))));
   const by = (code: string, key: string) => { const row = rows.find(r => r.combo === key); return row ? perCode(row)[code] : undefined; };
   const labeled = (rows[0]?.extra.codes_labeled as string[] | undefined)?.length ?? 0;
+  const { aligned, recall } = perCodeLabels(rows);
   return {
     itemHeader: 'Code', valueLabel: 'F1', items: codes.map(c => ({ key: c, label: c })), combos: series.map(s => s.combo.combo_key),
     cell: (code, key) => {
@@ -70,8 +74,8 @@ function perCodePivot({ rows, combos }: ChartProps<Options>): PivotSpec {
       return { value: st.f1, text: stat(st.f1), bar: st.f1, note: `P ${stat(st.p)} · R ${stat(st.r)}` };
     },
     notes: [
-      `${labeled} of 10 codes labeled. Precision: when the combo says X, how often the human agreed. Recall: of the human's X lines, how many it found. F1 is low if either is low.`,
-      series.map(s => { const r = rows.find(x => x.combo === s.combo.combo_key)!; return `${s.letter}: n=${r.n} sessions · ${num(r.extra.aligned) ?? 0} aligned lines · ${r.repeats} repeats`; }).join('  |  '),
+      `${labeled} of 10 codes labeled. Precision: when the combo says X, how often the human agreed. Recall: of the human's X ${recall}, how many it found. F1 is low if either is low.`,
+      series.map(s => { const r = rows.find(x => x.combo === s.combo.combo_key)!; return `${s.letter}: n=${r.n} sessions · ${num(r.extra.aligned) ?? 0} aligned ${aligned} · ${r.repeats} repeats`; }).join('  |  '),
     ],
   };
 }
@@ -102,7 +106,7 @@ function PerSession(props: ChartProps<Options>) {
 }
 
 function PerCode(props: ChartProps<Options>) {
-  return <ComboValueTable spec={perCodePivot(props)} combos={props.combos} ariaLabel="Line agreement" searchLabel="Search codes" />;
+  return <ComboValueTable spec={perCodePivot(props)} combos={props.combos} ariaLabel={perCodeLabels(props.rows).agreement} searchLabel="Search codes" />;
 }
 
 function TableRanked(props: ChartProps<Options>) {
