@@ -1,4 +1,5 @@
 import pytest
+from compare.builder import combo_key
 from compare.data import load_scenario
 from helpers.app import AUTH, client
 from helpers.compare_seed import seed
@@ -192,3 +193,29 @@ def test_cache_uses_unordered_run_ids_and_expires_if_any_run_is_active():
     clock[0] = 1000.0
     assert cache.get(finished, cells) == "terminal projection"
     assert cache.get({"a": "partial", "b": "done"}, cells) is None
+
+
+def test_compare_excludes_unreadable_cell_when_a_report_tip_is_invalid(native_services, caplog):
+    scenario = load_scenario("lines")
+    scenario["engines"] = ["miti"]
+    scenario["combos"] = scenario["combos"][:1]
+    first_session = scenario["sessions"][0]["dataset_session_id"]
+    cell = next(cell for cell in scenario["cells"]
+                if cell["session"] == first_session and cell["repeat"] == 0
+                and cell["combo"] == combo_key("A") and cell["status"] == "done")
+    cell["report"]["tips"] = [{"rank": 1}]
+    saved = seed(native_services, scenario, eval_run_id="compare-malformed-tip")
+    cell_id = saved.cell_id(0, "miti", "A")
+
+    response = client(services=native_services).get(
+        "/v1/compare/reports/overview", params={"runs": saved.eval_run_id}, headers=AUTH,
+    )
+
+    assert response.status_code == 200, response.text
+    assert {
+        "combo_key": saved.eval_run_id,
+        "session_id": saved.items[0],
+        "repeat": 0,
+        "reason": "unparseable",
+    } in response.json()["meta"]["excluded"]
+    assert any(cell_id in record.message and "tip[0]" in record.message for record in caplog.records)

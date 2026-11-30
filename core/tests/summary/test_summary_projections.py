@@ -29,7 +29,7 @@ def _run(src, engine):
 def test_miti_report_counts_globals_lines_and_reasons():
     src = _src("lines")
     engine, rep = _run(src, "miti")
-    run = parse_report(engine, rep)
+    run = parse_report(engine, rep, run_id="synthetic-run")
     assert run.status == "ok" and run.reason is None and run.has_lines
     assert all(isinstance(v, int) for v in run.counts.values())
     assert set(run.globals) == {"cct", "sst", "partnership", "empathy"}
@@ -47,7 +47,7 @@ def test_miti_report_counts_globals_lines_and_reasons():
 def test_withheld_rationale_kept_empty_and_separate():
     src = _src("lines")
     _, rep = _run(src, "miti")
-    run = parse_report("miti", rep)
+    run = parse_report("miti", rep, run_id="synthetic-run")
     assert not hasattr(run.instances[0], "rationale")
     assert "" in run.rationales.values()  # withheld stays "", never filled
     assert any(v.startswith("Synthetic rationale") for v in run.rationales.values())
@@ -56,7 +56,7 @@ def test_withheld_rationale_kept_empty_and_separate():
 def test_oneshot_uses_common_scores_lines_and_reasons():
     src = _src("lines")
     engine, rep = _run(src, "oneshot")
-    run = parse_report(engine, rep)
+    run = parse_report(engine, rep, run_id="synthetic-run")
     assert run.status == "ok" and run.has_lines
     assert run.instances and run.turn_codes and run.global_reasons
     assert len(run.counts) == 10 and len(run.globals) == 4
@@ -66,9 +66,9 @@ def test_engine_routing_is_by_engine_not_shape():
     src = _src("lines")
     _, miti_rep = _run(src, "miti")
     _, one_rep = _run(src, "oneshot")
-    assert parse_report("oneshot:synthetic", miti_rep).status == "unparseable"
-    assert parse_report("miti", one_rep).status == "ok"
-    bad = parse_report("mystery", miti_rep)
+    assert parse_report("oneshot:synthetic", miti_rep, run_id="synthetic-run").status == "unparseable"
+    assert parse_report("miti", one_rep, run_id="synthetic-run").status == "ok"
+    bad = parse_report("mystery", miti_rep, run_id="synthetic-run")
     assert bad.status == "unparseable" and bad.reason == "unknown_engine"
 
 
@@ -80,7 +80,7 @@ def _miti():
 def test_fail_closed_non_integer_count():
     rep = copy.deepcopy(_miti())
     rep["report"]["behaviours"][0]["onolys_count"]["mean"] = 2.5
-    run = parse_report("miti", rep)
+    run = parse_report("miti", rep, run_id="synthetic-run")
     assert run.status == "unparseable" and run.reason == "non_integer_count"
     assert run.counts == {} and run.instances == ()
 
@@ -88,11 +88,11 @@ def test_fail_closed_non_integer_count():
 def test_fail_closed_null_global_and_schema_mismatch():
     rep = copy.deepcopy(_miti())
     rep["report"]["globals"][0]["onolys"]["score"] = None
-    assert parse_report("miti", rep).reason == "null_global"
+    assert parse_report("miti", rep, run_id="synthetic-run").reason == "null_global"
     rep = copy.deepcopy(_miti())
     del rep["report"]["behaviours"]
-    assert parse_report("miti", rep).reason == "schema_mismatch"
-    assert parse_report("miti", {"nope": 1}).reason == "schema_mismatch"
+    assert parse_report("miti", rep, run_id="synthetic-run").reason == "schema_mismatch"
+    assert parse_report("miti", {"nope": 1}, run_id="synthetic-run").reason == "schema_mismatch"
 
 
 def test_gold_projection_allowed_fields_only():
@@ -174,7 +174,7 @@ def test_multi_code_turn_maps_to_all_owning_codes():
     cell = next(c for c in src["cells"] if c["session"] == "syn-01" and c["repeat"] == 1
                 and c["combo"] == combo_key("A") and c["attempt"] == 0)
     rep = {"report": cell["report"]}
-    run = parse_report("miti", rep)
+    run = parse_report("miti", rep, run_id="synthetic-run")
     assert len(run.turn_codes["t7"]) >= 2
     owners = {b["item_id"] for b in rep["report"]["behaviours"]
               if any(i["turn_id"] == "t7" for i in b["instances"])}

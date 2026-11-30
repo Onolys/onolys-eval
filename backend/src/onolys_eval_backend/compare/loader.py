@@ -1,4 +1,5 @@
 """Load a selection of comparable eval runs into a hash-checked projection."""
+import logging
 import re
 from collections import Counter
 from collections.abc import Sequence
@@ -7,7 +8,12 @@ from typing import Any
 
 from onolys_eval.metrics.operations import final_attempts
 from onolys_eval.summary.gold_view import GoldProjection, project_gold
-from onolys_eval.summary.run_report import ParsedRun, parse_report
+from onolys_eval.summary.run_report import (
+    REASON_SCHEMA,
+    InvalidReportTip,
+    ParsedRun,
+    parse_report,
+)
 from onolys_eval.summary.source import EvalRunSource, SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged, TurnView, project_transcript
 
@@ -22,6 +28,8 @@ from onolys_eval_backend.constants import (
 )
 from onolys_eval_backend.costs import CostEstimate, PriceBook, estimate_route_cost
 from onolys_eval_backend.eval_sessions import canonical_sha256
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -161,7 +169,11 @@ class CompareLoader:
                 report = self.source.report(sid, rid)
             except SourceNotFound:
                 report = {}
-            parsed = parse_report(engine, report)
+            try:
+                parsed = parse_report(engine, report, run_id=rid)
+            except InvalidReportTip as exc:
+                logger.warning("%s", exc)
+                parsed = ParsedRun(engine=engine, status="unparseable", reason=REASON_SCHEMA)
             if sid not in transcripts:
                 transcripts[sid] = self.source.transcript(sid)
             try:

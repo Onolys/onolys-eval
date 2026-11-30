@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from onolys_engine import Tip
 from pydantic import ValidationError
 
 from ..adapters import report_scores
@@ -16,6 +17,10 @@ REASON_UNKNOWN_ENGINE = "unknown_engine"
 REASON_SCHEMA = "schema_mismatch"
 REASON_NON_INTEGER_COUNT = "non_integer_count"
 REASON_NULL_GLOBAL = "null_global"
+
+
+class InvalidReportTip(ValueError):
+    """A stored tip fails the engine report contract."""
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,7 @@ class ParsedRun:
     rationales: Mapping[int, str] = field(default_factory=dict)  # ref -> rationale ("" = withheld)
     turn_codes: Mapping[str, frozenset[str]] = field(default_factory=dict)
     has_lines: bool = False
+    tips: tuple[Tip, ...] = ()
 
 
 def _unparseable(engine: str, reason: str) -> ParsedRun:
@@ -68,12 +74,14 @@ def _exact_int(value: Any) -> int | None:
     return None
 
 
-def parse_report(engine: str, report_doc: Mapping[str, Any]) -> ParsedRun:
+def parse_report(engine: str, report_doc: Mapping[str, Any], *, run_id: str) -> ParsedRun:
     """Read a saved report for an exact supported evaluation id."""
     if engine not in EVALUATION_IDS:
         return _unparseable(engine, REASON_UNKNOWN_ENGINE)
     try:
-        return _parse_common(engine, report_doc["report"])
+        return _parse_common(engine, report_doc["report"], run_id)
+    except InvalidReportTip:
+        raise
     except (KeyError, TypeError, ValueError, AttributeError, ValidationError):
         return _unparseable(engine, REASON_SCHEMA)
 
@@ -96,7 +104,16 @@ def _scores(engine: str, scores) -> tuple[dict[str, int], dict[str, int]] | Pars
     return counts, globals_
 
 
-def _parse_common(engine: str, body: Mapping[str, Any]) -> ParsedRun:
+def _parse_common(engine: str, body: Mapping[str, Any], run_id: str) -> ParsedRun:
+    stored_tips = body.get("tips", [])
+    if not isinstance(stored_tips, list):
+        raise ValueError("Report tips must be a list")
+    tips = []
+    for index, tip in enumerate(stored_tips):
+        try:
+            tips.append(Tip.model_validate(tip))
+        except ValidationError:
+            raise InvalidReportTip(f"Run {run_id} has an invalid tip[{index}]") from None
     if any(g["onolys"]["score"] is None for g in body["globals"]):
         return _unparseable(engine, REASON_NULL_GLOBAL)
     scores = report_scores(body)
@@ -125,4 +142,5 @@ def _parse_common(engine: str, body: Mapping[str, Any]) -> ParsedRun:
     return ParsedRun(
         engine=engine, status="ok", reason=None, counts=counts, globals=globals_,
         global_reasons=reasons, instances=tuple(instances), rationales=rationales,
-        turn_codes={k: frozenset(v) for k, v in turn_codes.items()}, has_lines=True)
+        turn_codes={k: frozenset(v) for k, v in turn_codes.items()}, has_lines=True,
+        tips=tuple(tips))

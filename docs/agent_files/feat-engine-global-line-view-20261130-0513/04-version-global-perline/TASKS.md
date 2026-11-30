@@ -9,7 +9,7 @@ Source of truth: [PRD.md](PRD.md). Repo is eval (Onolys/onolys-eval, branch `fea
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 1 | Pin bump to onolys main, `engine_identity()` body, deploy smoke | none (01, 03 merged) | done |
-| 2 | Parse tips with the engine's public `Tip` | 1 | todo |
+| 2 | Parse tips with the engine's public `Tip` | 1 | done |
 | 3 | `EVALUATIONS_WITHOUT_REASONS` + reasons in `session_lanes` | none | todo |
 | 4 | Web: inline reasons in `LaneTable` + "Show reasons" switch | 3 | todo |
 | 5 | Backend: per-line table and `/v1/compare/line-table` | none | todo |
