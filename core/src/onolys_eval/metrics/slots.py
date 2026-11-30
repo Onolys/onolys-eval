@@ -1,6 +1,8 @@
 """Slot presence on fixed MITI volleys, shared by gold labels and model repeats."""
 from collections import Counter
-from collections.abc import Collection, Mapping, Sequence, Set
+from collections.abc import Collection, Iterable, Mapping, Sequence, Set
+from dataclasses import dataclass, field
+from statistics import mean
 
 from onolys_engine import (
     Instance,
@@ -12,10 +14,12 @@ from onolys_engine import (
 )
 
 from ..constants import DEFAULT_EVALUATION
-from ..summary.projections import TurnView
+from ..summary.projections import ParsedRun, TurnView
 from .formulas import precision_recall_f1
+from .lines import MISSING_HUMAN, NO_HUMAN_LINE_LABELS, NO_LINE_OUTPUT, LineSession, no_line_output
 
 type Slot = tuple[str, str]  # (volley_id, code)
+type PerCodeScores = dict[str, dict[str, float | None]]
 
 _SEGMENT_PARAMS = segment_params(DEFAULT_EVALUATION)
 
@@ -48,7 +52,7 @@ def positive_slots(volley_by_turn: Mapping[str, str], turn_codes: Mapping[str, C
 
 
 def per_code_scores(human: Set[Slot], predicted: Set[Slot],
-                    codes_labeled: Sequence[str]) -> dict[str, dict[str, float | None]]:
+                    codes_labeled: Sequence[str]) -> PerCodeScores:
     """Score each labeled code by matching positive slots in the same volley."""
     gold_counts = Counter(code for _, code in human)
     predicted_counts = Counter(code for _, code in predicted)
@@ -58,3 +62,117 @@ def per_code_scores(human: Set[Slot], predicted: Set[Slot],
                                  gold_counts[code] - matches[code])
         for code in codes_labeled
     }
+
+
+@dataclass
+class ComboSlots:
+    lane: str | None = None
+    sessions: int = 0
+    repeats: int = 0
+    aligned: int = 0
+    skipped_volleys: int = 0
+    per_code: PerCodeScores = field(default_factory=dict)
+    macro_f1: float | None = None
+    slot_accuracy: float | None = None
+
+
+@dataclass
+class SlotMetrics:
+    codes_labeled: tuple[str, ...] = ()
+    missing: str | None = None
+    combos: dict[str, ComboSlots] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class _AlignedSlots:
+    volley_by_turn: Mapping[str, str]
+    human: Set[Slot]
+    aligned: int
+    skipped: int
+
+
+@dataclass(frozen=True)
+class _Scores:
+    per_code: PerCodeScores
+    macro_f1: float | None
+    accuracy: float | None
+
+
+def _align_session(session: LineSession, universe: Set[str]) -> _AlignedSlots:
+    gold = {row.turn_id: row.codes for row in session.human.utterance_codes or ()}
+    fixed_volleys = volley_ids(session.turns)
+    skipped = {volley_id for turn_id, volley_id in fixed_volleys.items() if turn_id not in gold}
+    aligned = {turn_id: volley_id for turn_id, volley_id in fixed_volleys.items()
+               if volley_id not in skipped}
+    return _AlignedSlots(aligned, positive_slots(aligned, gold, universe),
+                         len(set(aligned.values())), len(skipped))
+
+
+def _mean_defined(values: Iterable[float | None]) -> float | None:
+    defined = [value for value in values if value is not None]
+    return mean(defined) if defined else None
+
+
+def _score_repeat(alignment: _AlignedSlots, run: ParsedRun, universe: Set[str],
+                  codes_labeled: Sequence[str]) -> _Scores:
+    predicted = positive_slots(alignment.volley_by_turn, run.turn_codes, universe)
+    per_code = per_code_scores(alignment.human, predicted, codes_labeled)
+    mismatched = {volley_id for volley_id, _ in alignment.human ^ predicted}
+    accuracy = ((alignment.aligned - len(mismatched)) / alignment.aligned
+                if alignment.aligned else None)
+    return _Scores(per_code, _mean_defined(scores["f1"] for scores in per_code.values()), accuracy)
+
+
+def _average_scores(scores: Sequence[_Scores], codes_labeled: Sequence[str]) -> _Scores:
+    per_code = {
+        code: {metric: _mean_defined(score.per_code[code][metric] for score in scores)
+               for metric in ("p", "r", "f1")}
+        for code in codes_labeled
+    }
+    return _Scores(per_code, _mean_defined(score.macro_f1 for score in scores),
+                   _mean_defined(score.accuracy for score in scores))
+
+
+def compute_slot_metrics(sessions: Sequence[LineSession], combos: Sequence[str],
+                         codes_labeled: Sequence[str]) -> SlotMetrics:
+    """Score each repeat on complete volleys and give each session equal weight."""
+    out = SlotMetrics(codes_labeled=tuple(codes_labeled))
+    labeled = [session for session in sessions if session.human.utterance_codes is not None]
+    if not labeled:
+        out.missing = MISSING_HUMAN
+        return out
+
+    universe = frozenset(codes_labeled)
+    aligned_sessions = [(session, _align_session(session, universe)) for session in labeled]
+    for combo in combos:
+        sessions_and_runs = [
+            (alignment, [run for run in session.runs.get(combo, ()) if run.status == "ok"])
+            for session, alignment in aligned_sessions
+        ]
+        if no_line_output([run for _, runs in sessions_and_runs for run in runs]):
+            out.combos[combo] = ComboSlots(lane=NO_LINE_OUTPUT)
+            continue
+
+        scored = [(alignment, runs) for alignment, runs in sessions_and_runs if runs]
+        session_scores = []
+        for alignment, runs in scored:
+            repeat_scores = [_score_repeat(alignment, run, universe, codes_labeled) for run in runs]
+            session_scores.append(_average_scores(repeat_scores, codes_labeled))
+        scores = _average_scores(session_scores, codes_labeled)
+        out.combos[combo] = ComboSlots(
+            sessions=len(scored),
+            repeats=max((len(runs) for _, runs in scored), default=0),
+            aligned=sum(alignment.aligned for alignment, _ in scored),
+            skipped_volleys=sum(alignment.skipped for alignment, _ in scored),
+            per_code=scores.per_code,
+            macro_f1=scores.macro_f1,
+            slot_accuracy=scores.accuracy,
+        )
+    return out
+
+
+def slot_na_reason(result: SlotMetrics, combo: ComboSlots | None) -> str:
+    """Explain why a slot metric could not give a score."""
+    if result.missing:
+        return NO_HUMAN_LINE_LABELS
+    return (combo.lane if combo else None) or "no aligned volleys"

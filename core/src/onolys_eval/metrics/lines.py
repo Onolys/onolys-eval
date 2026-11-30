@@ -23,6 +23,7 @@ NO_LINE_OUTPUT = "no line-level output"
 NONE = "none"
 MULTI = "multi"
 MISSING_HUMAN = "human"
+NO_HUMAN_LINE_LABELS = "no human line labels"
 _ANNOMI_NOTE = ("AnnoMI codes are per utterance and several annotators may disagree; gold takes "
                 "the majority vote per utterance, so line labels are coarser than MITI coding.")
 DATASET_NOTES = {"annomi": _ANNOMI_NOTE, "annosum-mi": _ANNOMI_NOTE}
@@ -186,7 +187,7 @@ def line_result(data) -> LineMetrics:
 def line_na_reason(result: LineMetrics, line: ComboLines | None) -> str:
     """Explain why a line metric could not give a score."""
     if result.missing:
-        return "no human line labels"
+        return NO_HUMAN_LINE_LABELS
     return (line.lane if line else None) or "no aligned clinician turns"
 
 

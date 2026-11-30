@@ -2,8 +2,15 @@
 import pytest
 from onolys_engine import RoleTurn, TranscriptTurn, build_volleys, segment_params
 
-from onolys_eval.metrics.slots import per_code_scores, positive_slots, volley_ids
-from onolys_eval.summary.gold_view import LineLabel
+from onolys_eval.metrics.lines import NO_LINE_OUTPUT, LineSession
+from onolys_eval.metrics.slots import (
+    compute_slot_metrics,
+    per_code_scores,
+    positive_slots,
+    slot_na_reason,
+    volley_ids,
+)
+from onolys_eval.summary.gold_view import GoldProjection, LineLabel
 from onolys_eval.summary.projections import ParsedRun, TurnView
 
 
@@ -79,3 +86,86 @@ def test_per_code_scores_require_a_match_in_the_same_volley():
         "cr": {"p": None, "r": 0.0, "f1": 0.0},
         "question": {"p": 0.0, "r": None, "f1": 0.0},
     }
+
+
+def _session(session_id, turns, gold, *runs):
+    labels = None if gold is None else tuple(
+        LineLabel(turn_id, tuple(codes), None) for turn_id, codes in gold.items()
+    )
+    human = GoldProjection(None, {}, {}, None, labels)
+    return LineSession(session_id, human, turns, {"run-id": runs})
+
+
+def _run(codes, *, has_lines=True):
+    return ParsedRun(
+        "miti-parts" if has_lines else "oneshot", "ok", None, has_lines=has_lines,
+        turn_codes={turn_id: frozenset(tags) for turn_id, tags in codes.items()},
+    )
+
+
+def test_partial_volley_is_skipped_and_empty_sets_match():
+    turns = [
+        TurnView("t1", "A", True, "You feel ready.", None, None),
+        TurnView("t2", "A", True, "And you have a plan.", None, None),
+        TurnView("t3", "B", False, "I have been planning this all week.", None, None),
+        TurnView("t4", "A", True, "I see.", None, None),
+    ]
+    session = _session(
+        "s1", turns, {"t1": ("sr",), "t4": ()},
+        _run({"t2": ("cr",), "t3": ("question",)}),
+    )
+    combo = compute_slot_metrics([session], ["run-id"], ["sr", "cr", "question"]).combos["run-id"]
+    assert combo.aligned == 1 and combo.skipped_volleys == 1
+    assert combo.slot_accuracy == 1.0
+    assert combo.macro_f1 is None
+    assert combo.per_code["cr"] == {"p": None, "r": None, "f1": None}
+
+
+def test_repeats_average_before_equally_weighted_sessions():
+    turns = [
+        TurnView("t1", "A", True, "What has helped?", None, None),
+        TurnView("t2", "B", False, "My friends have kept me going.", None, None),
+        TurnView("t3", "A", True, "What else could help?", None, None),
+    ]
+    gold = {"t1": ("question",), "t3": ("question",)}
+    sessions = [
+        _session("s1", turns, gold, _run(gold), _run({"t1": ("question",)})),
+        _session("s2", turns[:1], {"t1": ("question",)}, _run({"t1": ("cr",)})),
+        _session("s3", turns[:1], {}, _run({"t1": ("question",)})),
+    ]
+    combo = compute_slot_metrics(sessions, ["run-id"], ["question", "cr"]).combos["run-id"]
+    assert combo.aligned == 3 and combo.skipped_volleys == 1
+    assert combo.repeats == 2
+    assert combo.slot_accuracy == pytest.approx(0.375)
+    assert combo.macro_f1 == pytest.approx(5 / 12)
+    assert combo.per_code["question"] == pytest.approx({"p": 1.0, "r": 0.375, "f1": 5 / 12})
+    assert combo.per_code["cr"] == {"p": 0.0, "r": None, "f1": 0.0}
+
+
+def test_run_without_line_output_has_no_slot_scores():
+    turns = [TurnView("t1", "A", True, "What has helped?", None, None)]
+    gold = {"t1": ("question",)}
+    session = _session("s1", turns, gold, _run(gold), _run({}, has_lines=False))
+    result = compute_slot_metrics([session], ["run-id"], ["question"])
+    combo = result.combos["run-id"]
+    assert combo.lane == slot_na_reason(result, combo) == NO_LINE_OUTPUT
+    assert combo.slot_accuracy is None and combo.macro_f1 is None
+    assert combo.per_code == {}
+
+
+def test_missing_human_labels_give_no_slot_scores():
+    turns = [TurnView("t1", "A", True, "What has helped?", None, None)]
+    session = _session("s1", turns, None, _run({}))
+    result = compute_slot_metrics([session], ["run-id"], ["question"])
+    assert result.missing == "human" and result.combos == {}
+    assert slot_na_reason(result, None) == "no human line labels"
+
+
+def test_gold_without_any_complete_volley_gives_no_slot_scores():
+    turns = [TurnView("t1", "A", True, "What has helped?", None, None)]
+    session = _session("s1", turns, {}, _run({}))
+    result = compute_slot_metrics([session], ["run-id"], ["question"])
+    combo = result.combos["run-id"]
+    assert combo.aligned == 0 and combo.skipped_volleys == 1
+    assert combo.slot_accuracy is None and combo.macro_f1 is None
+    assert slot_na_reason(result, combo) == "no aligned volleys"

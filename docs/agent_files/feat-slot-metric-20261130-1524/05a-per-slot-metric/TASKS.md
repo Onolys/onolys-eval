@@ -10,7 +10,7 @@ Source of truth: 05a-per-slot-metric/PRD.md. Repo is eval (Onolys/onolys-eval, b
 |---|---|---|---|
 | 1 | Eval pin bump to engine with public exports | 05b merged | done |
 | 2 | `slots.py` core: volleys, merge, per-code P/R/F1 | 1 | done |
-| 3 | Aggregation: aligned volleys, repeats, sessions, n/a | 2 | todo |
+| 3 | Aggregation: aligned volleys, repeats, sessions, n/a | 2 | done |
 | 4 | `data.slot_result` and the three registered metrics | 3 | todo |
 | 5 | `reports/miti.yaml`: leaderboard columns and "Slot-level agreement" section | 4, 02, 03 | todo |
 | 6 | Snapshots, fixtures, `miti`-vs-`miti-parts` fixture, grep gate | 5 | todo |
