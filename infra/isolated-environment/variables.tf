@@ -67,7 +67,7 @@ variable "stt_secrets" {
 }
 
 variable "git_sha" {
-  description = "Bootstrap GIT_SHA; CI owns image updates after initial provisioning."
+  description = "Live GIT_SHA from live.tfvars. Defaults to unset for initial provisioning."
   type        = string
   default     = "unset"
 }

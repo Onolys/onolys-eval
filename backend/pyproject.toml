@@ -1,7 +1,7 @@
 [project]
 name = "onolys-eval-backend"
 version = "0.1.0"
-description = "Allowlisted staging evaluation service for MITI engines"
+description = "Allowlisted evaluation service for MITI engines"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "onolys-api",

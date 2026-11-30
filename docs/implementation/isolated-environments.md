@@ -24,6 +24,10 @@ Both services share `ENV=staging` (the product's `ENV` allow-list is local/test/
 mounts provider credentials. Eval uses the SDK's default database. Model selections are immutable cell
 snapshots, rather than worker-only environment overrides.
 
+The deploy workflow owns `GIT_SHA`. Before planning or applying, read the deployed
+backend SHA into the ignored `live.tfvars` file with `infra/scripts/live-tfvars.py`.
+See [the Terraform commands](../../infra/isolated-environment/README.md#plan-and-apply).
+
 The owned dataset bucket grants both runtime identities read access. An external
 `datasets_source_bucket` remains outside this state: its owner must grant both
 identities access. No bucket contents or users are copied. Eval signs in through

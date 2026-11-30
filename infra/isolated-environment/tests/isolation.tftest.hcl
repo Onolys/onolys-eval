@@ -44,10 +44,10 @@ run "eval_project_with_own_identity" {
 run "external_datasets_are_reference_only" {
   command = plan
   variables {
-    datasets_source_bucket = "onolys-eval-data-staging"
+    datasets_source_bucket = "onolys-eval-data-external"
   }
   assert {
-    condition     = length(google_storage_bucket.datasets) == 0 && length(google_storage_bucket_iam_member.datasets_reader) == 0 && output.datasets_bucket == "onolys-eval-data-staging"
+    condition     = length(google_storage_bucket.datasets) == 0 && length(google_storage_bucket_iam_member.datasets_reader) == 0 && output.datasets_bucket == "onolys-eval-data-external"
     error_message = "External dataset ownership/IAM must stay outside this state."
   }
 }

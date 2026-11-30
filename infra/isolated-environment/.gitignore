@@ -4,4 +4,5 @@
 *.tfplan
 *.auto.tfvars
 terraform.tfvars
+/live.tfvars
 crash.log
