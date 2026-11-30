@@ -112,7 +112,9 @@ class CompareLoader:
             raise CompareError(422, "runs_not_comparable")
         group = _group(snapshots)
         # Compare uses the requested item ID. Saved SIDs also depend on launch settings.
-        item_ids = {_item(entry): f"item:{entry['dataset_session_id']}" for entry in group["sessions"]}
+        item_ids = {
+            _item(entry): f"item:{entry['dataset_session_id']}" for entry in group["sessions"]
+        }
         group["sessions"] = [{**entry, "session_id": item_ids[_item(entry)]}
                              for entry in group["sessions"]]
         cells = []
