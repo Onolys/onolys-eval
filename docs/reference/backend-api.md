@@ -105,5 +105,10 @@ different kinds. The response's `error` object has code `model_kind_mismatch`,
 a `message`, and the incompatible `engine` and `model` IDs. A launch with
 any incompatible pair is rejected in full.
 
+Launches save the selected model kind with the resolved route. Reruns check the
+saved kind against the current evaluation, so they can reuse that route after
+the model is removed from the catalog. A saved run without model-kind metadata
+returns HTTP 422 when rerun.
+
 The unit output route returns the saved `miti-jev` report. Its `classifier`
 block contains labels and probabilities for each classified part and global.

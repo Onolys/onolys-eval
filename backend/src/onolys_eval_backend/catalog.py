@@ -10,6 +10,7 @@ from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
 
+from onolys_eval_backend.constants import ModelKind
 from onolys_eval_backend.storage import read_json
 
 router = APIRouter(prefix="/v1")
@@ -20,7 +21,7 @@ class EngineOption(BaseModel):
     id: str
     label: str
     engine: str
-    model_kind: Literal["chat", "classifier"]
+    model_kind: ModelKind
     config: str | None = None
     prod: bool = False
     version: str | None = None
@@ -35,7 +36,7 @@ class TierOption(BaseModel):
 class ModelOption(BaseModel):
     id: str
     label: str
-    kind: Literal["chat", "classifier"]
+    kind: ModelKind
     context_tokens: int
     max_output_tokens: int
     tiers: list[TierOption]

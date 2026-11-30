@@ -5,9 +5,11 @@ import os
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from onolys_engine import ConfigError, Engine, InputError, Model
+from onolys_engine import ConfigError, Engine, InputError
 from onolys_eval.constants import EVALUATION_IDS
+from pydantic import TypeAdapter
 
+from onolys_eval_backend.constants import ModelKind
 from onolys_eval_backend.eval_cells import RouteSnapshot
 from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import (
@@ -33,6 +35,7 @@ from onolys_eval_backend.runs.versions import engine_identity
 from onolys_eval_backend.scheduler.routes import route_snapshot
 
 logger = logging.getLogger(__name__)
+_model_kind_adapter = TypeAdapter(ModelKind)
 
 
 def now():
@@ -88,7 +91,7 @@ def _session_set(sessions: list[EvalSession]) -> str:
 
 
 def _run_doc(
-    settings, *, engine, combo, snapshot, provenance, launch_id, created_by,
+    settings, *, engine, combo, model_kind: ModelKind, snapshot, provenance, launch_id, created_by,
     sessions: list[EvalSession],
     session_set_hash,
 ):
@@ -125,6 +128,7 @@ def _run_doc(
         engine=engine,
         combo=combo,
         combo_key=combo_key(combo),
+        model_kind=model_kind,
         route_snapshot=snapshot.model_dump(mode="json"),
         sessions=_session_entries(sessions),
         total_units=len(sessions) * execution["repeats"],
@@ -155,14 +159,14 @@ def _persist_run(services, doc):
     }
 
 
-def _check_model_kind(engine_name: str, engine: Engine, model: Model) -> None:
+def _check_model_kind(engine_name: str, engine: Engine, model_id: str, kind: ModelKind) -> None:
     combo = engine.combo
     if combo is None:
         raise ConfigError(f"Evaluation {engine_name!r} has no model kind.")
     try:
-        combo.check_kind(model.kind)
+        combo.check_kind(kind)
     except InputError:
-        raise ModelKindMismatch(engine_name, model.id) from None
+        raise ModelKindMismatch(engine_name, model_id) from None
 
 
 def create_run(services, config, body, created_by):
@@ -183,9 +187,10 @@ def create_run(services, config, body, created_by):
     plan_units([{"session_id": str(i)} for i in range(n_requested)], engines, combos, body.repeats)
 
     loaded_engines = {name: Engine.load(name) for name in engines}
+    model_kinds = {model_id: models[model_id].kind for model_id in body.selection.models}
     for name, engine in loaded_engines.items():
-        for model_id in body.selection.models:
-            _check_model_kind(name, engine, models[model_id])
+        for model_id, model_kind in model_kinds.items():
+            _check_model_kind(name, engine, model_id, model_kind)
 
     sources = dataset_sources(services, body) if ref.dataset_id else upload_sources(services, body)
     if any(e.startswith("oneshot") for e in engines) and any(
@@ -207,7 +212,8 @@ def create_run(services, config, body, created_by):
         protocol_version = str(engine.protocol().version)
         for combo, snapshot in zip(combos, snapshots, strict=True):
             docs.append(_run_doc(
-                settings, engine=name, combo=combo, snapshot=snapshot,
+                settings, engine=name, combo=combo,
+                model_kind=model_kinds[combo["model"]], snapshot=snapshot,
                 provenance={**provenance, "protocol_version": protocol_version},
                 launch_id=launch_id, created_by=created_by,
                 sessions=sessions, session_set_hash=session_set_hash,
@@ -230,7 +236,11 @@ def rerun_saved(services, saved, body, created_by):
     name = saved["engine"]
     engine = Engine.load(name)
     combo = saved["combo"]
-    _check_model_kind(name, engine, services.models[combo["model"]])
+    model_id = combo["model"]
+    if not isinstance(model_id, str) or not model_id:
+        raise ValueError("Invalid saved model ID.")
+    model_kind = _model_kind_adapter.validate_python(saved["model_kind"])
+    _check_model_kind(name, engine, model_id, model_kind)
 
     sessions = pinned_sessions(services, ref, saved.get("sessions") or {})
     session_set_hash = _session_set(sessions)
@@ -245,7 +255,7 @@ def rerun_saved(services, saved, body, created_by):
     settings = saved if body is None else {**saved, **body.model_dump(exclude_unset=True)}
     launch_id = uuid4().hex
     doc = _run_doc(
-        settings, engine=name, combo=combo, snapshot=snapshot,
+        settings, engine=name, combo=combo, model_kind=model_kind, snapshot=snapshot,
         provenance=provenance, launch_id=launch_id, created_by=created_by,
         sessions=sessions, session_set_hash=session_set_hash,
     )

@@ -4,7 +4,7 @@ Run refs are embedded (no units subcollection). The doc is bounded by `MAX_UNITS
 most 8 attempts, which stays well under Firestore's 1 MiB document limit.
 """
 
-from onolys_eval_backend.constants import ZERO_USAGE
+from onolys_eval_backend.constants import ZERO_USAGE, ModelKind
 
 
 def session_entry(dataset_session_id: str, order: int, transcript_sha256: str) -> dict:
@@ -30,6 +30,7 @@ def build_run_doc(
     engine,
     combo,
     combo_key,
+    model_kind: ModelKind,
     route_snapshot,
     repeats,
     eval_git_sha,
@@ -56,6 +57,7 @@ def build_run_doc(
         "engine": engine,
         "combo": combo,
         "combo_key": combo_key,
+        "model_kind": model_kind,
         "route_snapshot": route_snapshot,
         "repeats": repeats,
         "change_goal": change_goal,

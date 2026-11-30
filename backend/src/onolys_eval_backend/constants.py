@@ -1,5 +1,9 @@
 """Persisted names, limits and bounded worker execution policy."""
 
+from typing import Literal
+
+ModelKind = Literal["chat", "classifier"]
+
 UPLOADS_COLLECTION = "eval_uploads"
 RUNS_COLLECTION = "eval_runs"
 SLOTS_COLLECTION = "eval_slots"
