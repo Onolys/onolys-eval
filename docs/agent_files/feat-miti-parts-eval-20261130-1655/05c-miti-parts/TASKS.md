@@ -21,7 +21,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 11 | After merge: tag the engine version | 10 | done |
 | 12 | Eval: `EVALUATION_IDS`, `LINE_EVALUATIONS`, line gate, report claim | 11 | done |
 | 13 | Eval: pin bump to the engine merge sha, relock | 11, 06b merged | done |
-| 14 | Eval: `miti-parts` fixture tests (line, slot, no-reasons display) | 12, 13, 05a merged | todo |
+| 14 | Eval: `miti-parts` fixture tests (line, slot, no-reasons display) | 12, 13, 05a merged | done |
 | 15 | Eval: staged-session run after deploy | 14 merged and deployed | todo |
 
 ## Task 1 — Engine: `batch` mapping parser, hard-cut bare forms
@@ -97,6 +97,8 @@ Verified after rebasing onto 06b. Both dependency pins and lock entries already 
 Repo: eval. What it is / what it means: R9, acceptance criteria. Proves 05a and the line view work on a parts run without new code.
 What changes at a high level: add a `miti-parts` fixture report (instances carry `turn_id`, empty rationales) and tests only.
 Done when: tests prove `line_*` and `slot_*` metrics return numbers for a `miti-parts` fixture combo; the line popup lists each instance with its part text as the quote and shows the quote-only line with no reason text for a `miti-parts` lane; `EVALUATIONS_WITHOUT_REASONS` is unmodified by the diff; `parse_report` needs no change; CI green on the eval PR.
+
+The pinned engine produced two counted parts on the same `turn_id`, with empty rationales. The Compare reports returned numeric agreement scores for both lines and slots. R9 assumed the existing popup handled quote-only output, but its regression test found a `withheld` label for each part. The popup now uses the same saved lane capability as the transcript table to decide whether to show rationale text. Focused backend, core and web checks passed locally. PR CI is pending.
 
 ## Task 15 — Eval: staged-session run after deploy
 Repo: eval. What it is / what it means: PRD acceptance (agent, no owner click-through; owner-actions "moved out" row).

@@ -11,7 +11,9 @@ def reply(request, evaluation, report=None):
     name = request.response_model.__name__
     user = json.loads(next(message.content for message in request.messages if message.role == "user"))
     if name == "PartResponse":
-        return {"parts": [{"id": part["id"], "code": None}
+        codes = {entry["quote"]: item["item_id"]
+                 for item in (report or {}).get("behaviours", []) for entry in item["instances"]}
+        return {"parts": [{"id": part["id"], "code": codes.get(part["text"])}
                           for turn in user["turns"] for part in turn.get("parts", [])
                           if "id" in part]}
 
