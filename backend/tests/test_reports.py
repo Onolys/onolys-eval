@@ -19,8 +19,13 @@ def served(compare_world):
     def make(name):
         seeded = compare_world.shared(name)
         c = client(services=seeded.services)
-        base = f'/v1/eval-runs/{seeded.eval_run_id}/reports'
-        return lambda path="", **kw: c.get(base + path, headers=AUTH, **kw), c, base, seeded
+        base = "/v1/compare/reports"
+
+        def get(path="", *, params=None):
+            return c.get(base + path, headers=AUTH, params={
+                "runs": ",".join(seeded.keys[:4]), **(params or {})})
+
+        return get, c, base, seeded
     return make
 
 
@@ -155,11 +160,11 @@ def test_unknown_report_and_bad_combos(served):
     assert get("/overview", params={"combos": "unknown"}).status_code == 422
 
 
-def test_combos_param_limits_rows(served):
+def test_run_selection_limits_rows(served):
     get, _, _, _ = served("lines")
     full = get("/overview").json()
     one = full["sections"][0]["rows"][0]["combo"]
-    only = get("/overview", params={"combos": one}).json()
+    only = get("/overview", params={"runs": one}).json()
     assert {r["combo"] for s in only["sections"] for r in s["rows"]} == {one}
 
 

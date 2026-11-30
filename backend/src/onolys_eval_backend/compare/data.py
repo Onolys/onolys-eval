@@ -1,4 +1,5 @@
-"""Compare data: combo selection, session metrics, operations and the n/a reasons."""
+"""Session metrics, operations and the n/a reasons for the selected runs."""
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
@@ -25,7 +26,7 @@ NO_LINE_LABELS = "no human line labels"
 
 @dataclass
 class CompareData:
-    """Everything the metrics read for one eval run and one combo selection."""
+    """Everything the metrics read for one selection of eval runs."""
     loader: CompareLoader
     projection: CompareProjection
     combos: list
@@ -55,11 +56,11 @@ class CompareData:
         return None if ok else NO_LINE_LABELS if need == "human_lines" else NOT_LABELED
 
 
-def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str,
-                      combos: str | None) -> CompareData:
-    """The one loader: read the run, pick combos, and compute session metrics and operations."""
+def load_compare_data(loader: CompareLoader, prices: PriceBook,
+                      run_ids: Sequence[str]) -> CompareData:
+    """Read selected runs and compute session metrics and operations."""
     try:
-        projection = loader.load(eval_run_id)
+        projection = loader.load(run_ids)
     except SourceNotFound:
         raise CompareError(404, "not_found") from None
     except GoldHashMismatch:
@@ -71,12 +72,12 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
     if code:
         raise CompareError(409, code)
     available = {c["combo_key"]: c for c in group["combos"]}
-    keys = list(dict.fromkeys(combos.split(","))) if combos else list(available)
-    if not keys or any(k not in available for k in keys):
-        raise CompareError(422, "invalid_combos")
+    keys = list(run_ids)
     selected = [available[k] for k in keys]
     pairs = [(r.cell, r.parsed) for r in projection.runs]
     runs, bad = split_parsed(pairs)
+    if not runs:
+        raise CompareError(409, "no_completed_runs")
     sessions = [SessionInput(sid, s.gold, runs.get(sid, {}))
                 for sid, s in projection.sessions.items()]
     line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))
@@ -111,25 +112,22 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook, eval_run_id: str
                            "no price for " + combo["litellm_id"])
             ops[key]["cost"] = cost_cell(costs, unknown)
     final = final_attempts(projection.attempts)
-    selected_final = [c for c in final if c["combo_key"] in keys]
-    cov = coverage(group, selected_final, bad)
-    if not any(r.parsed.status == "ok" for r in projection.runs):
-        raise CompareError(409, "no_completed_runs")
+    cov = coverage(group, final, bad)
     common = {
-        "eval_run_id": eval_run_id,
+        "run_ids": keys,
+        "pairing": {"paired": sum(all(key in result for key in keys) for result in runs.values()),
+                    "of": group["session_count"]},
         "has_human": any(s.gold.counts or s.gold.globals or s.gold.quality_label
                          or s.gold.utterance_codes is not None
                          for s in projection.sessions.values()),
-        "combos": [{"combo_key": c["combo_key"], "engine": c["engine"],
-                    "model": c.get("model"), "tier": c.get("tier"), "effort": c.get("effort")}
-                   for c in selected],
+        "combos": [{field: c.get(field) for field in (
+            "combo_key", "label", "engine", "engine_version", "status", "failed_units",
+            "model", "tier", "effort")} for c in selected],
         "coverage": cov,
         # Readable dataset session name (e.g. "high-001") per internal sid, for display only.
         "session_labels": {s["session_id"]: s.get("dataset_session_id") or s["session_id"]
                            for s in group["sessions"]},
-        "excluded": [e for e in excluded(final, bad) if e["combo_key"] in keys]
-                    + [e for e in metrics.excluded
-                       if e["combo_key"] is None or e["combo_key"] in keys],
+        "excluded": excluded(final, bad) + metrics.excluded,
     }
     return CompareData(loader, projection, selected, keys, sessions, line_sessions,
                        metrics, ops, common)

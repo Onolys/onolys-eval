@@ -28,31 +28,36 @@ def routes(compare_world, isolated_world, monkeypatch):
         if record:
             monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services: source)
         c = client(services=seeded.services)
-        return seeded, source, c, f"/v1/eval-runs/{seeded.eval_run_id}/compare"
+
+        def get(path, *, params=None, headers=AUTH):
+            return c.get(path, params={"runs": ",".join(seeded.keys[:4]), **(params or {})},
+                         headers=headers)
+
+        return seeded, source, get, "/v1/compare"
     return make
 
 
 def reports(base):
-    return base.removesuffix("/compare") + "/reports"
+    return base + "/reports"
 
 
 @pytest.mark.parametrize("name,code", [("running", "not_finished"), ("no_completed", "no_completed_runs")])
 def test_status_errors(routes, name, code):
     _, _, c, base = routes(name)
-    response = c.get(reports(base) + "/overview", headers=AUTH)
+    response = c(reports(base) + "/overview", headers=AUTH)
     assert response.status_code == 409
     assert response.json()["error"]["code"] == code
 
 
 def test_missing_group_and_session_are_404(routes):
     _, _, c, base = routes()
-    assert c.get(base + "/sessions/outside/lines", headers=AUTH).status_code == 404
-    assert c.get("/v1/eval-runs/no-such-run/reports/overview", headers=AUTH).status_code == 404
+    assert c(base + "/lines", params={"session": "outside"}).status_code == 404
+    assert c(reports(base) + "/overview", params={"runs": "no-such-run"}).status_code == 404
 
 
 def test_no_human_keeps_operational_results(routes):
     _, _, c, base = routes(with_gold=False)
-    data = c.get(reports(base) + "/overview", headers=AUTH).json()
+    data = c(reports(base) + "/overview", headers=AUTH).json()
     assert data["meta"]["has_human"] is False
     costs = [row for section in data["sections"] for row in section["rows"] if row["metric"] == "ops_cost"]
     assert costs and all(row["extra"]["cell"]["per_run_usd"] is not None for row in costs)
@@ -67,35 +72,35 @@ def test_reasoning_paged_filtered_verbatim_and_withheld(routes):
         instance["rationale"] = ""
 
     edit_report(seeded, seeded.cell_id(0, "miti", "A"), withhold)
-    page = c.get(base + "/reasoning", headers=AUTH).json()
+    page = c(base + "/reasoning", headers=AUTH).json()
     snippets = [x for g in page["groups"] for x in g["snippets"]]
     assert len(snippets) == 50
     assert page["next_cursor"]
     assert any(x["rationale"] == "" and x["withheld"] for x in snippets)
-    second = c.get(base + "/reasoning", params={"cursor": page["next_cursor"]}, headers=AUTH)
+    second = c(base + "/reasoning", params={"cursor": page["next_cursor"]}, headers=AUTH)
     assert second.status_code == 200
     assert second.json() != page
-    assert c.get(base + "/reasoning?cursor=bad", headers=AUTH).status_code == 422
-    filtered = c.get(base + "/reasoning?code=question", headers=AUTH).json()
+    assert c(base + "/reasoning", params={"cursor": "bad"}).status_code == 422
+    filtered = c(base + "/reasoning", params={"code": "question"}).json()
     assert all(g["code"] == "question" for g in filtered["groups"])
 
 
 def test_lines_popup_safe_projections_and_fresh_hash(routes):
     seeded, _, c, base = routes("lines", own=True)
-    path = base + f"/sessions/{seeded.sids[0]}/lines"
-    response = c.get(path, headers=AUTH)
+    params = {"session": seeded.sids[0]}
+    response = c(base + "/lines", params=params)
     assert response.status_code == 200
     data = response.json()
     assert data["turns"]
     assert '"rationale"' not in response.text
     tid = data["turns"][0]["id"]
-    popup = c.get(path + f"/{tid}", headers=AUTH).json()
+    popup = c(base + "/turn", params={**params, "turn_id": tid}).json()
     assert popup["text"] == data["turns"][0]["text"]
     assert "human" in popup and "combos" in popup
-    assert c.get(path + "/outside", headers=AUTH).status_code == 404
+    assert c(base + "/turn", params={**params, "turn_id": "outside"}).status_code == 404
     change_transcript(seeded, 0)
-    for suffix in ["", f"/{tid}"]:
-        response = c.get(path + suffix, headers=AUTH)
+    for path, opts in [("/lines", params), ("/turn", {**params, "turn_id": tid})]:
+        response = c(base + path, params=opts)
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "transcript_changed"
 
@@ -107,18 +112,17 @@ def test_lines_popup_safe_projections_and_fresh_hash(routes):
 @pytest.mark.parametrize("selected", [False, True])
 def test_all_lines_matches_every_session_payload(routes, name, with_gold, selected):
     seeded, _, c, base = routes(name, with_gold=with_gold)
-    params = {"combos": seeded.keys[-1]} if selected else {}
-    response = c.get(base + "/lines", params=params, headers=AUTH)
+    params = {"runs": seeded.keys[-1]} if selected else {}
+    response = c(base + "/lines", params=params, headers=AUTH)
     assert response.status_code == 200, response.text
     payload = response.json()
     assert set(payload) == {"sessions"}
     assert [session["session_id"] for session in payload["sessions"]] == seeded.sids
     for session in payload["sessions"]:
-        sibling = c.get(base + f"/sessions/{session['session_id']}/lines",
-                        params=params, headers=AUTH)
+        sibling = c(base + "/lines", params={**params, "session": session["session_id"]})
         assert sibling.status_code == 200, sibling.text
         assert session == sibling.json()
-        expected_keys = [seeded.keys[-1]] if selected else seeded.keys
+        expected_keys = [seeded.keys[-1]] if selected else seeded.keys[:4]
         assert [combo["combo_key"] for combo in session["combos"]] == expected_keys
         assert set(session["lanes"]) == (
             set(expected_keys) | {"human"} if session["missing"] is None else set())
@@ -126,25 +130,23 @@ def test_all_lines_matches_every_session_payload(routes, name, with_gold, select
 
 def test_all_lines_errors_match_session_lines(routes):
     seeded, _, c, base = routes("lines", own=True)
-    sibling = base + f"/sessions/{seeded.sids[0]}/lines"
-    for path in (base + "/lines", sibling):
-        assert c.get(path).status_code == 401
-        response = c.get(path, params={"combos": "unknown"}, headers=AUTH)
+    for params in ({}, {"session": seeded.sids[0]}):
+        assert c(base + "/lines", params=params, headers={}).status_code == 401
+        response = c(base + "/lines", params={**params, "combos": "unknown"})
         assert response.status_code == 422
         assert response.json()["error"]["code"] == "invalid_combos"
-    missing = "/v1/eval-runs/no-such-run/compare"
-    for path in (missing + "/lines", missing + "/sessions/outside/lines"):
-        response = c.get(path, headers=AUTH)
+    for params in ({}, {"session": "outside"}):
+        response = c(base + "/lines", params={**params, "runs": "no-such-run"})
         assert response.status_code == 404
         assert response.json()["error"]["code"] == "not_found"
     # A terminal cache hit must still detect a change in any session's transcript.
-    assert c.get(base + "/lines", headers=AUTH).status_code == 200
+    assert c(base + "/lines", headers=AUTH).status_code == 200
     change_transcript(seeded, 1)
-    response = c.get(base + f"/sessions/{seeded.sids[1]}/lines", headers=AUTH)
+    response = c(base + "/lines", params={"session": seeded.sids[1]})
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "transcript_changed"
     # "All" skips the changed session instead of failing the whole response.
-    response = c.get(base + "/lines", headers=AUTH)
+    response = c(base + "/lines", headers=AUTH)
     assert response.status_code == 200
     assert [s["session_id"] for s in response.json()["sessions"]] == [
         sid for i, sid in enumerate(seeded.sids) if i != 1]
@@ -155,15 +157,15 @@ def test_all_lines_preserves_compare_read_limits(routes, monkeypatch, limit):
     seeded, _, c, base = routes("lines")
     monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services:
                         ServiceEvalRunSource(services, **{limit: 1}))
-    for path in (base + "/lines", base + f"/sessions/{seeded.sids[0]}/lines"):
-        response = c.get(path, headers=AUTH)
+    for params in ({}, {"session": seeded.sids[0]}):
+        response = c(base + "/lines", params=params)
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "compare_limit_exceeded"
 
 def test_unparseable_latest_attempt_excluded_and_not_replaced_by_earlier_done(routes):
     seeded, _, c, base = routes(own=True)
     add_attempt(seeded, 0, "miti", "A", {})
-    data = c.get(reports(base) + "/overview", headers=AUTH).json()
+    data = c(reports(base) + "/overview", headers=AUTH).json()
     assert any(e["reason"] == "unparseable" for e in data["meta"]["excluded"])
     coverage = data["meta"]["coverage"]
     assert coverage["runs_done"] == coverage["runs_total"] - 1
@@ -182,8 +184,8 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
     first, second = seeded.sids
     edit_group(seeded, {"done_units": 11, "total_units": 15})
     change_transcript(seeded, 1)
-    header = c.get(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
-    assert header["progress"] == {"done_units": 11, "total_units": 15}
+    header = c(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
+    assert header["progress"] == {"done_units": 23, "total_units": 27}
     assert header["line_sessions"] == [
         {"session_id": first, "matched_lines": 5},
         {"session_id": second, "matched_lines": None}]
@@ -193,7 +195,7 @@ def test_report_header_saved_progress_and_real_line_session_choices(routes):
 
 def test_line_session_choices_without_gold_are_zero(routes):
     _, _, c, base = routes("lines", with_gold=False)
-    header = c.get(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
+    header = c(reports(base) + "/overview", headers=AUTH).json()["meta"]["header"]
     assert all(row["matched_lines"] == 0 for row in header["line_sessions"])
 
 
@@ -219,7 +221,7 @@ def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes)
     notes, cursor = [], None
     while True:
         params = {"code": "question", **({"cursor": cursor} if cursor else {})}
-        page = c.get(base + "/reasoning", params=params, headers=AUTH).json()
+        page = c(base + "/reasoning", params=params, headers=AUTH).json()
         assert sum(len(g["snippets"]) + len(g.get("human_notes", []))
                    for g in page["groups"]) <= 50
         notes += [note for group in page["groups"] for note in group.get("human_notes", [])]
@@ -230,7 +232,7 @@ def test_reasoning_human_notes_are_aligned_verbatim_filtered_and_bounded(routes)
     assert {"session_id": sid, "turn_id": "t3", "note": "Saved human observation verbatim."} in notes
     assert all(n["note"] != "UNALIGNED" and set(n) == {"session_id", "turn_id", "note"}
                for n in notes)
-    filtered = c.get(base + "/reasoning", params={"combo": seeded.key("miti", "A")},
+    filtered = c(base + "/reasoning", params={"combo": seeded.key("miti", "A")},
                      headers=AUTH).json()
     assert all(not g.get("human_notes") for g in filtered["groups"])
 
@@ -239,7 +241,7 @@ def test_reasoning_global_session_filter_and_cursor_scope(routes):
     seeded, _, c, base = routes("lines")
     sid = seeded.sids[0]
     params = {"session": sid, "kind": "global"}
-    response = c.get(base + "/reasoning", params=params, headers=AUTH)
+    response = c(base + "/reasoning", params=params, headers=AUTH)
     assert response.status_code == 200
     page = response.json()
     assert page["groups"]
@@ -248,15 +250,15 @@ def test_reasoning_global_session_filter_and_cursor_scope(routes):
         assert not group.get("human_notes")
         assert all(snippet["session_id"] == sid and "evidence" in snippet
                    for snippet in group["snippets"])
-    assert c.get(base + "/reasoning", params={"session": "outside"},
+    assert c(base + "/reasoning", params={"session": "outside"},
                  headers=AUTH).status_code == 404
-    assert c.get(base + "/reasoning", params={"kind": "unknown"},
+    assert c(base + "/reasoning", params={"kind": "unknown"},
                  headers=AUTH).status_code == 422
     seeded, _, c, base = routes()
     sid = seeded.sids[0]
-    first = c.get(base + "/reasoning", headers=AUTH).json()
+    first = c(base + "/reasoning", headers=AUTH).json()
     assert first["next_cursor"]
-    assert c.get(base + "/reasoning", params={"session": sid, "kind": "global",
+    assert c(base + "/reasoning", params={"session": sid, "kind": "global",
                  "cursor": first["next_cursor"]},
                  headers=AUTH).status_code == 422
 
@@ -264,14 +266,14 @@ def test_reasoning_global_session_filter_and_cursor_scope(routes):
 def test_every_projection_carries_dataset_session_labels(routes):
     seeded, _, c, base = routes()
     assert all(label != sid for sid, label in seeded.labels.items())
-    response = c.get(base + "/reasoning", headers=AUTH)
+    response = c(base + "/reasoning", headers=AUTH)
     assert response.status_code == 200, response.text
     assert response.json()["session_labels"] == seeded.labels
 
 
 def test_report_meta_carries_dataset_session_labels(routes):
     seeded, _, c, base = routes()
-    response = c.get(reports(base) + "/overview", headers=AUTH)
+    response = c(reports(base) + "/overview", headers=AUTH)
     assert response.status_code == 200, response.text
     assert response.json()["meta"]["session_labels"] == seeded.labels
 
@@ -281,7 +283,7 @@ def test_unpriced_and_no_usage_are_na_cost(routes):
     for cell in seeded.services.repository.list_cells(seeded.eval_run_id):
         if cell.engine == "miti":
             drop_cost_and_price(seeded, cell.cell_id)
-    data = c.get(reports(base) + "/overview", headers=AUTH).json()
+    data = c(reports(base) + "/overview", headers=AUTH).json()
     row = next(r for section in data["sections"] for r in section["rows"]
                if r["metric"] == "ops_cost" and r["combo"] == seeded.key("miti", "A"))
     assert row["extra"]["cell"]["na"]

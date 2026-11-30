@@ -10,17 +10,21 @@ from cachetools import TLRUCache
 from onolys_eval_backend.constants import TERMINAL_RUN_STATES
 from onolys_eval_backend.eval_sessions import canonical_sha256
 
+type ProjectionKey = tuple[tuple[str, ...], str]
 
-def projection_key(eval_run_id: str, cells: Sequence[Mapping[str, Any]]) -> tuple[str, str]:
-    stamp = sorted((c.get("run_id") or "", c.get("status") or "", c.get("ended") or "")
+
+def projection_key(statuses: Mapping[str, str],
+                   cells: Sequence[Mapping[str, Any]]) -> ProjectionKey:
+    stamp = sorted((c["combo_key"], c["sid"], c["repeat"], c["attempt"],
+                    c.get("run_id") or "", c["status"], c.get("ended") or "")
                    for c in cells)
-    return eval_run_id, canonical_sha256(stamp)
+    return tuple(sorted(statuses)), canonical_sha256([dict(statuses), stamp])
 
 
 @dataclass
 class _Entry:
     value: Any
-    status: str
+    terminal: bool
 
 
 class CompareCache:
@@ -28,31 +32,27 @@ class CompareCache:
                  clock: Callable[[], float] = monotonic):
         if max_entries < 1 or ttl <= 0:
             raise ValueError("Cache size and TTL must be positive")
-        self._entries: TLRUCache[tuple[str, str], _Entry] = TLRUCache(
+        self._entries: TLRUCache[ProjectionKey, _Entry] = TLRUCache(
             maxsize=max_entries,
             ttu=lambda _key, entry, now: (
-                float("inf") if entry.status in TERMINAL_RUN_STATES else now + ttl),
+                float("inf") if entry.terminal else now + ttl),
             timer=clock,
         )
         self._lock = RLock()
 
-    def get(self, eval_run_id: str, cells: Sequence[Mapping[str, Any]], status: str) -> Any:
-        key = projection_key(eval_run_id, cells)
+    def get(self, statuses: Mapping[str, str], cells: Sequence[Mapping[str, Any]]) -> Any:
+        key = projection_key(statuses, cells)
         with self._lock:
             entry = self._entries.get(key)
-            if entry is None:
-                return None
-            if entry.status != status:
-                del self._entries[key]
-                return None
-            return entry.value
+            return None if entry is None else entry.value
 
-    def put(self, eval_run_id: str, cells: Sequence[Mapping[str, Any]], status: str,
+    def put(self, statuses: Mapping[str, str], cells: Sequence[Mapping[str, Any]],
             value: Any) -> None:
-        key = projection_key(eval_run_id, cells)
+        key = projection_key(statuses, cells)
         with self._lock:
-            # Keep only one generation for a group, so changing runs cannot fill the LRU.
+            # Keep only one generation per selection.
             for old in list(self._entries):
-                if old[0] == eval_run_id:
+                if old[0] == key[0]:
                     del self._entries[old]
-            self._entries[key] = _Entry(value, status)
+            self._entries[key] = _Entry(value, all(s in TERMINAL_RUN_STATES
+                                                   for s in statuses.values()))

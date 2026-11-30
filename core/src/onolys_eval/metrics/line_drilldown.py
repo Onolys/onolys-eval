@@ -10,6 +10,14 @@ from .lines import (
     turn_agreement,
 )
 
+NO_RESULT = "no result"
+
+
+def _missing_reason(runs: Sequence[ParsedRun], engine: str) -> str | None:
+    if not runs:
+        return NO_RESULT
+    return NO_LINE_OUTPUT if no_line_output(runs, engine) else None
+
 
 def session_lanes(human, runs_of: Mapping[str, Sequence[ParsedRun]], engines: Mapping[str, str],
                   keys: Sequence[str], turns: Sequence[TurnView]):
@@ -22,10 +30,10 @@ def session_lanes(human, runs_of: Mapping[str, Sequence[ParsedRun]], engines: Ma
     disagreement = dict.fromkeys((t.id for t in turns), False)
     for key in keys:
         runs = runs_of.get(key, ())
-        missing = no_line_output(runs, engines[key])
-        lane: dict[str, Any] = {"missing": NO_LINE_OUTPUT if missing else None,
+        missing = _missing_reason(runs, engines[key])
+        lane: dict[str, Any] = {"missing": missing,
                                 "n": int(bool(runs)), "repeats": len(runs), "turns": {}}
-        if not missing:
+        if missing is None:
             for t in turns:
                 sets = [sorted(r.turn_codes.get(t.id, frozenset()) & universe) for r in runs]
                 lane["turns"][t.id] = sets
@@ -38,9 +46,9 @@ def session_lanes(human, runs_of: Mapping[str, Sequence[ParsedRun]], engines: Ma
 def turn_lane(human_row, human_counts, runs: Sequence[ParsedRun], engine: str,
               turn_id: str) -> dict[str, Any]:
     """One combo's popup entry for a turn: its code sets per repeat and `agree k of r`."""
-    missing = no_line_output(runs, engine)
+    missing = _missing_reason(runs, engine)
     counts = list(human_counts)
-    return {"missing": NO_LINE_OUTPUT if missing else None,
+    return {"missing": missing,
             "codes": [] if missing else [
                 sorted(r.turn_codes.get(turn_id, frozenset()) & set(counts)) for r in runs],
             "agree": turn_agreement(human_row.codes, runs, turn_id, counts)
