@@ -7,7 +7,7 @@ from helpers.app import AUTH, client
 from helpers.runs import SEL1, SEL2, queued, start
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 
 
 def rerun(c, rid, **changes):
@@ -203,14 +203,14 @@ def test_worst_case_group_doc_is_under_one_mib():
                  "attempt": a, "status": "failed"}
                 for a in range(CELL_MAX_ATTEMPTS)
             ]
-    doc = build_group_doc(
+    doc = build_run_doc(
         name="n" * 200, description="d" * 4000, input={"dataset_id": "d", "session_ids": ["s"]},
-        created_by="a@example.com", created_at="2026-11-25T00:00:00+00:00",
-        engines=["miti", "human"], selection={"models": ["claude"]},
-        combos=[{"model": "claude", "tier": "t", "effort": "low"}] * 6, repeats=3,
-        base_preset="p", resolved_combos={f"c{i}": {"litellm_id": "x" * 40} for i in range(6)},
-        engine_versions={"miti": "1"}, engine_git_sha="a" * 40, change_goal="g" * 4000,
-        language="en", coded_span=None, sessions=sessions, total_units=MAX_UNITS, human_units=0,
+        created_by="a@example.com", created_at="2026-11-25T00:00:00+00:00", launch_id="L",
+        engine="miti", combo={"model": "claude", "tier": "t", "effort": "low"},
+        combo_key="claude/t/low", route_snapshot={"litellm_id": "x" * 40}, repeats=3,
+        eval_git_sha="a" * 40, protocol_version="1", engine_version=1, engine_git_sha="a" * 40,
+        change_goal="g" * 4000, language="en", coded_span=None, sessions=sessions,
+        total_units=MAX_UNITS,
     )
     doc["cells_wait"] = {
         f"{sid}/{j}": {"next_try_at": 1.7e9}

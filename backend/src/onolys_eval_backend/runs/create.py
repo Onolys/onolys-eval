@@ -9,7 +9,7 @@ from onolys_engine import Engine
 from onolys_eval.constants import EVALUATION_IDS
 
 from onolys_eval_backend.eval_cells import RouteSnapshot
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import (
     ensure_session,
 )
@@ -20,6 +20,7 @@ from onolys_eval_backend.matrix import (
 )
 from onolys_eval_backend.runs.models import RunInputError
 from onolys_eval_backend.runs.sources import dataset_sources, pinned_sessions, upload_sources
+from onolys_eval_backend.runs.versions import engine_identity
 from onolys_eval_backend.scheduler.routes import route_snapshot
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,25 @@ def _git_sha():
         ).strip()
     except (OSError, subprocess.SubprocessError):
         return "unknown"
+
+
+def _enqueue_tick(services, rid):
+    try:
+        services.queue.enqueue(
+            "tick", {"eval_run_id": rid, "n": 1}, task_id=f"{rid}-tick-1"
+        )
+    except Exception as exc:
+        # No exc_info: the JSON log filter reduces exception records to the class name. The
+        # message of a Cloud Tasks API error carries no run content, so log it (bounded).
+        logger.error(
+            "tick_enqueue_failed: %s: %s",
+            type(exc).__name__,
+            str(exc)[:200],
+            extra={"json_fields": {"eval_run_id": rid}},
+        )
+        services.repository.update_run(
+            rid, {"status": "failed", "finished_at": now(), "error": {"code": "enqueue_failed"}}
+        )
 
 
 def create_run(
@@ -92,7 +112,7 @@ def create_run(
         any(e != "human" for e in engines),
     )
     n_sessions = len(sources) if sources is not None else len(sessions_in)
-    plan = plan_units([{"session_id": str(i)} for i in range(n_sessions)], engines, combos,
+    plan_units([{"session_id": str(i)} for i in range(n_sessions)], engines, combos,
                       body.repeats)
     if sources is not None and any(e.startswith("oneshot") for e in engines):
         if any(not (src.change_goal or "").strip() for src, _ in sources):
@@ -119,49 +139,41 @@ def create_run(
         if "human" in engines and any(gold is None for *_, gold in sessions_in):
             raise RunInputError("Human requires gold.")
 
-    rid = uuid4().hex
-    human_units = n_sessions if "human" in engines else 0
-    doc = build_group_doc(
-        name=body.name,
-        description=body.description,
-        input=ref.model_dump(exclude_none=True),
-        created_by=created_by,
-        created_at=now(),
-        engines=engines,
-        selection=body.selection.model_dump(),
-        combos=combos,
-        repeats=body.repeats,
-        base_preset=base,
-        resolved_combos=resolved_combos,
-        engine_versions={e: Engine.load(e).protocol().version for e in engines if e != "human"},
-        engine_git_sha=_git_sha(),
-        change_goal=body.change_goal,
-        language=body.language,
-        coded_span=body.coded_span,
-        sessions={
-            sid: session_entry(dataset_session_id, order, sha)
-            for order, (sid, dataset_session_id, sha, _) in enumerate(sessions_in)
-        },
-        total_units=len(plan),
-        human_units=human_units,
-    )
-    doc["eval_run_id"] = rid
-    services.repository.create_group(rid, doc)
-    if doc["status"] != "done":
-        try:
-            services.queue.enqueue(
-                "tick", {"eval_run_id": rid, "n": 1}, task_id=f"{rid}-tick-1"
+    # Interim expansion (Task 3 owns launch expansion): one run doc per engine x combo.
+    launch_id = uuid4().hex
+    identity = engine_identity()
+    rids = []
+    for engine in (e for e in engines if e != "human"):
+        for combo in combos:
+            rid = uuid4().hex
+            key = combo_key(combo)
+            doc = build_run_doc(
+                name=body.name,
+                description=body.description,
+                input=ref.model_dump(exclude_none=True),
+                created_by=created_by,
+                created_at=now(),
+                launch_id=launch_id,
+                engine=engine,
+                combo=combo,
+                combo_key=key,
+                route_snapshot=resolved_combos[key],
+                repeats=body.repeats,
+                eval_git_sha=_git_sha(),
+                protocol_version=str(Engine.load(engine).protocol().version),
+                change_goal=body.change_goal,
+                language=body.language,
+                coded_span=body.coded_span,
+                sessions={
+                    sid: session_entry(dataset_session_id, order, sha)
+                    for order, (sid, dataset_session_id, sha, _) in enumerate(sessions_in)
+                },
+                total_units=n_sessions * body.repeats,
+                **identity,
             )
-        except Exception as exc:
-            # No exc_info: the JSON log filter reduces exception records to the class name. The
-            # message of a Cloud Tasks API error carries no run content, so log it (bounded).
-            logger.error(
-                "tick_enqueue_failed: %s: %s",
-                type(exc).__name__,
-                str(exc)[:200],
-                extra={"json_fields": {"eval_run_id": rid}},
-            )
-            services.repository.update_run(
-                rid, {"status": "failed", "finished_at": now(), "error": {"code": "enqueue_failed"}}
-            )
+            doc["eval_run_id"] = rid
+            services.repository.create_group(rid, doc)
+            rids.append(rid)
+            _enqueue_tick(services, rid)
+    rid = rids[0]
     return rid, services.repository.get_run(rid)["status"]

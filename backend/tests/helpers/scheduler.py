@@ -7,7 +7,7 @@ from uuid import uuid4
 from helpers.native import source
 from onolys_eval.constants import EVALUATION_IDS
 
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import ensure_session
 from onolys_eval_backend.matrix import combo_key
 from onolys_eval_backend.scheduler.routes import route_snapshot
@@ -24,16 +24,18 @@ def group(services, engines=EVALUATION_IDS, *, sessions=1, repeats=1):
     tier = next(iter(model.tiers.values()))
     combo = {"model": model.id, "tier": tier.id, "effort": tier.default_effort}
     rid = uuid4().hex
-    doc = build_group_doc(
+    snapshot = route_snapshot(services, "default", combo).model_dump()
+    doc = build_run_doc(
         name="Synthetic", description=None, input={"upload_id": "synthetic"},
         created_by="allowed@example.test", created_at=datetime.now(UTC).isoformat(),
-        engines=list(engines), selection={}, combos=[combo], repeats=repeats, base_preset="default",
-        resolved_combos={combo_key(combo): route_snapshot(services, "default", combo).model_dump()},
-        engine_versions=dict.fromkeys(engines, "4.2.1"), engine_git_sha="test-sha",
-        change_goal="Synthetic goal", language="en", coded_span=None,
-        sessions=entries,
-        total_units=sessions * repeats * len(engines), human_units=0,
+        launch_id=rid, engine=list(engines)[0], combo=combo, combo_key=combo_key(combo),
+        route_snapshot=snapshot, repeats=repeats, eval_git_sha="test-sha", protocol_version="1",
+        engine_version=1, engine_git_sha="a" * 40, change_goal="Synthetic goal", language="en",
+        coded_span=None, sessions=entries, total_units=sessions * repeats * len(engines),
     )
+    # Interim: multi-engine grid until Tasks 2-3 (single-combo scheduler) land.
+    doc.update(engines=list(engines), combos=[combo],
+               saved_config={"base_preset": "default", "resolved_combos": {combo_key(combo): snapshot}})
     services.repository.create_group(rid, {**doc, "eval_run_id": rid})
     return rid
 

@@ -1,7 +1,7 @@
 """Write a synthetic compare scenario (`fixtures/compare/<name>.json`) into the real stores.
 
 Every document is written with the functions the application uses: `ensure_session` imports each
-session, `build_group_doc` and `plan_cells` plan the grid, and the cell functions create, claim,
+session, `build_run_doc` and `plan_cells` plan the grid, and the cell functions create, claim,
 retry and finish each cell the way the scheduler and the cell worker do. The compare reads then
 run through the real `ServiceEvalRunSource`; nothing here replaces application logic.
 """
@@ -17,7 +17,7 @@ from onolys_engine import Route
 from onolys_eval_backend.constants import REPORT_PREFIX
 from onolys_eval_backend.costs import PriceBook
 from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import SessionSource, canonical_sha256, ensure_session
 from onolys_eval_backend.matrix import combo_key
 from onolys_eval_backend.scheduler.plan import plan_cells, run_id_for
@@ -161,14 +161,18 @@ def seed(services, scenario: dict, *, eval_run_id: str | None = None,
     resolved = {combo_key(c): _route(spec) for c, spec in zip(combos, scenario["combos"], strict=True)}
     engines = scenario["engines"]
     plan = plan_cells({"engines": engines, "combos": combos, "repeats": scenario["repeats"]})
-    doc = build_group_doc(
+    doc = build_run_doc(
         name=scenario["name"], description=None, input={"dataset_id": scenario["dataset_id"]},
-        created_by="synthetic@example.test", created_at=CREATED_AT, engines=engines, selection={},
-        combos=combos, repeats=scenario["repeats"], base_preset="default",
-        resolved_combos=resolved, engine_versions=dict.fromkeys(engines, "4.2.1"),
-        engine_git_sha="synthetic", change_goal=scenario["change_goal"],
+        created_by="synthetic@example.test", created_at=CREATED_AT, launch_id=rid,
+        engine=engines[0], combo=combos[0], combo_key=combo_key(combos[0]),
+        route_snapshot=resolved[combo_key(combos[0])], repeats=scenario["repeats"],
+        eval_git_sha="synthetic", protocol_version="1", engine_version=1,
+        engine_git_sha="a" * 40, change_goal=scenario["change_goal"],
         language=scenario["language"], coded_span=None, sessions=entries,
-        total_units=len(sids) * len(plan), human_units=0)
+        total_units=len(sids) * len(plan))
+    # Interim: multi-engine scenario grid until Tasks 2-3 (single-combo scheduler) land.
+    doc.update(engines=engines, combos=combos,
+               saved_config={"base_preset": "default", "resolved_combos": resolved})
     repository.create_group(rid, {**doc, "eval_run_id": rid})
 
     recorded = _outcomes(scenario, sids)

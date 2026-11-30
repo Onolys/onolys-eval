@@ -32,7 +32,7 @@ def post_run(request: Request, body: RunRequest):
         return {
             "run_id": rid,
             "status": status,
-            "engines": services.repository.get_run(rid)["engines"],
+            "engines": [services.repository.get_run(rid)["engine"]],
         }
     except HTTPException:
         raise
