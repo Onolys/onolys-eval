@@ -1,8 +1,12 @@
 """Slot presence on fixed volleys, using the engine's MITI merge."""
+from types import SimpleNamespace
+
 import pytest
 from onolys_engine import RoleTurn, TranscriptTurn, build_volleys, segment_params
 
+from onolys_eval.metrics import report_metrics  # noqa: F401  (registers the metrics)
 from onolys_eval.metrics.lines import NO_LINE_OUTPUT, LineSession
+from onolys_eval.metrics.registry import run_metric
 from onolys_eval.metrics.slots import (
     compute_slot_metrics,
     per_code_scores,
@@ -103,6 +107,12 @@ def _run(codes, *, has_lines=True):
     )
 
 
+def _slot_rows(result):
+    data = SimpleNamespace(slot_result=result)
+    return [run_metric(metric, data, ["run-id"]).rows[0]
+            for metric in ("slot_accuracy", "slot_detail", "slot_macro_f1")]
+
+
 def test_partial_volley_is_skipped_and_empty_sets_match():
     turns = [
         TurnView("t1", "A", True, "You feel ready.", None, None),
@@ -114,11 +124,17 @@ def test_partial_volley_is_skipped_and_empty_sets_match():
         "s1", turns, {"t1": ("sr",), "t4": ()},
         _run({"t2": ("cr",), "t3": ("question",)}),
     )
-    combo = compute_slot_metrics([session], ["run-id"], ["sr", "cr", "question"]).combos["run-id"]
+    result = compute_slot_metrics([session], ["run-id"], ["sr", "cr", "question"])
+    combo = result.combos["run-id"]
     assert combo.aligned == 1 and combo.skipped_volleys == 1
     assert combo.slot_accuracy == 1.0
     assert combo.macro_f1 is None
     assert combo.per_code["cr"] == {"p": None, "r": None, "f1": None}
+    accuracy, detail, macro = _slot_rows(result)
+    assert (accuracy.value, accuracy.n, accuracy.repeats, accuracy.na) == (1.0, 1, 1, None)
+    assert (detail.value, detail.n, detail.repeats, detail.na) == (1.0, 1, 1, None)
+    assert (macro.value, macro.n, macro.repeats) == (None, 0, 0)
+    assert macro.na == {"reason": "no positive slots"}
 
 
 def test_repeats_average_before_equally_weighted_sessions():
@@ -135,11 +151,32 @@ def test_repeats_average_before_equally_weighted_sessions():
     ]
     combo = compute_slot_metrics(sessions, ["run-id"], ["question", "cr"]).combos["run-id"]
     assert combo.aligned == 3 and combo.skipped_volleys == 1
-    assert combo.repeats == 2
+    assert combo.accuracy_repeats == combo.macro_f1_repeats == 2
     assert combo.slot_accuracy == pytest.approx(0.375)
     assert combo.macro_f1 == pytest.approx(5 / 12)
     assert combo.per_code["question"] == pytest.approx({"p": 1.0, "r": 0.375, "f1": 5 / 12})
     assert combo.per_code["cr"] == {"p": 0.0, "r": None, "f1": 0.0}
+
+
+def test_slot_rows_count_only_sessions_and_repeats_that_contribute():
+    turns = [TurnView("t1", "A", True, "What has helped?", None, None)]
+    positive = {"t1": ("question",)}
+    match = _run({})
+    false_positive = _run(positive)
+    sessions = [
+        _session("mixed", turns, {"t1": ()}, match, false_positive),
+        _session("empty", turns, {"t1": ()}, match, match, match),
+        _session("unaligned", turns, {}, match, match, match, match),
+        _session("positive", turns, positive, false_positive),
+    ]
+    result = compute_slot_metrics(sessions, ["run-id"], ["question"])
+    accuracy, detail, macro = _slot_rows(result)
+
+    assert (accuracy.value, accuracy.n, accuracy.repeats, accuracy.na) == (5 / 6, 3, 3, None)
+    assert (detail.value, detail.n, detail.repeats, detail.na) == (5 / 6, 3, 3, None)
+    assert (macro.value, macro.n, macro.repeats, macro.na) == (0.5, 2, 1, None)
+    assert detail.extra["aligned"] == 3
+    assert detail.extra["skipped_volleys"] == 1
 
 
 def test_run_without_line_output_has_no_slot_scores():
@@ -151,6 +188,8 @@ def test_run_without_line_output_has_no_slot_scores():
     assert combo.lane == slot_na_reason(result, combo) == NO_LINE_OUTPUT
     assert combo.slot_accuracy is None and combo.macro_f1 is None
     assert combo.per_code == {}
+    for row in _slot_rows(result):
+        assert (row.value, row.n, row.repeats, row.na) == (None, 0, 0, {"reason": NO_LINE_OUTPUT})
 
 
 def test_missing_human_labels_give_no_slot_scores():
@@ -159,6 +198,9 @@ def test_missing_human_labels_give_no_slot_scores():
     result = compute_slot_metrics([session], ["run-id"], ["question"])
     assert result.missing == "human" and result.combos == {}
     assert slot_na_reason(result, None) == "no human line labels"
+    for row in _slot_rows(result):
+        assert (row.value, row.n, row.repeats) == (None, 0, 0)
+        assert row.na == {"reason": "no human line labels"}
 
 
 def test_gold_without_any_complete_volley_gives_no_slot_scores():
@@ -169,3 +211,6 @@ def test_gold_without_any_complete_volley_gives_no_slot_scores():
     assert combo.aligned == 0 and combo.skipped_volleys == 1
     assert combo.slot_accuracy is None and combo.macro_f1 is None
     assert slot_na_reason(result, combo) == "no aligned volleys"
+    for row in _slot_rows(result):
+        assert (row.value, row.n, row.repeats) == (None, 0, 0)
+        assert row.na == {"reason": "no aligned volleys"}

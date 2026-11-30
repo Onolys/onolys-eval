@@ -55,6 +55,14 @@ def test_report_metrics_match_original_two_combo_fixture(native_services):
         body = response.json()
         assert body["meta"]["pairing"] == {"paired": 2, "of": 2}
         assert {entry["combo_key"] for entry in body["meta"]["combos"]} == set(combo_keys)
-        actual = {section["id"]: row_counts(section["rows"], ids)
-                  for section in body["sections"]}
+        # The archive predates slot metrics. The current report snapshots cover those rows.
+        actual = {}
+        for section in body["sections"]:
+            section_id = section["id"]
+            if section_id == "slots":
+                continue
+            rows = section["rows"]
+            if section_id == "leaderboard":
+                rows = [row for row in rows if row["metric"] not in {"slot_accuracy", "slot_macro_f1"}]
+            actual[section_id] = row_counts(rows, ids)
         assert actual == {section: row_counts(rows) for section, rows in expected.items()}, tab

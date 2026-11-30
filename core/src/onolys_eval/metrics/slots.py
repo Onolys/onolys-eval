@@ -67,8 +67,10 @@ def per_code_scores(human: Set[Slot], predicted: Set[Slot],
 @dataclass
 class ComboSlots:
     lane: str | None = None
-    sessions: int = 0
-    repeats: int = 0
+    accuracy_sessions: int = 0
+    accuracy_repeats: int = 0
+    macro_f1_sessions: int = 0
+    macro_f1_repeats: int = 0
     aligned: int = 0
     skipped_volleys: int = 0
     per_code: PerCodeScores = field(default_factory=dict)
@@ -153,17 +155,23 @@ def compute_slot_metrics(sessions: Sequence[LineSession], combos: Sequence[str],
             out.combos[combo] = ComboSlots(lane=NO_LINE_OUTPUT)
             continue
 
-        scored = [(alignment, runs) for alignment, runs in sessions_and_runs if runs]
+        with_runs = [(alignment, runs) for alignment, runs in sessions_and_runs if runs]
         session_scores = []
-        for alignment, runs in scored:
+        accuracy_repeats = []
+        macro_f1_repeats = []
+        for alignment, runs in with_runs:
             repeat_scores = [_score_repeat(alignment, run, universe, codes_labeled) for run in runs]
             session_scores.append(_average_scores(repeat_scores, codes_labeled))
+            accuracy_repeats.append(sum(score.accuracy is not None for score in repeat_scores))
+            macro_f1_repeats.append(sum(score.macro_f1 is not None for score in repeat_scores))
         scores = _average_scores(session_scores, codes_labeled)
         out.combos[combo] = ComboSlots(
-            sessions=len(scored),
-            repeats=max((len(runs) for _, runs in scored), default=0),
-            aligned=sum(alignment.aligned for alignment, _ in scored),
-            skipped_volleys=sum(alignment.skipped for alignment, _ in scored),
+            accuracy_sessions=sum(count > 0 for count in accuracy_repeats),
+            accuracy_repeats=max(accuracy_repeats, default=0),
+            macro_f1_sessions=sum(count > 0 for count in macro_f1_repeats),
+            macro_f1_repeats=max(macro_f1_repeats, default=0),
+            aligned=sum(alignment.aligned for alignment, _ in with_runs),
+            skipped_volleys=sum(alignment.skipped for alignment, _ in with_runs),
             per_code=scores.per_code,
             macro_f1=scores.macro_f1,
             slot_accuracy=scores.accuracy,
@@ -175,4 +183,9 @@ def slot_na_reason(result: SlotMetrics, combo: ComboSlots | None) -> str:
     """Explain why a slot metric could not give a score."""
     if result.missing:
         return NO_HUMAN_LINE_LABELS
-    return (combo.lane if combo else None) or "no aligned volleys"
+    if combo is not None:
+        if combo.lane:
+            return combo.lane
+        if combo.aligned:
+            return "no positive slots"
+    return "no aligned volleys"
