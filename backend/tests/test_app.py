@@ -1,11 +1,32 @@
 """App construction: CORS, injected services and configuration."""
 
+import re
+from pathlib import Path
+
 import pytest
+from fastapi.routing import iter_route_contexts
 from helpers.app import ENV, client
 from pydantic import ValidationError
 
 from onolys_eval_backend import create_app
 from onolys_eval_backend.config import EvalConfig
+
+
+def test_api_reference_matches_registered_routes():
+    app = create_app(EvalConfig(**ENV))
+    reference_path = Path(__file__).resolve().parents[2] / "docs/reference/backend-api.md"
+    documented = set(re.findall(
+        r"^\| `([A-Z]+)` \| `(/[^ `]+)` \|",
+        reference_path.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    ))
+    registered = {
+        (method, route.path)
+        for route in iter_route_contexts(app.routes)
+        for method in route.methods or ()
+    }
+
+    assert documented == registered
 
 
 def test_cors_outermost_for_preflight_and_denials():

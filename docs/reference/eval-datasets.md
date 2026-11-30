@@ -1,6 +1,39 @@
 # Evaluation datasets
 
-Metadata, scripts and manifests live in `eval/datasets/<id>/`. The repository is public: dataset content (transcripts, codes, PDFs, CSVs) is never committed. `onolys-eval fetch`, `convert` and `upload` keep it in a private cache outside git and in the private datasets bucket (`upload` and `run --source bucket` require `GCP_PROJECT` and `DATASETS_BUCKET`) (`datasets/<id>/<session>/{transcript,gold}.json`, plus the raw coded/uncoded PDFs for PDF datasets). Manifest fields are described in [eval-site.md](eval-site.md#dataset-manifest-original-source-fields). Audio and video are never stored; we keep `transcript.v1` and `gold.v1` only.
+Dataset metadata lives in `datasets/<id>/`, with a `manifest.yaml` and any
+mapping or override files. Source files and converted dataset content are kept
+outside git. Use `onolys-eval fetch <id>` and `onolys-eval convert <id>` to prepare
+the local cache. `onolys-eval upload <id>` writes the resolved manifest to
+`datasets/<id>/manifest.json` and writes `transcript.json` and `gold.json` under
+`datasets/<id>/<session>/` in the private dataset bucket. The uploader includes
+the coded and uncoded PDFs for PDF sources and includes reference audio if the
+session manifest provides an `audio_url`. Uploads and `run --source bucket`
+require `GCP_PROJECT` and `DATASETS_BUCKET`.
+
+The manifest's `source_format` selects the converter.
+
+| Format | Dataset | Converter |
+|---|---|---|
+| `pdf` (default) | Both CASAA sets | [pdf.py](../../core/src/onolys_eval/convert/pdf.py) |
+| `mitags_csv` | `mi-tags-sample` | [mitags.py](../../core/src/onolys_eval/convert/mitags.py) |
+| `annomi_csv` | `annomi` | [annomi.py](../../core/src/onolys_eval/convert/annomi.py) |
+| `hlqc_zip` | `hlqc` | [hlqc.py](../../core/src/onolys_eval/convert/hlqc.py) |
+| `automisc_zip` | `automisc-human` | [automisc.py](../../core/src/onolys_eval/convert/automisc.py) |
+| `welivita_csv` | `welivita-mi` | [welivita.py](../../core/src/onolys_eval/convert/welivita.py) |
+| `phac_html` | `phac-en` | [phac.py](../../core/src/onolys_eval/convert/phac.py) |
+| `annosum_csv` | `annosum-mi` | [annosum.py](../../core/src/onolys_eval/convert/annosum.py) |
+
+`source_media`, `transcript_origin`, `labels_summary`, `label_scheme` and
+`miti_version` describe the source material. A session can override
+`source_media`. `overlaps_with` records datasets sharing interviews. PDF
+manifests list coded and uncoded URLs per session. Other formats declare
+`source_files` and can set `sessions_from_source: true` to derive the session
+list from fetched files. [Manifest schema](../../core/src/onolys_eval/manifest.py)
+
+Gold can contain partial counts, globals or turn codes. A missing or null
+label leaves that value unavailable for comparison. An explicit zero means
+the count was measured as zero. Assign a new item ID when its human labels
+or transcript change. [Core rules](../rules/core-rules.md)
 
 Terms: unless noted, reuse terms are not separately confirmed and every dataset is for internal evaluation only. Change goals marked "curated" were written from the transcript and await owner review.
 
@@ -33,7 +66,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Original media: demonstration videos from public sources (per the paper abstract) and transcript. How the transcripts were made is not stated in the README or abstract, so `transcript_origin` is omitted.
 - Label scheme: MITI 4.2 therapist behavior codes and 4 global scores (plus CLEAR 1.0 client tags, which we ignore).
 - Files: `sample_global_mitis.csv` holds 2 complete sessions (`Type 1 Diabetes Counseling Video`, annotator A3, 98 turns; `The Ineffective Physician_ Non-Motivational Approach`, annotator A2, 24 turns) with `Tagged Text` (`T: [Code] text` per turn), `Only Text`, `Only Tags`, and Empathy, SofteningSustainTalk, CultivatingChangeTalk, Partnership scores. `sample_utterances.csv` holds 10 isolated utterances from 10 other videos (columns `id`, `Video Title`, `Turn`, `Speaker`, `Text`, `Code`, `Annotator`, `Normalized Turn`); they are not sessions, so the converter reports and skips them.
-- Mapping (`onolys_eval/mitags.py`): Giving Information to `gi`; Persuade to `persuade`; Persuade with Permission to `persuade_permission`; Question to `question`; Simple Reflection to `sr`; Complex Reflection to `cr`; Affirm to `affirm`; Seeking/Seek Collaboration to `seek_collab`; Emphasize/Emphasizing Autonomy to `emphasize_autonomy`; Confront to `confront`. `Structure Statement` is not counted (the Onolys pack does not code structuring statements, so GI counts may be lower than a reader of the MITI manual expects). Client tags (Neutral, Change Talk, Counter-Change Talk) are ignored. Unknown tags are parse warnings and block upload. Globals map Empathy, SofteningSustainTalk (SST), CultivatingChangeTalk (CCT), Partnership.
+- Mapping (`onolys_eval/convert/mitags.py`): Giving Information to `gi`; Persuade to `persuade`; Persuade with Permission to `persuade_permission`; Question to `question`; Simple Reflection to `sr`; Complex Reflection to `cr`; Affirm to `affirm`; Seeking/Seek Collaboration to `seek_collab`; Emphasize/Emphasizing Autonomy to `emphasize_autonomy`; Confront to `confront`. `Structure Statement` is not counted (the Onolys pack does not code structuring statements, so GI counts may be lower than a reader of the MITI manual expects). Client tags (Neutral, Change Talk, Counter-Change Talk) are ignored. Unknown tags are parse warnings and block upload. Globals map Empathy, SofteningSustainTalk (SST), CultivatingChangeTalk (CCT), Partnership.
 - Partial gold: `gi`, `persuade`, `question`, `sr`, `cr`, `affirm`, `confront` are always integers (0 when absent). `persuade_permission`, `seek_collab` and `emphasize_autonomy` do not occur in the sample tag vocabulary, so they are `null` (not labeled) unless a session contains such a tag. Summaries are omitted.
 - Known gaps: 2 sessions only; one annotator per session; change goals curated (owner review pending).
 - Overlaps: the full MI-TAGS set reportedly includes 140 HLQC and 8 CASAA 2013 transcripts. Neither public sample session matches a CASAA series title; the manifest records the possible overlap with `casaa-miti421-video2013` as a note.
@@ -46,7 +79,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Original media: public YouTube (and some Vimeo) MI demonstration videos plus transcript. The per-session YouTube/Vimeo URL is in the manifest `notes`. The README calls the transcripts "faithfully transcribed"; the paper was not reachable, so `transcript_origin: human` rests on that wording.
 - Columns used: `transcript_id`, `mi_quality`, `video_title`, `video_url`, `topic`, `utterance_id` (order), `interlocutor` (therapist/client), `utterance_text`, `annotator_id`, `therapist_input_exists/subtype`, `reflection_exists/subtype`, `question_exists/subtype`. The change goal is the `topic` field (`change_goal_source: header`).
 - Annotators: 126 transcripts have one annotator. 7 (ids 7, 27, 55, 56, 66, 109, 130) were annotated by all ten; `AnnoMI-simple.csv` collapses them by majority vote. We apply the same idea to every code: a code counts only when a strict majority of that utterance's annotators gave it (ties are not counted).
-- Mapping (`onolys_eval/annomi.py`): `question_exists` (open or closed) to `question`; reflection subtype simple to `sr`, complex to `cr`; therapist input subtype `information` to `gi`. An utterance can carry several codes. Counts are per utterance, so a long utterance with two reflections counts once.
+- Mapping (`onolys_eval/convert/annomi.py`): `question_exists` (open or closed) to `question`; reflection subtype simple to `sr`, complex to `cr`; therapist input subtype `information` to `gi`. An utterance can carry several codes. Counts are per utterance, so a long utterance with two reflections counts once.
 - Not mapped (null): `persuade`, `persuade_permission` (input subtypes advice, options and negotiation are not cleanly Persuade versus Persuade with permission), `affirm`, `seek_collab`, `emphasize_autonomy`, `confront`. Client talk types (change, neutral, sustain) are ignored. No globals, no summaries.
 - Quality: `quality_label` high/low from `mi_quality`. `label_scheme`: "AnnoMI codes mapped to MITI counts (partial)"; `miti_version: null`.
 - Known gaps: one transcript (`transcript-121`, 598 utterances, 7,347 words) exceeds the engine's 6,000-word coded cap, so its manifest `coded_span` is the turn range 0 to 470 and counts cover only that span. Timestamps are not stored in `transcript.v1`. Because the labels are partial, comparisons only cover the four mapped counts.
@@ -70,7 +103,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Sessions (20): 10 HLQC conversations (`hlqc-high-001`, `hlqc-high-099`, `hlqc-high-117`, `hlqc-high-121`, `hlqc-high-127`, `hlqc-low-001`, `hlqc-low-026`, `hlqc-low-031`, `hlqc-low-033`, `hlqc-low-080`; 1,925 utterances, the paper says 1,924) and 10 smoking-cessation study conversations (`smoking-<conv_id>`; 821 utterances, 580 counsellor and 241 client, consensus labels from 4 annotators per the paper). Every conversation is coded in full (utterance indexes run contiguously from 0), so counts cover the whole session, `coded_span` is null, and there are no coverage warnings.
 - Original media: HLQC sessions are counseling videos (automatic captions, see `hlqc`); the smoking sessions are text chats from a chatbot study (counsellor is a chatbot per the paper's "chatbot study"; client is a human smoker). Dataset-level `source_media` is `[transcript]` with a per-session `[video, transcript]` override for HLQC; `transcript_origin` is omitted because it differs by session.
 - Turns: the coded utterances (a volley is split into utterances). Speakers `counsellor` / `client` map to roles clinician / client. Gold `utterance_codes` list the mapped MITI code per clinician utterance.
-- Mapping (`onolys_eval/automisc.py`), using the repo's `t2_label_GT` (MISC 2.5 tier 2) code set `CR AF SU RF EC SR ADP RCP GI ADW CO DI RCW WA OQ CQ FA FI ST`:
+- Mapping (`onolys_eval/convert/automisc.py`), using the repo's `t2_label_GT` (MISC 2.5 tier 2) code set `CR AF SU RF EC SR ADP RCP GI ADW CO DI RCW WA OQ CQ FA FI ST`:
 
 | MISC 2.5 code | Gold count |
 |---|---|
@@ -99,7 +132,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Original media: text only (`source_media: [transcript]`, `transcript_origin: human`).
 - Labels are human: trained counsellors recruited through UpWork labelled every helper sentence (two workers per batch, judges resolved conflicts, final observed agreement 93.2%, Fleiss kappa 0.55; paper section 3.3). The CSV has no model-predicted labels. We use `final agreed label`. 450 helper sentences stayed unresolved (`-`) and are not counted. Seeker rows are `N/A` and unlabeled.
 - Turns: one transcript turn per dialogue turn (its sentences joined with a space; whitespace normalised). Gold `utterance_codes` list one mapped code per labeled sentence of that turn, so a code can repeat. Counts are per sentence.
-- Mapping (`onolys_eval/welivita.py`), 15-label set from the paper's Table 1:
+- Mapping (`onolys_eval/convert/welivita.py`), 15-label set from the paper's Table 1:
 
 | Welivita & Pu label | Gold count | Helper sentences |
 |---|---|---|
@@ -117,7 +150,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Gaps: `seek_collab` is `null` (no such label). Warn and Direct count as `persuade` (owner decision, same as WA/DI in `automisc-human`). Total with this mapping: 13,383 mapped sentences, 3,428 labeled but not mapped, 450 unresolved . Some dialogues have only unmapped or unresolved labels, so all their mapped counts are 0. No globals, no summaries, no quality label. `miti_version: null`; `label_scheme`: "Welivita & Pu MI labels mapped to MITI counts (partial)". The per-session manifest `notes` give the mapped / unmapped / unresolved sentence counts. Change goals are a generic "Not stated" (curated).
 - Overlaps: none recorded.
 - Terms: CC BY-NC-SA 3.0 (non-commercial, share-alike, attribution). Cite the paper and read its ethics section (Reddit users are anonymous; do not try to identify them). Internal non-commercial evaluation only.
-- Catalog and picker with 2,000 sessions: the committed manifest is under 1 KB (`sessions_from_source: true`; sessions are derived from the fetched CSV by `welivita.derive_sessions` at `convert`, `upload` and CLI `run` time, and the full list is written only to the bucket `manifest.json`, which keeps the repo file under the 200,000-byte guard). The bucket manifest is about 0.75 MB and `GET /v1/datasets` reads and validates every manifest on each call (a failure in one gives 503 for all); `GET /v1/datasets/welivita-mi` returns 2,000 session rows and lists all 4,001 objects under the prefix. The new-run picker shows a "Sessions to run: N of TOTAL" slider (1 to TOTAL, default min(50, TOTAL)) that selects the first N sessions in manifest order; there is no per-session checkbox list. Not exercised by us.
+- Catalog and picker with 2,000 sessions: the committed manifest is under 1 KB (`sessions_from_source: true`; sessions are derived from the fetched CSV by `welivita.derive_sessions` at `convert`, `upload` and CLI `run` time, and the full list is written only to the bucket `manifest.json`, which keeps the repo file under the 200,000-byte guard). The bucket manifest is about 0.75 MB and `GET /v1/datasets` reads and validates every manifest on each call (a failure in one gives 503 for all); `GET /v1/datasets/welivita-mi` returns 2,000 session rows and lists all 4,001 objects under the prefix. The new-run picker shows a "Sessions to run: N of TOTAL" slider (1 to TOTAL, default min(50, TOTAL)) that selects the first N sessions in manifest order.
 
 ## phac-en
 
@@ -125,7 +158,7 @@ Terms: unless noted, reuse terms are not separately confirmed and every dataset 
 - Size: 4 sessions (actors, not real patients), 15 to 50 turns each: alcohol 50, eating 19, physical-inactivity 15, smoking 34. The fetch step downloads the four HTML pages (it sends a `curl/8.5` User-Agent because canada.ca stalls the default Python one).
 - Original media: video + transcript (`source_media: [video, transcript]`, `transcript_origin: human`, the page transcript is the script).
 - Roles come from the printed speaker labels: `DOCTOR` is clinician, `PATIENT` is client (kept as `speaker`). Excluded and never turned into turns: the narrator intro (`DR. SELBY:` or `DR. VALLIS:`, one paragraph per page, an on-camera physician explaining the scenario), `Text on screen:` teaching cues (the 5As/5Rs stage names such as Ask, Advise, Reflect, Rewards), `( ... )` stage directions, and the production credit. Excluded per page: alcohol 20, eating 18, physical-inactivity 17, smoking 20 paragraphs. The convert report lists them by category (narrator text is only printed, never stored). They are not in `gold.parse.warnings` because the upload step refuses any gold with warnings; an unlabeled paragraph of any other kind is a real warning and blocks upload.
-- Labels: none. Gold is the empty file (`counts: {}`, `globals: null`, `label_scheme: "none"`, `label_source: "no human labels"`); `miti_version: null`. The gold file is still required by upload and by the catalog (`has_gold` is true), so a run that selects the `human` engine gets an all-null gold and compares nothing. Use these for engine-only runs.
+- Labels: none. Gold is the empty file (`counts: {}`, `globals: null`, `label_scheme: "none"`, `label_source: "no human labels"`); `miti_version: null`. The gold file is still required by upload and by the catalog (`has_gold` is true), so Compare shows an unavailable human reference for these sessions. Engine results can still be compared.
 - Change goals (curated, owner review pending): alcohol "Reduce alcohol use", eating "Improve eating habits", physical-inactivity "Be more physically active", smoking "Cut back on or quit smoking" (the smoking patient is explicitly not ready to quit).
 - Terms: Government of Canada terms (<https://www.canada.ca/en/transparency/terms.html>): non-commercial reuse is allowed with attribution; commercial redistribution needs written permission. Internal evaluation use only; no page text is committed.
 

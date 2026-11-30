@@ -13,7 +13,7 @@ Source of truth: [PRD.md](PRD.md). Repo Onolys/onolys-eval, branch `chore/eval-c
 | 3 | `git_sha` out of tfvars, `live-tfvars.py`, free `staging` renames | 2 | done |
 | 4 | Pin bump, `MAX_CHANGE_GOAL_CHARS` import, delete `Bucket` | 06a merged | done |
 | 5 | Seed test data through real `create_run` / tick / `CellWorker` | 03 merged | done |
-| 6 | Docs: `backend-api.md`, user guide, datasets, isolated envs, `AGENTS.md` | 1, 2, 3, 4, 5, 04 merged | todo |
+| 6 | Docs: `backend-api.md`, user guide, datasets, isolated envs, `AGENTS.md` | 1, 2, 3, 4, 5, 04 merged | done |
 | 7 | Single-cut rollout: vars, merge, Terraform, deploy | 2, 3, 4, 5, 6 | todo |
 | 8 | Final acceptance greps and touched-set run | 7 | todo |
 
