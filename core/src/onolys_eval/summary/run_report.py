@@ -115,7 +115,8 @@ def _parse_common(engine: str, body: Mapping[str, Any], run_id: str) -> ParsedRu
         except ValidationError:
             raise InvalidReportTip(f"Run {run_id} has an invalid tip[{index}]") from None
     if any(g["onolys"]["score"] is None for g in body["globals"]):
-        return _unparseable(engine, REASON_NULL_GLOBAL)
+        return ParsedRun(engine=engine, status="unparseable", reason=REASON_NULL_GLOBAL,
+                         tips=tuple(tips))
     scores = report_scores(body)
     parsed = _scores(engine, scores)
     if isinstance(parsed, ParsedRun):
@@ -124,8 +125,11 @@ def _parse_common(engine: str, body: Mapping[str, Any], run_id: str) -> ParsedRu
     reasons = {}
     for entry in body["globals"]:
         onolys = entry["onolys"]
+        reason = onolys.get("reason")
+        if reason is not None and not isinstance(reason, str):
+            raise ValueError("Global reason must be text")
         reasons[entry["item_id"]] = GlobalReason(
-            reason=str(onolys.get("reason") or ""),
+            reason=reason or "",
             evidence=tuple(Evidence(turn_id=e["turn_id"], quote=e["quote"])
                            for e in onolys.get("evidence") or ()))
     instances: list[Instance] = []

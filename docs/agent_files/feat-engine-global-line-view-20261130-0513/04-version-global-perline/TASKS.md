@@ -14,7 +14,7 @@ Source of truth: [PRD.md](PRD.md). Repo is eval (Onolys/onolys-eval, branch `fea
 | 4 | Web: inline reasons in `LaneTable` + "Show reasons" switch | 3 | done |
 | 5 | Backend: per-line table and `/v1/compare/line-table` | none | done |
 | 6 | Web: "Agreement by session" panel | 5 | done |
-| 7 | Backend: `/v1/compare/globals` | 2, 3 | todo |
+| 7 | Backend: `/v1/compare/globals` | 2, 3 | done |
 | 8 | Web: Global view tab | 7 | todo |
 | 9 | Backend: engine changelog module and route | 1 | todo |
 | 10 | Web: version chip, changelog dialog, Runs version format | 9 | todo |

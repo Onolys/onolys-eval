@@ -17,11 +17,14 @@ from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
 from onolys_eval_backend.compare.data import CompareData
-from onolys_eval_backend.compare.request import fail, load_view
+from onolys_eval_backend.compare.global_view import session_globals, verified_evidence
+from onolys_eval_backend.compare.loader import CompareLoader, CompareProjection
+from onolys_eval_backend.compare.request import fail, load_saved_view, load_view
 from onolys_eval_backend.reports import evaluate
 
 compare_router = APIRouter(prefix="/v1/compare")
 CompareView = Annotated[CompareData, Depends(load_view)]
+SavedView = Annotated[tuple[CompareLoader, CompareProjection, list[str]], Depends(load_saved_view)]
 
 
 def _line_matches(v):
@@ -141,9 +144,7 @@ def reasoning(v: CompareView, code: str | None = None, combo: str | None = None,
                 rows.append((metric, "snippets", {"session_id": run.cell["sid"],
                     "combo_key": run.cell["combo_key"], "repeat": run.cell["repeat"],
                     "rationale": reason.reason, "withheld": reason.reason == "",
-                    "evidence": [{"turn_id": e.turn_id, "quote": e.quote}
-                                 for e in reason.evidence if e.turn_id in turns
-                                 and e.quote in turns[e.turn_id].text]}))
+                    "evidence": verified_evidence(reason, turns)}))
     # Gold notes share the same page budget and are omitted for AI-only/global requests.
     if combo is None and kind is None:
         rows.extend(_human_notes(v, code, session))
@@ -160,15 +161,17 @@ def _engines(v):
     return {c["combo_key"]: c["engine"] for c in v.combos}
 
 
-def _session(v, sid):
-    if sid not in v.projection.sessions:
-        fail(404, "not_found")
+def _checked_turns(read_turns, projection, sid):
     try:
-        turns = v.loader.session_turns(v.projection, sid)
+        return read_turns(projection, sid)
     except TranscriptChanged:
         fail(409, "transcript_changed")
     except SourceNotFound:
         fail(404, "not_found")
+
+
+def _session(v, sid):
+    turns = _checked_turns(v.loader.session_turns, v.projection, sid)
     s = next(s for s in v.sessions if s.session_id == sid)
     return s, turns
 
@@ -200,18 +203,39 @@ def get_line_table(request: Request, v: CompareView):
     return line_table(v)
 
 
-@compare_router.get("/lines")
-def lines(v: CompareView, session: str | None = None):
-    if session not in (None, "all"):
-        return _session_lines(v, session)
+def _all_sessions(projection, build):
     sessions = []
-    for sid in v.projection.sessions:
+    for sid in projection.sessions:
         try:
-            sessions.append(_session_lines(v, sid))
+            sessions.append(build(sid))
         except HTTPException as exc:
             if exc.status_code not in (404, 409):  # changed transcript or missing source
                 raise
     return {"sessions": sessions}
+
+
+@compare_router.get("/lines")
+def lines(v: CompareView, session: str | None = None):
+    if session not in (None, "all"):
+        return _session_lines(v, session)
+    return _all_sessions(v.projection, lambda sid: _session_lines(v, sid))
+
+
+@compare_router.get("/globals")
+def globals_view(view: SavedView, session: str | None = None,
+                 global_ids: str | None = Query(None, alias="globals")):
+    selected = global_ids.split(",") if global_ids else GLOBAL_IDS
+    if any(key not in GLOBAL_IDS for key in selected):
+        fail(422, "invalid_filter")
+    loader, projection, run_ids = view
+
+    def build(sid):
+        turns = _checked_turns(loader.session_run_turns, projection, sid)
+        return session_globals(projection, sid, run_ids, selected, turns)
+
+    if session not in (None, "all"):
+        return {"sessions": [build(session)]}
+    return _all_sessions(projection, build)
 
 
 @compare_router.get("/turn")

@@ -192,20 +192,25 @@ class CompareLoader:
         self.cache.put(statuses, cells, projection)
         return projection
 
-    def session_turns(self, projection: CompareProjection, sid: str) -> tuple[TurnView, ...]:
-        """Reverify saved transcripts on line reads, including after a terminal cache hit."""
+    def session_run_turns(self, projection: CompareProjection, sid: str
+                          ) -> dict[str, tuple[TurnView, ...]]:
+        """Reverify this session's saved transcripts after a terminal cache hit."""
         if sid not in projection.sessions:
             raise SourceNotFound(sid)
-        mine = [r for r in projection.runs if r.cell["sid"] == sid]
-        if not mine:
-            return ()
-        transcripts, turns = {}, []
-        for run in mine:
+        transcripts, turns = {}, {}
+        for run in projection.runs:
+            if run.cell["sid"] != sid:
+                continue
             source_sid = run.cell["source_sid"]
             if source_sid not in transcripts:
                 transcripts[source_sid] = self.source.transcript(source_sid)
-            turns.append(project_transcript(run.doc, transcripts[source_sid]))
-        return _common_turns(turns)
+            turns[run.cell["run_id"]] = project_transcript(run.doc, transcripts[source_sid])
+        return turns
+
+    def session_turns(self, projection: CompareProjection, sid: str) -> tuple[TurnView, ...]:
+        """Return the freshly verified turns that all selected results have in common."""
+        turns = self.session_run_turns(projection, sid)
+        return _common_turns(list(turns.values())) if turns else ()
 
 
 def _common_turns(turns_by_run):

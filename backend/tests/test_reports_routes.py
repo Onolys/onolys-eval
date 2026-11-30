@@ -10,6 +10,8 @@ from helpers.compare_edits import (
     edit_group,
     edit_report,
 )
+from onolys_eval.gold import GLOBAL_IDS
+from onolys_eval.summary import run_report
 
 from onolys_eval_backend.compare import request as compare_request
 from onolys_eval_backend.compare.source import ServiceEvalRunSource
@@ -351,3 +353,152 @@ def test_unpriced_and_no_usage_are_na_cost(routes):
     row = next(r for section in data["sections"] for r in section["rows"]
                if r["metric"] == "ops_cost" and r["combo"] == seeded.key("miti", "A"))
     assert row["extra"]["cell"]["na"]
+
+
+TIP = {
+    "rank": 1, "title": "Ask an open question", "item_id": "question",
+    "observation": "The clinician asked a closed question.",
+    "quote": {"turn_id": "t3", "start": 0, "end": 9, "text": "Synthetic"},
+    "alternative": "What do you want to change?",
+    "why_it_matters": "An open question invites the client to elaborate.",
+}
+
+
+@pytest.mark.parametrize("count", [1, 4])
+def test_globals_route_matches_line_scores(routes, count):
+    seeded, _, get, base = routes("lines")
+    keys = seeded.keys[:count]
+    params = {"runs": ",".join(keys), "session": "all", "globals": ",".join(GLOBAL_IDS)}
+    response = get(base + "/globals", params=params)
+    assert response.status_code == 200, response.text
+    sessions = response.json()["sessions"]
+    assert [row["session_id"] for row in sessions] == seeded.items
+    for row in sessions:
+        selected = {**params, "session": row["session_id"]}
+        line_scores = get(base + "/lines", params=selected).json()["globals"]
+        assert set(row["human"]) == set(GLOBAL_IDS)
+        assert row["human"] == line_scores["human"]
+        assert list(row["runs"]) == keys
+        for key, repeats in row["runs"].items():
+            assert [repeat["repeat"] for repeat in repeats] == [0, 1]
+            assert [repeat["globals"] for repeat in repeats] == line_scores["combos"][key]
+        one = get(base + "/globals", params=selected)
+        assert one.status_code == 200, one.text
+        assert one.json() == {"sessions": [row]}
+
+
+def test_globals_filters_saved_reasons_and_scores_but_keeps_complete_tips(routes):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+
+    def edit(report, score, reason):
+        cct = next(row["onolys"] for row in report["globals"] if row["item_id"] == "cct")
+        cct.update(score=score, reason=reason, evidence=[
+            {"turn_id": "t3", "quote": "clinician"},
+            {"turn_id": "t2", "quote": "clinician"},
+            {"turn_id": "t1", "quote": "clinician"},
+            {"turn_id": "t3", "quote": ""},
+            {"turn_id": "t3", "quote": "CLINICIAN"},
+            {"turn_id": "missing", "quote": "clinician"},
+        ])
+        report["tips"] = [TIP]
+
+    edit_report(seeded, seeded.cell_id(0, "miti", "A", repeat=0),
+                lambda report: edit(report, 3, "Saved reason."))
+    edit_report(seeded, seeded.cell_id(0, "miti", "A", repeat=1),
+                lambda report: edit(report, 4, ""))
+    selected = {"runs": key, "session": seeded.items[0], "globals": "cct"}
+    response = get(base + "/globals", params=selected)
+    assert response.status_code == 200, response.text
+    row, = response.json()["sessions"]
+    assert row["human"] == {"cct": 4}
+    repeats = row["runs"][key]
+    assert [repeat["globals"] for repeat in repeats] == [{"cct": 3}, {"cct": 4}]
+    for repeat, reason, withheld in zip(repeats, ("Saved reason.", ""), (False, True), strict=True):
+        assert repeat["reasons"] == {"cct": {
+            "reason": reason, "withheld": withheld,
+            "evidence": [{"turn_id": "t3", "quote": "clinician"}],
+        }}
+        assert repeat["tips"] == [TIP]
+
+
+def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(routes):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+
+    def null_score(report):
+        report["globals"][0]["onolys"]["score"] = None
+        report["tips"] = [TIP]
+
+    for session in range(2):
+        for repeat in range(2):
+            edit_report(seeded, seeded.cell_id(session, "miti", "A", repeat=repeat), null_score)
+    response = get(base + "/globals", params={"runs": key, "globals": "cct"})
+    assert response.status_code == 200, response.text
+    rows = response.json()["sessions"]
+    assert [row["session_id"] for row in rows] == seeded.items
+    for row in rows:
+        assert row["runs"][key] == [
+            {"repeat": repeat, "globals": {}, "reasons": {}, "tips": [TIP],
+             "na": {"reason": "null_global"}}
+            for repeat in (0, 1)
+        ]
+
+
+def test_globals_omits_quote_only_reasons_and_marks_unavailable_modes(routes, monkeypatch):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+    # The reason rule applies when these future evaluation IDs have parsed global records.
+    monkeypatch.setattr(run_report, "EVALUATION_IDS", (*run_report.EVALUATION_IDS, "miti-parts"))
+    engines = {seeded.cell_id(0, "miti", "A", repeat=0): "miti-parts",
+               seeded.cell_id(0, "miti", "A", repeat=1): "miti-jev"}
+    run_doc = ServiceEvalRunSource.run_doc
+
+    def document(source, sid, run_id):
+        doc = run_doc(source, sid, run_id)
+        return {**doc, "engine": engines.get(run_id, doc["engine"])}
+
+    monkeypatch.setattr(ServiceEvalRunSource, "run_doc", document)
+    response = get(base + "/globals", params={
+        "runs": key, "session": seeded.items[0], "globals": "cct",
+    })
+    assert response.status_code == 200, response.text
+    quote_only, unavailable = response.json()["sessions"][0]["runs"][key]
+    assert quote_only["reasons"] == {"cct": {"evidence": [
+        {"turn_id": "t2", "quote": "Synthetic client turn 2."},
+        {"turn_id": "t3", "quote": "Synthetic clinician turn 3."},
+    ]}}
+    assert unavailable == {"repeat": 1, "globals": {}, "reasons": {}, "tips": [],
+                           "na": {"reason": "unknown_engine"}}
+
+
+def test_globals_checks_auth_filters_and_transcripts_on_cached_reads(routes):
+    seeded, _, get, base = routes("lines", own=True)
+    path = base + "/globals"
+    assert get(path, headers={}).status_code == 401
+    for filters in ("cct,question", ",cct", "cct,,sst"):
+        response = get(path, params={"globals": filters})
+        assert response.status_code == 422, response.text
+        assert response.json()["error"]["code"] == "invalid_filter"
+    assert get(path, params={"session": "outside"}).status_code == 404
+    assert get(path).status_code == 200
+    blobs = seeded.services.blobs
+    ref = seeded.services.repository.get_session(seeded.sids[0]).transcript_ref
+    original = blobs.get_bytes(ref.path)
+    change_transcript(seeded, 0)
+    one = get(path, params={"session": seeded.items[0]})
+    assert one.status_code == 409
+    assert one.json()["error"]["code"] == "transcript_changed"
+    response = get(path)
+    assert response.status_code == 200, response.text
+    assert [row["session_id"] for row in response.json()["sessions"]] == seeded.items[1:]
+
+    # A projection cached during the mismatch must use fresh evidence after restoration.
+    fresh = client(services=seeded.services)
+    params = {"runs": seeded.keys[0], "session": seeded.items[0]}
+    assert fresh.get(path, params=params, headers=AUTH).status_code == 409
+    blobs.put_bytes(ref.path, original, "application/json")
+    restored = fresh.get(path, params=params, headers=AUTH)
+    assert restored.status_code == 200, restored.text
+    row, = restored.json()["sessions"]
+    assert row["runs"][seeded.keys[0]][0]["reasons"]["cct"]["evidence"]
