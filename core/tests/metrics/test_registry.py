@@ -2,7 +2,7 @@
 import pytest
 
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics import registry
+from onolys_eval.metrics import registry, report_metrics  # noqa: F401  (registers the metrics)
 from onolys_eval.metrics.formulas import SUMMARY_FORMULAS, compute_summaries
 from onolys_eval.metrics.registry import (
     MetricResult,
@@ -16,8 +16,11 @@ from onolys_eval.metrics.registry import (
 
 
 @pytest.fixture(autouse=True)
-def empty_registry(monkeypatch):
+def registered_metrics(monkeypatch):
+    """Keep built-in registrations available and isolate test registrations."""
+    registered = registry.METRICS
     monkeypatch.setattr(registry, "METRICS", {})
+    return registered
 
 
 class Data:
@@ -36,6 +39,12 @@ def test_register_and_lookup():
 
     spec = registry.METRICS["acc"]
     assert (spec.id, spec.better, spec.needs, spec.fn) == ("acc", "higher", ("human_lines",), acc)
+
+
+def test_slot_metrics_register_higher_as_better(registered_metrics):
+    assert {
+        name: spec.better for name, spec in registered_metrics.items() if name.startswith("slot_")
+    } == {"slot_accuracy": "higher", "slot_macro_f1": "higher", "slot_detail": "higher"}
 
 
 def test_duplicate_id_rejected():

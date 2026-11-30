@@ -11,7 +11,7 @@ Source of truth: 05a-per-slot-metric/PRD.md. Repo is eval (Onolys/onolys-eval, b
 | 1 | Eval pin bump to engine with public exports | 05b merged | done |
 | 2 | `slots.py` core: volleys, merge, per-code P/R/F1 | 1 | done |
 | 3 | Aggregation: aligned volleys, repeats, sessions, n/a | 2 | done |
-| 4 | `data.slot_result` and the three registered metrics | 3 | todo |
+| 4 | `data.slot_result` and the three registered metrics | 3 | done |
 | 5 | `reports/miti.yaml`: leaderboard columns and "Slot-level agreement" section | 4, 02, 03 | todo |
 | 6 | Snapshots, fixtures, `miti`-vs-`miti-parts` fixture, grep gate | 5 | todo |
 
@@ -34,6 +34,8 @@ Done when: tests in `test_slots.py` prove: (f) an unlabeled clinician turn drops
 What it is / what it means: R5, R6, R8, Decision 6. Metrics register like `line_*`, `better: higher`, and take opaque combo keys so run-id keys from 03 need no extra code.
 What changes at a high level: add `data.slot_result` in `report_metrics.py` (cached like `line_result`, nothing else touched there) and register `slot_accuracy`, `slot_macro_f1`, `slot_detail`. `slot_detail` value = `slot_accuracy`, with `extra` exactly mirroring `line_detail.extra`: `per_code`, `macro_f1`, `aligned`, `skipped_volleys`, `lane`, `codes_labeled`, `missing`. Cohort reuses `data.line_sessions`. Line metrics unchanged (R6 needs no new code).
 Done when: `test_registry.py` lists the three new ids with `better: higher`; a test shows `slot_detail.extra` keys equal `line_detail.extra` keys; a two-combo test with opaque run-id keys returns per-combo values.
+
+The implementation uses the seven fields listed for `slot_detail.extra`. The existing `line_detail.extra` includes `confusion` and `multi`, and the ranked table reads only `per_code`. The integration test asserts the exact slot payload and matching `per_code` shape and values for both metrics.
 
 ## Task 5 — `reports/miti.yaml`: leaderboard columns and "Slot-level agreement" section
 What it is / what it means: R7, Decision 4/6. Lives in 02's nested YAML on 03's routes.
