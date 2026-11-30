@@ -69,7 +69,7 @@ def start(c, **overrides):
         headers=AUTH,
         json={
             "input": {"dataset_id": "synthetic", "session_ids": ["one"]},
-            "engines": ["human", "miti"],
+            "engines": ["miti"],
             "selection": SEL1,
             "repeats": 1,
             **overrides,

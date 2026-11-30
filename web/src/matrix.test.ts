@@ -8,7 +8,7 @@ type Case = { name: string; selection: Selection; engines: string[]; sessions: n
 
 describe('client selection planning matches the shared server fixture', () => {
   it.each(fixture.cases as Case[])('$name', c => {
-    const result = validateSelection(fixture.models, c.selection, c.engines.some(e => e !== 'human'));
+    const result = validateSelection(fixture.models, c.selection);
     const plan = result.error === undefined ? planCount(c.sessions, c.engines, result.combos.length, c.repeats) : undefined;
     if (result.error === undefined && plan && plan.units > MAX_UNITS) { expect(tooLargeMessage(plan.units)).toBe(c.expect.error); return; }
     if (c.expect.error) { expect(result.error).toBe(c.expect.error); return; }
@@ -19,6 +19,6 @@ describe('client selection planning matches the shared server fixture', () => {
     expect(plan?.units).toBe(c.expect.units);
   });
   it('formats the count text', () => {
-    expect(countText(planCount(2, ['human', 'miti', 'oneshot-single'], 2, 3))).toBe('26 units = 2 sessions x (1 human + 2 engines x 2 combos x 3 repeats)');
+    expect(countText(planCount(2, ['miti', 'oneshot-single'], 2, 3))).toBe('24 units = 2 sessions x 2 engines x 2 combos x 3 repeats');
   });
 });

@@ -10,7 +10,7 @@ pytestmark = pytest.mark.emulator
 
 def test_successor_is_queued_before_ownership_or_cell_creation(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     observed = []
     claim = s.repository.claim_tick
 
@@ -28,7 +28,7 @@ def test_successor_is_queued_before_ownership_or_cell_creation(native_services, 
 
 def test_each_session_runs_serially_and_usage_is_folded_once(native_services):
     s = native_services
-    rid = group(s, ("miti",), sessions=2, repeats=2)
+    rid = group(s, sessions=2, repeats=2)
     for _ in range(2):
         tick(s, rid)
         pending = [cell for cell in s.repository.list_cells(rid) if cell.status == "pending"]
@@ -46,7 +46,7 @@ def test_each_session_runs_serially_and_usage_is_folded_once(native_services):
 
 def test_duplicate_and_stale_ticks_do_not_admit_twice(native_services):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     assert run_tick(s, rid, 1) == "ran"
     snapshot = s.repository.get_run(rid)
     assert run_tick(s, rid, 1) == "noop"
@@ -57,7 +57,7 @@ def test_duplicate_and_stale_ticks_do_not_admit_twice(native_services):
 
 def test_failed_admission_releases_capacity(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     monkeypatch.setattr(s.repository, "admit_cell", lambda *args: False)
     tick(s, rid)
     assert not s.repository.list_cells(rid)
@@ -66,7 +66,7 @@ def test_failed_admission_releases_capacity(native_services, monkeypatch):
 
 def test_terminal_router_failure_advances_without_repeating_paid_cell(native_services):
     s = native_services
-    rid = group(s, ("miti",), repeats=2)
+    rid = group(s, repeats=2)
     tick(s, rid)
     cell = s.repository.list_cells(rid)[0]
     finish(s, cell, "failed", error="provider_unavailable", usage={"calls": 1})

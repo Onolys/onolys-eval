@@ -1,12 +1,13 @@
 """Write a synthetic compare scenario (`fixtures/compare/<name>.json`) into the real stores.
 
 Every document is written with the functions the application uses: `ensure_session` imports each
-session, `build_group_doc` and `plan_cells` plan the grid, and the cell functions create, claim,
+session, `build_run_doc` and `plan_cells` plan the grid, and the cell functions create, claim,
 retry and finish each cell the way the scheduler and the cell worker do. The compare reads then
 run through the real `ServiceEvalRunSource`; nothing here replaces application logic.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -17,9 +18,10 @@ from onolys_engine import Route
 from onolys_eval_backend.constants import REPORT_PREFIX
 from onolys_eval_backend.costs import PriceBook
 from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import SessionSource, canonical_sha256, ensure_session
 from onolys_eval_backend.matrix import combo_key
+from onolys_eval_backend.runs.create import _session_set
 from onolys_eval_backend.scheduler.plan import plan_cells, run_id_for
 
 CREATED_AT = "2026-11-20T10:00:00+00:00"
@@ -39,31 +41,30 @@ class Seeded:
     scenario: dict
     eval_run_id: str
     sids: list[str]
+    run_ids: dict[tuple[str, str], str]
+
+    @property
+    def items(self) -> list[str]:
+        return list(self.labels)
 
     @property
     def labels(self) -> dict[str, str]:
-        """Readable dataset session name per internal session id."""
-        return {sid: spec["dataset_session_id"]
-                for sid, spec in zip(self.sids, self.scenario["sessions"], strict=True)}
+        """Readable dataset session name per public Compare ID."""
+        return {f"item:{spec['dataset_session_id']}": spec["dataset_session_id"]
+                for spec in self.scenario["sessions"]}
 
     @property
     def keys(self) -> list[str]:
-        """The compare combo keys (`engine|combo_key`) in plan order."""
-        keys = [f"{cell['engine']}|{cell['combo_key']}" for cell in self.plan]
-        return list(dict.fromkeys(keys))
-
-    @property
-    def plan(self) -> list[dict]:
-        return plan_cells({"engines": self.scenario["engines"], "combos": self.scenario["combos"],
-                           "repeats": self.scenario["repeats"]})
+        """The compare keys in engine and combo plan order."""
+        return list(self.run_ids.values())
 
     def key(self, engine: str, letter: str) -> str:
-        return f"{engine}|{builder.combo_key(letter)}"
+        return self.run_ids[engine, builder.combo_key(letter)]
 
     def cell_id(self, session: int, engine: str, letter: str, repeat: int = 0,
                 attempt: int = 0) -> str:
         plan = {"engine": engine, "combo_key": builder.combo_key(letter), "repeat": repeat}
-        return run_id_for(self.eval_run_id, self.sids[session], plan, attempt)
+        return run_id_for(self.key(engine, letter), self.sids[session], plan, attempt)
 
 
 def _route(spec: dict) -> dict:
@@ -143,7 +144,7 @@ def _outcomes(scenario, sids):
 
 
 def seed(services, scenario: dict, *, eval_run_id: str | None = None,
-         with_gold: bool = True) -> Seeded:
+         with_gold: bool = True, engine_version: int = 1) -> Seeded:
     """Write `scenario` (an unmodified or edited copy of a fixtures/compare file) into the stores."""
     rid = eval_run_id or scenario["eval_run_id"]
     services.prices = PriceBook(scenario["prices"])
@@ -153,23 +154,37 @@ def seed(services, scenario: dict, *, eval_run_id: str | None = None,
         sids = list(pool.map(
             lambda item: _import_session(services, scenario, rid, *item, with_gold),
             enumerate(specs)))
-    entries = {}
-    for order, (sid, spec) in enumerate(zip(sids, specs, strict=True)):
-        transcript_sha = repository.get_session(sid).transcript_ref.sha256
-        entries[sid] = session_entry(spec["dataset_session_id"], order, transcript_sha)
+    sessions = [repository.get_session(sid) for sid in sids]
+    entries = {s.sid: session_entry(s.dataset_session_id, order, s.transcript_ref.sha256)
+               for order, s in enumerate(sessions)}
+    session_set_hash = _session_set(sessions)
     combos = [{key: c[key] for key in ("model", "tier", "effort")} for c in scenario["combos"]]
     resolved = {combo_key(c): _route(spec) for c, spec in zip(combos, scenario["combos"], strict=True)}
-    engines = scenario["engines"]
-    plan = plan_cells({"engines": engines, "combos": combos, "repeats": scenario["repeats"]})
-    doc = build_group_doc(
+    grid = [(engine, combo) for engine in scenario["engines"] for combo in combos]
+    run_ids = {}
+    for i, (engine, combo) in enumerate(grid):
+        ck = combo_key(combo)
+        run_id = rid if i == 0 else f"{rid}-{i}"
+        run_ids[engine, ck] = run_id
+        _seed_run(services, scenario, run_id, rid, sids, deepcopy(entries), engine,
+                  combo, ck, resolved, session_set_hash, engine_version)
+    return Seeded(services, scenario, rid, sids, run_ids)
+
+
+def _seed_run(services, scenario, rid, launch_id, sids, entries, engine, combo, ck,
+              resolved, session_set_hash, engine_version):
+    repository = services.repository
+    doc = build_run_doc(
         name=scenario["name"], description=None, input={"dataset_id": scenario["dataset_id"]},
-        created_by="synthetic@example.test", created_at=CREATED_AT, engines=engines, selection={},
-        combos=combos, repeats=scenario["repeats"], base_preset="default",
-        resolved_combos=resolved, engine_versions=dict.fromkeys(engines, "4.2.1"),
-        engine_git_sha="synthetic", change_goal=scenario["change_goal"],
+        created_by="synthetic@example.test", created_at=CREATED_AT, launch_id=launch_id,
+        engine=engine, combo=combo, combo_key=ck,
+        route_snapshot=resolved[ck], repeats=scenario["repeats"],
+        eval_git_sha="synthetic", protocol_version="1", engine_version=engine_version,
+        engine_git_sha="a" * 40, change_goal=scenario["change_goal"],
         language=scenario["language"], coded_span=None, sessions=entries,
-        total_units=len(sids) * len(plan), human_units=0)
-    repository.create_group(rid, {**doc, "eval_run_id": rid})
+        total_units=len(sids) * scenario["repeats"])
+    plan = plan_cells(doc)
+    repository.create_group(rid, {**doc, "eval_run_id": rid, "session_set_hash": session_set_hash})
 
     recorded = _outcomes(scenario, sids)
     jobs = [(sid, p, attempt, outcome) for sid in sids for p in plan
@@ -206,4 +221,3 @@ def seed(services, scenario: dict, *, eval_run_id: str | None = None,
         "cancelled_units": counts["cancelled"], "completed_units": counts["done"] + counts["failed"],
         **({"finished_at": CREATED_AT} if finished else {}),
     })
-    return Seeded(services, scenario, rid, sids)

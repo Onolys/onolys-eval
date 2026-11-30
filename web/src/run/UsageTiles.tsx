@@ -5,6 +5,7 @@ import { StatTile } from '../ui/StatTile';
 import './run.css';
 import { NOTE, Disclosure } from '@onolys/common';
 
+export const formatEstimatedCost = (cost: number | null) => cost == null ? '—' : `~$${cost.toFixed(4)}`;
 const number = (n: number) => n.toLocaleString('en-US');
 const duration = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
@@ -30,7 +31,7 @@ export function UsageTiles({ run, now: fixedNow }: { run: RunSummary; now?: numb
     <div className="run-tiles">
       <StatTile label="Input tokens" value={number(run.usage.input_tokens)} />
       <StatTile label="Output tokens" value={number(run.usage.output_tokens)} />
-      <StatTile label="Est. cost" value={run.cost_usd_est == null ? '—' : `~$${run.cost_usd_est.toFixed(4)}`}
+      <StatTile label="Est. cost" value={formatEstimatedCost(run.cost_usd_est)}
         sub={unpriced > 0 ? <Disclosure label={`${unpriced} unpriced`}>{`${unpriced} ${unpriced === 1 ? 'unit has' : 'units have'} no price data, so the estimate is incomplete.`}</Disclosure> : undefined} />
       <StatTile label="Started" value={dateText(run.created_at)} sub={elapsed ? `Elapsed ${elapsed}` : undefined} />
     </div>

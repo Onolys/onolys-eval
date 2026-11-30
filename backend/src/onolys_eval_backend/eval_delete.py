@@ -15,6 +15,7 @@ from onolys_eval_backend.constants import (
 from onolys_eval_backend.constants import (
     TERMINAL_RUN_STATES,
 )
+from onolys_eval_backend.scheduler.plan import provider_of
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -25,18 +26,13 @@ def _email_hash(services, email: str) -> str:
     return hmac.new(key, email.encode(), hashlib.sha256).hexdigest()[:16]
 
 
-def _release_slots(services, doc: dict, run_ids: list[str]) -> None:
-    for entry_ref in run_ids:
-        for combo in doc.get("saved_config", {}).get("resolved_combos", {}).values():
-            services.repository.release_slot(combo["route"]["litellm_id"].split("/")[0], entry_ref)
-
-
 def _delete_all(services, doc: dict) -> None:
-    run_ids = []
-    for cell in services.repository.list_cells(doc["eval_run_id"]):
-        services.repository.delete_cell(cell.cell_id)
-        run_ids.append(cell.cell_id)
-    _release_slots(services, doc, run_ids)
+    repository = services.repository
+    provider = provider_of(doc)
+    for cell in repository.list_cells(doc["eval_run_id"]):
+        # Keep the cell available for retries until its slot is released.
+        repository.release_slot(provider, cell.cell_id)
+        repository.delete_cell(cell.cell_id)
 
 
 def run_delete(services, eval_run_id: str, n: int) -> str:

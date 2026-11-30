@@ -19,6 +19,6 @@ export function RunErrorNote({ run }: { run: Pick<RunSummary, 'status' | 'error'
 export function PartialBadge({ run, short = false }: { run: PartialRunStatus; short?: boolean }) {
   const text = partialStatusText(run);
   if (!text) return null;
-  if (short) return <><Badge variant="outline" data-partial-badge><span aria-hidden="true">◐ </span>Partial</Badge><p className="text-sm text-muted-foreground" data-partial-detail>{text.replace(/^Partial — /, '')}</p></>;
+  if (short) return <><Badge variant="outline" data-partial-badge><span aria-hidden="true">◐ </span>Partial</Badge><span className="block text-sm text-muted-foreground" data-partial-detail>{text.replace(/^Partial — /, '')}</span></>;
   return <Badge variant="outline" className="max-w-full whitespace-normal" data-partial-badge><span aria-hidden="true">◐ </span>{text}</Badge>;
 }

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { RunStatus } from '../../api';
+import type { CompareCommon, LineMatch } from '../compareApi';
 import type { ComboLegendEntry } from '../compareTypes';
 
 export type NA = { reason: string } | null;
@@ -14,22 +14,15 @@ export interface ReportSection {
   id: string; title: string; caption: string; chart: { use: string; with: Record<string, unknown> };
   collapsed: boolean; rows: ReportRow[]; cohort: Cohort | null; notes: string[];
 }
-export interface ReportCoverage {
-  eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number;
-}
-export interface ReportCombo { combo_key: string; engine: string; model: string | null; tier: string | null; effort: string | null }
-/** Run-level fields the tabs still need (header, combos, coverage, exclusions, labels). */
-export interface ReportMeta {
-  eval_run_id: string; has_human: boolean; combos: ReportCombo[]; coverage: ReportCoverage;
-  /** Display name (dataset session id) per internal session id. */
-  session_labels?: Record<string, string>;
-  excluded: { session_id: string; combo_key: string | null; reason: string; repeat?: number; metric?: string }[];
+/** Cohort-level fields the tabs use for the header, combo legend and exclusions. */
+export interface ReportMeta extends CompareCommon {
   header: {
     name: string | null; dataset_id: string | null; sessions: number; repeats: number;
     progress: { done_units: number; total_units: number };
-    line_sessions?: { session_id: string; matched_lines: number | null }[];
+    line_sessions?: LineMatch[];
+    pairing: Cohort;
     label_coverage: { counts: string[]; globals: string[]; line_labels: boolean } | null;
-    coverage: ReportCoverage;
+    coverage: CompareCommon['coverage'];
   };
   cohorts: Record<string, Cohort>;
 }
@@ -38,7 +31,7 @@ export interface Report { title: string; sections: ReportSection[]; meta: Report
 /** What every chart receives: the section's rows, its `with` options, the combo legend, the cohort and notes. */
 export interface ChartProps<O = Record<string, unknown>> {
   rows: ReportRow[]; options: O; combos: ComboLegendEntry[]; cohort: Cohort | null; notes: string[];
-  /** Display name per internal session id. */
+  /** Display name per Compare item ID. */
   labels?: Record<string, string>;
 }
 export interface ChartDef<O = Record<string, unknown>> {

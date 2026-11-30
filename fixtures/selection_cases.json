@@ -27,17 +27,13 @@
      "expect": {"error": "Effort 'max' is not supported by any selected tier."}},
     {"name": "partially supported effort is dropped", "selection": {"models": ["claude", "gemini"], "tiers": ["claude-sonnet-5-5", "gemini-4-neon"], "efforts": ["max"]}, "engines": ["miti"], "sessions": 1, "repeats": 1,
      "expect": {"combos": ["claude/claude-sonnet-5-5/max"], "dropped": ["gemini/gemini-4-neon/max"], "units": 1}},
-    {"name": "empty product with AI engine", "selection": {"models": [], "tiers": [], "efforts": []}, "engines": ["miti"], "sessions": 1, "repeats": 1,
+    {"name": "empty product", "selection": {"models": [], "tiers": [], "efforts": []}, "engines": ["miti"], "sessions": 1, "repeats": 1,
      "expect": {"error": "Selection has no valid model, tier and effort combination."}},
-    {"name": "human only needs no combos", "selection": {"models": [], "tiers": [], "efforts": []}, "engines": ["human"], "sessions": 2, "repeats": 1,
-     "expect": {"combos": [], "dropped": [], "units": 2}},
-    {"name": "499 units ok", "selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low"]}, "engines": ["human", "miti"], "sessions": 249, "repeats": 1,
-     "expect": {"combos": ["claude/claude-sonnet-5-5/low"], "dropped": [], "units": 498}},
     {"name": "499 exactly", "selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low"]}, "engines": ["miti"], "sessions": 499, "repeats": 1,
      "expect": {"combos": ["claude/claude-sonnet-5-5/low"], "dropped": [], "units": 499}},
     {"name": "500 rejected", "selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low"]}, "engines": ["miti"], "sessions": 500, "repeats": 1,
      "expect": {"error": "Run has 500 units; the maximum is 499. Remove sessions, combos or repeats."}},
-    {"name": "repeats multiply", "selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low", "high"]}, "engines": ["human", "miti", "oneshot:miti"], "sessions": 2, "repeats": 3,
-     "expect": {"combos": ["claude/claude-sonnet-5-5/low", "claude/claude-sonnet-5-5/high"], "dropped": [], "units": 26}}
+    {"name": "repeats multiply", "selection": {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low", "high"]}, "engines": ["miti", "oneshot-single"], "sessions": 2, "repeats": 3,
+     "expect": {"combos": ["claude/claude-sonnet-5-5/low", "claude/claude-sonnet-5-5/high"], "dropped": [], "units": 24}}
   ]
 }

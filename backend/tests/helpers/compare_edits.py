@@ -52,7 +52,9 @@ def change_transcript(seeded: Seeded, session: int = 0) -> None:
 def add_attempt(seeded: Seeded, session: int, engine: str, letter: str, report: dict) -> str:
     """Record one more done attempt for a plan cell (repeat 0); returns its cell id."""
     sid = seeded.sids[session]
-    group = seeded.services.repository.get_run(seeded.eval_run_id)
+    rid = seeded.key(engine, letter)
+    repository = seeded.services.repository
+    group = repository.get_run(rid)
     entry = group["sessions"][sid]
     plan = {"engine": engine, "combo_key": builder.combo_key(letter), "repeat": 0}
     attempt = sum(1 for r in entry["runs"] if (r["engine"], r["combo_key"], r["repeat"])
@@ -62,23 +64,23 @@ def add_attempt(seeded: Seeded, session: int, engine: str, letter: str, report: 
                 and c["repeat"] == 0 and engine in c["engines"] and c["status"] == "done")
     outcome = {**spec, "attempt": attempt, "report": report,
                "ended": (when(spec["ended"]) + timedelta(seconds=10)).isoformat()}
-    resolved = group["saved_config"]["resolved_combos"]
+    resolved = {group["combo_key"]: group["route_snapshot"]}
     # A cell can only be admitted while the eval run is active, as in production.
-    edit_group(seeded, {"status": "running", "cancel_requested": False})
-    cell_id = record_cell(seeded.services, seeded.eval_run_id, sid, plan, attempt, outcome,
-                          resolved)
+    repository.update_run(rid, {"status": "running", "cancel_requested": False})
+    cell_id = record_cell(seeded.services, rid, sid, plan, attempt, outcome, resolved)
     entry["runs"].append(ref(cell_id, plan, attempt, outcome))
-    edit_group(seeded, {"sessions": group["sessions"], "status": group["status"],
-                        "cancel_requested": group.get("cancel_requested", False)})
+    repository.update_run(rid, {"sessions": group["sessions"], "status": group["status"],
+                               "cancel_requested": group.get("cancel_requested", False)})
     return cell_id
 
 
 def delete_seeded(seeded: Seeded) -> None:
     """Remove the eval run, its cells and its imported sessions from the stores."""
     repository = seeded.services.repository
-    for cell in repository.list_cells(seeded.eval_run_id):
-        repository.delete_cell(cell.cell_id)
-    repository.delete_run(seeded.eval_run_id)
+    for rid in seeded.keys:
+        for cell in repository.list_cells(rid):
+            repository.delete_cell(cell.cell_id)
+        repository.delete_run(rid)
     for sid in seeded.sids:
         repository.sessions.document(sid).delete()
 

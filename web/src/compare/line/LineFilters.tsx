@@ -1,14 +1,12 @@
 import { ALL_SESSIONS, type CompareUrlState } from '../compareUrl';
 import { sessionLabel, type SessionLabels } from '../sessionLabel';
 import { StatusChip } from '@onolys/common';
-import type { ReportCode } from '../compareApi';
+import type { LineMatch, ReportCode } from '../compareApi';
 import { codeText } from '../CodeLegend';
-
-export interface LineSessionOption { session_id: string; matched_lines: number | null }
 
 /** Line view filter bar: session (or All), human/prediction code, combo, only-disagreements, plus the differing-lines count chip. */
 export function LineFilters({ state, sessionId, sessions, labels, codes, differing, comboLabel, change }: {
- state: CompareUrlState; sessionId: string; labels?: SessionLabels; sessions: LineSessionOption[]; codes: ReportCode[];
+ state: CompareUrlState; sessionId: string; labels?: SessionLabels; sessions: LineMatch[]; codes: ReportCode[];
  differing: number; comboLabel?: string; change: (next: Partial<CompareUrlState>) => void;
 }) {
  return <div className="line-filters">

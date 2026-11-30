@@ -1,19 +1,19 @@
-"""Eval run create/rerun on the grouping doc: no cell docs at create time."""
+"""Eval run launch and pinned rerun behavior."""
 
 import json
 from copy import deepcopy
 
 from helpers.app import AUTH, client
-from helpers.runs import SEL1, SEL2, queued, start
+from helpers.runs import SEL2, queued, start
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 
 
 def rerun(c, rid, **changes):
     return c.post(
         f"/v1/runs/{rid}/rerun", headers=AUTH,
-        json={"engines": ["human", "miti"], "selection": SEL1, "repeats": 1, **changes},
+        json=changes,
     )
 
 
@@ -21,56 +21,44 @@ def sessions_of(services):
     return list(services.repository.sessions.stream())
 
 
-def test_create_response_shape_and_group_doc_without_run_docs(services):
+def test_launch_queues_one_tick_per_run_and_starts_without_cells(services):
     c = client(services=services)
-    response = start(c, engines=["miti"], selection=SEL2, repeats=3, name="N", description="D")
+    response = start(c, selection=SEL2, repeats=3)
     assert response.status_code == 200, response.text
     body = response.json()
-    assert set(body) == {"run_id", "status", "engines"}
-    assert body["status"] == "queued" and body["engines"] == ["miti", "human"]
-    rid = body["run_id"]
-    doc = services.repository.get_run(rid)
-    # one dataset session x (human + 2 combos x 3 repeats)
-    assert (doc["total_units"], doc["completed_units"], doc["done_units"]) == (7, 1, 1)
-    assert doc["created_by"] == "alice@example.com" and doc["human"] is True
-    assert (doc["name"], doc["description"], doc["repeats"]) == ("N", "D", 3)
-    assert (doc["tick_seq"], doc["cancel_requested"]) == (1, False)
-    assert doc["cells_wait"] == {}
-    assert doc["saved_config"]["base_preset"] == "configured-prod"
-    assert set(doc["saved_config"]["resolved_combos"]) == {
-        "claude/claude-sonnet-5-5/low", "claude/claude-sonnet-5-5/high"}
-    assert "input_ref" not in doc
-    ((sid, entry),) = doc["sessions"].items()
-    assert len(sid) == 32 and entry["dataset_session_id"] == "one" and entry["runs"] == []
-    assert (entry["order"], entry["cursor"], entry["active_run_id"]) == (0, 0, None)
-    assert services.repository.list_cells(rid) == []  # no cell doc at create time
-    assert services.repository.get_session(sid).dataset_session_id == "one"
+    assert set(body) == {"launch_id", "runs"}
+    assert len(body["runs"]) == 2
+    run_ids = []
+    for row in body["runs"]:
+        rid = row["run_id"]
+        run_ids.append(rid)
+        doc = services.repository.get_run(rid)
+        assert row == {
+            "run_id": rid, "status": "queued", "engine": "miti", "combo_key": doc["combo_key"],
+        }
+        assert (doc["tick_seq"], doc["cancel_requested"]) == (1, False)
+        assert doc["cells_wait"] == {}
+        ((sid, entry),) = doc["sessions"].items()
+        assert len(sid) == 32 and entry["dataset_session_id"] == "one" and entry["runs"] == []
+        assert (entry["order"], entry["cursor"], entry["active_run_id"]) == (0, 0, None)
+        assert services.repository.list_cells(rid) == []
     assert queued(services) == [
         {"kind": "tick", "payload": {"eval_run_id": rid, "n": 1}, "delay_seconds": 0}
+        for rid in run_ids
     ]
 
 
-def test_human_auto_added_only_when_every_session_has_gold(services):
+def test_launch_preserves_saved_session_order(services):
     c = client(services=services)
-    rid = start(c, engines=["miti"]).json()["run_id"]
-    assert services.repository.get_run(rid)["engines"] == ["miti", "human"]
     services.datasets.write_json("datasets/synthetic/manifest.json", _two_sessions(services))
-    # session "two" has no gold: Human is not added
-    rid2 = start(c, engines=["miti"], input={"dataset_id": "synthetic",
-                                              "session_ids": ["one", "two"]}).json()["run_id"]
-    doc = services.repository.get_run(rid2)
-    assert doc["engines"] == ["miti"] and doc["human"] is False
-    assert doc["completed_units"] == 0 and len(doc["sessions"]) == 2
-    # Firestore does not preserve map key order; `order` is the saved input order.
+    response = start(c, input={"dataset_id": "synthetic", "session_ids": ["two", "one"]})
+    assert response.status_code == 200, response.text
+    rid = response.json()["runs"][0]["run_id"]
+    doc = services.repository.get_run(rid)
+    # Firestore does not preserve map key order.
     ordered = sorted(doc["sessions"].values(), key=lambda s: s["order"])
-    assert [s["dataset_session_id"] for s in ordered] == ["one", "two"]
+    assert [s["dataset_session_id"] for s in ordered] == ["two", "one"]
     assert [s["order"] for s in ordered] == [0, 1]
-    # explicit Human without gold is refused before anything is written
-    before = (len(queued(services)), len(sessions_of(services)))
-    r = start(c, engines=["human", "miti"],
-              input={"dataset_id": "synthetic", "session_ids": ["one", "two"]})
-    assert r.status_code == 422 and "gold" in r.json()["detail"].lower()
-    assert before == (len(queued(services)), len(sessions_of(services)))
 
 
 def _two_sessions(services):
@@ -84,15 +72,6 @@ def _two_sessions(services):
     return m
 
 
-def test_human_only_run_is_done_at_creation_without_a_tick(services):
-    c = client(services=services)
-    r = start(c, engines=["human"], selection={})
-    assert r.status_code == 200, r.text
-    doc = services.repository.get_run(r.json()["run_id"])
-    assert (doc["status"], doc["total_units"], doc["completed_units"]) == ("done", 1, 1)
-    assert queued(services) == []
-
-
 def test_enqueue_failure_marks_the_run_failed(services):
     def boom(*a, **k):
         raise RuntimeError("queue down")
@@ -100,13 +79,13 @@ def test_enqueue_failure_marks_the_run_failed(services):
     services.queue.enqueue = boom
     c = client(services=services)
     r = start(c)
-    assert r.status_code == 200 and r.json()["status"] == "failed"
+    assert r.status_code == 200 and r.json()["runs"][0]["status"] == "failed"
 
 
 def test_same_inputs_reuse_one_session_across_runs(services):
     c = client(services=services)
-    a = start(c).json()["run_id"]
-    b = start(c).json()["run_id"]
+    a = start(c).json()["runs"][0]["run_id"]
+    b = start(c, allow_duplicates=True).json()["runs"][0]["run_id"]
     assert list(services.repository.get_run(a)["sessions"]) == list(
         services.repository.get_run(b)["sessions"])
     assert len(sessions_of(services)) == 1
@@ -114,22 +93,27 @@ def test_same_inputs_reuse_one_session_across_runs(services):
 
 def test_rerun_reuses_pinned_sid_and_keeps_response_shape(services):
     c = client(services=services)
-    rid = start(c, name="Orig").json()["run_id"]
+    rid = start(c, name="Orig").json()["runs"][0]["run_id"]
     old = services.repository.get_run(rid)
     before = len(sessions_of(services))
     r = rerun(c, rid)
     assert r.status_code == 200, r.text
-    assert set(r.json()) == {"run_id", "status", "engines"}
+    assert set(r.json()) == {"run_id", "status", "engine", "combo_key", "launch_id"}
     new = services.repository.get_run(r.json()["run_id"])
     assert new["name"] == old["name"]
     assert list(new["sessions"]) == list(old["sessions"]) and len(sessions_of(services)) == before
-    assert new["saved_config"] == old["saved_config"] and new["input"] == old["input"]
-    assert (services.repository.list_cells(rid) == [])
+    assert new["route_snapshot"] == old["route_snapshot"] and new["input"] == old["input"]
+    assert new["session_set_hash"] == old["session_set_hash"]
+    assert new["dedupe_key"] == old["dedupe_key"]
+    assert new["launch_id"] == r.json()["launch_id"] != old["launch_id"]
+    assert r.json()["run_id"] != rid and services.repository.get_run(rid) == old
+    assert len(services.repository.list_runs()) == 2
+    assert queued(services)[-1]["payload"]["eval_run_id"] == r.json()["run_id"]
 
 
 def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(services):
     c = client(services=services)
-    rid = start(c).json()["run_id"]
+    rid = start(c).json()["runs"][0]["run_id"]
     saved = services.repository.get_run(rid)
     (sid, entry), = saved["sessions"].items()
     snapshot = (len(queued(services)), len(services.repository.list_runs()))
@@ -148,7 +132,7 @@ def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(service
 
 def test_rerun_refused_when_pinned_transcript_blob_is_gone(services):
     c = client(services=services)
-    rid = start(c).json()["run_id"]
+    rid = start(c).json()["runs"][0]["run_id"]
     (sid,) = services.repository.get_run(rid)["sessions"]
     assert services.blobs.delete(services.repository.get_session(sid).transcript_ref.path)
     snapshot = (len(queued(services)), len(services.repository.list_runs()))
@@ -159,29 +143,28 @@ def test_rerun_refused_when_pinned_transcript_blob_is_gone(services):
 
 def test_rerun_uses_frozen_resolved_route_instead_of_current_deployment(services):
     c = client(services=services)
-    rid = start(c).json()["run_id"]
-    saved = services.repository.get_run(rid)["saved_config"]
-    key = next(iter(saved["resolved_combos"]))
-    saved["resolved_combos"][key]["route"]["litellm_id"] = "openai/historical-model"
-    services.repository.update_run(rid, {"saved_config": saved})
+    rid = start(c).json()["runs"][0]["run_id"]
+    saved = services.repository.get_run(rid)["route_snapshot"]
+    services.models.clear()
+    c.app.state.config = c.app.state.config.model_copy(update={"default_preset": "removed"})
     before = len(services.repository.list_runs())
     r = rerun(c, rid)
     assert r.status_code == 200, r.text
     rerun_doc = services.repository.get_run(r.json()["run_id"])
-    assert rerun_doc["saved_config"]["resolved_combos"][key]["route"]["litellm_id"] == "openai/historical-model"
+    assert rerun_doc["route_snapshot"] == saved
     assert len(services.repository.list_runs()) == before + 1
 
 
-def test_resolved_combos_come_from_the_public_versioned_route_selection(services):
+def test_run_snapshot_comes_from_the_public_versioned_route_selection(services):
     from onolys_eval_backend.scheduler.routes import route_snapshot
 
     c = client(services=services)
-    rid = start(c).json()["run_id"]
-    combos = services.repository.get_run(rid)["saved_config"]["resolved_combos"]
+    rid = start(c).json()["runs"][0]["run_id"]
+    saved = services.repository.get_run(rid)["route_snapshot"]
     snapshot = route_snapshot(services, "configured-prod", {
         "model": "claude", "tier": "claude-sonnet-5-5", "effort": "low",
     })
-    assert combos == {"claude/claude-sonnet-5-5/low": snapshot.model_dump(mode="json")}
+    assert saved == snapshot.model_dump(mode="json")
 
 
 def test_worst_case_group_doc_is_under_one_mib():
@@ -203,14 +186,14 @@ def test_worst_case_group_doc_is_under_one_mib():
                  "attempt": a, "status": "failed"}
                 for a in range(CELL_MAX_ATTEMPTS)
             ]
-    doc = build_group_doc(
+    doc = build_run_doc(
         name="n" * 200, description="d" * 4000, input={"dataset_id": "d", "session_ids": ["s"]},
-        created_by="a@example.com", created_at="2026-11-25T00:00:00+00:00",
-        engines=["miti", "human"], selection={"models": ["claude"]},
-        combos=[{"model": "claude", "tier": "t", "effort": "low"}] * 6, repeats=3,
-        base_preset="p", resolved_combos={f"c{i}": {"litellm_id": "x" * 40} for i in range(6)},
-        engine_versions={"miti": "1"}, engine_git_sha="a" * 40, change_goal="g" * 4000,
-        language="en", coded_span=None, sessions=sessions, total_units=MAX_UNITS, human_units=0,
+        created_by="a@example.com", created_at="2026-11-25T00:00:00+00:00", launch_id="L",
+        engine="miti", combo={"model": "claude", "tier": "t", "effort": "low"},
+        combo_key="claude/t/low", route_snapshot={"litellm_id": "x" * 40}, repeats=3,
+        eval_git_sha="a" * 40, protocol_version="1", engine_version=1, engine_git_sha="a" * 40,
+        change_goal="g" * 4000, language="en", coded_span=None, sessions=sessions,
+        total_units=MAX_UNITS,
     )
     doc["cells_wait"] = {
         f"{sid}/{j}": {"next_try_at": 1.7e9}
@@ -223,7 +206,7 @@ def test_worst_case_group_doc_is_under_one_mib():
 
 def test_rerun_does_not_read_dataset_sources_again(services):
     c = client(services=services)
-    rid = start(c).json()["run_id"]
+    rid = start(c).json()["runs"][0]["run_id"]
     # The pinned prod session is immutable: the dataset may be edited or removed afterwards.
     for path in list(services.datasets.list("datasets/")):
         services.datasets.delete(path)
@@ -234,6 +217,19 @@ def test_rerun_does_not_read_dataset_sources_again(services):
 
 def test_rerun_of_a_run_without_pinned_sessions_is_refused(services):
     c = client(services=services)
-    rid = start(c).json()["run_id"]
+    rid = start(c).json()["runs"][0]["run_id"]
     services.repository.update_run(rid, {"sessions": {}})
-    assert rerun(c, rid).status_code == 422
+    assert rerun(c, rid).status_code == 409
+
+
+def test_rerun_refuses_changed_transcript_blob_with_original_reference(services):
+    c = client(services=services)
+    rid = start(c).json()["runs"][0]["run_id"]
+    (sid,) = services.repository.get_run(rid)["sessions"]
+    path = services.repository.get_session(sid).transcript_ref.path
+    original = json.loads(services.blobs.get_bytes(path))
+    original["turns"][0]["text"] += " Unexpected change."
+    services.blobs.put_bytes(path, json.dumps(original).encode(), "application/json")
+
+    assert rerun(c, rid).status_code == 409
+    assert len(services.repository.list_runs()) == 1 and len(queued(services)) == 1

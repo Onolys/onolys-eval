@@ -84,17 +84,25 @@
   },
   "combos": [
    {
-    "combo_key": "miti|claude/synthetic-large/low",
+    "combo_key": "eval-lines",
     "effort": "low",
     "engine": "miti",
+    "engine_version": 1,
+    "failed_units": 0,
+    "label": "claude/synthetic-large/low",
     "model": "claude",
+    "status": "done",
     "tier": "synthetic-large"
    },
    {
-    "combo_key": "miti|openai/synthetic-mid/low",
+    "combo_key": "eval-lines-1",
     "effort": "low",
     "engine": "miti",
+    "engine_version": 1,
+    "failed_units": 0,
+    "label": "openai/synthetic-mid/low",
     "model": "openai",
+    "status": "done",
     "tier": "synthetic-mid"
    }
   ],
@@ -104,7 +112,6 @@
    "runs_done": 8,
    "runs_total": 8
   },
-  "eval_run_id": "eval-lines",
   "excluded": [],
   "has_human": true,
   "header": {
@@ -139,24 +146,36 @@
    "line_sessions": [
     {
      "matched_lines": 5,
-     "session_id": "3f21391b6b18b80abb4e0552c11a40f7"
+     "session_id": "item:syn-01"
     },
     {
      "matched_lines": 4,
-     "session_id": "99edd3b9b7e7964978a0a0051638b194"
+     "session_id": "item:syn-02"
     }
    ],
    "name": "Synthetic lines",
+   "pairing": {
+    "of": 2,
+    "paired": 2
+   },
    "progress": {
-    "done_units": 16,
-    "total_units": 16
+    "done_units": 8,
+    "total_units": 8
    },
    "repeats": 2,
    "sessions": 2
   },
+  "pairing": {
+   "of": 2,
+   "paired": 2
+  },
+  "run_ids": [
+   "eval-lines",
+   "eval-lines-1"
+  ],
   "session_labels": {
-   "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-   "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+   "item:syn-01": "syn-01",
+   "item:syn-02": "syn-02"
   }
  },
  "sections": [
@@ -176,7 +195,7 @@
    "rows": [
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": -0.75,
       "codes_labeled": 10,
@@ -195,7 +214,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "codes_labeled": 10,
@@ -214,7 +233,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {},
      "item": null,
      "metric": "globals_exact",
@@ -227,7 +246,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {},
      "item": null,
      "metric": "globals_exact",
@@ -240,7 +259,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {},
      "item": null,
      "metric": "line_accuracy",
@@ -253,7 +272,7 @@
     },
     {
      "best": false,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {},
      "item": null,
      "metric": "line_accuracy",
@@ -266,7 +285,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {},
      "item": null,
      "metric": "macro_f1",
@@ -279,7 +298,7 @@
     },
     {
      "best": false,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {},
      "item": null,
      "metric": "macro_f1",
@@ -292,7 +311,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "cell": {
        "n": 4,
@@ -312,7 +331,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "cell": {
        "n": 4,
@@ -332,7 +351,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "cell": {
        "mean_seconds": 75.0,
@@ -351,7 +370,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "cell": {
        "mean_seconds": 75.0,
@@ -370,7 +389,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "cell": []
      },
@@ -385,7 +404,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "cell": []
      },
@@ -414,17 +433,17 @@
    "rows": [
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "claims": [
        {
-        "combo": "miti|openai/synthetic-mid/low",
+        "combo": "eval-lines-1",
         "metric": "count_error",
         "n": 2,
         "value": 0.0
        }
       ],
-      "text": "Lowest Count error: miti|openai/synthetic-mid/low (0.0; 2 sessions)."
+      "text": "Lowest Count error: openai/synthetic-mid/low (0.0; 2 sessions)."
      },
      "item": null,
      "metric": "verdict",
@@ -454,7 +473,7 @@
    "rows": [
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": -0.25,
       "cohort": {
@@ -467,11 +486,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -503,7 +522,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -516,11 +535,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -552,7 +571,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -565,11 +584,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -601,7 +620,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -614,11 +633,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -650,7 +669,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -663,11 +682,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -699,7 +718,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -712,11 +731,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -748,7 +767,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -761,11 +780,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 2
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -797,7 +816,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -810,11 +829,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 2
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -846,7 +865,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": -0.25,
       "cohort": {
@@ -859,11 +878,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -895,7 +914,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -908,11 +927,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -944,7 +963,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.25,
       "cohort": {
@@ -957,11 +976,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -993,7 +1012,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1006,11 +1025,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1042,7 +1061,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": -0.25,
       "cohort": {
@@ -1055,11 +1074,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1091,7 +1110,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1104,11 +1123,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1140,7 +1159,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1153,11 +1172,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1189,7 +1208,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1202,11 +1221,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1238,7 +1257,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1251,11 +1270,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1287,7 +1306,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1300,11 +1319,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0
         }
        ]
@@ -1336,7 +1355,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": -0.25,
       "cohort": {
@@ -1349,11 +1368,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1385,7 +1404,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1398,11 +1417,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 1
         }
        ]
@@ -1434,7 +1453,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1447,11 +1466,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1476,7 +1495,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1489,11 +1508,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1518,7 +1537,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1531,11 +1550,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1560,7 +1579,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1573,11 +1592,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1602,7 +1621,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1615,11 +1634,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1644,7 +1663,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1657,11 +1676,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1686,7 +1705,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1699,11 +1718,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1728,7 +1747,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1741,11 +1760,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 4
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 4
         }
        ]
@@ -1770,7 +1789,7 @@
     },
     {
      "best": true,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1783,11 +1802,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1.0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 2.0
         }
        ]
@@ -1812,7 +1831,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1825,11 +1844,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 1.0
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 2.0
         }
        ]
@@ -1854,7 +1873,7 @@
     },
     {
      "best": false,
-     "combo": "miti|claude/synthetic-large/low",
+     "combo": "eval-lines",
      "extra": {
       "bias": 0.125,
       "cohort": {
@@ -1867,11 +1886,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0.5
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0.5
         }
        ]
@@ -1896,7 +1915,7 @@
     },
     {
      "best": true,
-     "combo": "miti|openai/synthetic-mid/low",
+     "combo": "eval-lines-1",
      "extra": {
       "bias": 0.0,
       "cohort": {
@@ -1909,11 +1928,11 @@
        "n": 2,
        "values": [
         {
-         "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+         "session_id": "item:syn-01",
          "value": 0.5
         },
         {
-         "session_id": "99edd3b9b7e7964978a0a0051638b194",
+         "session_id": "item:syn-02",
          "value": 0.5
         }
        ]

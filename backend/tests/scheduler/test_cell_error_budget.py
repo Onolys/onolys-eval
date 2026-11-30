@@ -11,7 +11,7 @@ pytestmark = pytest.mark.emulator
 
 def test_persistent_admission_failure_exhausts_only_that_cells_budget(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",), sessions=2)
+    rid = group(s, sessions=2)
     sid = next(iter(s.repository.get_run(rid)["sessions"]))
     admit = s.repository.admit_cell
 
@@ -35,7 +35,7 @@ def test_persistent_admission_failure_exhausts_only_that_cells_budget(native_ser
 
 def test_terminal_fold_failure_does_not_block_other_sessions(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",), sessions=2)
+    rid = group(s, sessions=2)
     tick(s, rid)
     cells = s.repository.list_cells(rid)
     for cell in cells:
@@ -59,7 +59,7 @@ def test_terminal_fold_failure_does_not_block_other_sessions(native_services, mo
 
 def test_pricing_failure_does_not_block_terminal_accounting(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     finish(s, s.repository.list_cells(rid)[0], usage={"cost_usd": .5, "calls": 1})
 

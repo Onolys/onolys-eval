@@ -10,13 +10,13 @@ import { reportFixture } from './testReports';
 import type { ReportCode } from './compareApi';
 afterEach(cleanup);
 const codes: ReportCode[] = ['question', 'affirm', 'gi', 'none', 'multi'].map(id => ({ id, label: id, definition: '' }));
-const state = parseCompareUrl('?run=r1&view=compare&tab=deep-dive');
-const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string, id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
-function props(data = reportFixture('deep-dive')) { return { data, codes, meta: data.meta, state, runId: 'r1', navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
+const state = { ...parseCompareUrl('?runs=r1&view=compare&tab=deep-dive'), runs: reportFixture('deep-dive').meta.run_ids };
+const client = () => ({ ...createEvalApi('', vi.fn()), compareReports: vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}), run: vi.fn().mockRejectedValue(new Error('unused')), compareReport: vi.fn(async (_r: string[], id: string) => reportFixture(id as 'overview')), compareReasoning: vi.fn().mockResolvedValue(reasoning) });
+function props(data = reportFixture('deep-dive')) { return { data, codes, meta: data.meta, state, navigate: vi.fn(), api: client(), legend: legendOf(data) }; }
 const openCode = (code: string) => { fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); fireEvent.click(screen.getByRole('button', { name: code })); };
 const pages = (p: ReturnType<typeof props>) => {
   const group = reasoning.groups.find(g => g.code === 'question')!;
-  p.api.compareReasoning.mockImplementation(async (_r: string, o: { combo?: string; cursor?: string }) => o.combo !== p.data.meta.combos[0].combo_key ? { ...reasoning, groups: [], next_cursor: null } : o.cursor === 'page2' ? { ...reasoning, groups: [{ ...group, snippets: group.snippets.slice(1, 2) }], next_cursor: null } : { ...reasoning, groups: [{ ...group, snippets: group.snippets.slice(0, 1) }], next_cursor: 'page2' });
+  p.api.compareReasoning.mockImplementation(async (_r: string[], o: { combo?: string; cursor?: string }) => o.combo !== p.data.meta.combos[0].combo_key ? { ...reasoning, groups: [], next_cursor: null } : o.cursor === 'page2' ? { ...reasoning, groups: [{ ...group, snippets: group.snippets.slice(1, 2) }], next_cursor: null } : { ...reasoning, groups: [{ ...group, snippets: group.snippets.slice(0, 1) }], next_cursor: 'page2' });
   return group;
 };
 
@@ -27,14 +27,14 @@ it('draws the deep-dive report with a collapsed roll-up; reasoning loads only wh
   expect(screen.queryByRole('button', { name: 'question' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show reasoning roll-up' })); expect(p.api.compareReasoning).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'question' })); await act(async () => {});
-  expect(p.api.compareReasoning).toHaveBeenCalledWith('r1', expect.objectContaining({ code: 'question' }), expect.any(AbortSignal));
+  expect(p.api.compareReasoning).toHaveBeenCalledWith(p.state.runs, expect.objectContaining({ code: 'question' }), expect.any(AbortSignal));
   expect(p.api.compareReasoning.mock.calls.every(c => c[1].code === 'question')).toBe(true);
 });
 it('loads reasoning on demand, preserves verbatim and withheld text and follows cursors', async () => {
   const p = props(); const group = pages(p);
   render(<DeepDive {...p} />); openCode('question');
   expect(await screen.findByText('withheld')).toBeTruthy(); fireEvent.click(await screen.findByRole('button', { name: 'Load more' })); expect(await screen.findByText(group.snippets[1].rationale)).toBeTruthy();
-  expect(p.api.compareReasoning).toHaveBeenLastCalledWith('r1', expect.objectContaining({ code: 'question', combo: p.data.meta.combos[0].combo_key, cursor: 'page2' }), expect.any(AbortSignal));
+  expect(p.api.compareReasoning).toHaveBeenLastCalledWith(p.state.runs, expect.objectContaining({ code: 'question', combo: p.data.meta.combos[0].combo_key, cursor: 'page2' }), expect.any(AbortSignal));
 });
 it('shows the Human count and n for each code from the report', async () => {
   const p = props(); render(<DeepDive {...p} />); openCode('question');
@@ -61,10 +61,10 @@ it('fetches reasoning for a combo even when its rationale count is zero (the rep
 it('loads Human gold notes without a combo filter and labels them with the dataset session name', async () => {
   const p = props(); p.data.meta.session_labels = { 'synthetic-s01': 'syn-01' }; p.meta = p.data.meta;
   const note = { session_id: 'synthetic-s01', turn_id: 't7', note: 'Saved human note.\nSecond line.' };
-  p.api.compareReasoning.mockImplementation(async (_r: string, o: { combo?: string }) => o.combo ? { ...reasoning, groups: [], next_cursor: null } : { ...reasoning, groups: [{ code: 'affirm', snippets: [], human_notes: [note] }], next_cursor: null });
+  p.api.compareReasoning.mockImplementation(async (_r: string[], o: { combo?: string }) => o.combo ? { ...reasoning, groups: [], next_cursor: null } : { ...reasoning, groups: [{ code: 'affirm', snippets: [], human_notes: [note] }], next_cursor: null });
   render(<DeepDive {...p} />); openCode('affirm');
   expect((await screen.findByText(/Saved human note/)).textContent).toBe(note.note);
-  expect(p.api.compareReasoning).toHaveBeenCalledWith('r1', expect.objectContaining({ code: 'affirm', combo: undefined }), expect.any(AbortSignal));
+  expect(p.api.compareReasoning).toHaveBeenCalledWith(p.state.runs, expect.objectContaining({ code: 'affirm', combo: undefined }), expect.any(AbortSignal));
   expect(screen.getByText('syn-01 · t7')).toBeTruthy(); expect(screen.queryByText(/synthetic-s01/)).toBeNull();
 });
 it('lists the roll-up codes from the report codes, not from report rows, and leaves out none and multi', () => {

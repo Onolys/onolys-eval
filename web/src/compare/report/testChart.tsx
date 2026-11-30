@@ -10,7 +10,11 @@ export const legendOf = (report: Report): ComboLegendEntry[] => report.meta.comb
 /** Failed-run exclusions for one combo, as the backend reports them (every planned run failed). */
 export const failAll = (report: Report, combo: string, code = 'invalid_parameters') => {
   const { sessions, repeats } = report.meta.header;
-  report.meta.excluded = Array.from({ length: sessions * repeats }, (_, i) => ({ session_id: `s${i}`, combo_key: combo, reason: `failed:${code}` }));
+  const failedUnits = sessions * repeats;
+  report.meta.combos = report.meta.combos.map(entry => entry.combo_key === combo
+    ? { ...entry, status: 'failed', failed_units: failedUnits }
+    : entry);
+  report.meta.excluded = Array.from({ length: failedUnits }, (_, i) => ({ session_id: `s${i}`, combo_key: combo, reason: `failed:${code}` }));
 };
 
 /** Render one section of a shipped-shape report through ReportView (so the card, legend and table twin are included). */
@@ -20,7 +24,7 @@ export function showSection(id: 'overview' | 'deep-dive' | 'analysis', sectionId
   section.collapsed = false;
   tweak(section, report);
   const navigate = vi.fn();
-  const view = render(<ReportView report={{ ...report, sections: [section] }} legend={legendOf(report)} runId="r1" state={{ view: 'compare', run: 'r1' }} navigate={navigate} />);
+  const view = render(<ReportView report={{ ...report, sections: [section] }} legend={legendOf(report)} state={{ view: 'compare', runs: report.meta.run_ids }} navigate={navigate} />);
   return { ...view, report, section, navigate };
 }
 export const openData = () => fireEvent.click(screen.getByRole('button', { name: 'Show data' }));

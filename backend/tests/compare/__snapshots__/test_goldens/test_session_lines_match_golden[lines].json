@@ -3,31 +3,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-lines",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-lines-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-lines-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-lines-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -51,11 +67,10 @@
         "t8": false,
         "t9": false
       },
-      "eval_run_id": "eval-lines",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-lines": [
             {
               "cct": 4,
               "empathy": 4,
@@ -69,7 +84,7 @@
               "sst": 4
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-lines-1": [
             {
               "cct": 4,
               "empathy": 4,
@@ -83,7 +98,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-lines-2": [
             {
               "cct": 4,
               "empathy": 4,
@@ -97,7 +112,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-lines-3": [
             {
               "cct": 4,
               "empathy": 4,
@@ -184,25 +199,7 @@
       },
       "has_human": true,
       "lanes": {
-        "human": {
-          "t11": [
-            "gi"
-          ],
-          "t3": [
-            "question"
-          ],
-          "t5": [
-            "sr"
-          ],
-          "t7": [
-            "affirm",
-            "cr"
-          ],
-          "t9": [
-            "question"
-          ]
-        },
-        "miti|claude/synthetic-large/low": {
+        "eval-lines": {
           "missing": null,
           "n": 1,
           "repeats": 2,
@@ -272,7 +269,7 @@
             ]
           }
         },
-        "miti|openai/synthetic-mid/low": {
+        "eval-lines-1": {
           "missing": null,
           "n": 1,
           "repeats": 2,
@@ -343,24 +340,52 @@
             ]
           }
         },
-        "oneshot-single|claude/synthetic-large/low": {
+        "eval-lines-2": {
           "missing": "no line-level output",
           "n": 1,
           "repeats": 2,
           "turns": {}
         },
-        "oneshot-single|openai/synthetic-mid/low": {
+        "eval-lines-3": {
           "missing": "no line-level output",
           "n": 1,
           "repeats": 2,
           "turns": {}
+        },
+        "human": {
+          "t11": [
+            "gi"
+          ],
+          "t3": [
+            "question"
+          ],
+          "t5": [
+            "sr"
+          ],
+          "t7": [
+            "affirm",
+            "cr"
+          ],
+          "t9": [
+            "question"
+          ]
         }
       },
       "missing": null,
-      "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-lines",
+        "eval-lines-1",
+        "eval-lines-2",
+        "eval-lines-3"
+      ],
+      "session_id": "item:syn-01",
       "session_labels": {
-        "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-        "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02"
       },
       "turns": [
         {
@@ -459,31 +484,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-lines",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-lines-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-lines-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-lines-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -504,11 +545,10 @@
         "t7": true,
         "t8": false
       },
-      "eval_run_id": "eval-lines",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-lines": [
             {
               "cct": 4,
               "empathy": 4,
@@ -522,7 +562,7 @@
               "sst": 4
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-lines-1": [
             {
               "cct": 4,
               "empathy": 4,
@@ -536,7 +576,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-lines-2": [
             {
               "cct": 4,
               "empathy": 4,
@@ -550,7 +590,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-lines-3": [
             {
               "cct": 4,
               "empathy": 4,
@@ -629,21 +669,7 @@
       },
       "has_human": true,
       "lanes": {
-        "human": {
-          "t1": [
-            "question"
-          ],
-          "t3": [
-            "sr"
-          ],
-          "t5": [
-            "cr"
-          ],
-          "t7": [
-            "confront"
-          ]
-        },
-        "miti|claude/synthetic-large/low": {
+        "eval-lines": {
           "missing": null,
           "n": 1,
           "repeats": 2,
@@ -696,7 +722,7 @@
             ]
           }
         },
-        "miti|openai/synthetic-mid/low": {
+        "eval-lines-1": {
           "missing": null,
           "n": 1,
           "repeats": 2,
@@ -749,24 +775,48 @@
             ]
           }
         },
-        "oneshot-single|claude/synthetic-large/low": {
+        "eval-lines-2": {
           "missing": "no line-level output",
           "n": 1,
           "repeats": 2,
           "turns": {}
         },
-        "oneshot-single|openai/synthetic-mid/low": {
+        "eval-lines-3": {
           "missing": "no line-level output",
           "n": 1,
           "repeats": 2,
           "turns": {}
+        },
+        "human": {
+          "t1": [
+            "question"
+          ],
+          "t3": [
+            "sr"
+          ],
+          "t5": [
+            "cr"
+          ],
+          "t7": [
+            "confront"
+          ]
         }
       },
       "missing": null,
-      "session_id": "99edd3b9b7e7964978a0a0051638b194",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-lines",
+        "eval-lines-1",
+        "eval-lines-2",
+        "eval-lines-3"
+      ],
+      "session_id": "item:syn-02",
       "session_labels": {
-        "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
-        "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02"
       },
       "turns": [
         {

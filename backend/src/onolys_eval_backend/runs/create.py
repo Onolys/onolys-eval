@@ -1,4 +1,4 @@
-"""Eval run creation: import sessions once, write the grouping doc, enqueue tick 1."""
+"""Create a launch by pinning its sessions and queuing each run."""
 
 import logging
 import os
@@ -9,8 +9,11 @@ from onolys_engine import Engine
 from onolys_eval.constants import EVALUATION_IDS
 
 from onolys_eval_backend.eval_cells import RouteSnapshot
-from onolys_eval_backend.eval_group import build_group_doc, session_entry
+from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.eval_sessions import (
+    EvalSession,
+    canonical_bytes,
+    canonical_sha256,
     ensure_session,
 )
 from onolys_eval_backend.matrix import (
@@ -18,8 +21,14 @@ from onolys_eval_backend.matrix import (
     plan_units,
     validate_selection,
 )
-from onolys_eval_backend.runs.models import RunInputError
+from onolys_eval_backend.runs.models import (
+    DuplicateRuns,
+    InputRef,
+    RunInputError,
+    SavedInputUnavailable,
+)
 from onolys_eval_backend.runs.sources import dataset_sources, pinned_sessions, upload_sources
+from onolys_eval_backend.runs.versions import engine_identity
 from onolys_eval_backend.scheduler.routes import route_snapshot
 
 logger = logging.getLogger(__name__)
@@ -44,124 +53,180 @@ def _git_sha():
         return "unknown"
 
 
-def create_run(
-    services, config, body, created_by, *, pinned=None, saved_config=None
-):
-    """Create the eval run's grouping doc and enqueue tick 1.
-    No per-cell docs are created here; the scheduler admits them.
-
-    Sessions and complete execution routes are pinned once. Reruns reuse the saved
-    immutable snapshots after verifying their transcript content.
-    """
-    choices = set(EVALUATION_IDS)
-    if any(e != "human" and e not in choices for e in body.engines):
-        raise ValueError("Unknown engine")
-    models = services.models
-    engines = list(body.engines)
-    ref = body.input
-
-    # Pure and IO-free: an oversized run is rejected before anything is read or written.
-    plan_units(
-        [{"session_id": str(i)} for i in range(len(ref.session_ids or [ref.upload_id]))],
-        engines,
-        validate_selection(
-            {m.id: {t.id: list(t.efforts) for t in m.tiers.values()} for m in models.values()},
-            body.selection.model_dump(),
-            any(e != "human" for e in engines),
-        )[0],
-        body.repeats,
-    )
-
-    sources = None
-    if pinned is not None:
-        sessions_in = pinned_sessions(services, body, pinned)
-        all_gold = all(gold is not None for *_, gold in sessions_in)
-    else:
-        sources = dataset_sources(services, body, engines) if ref.dataset_id else (
-            upload_sources(services, body)
+def _enqueue_tick(services, rid):
+    try:
+        services.queue.enqueue(
+            "tick", {"eval_run_id": rid, "n": 1}, task_id=f"{rid}-tick-1"
         )
-        all_gold = all(has_gold for _, has_gold in sources)
-    if ref.dataset_id and "human" not in engines and all_gold:
-        # Gold is compared on read; sessions without gold simply run without a reference.
-        engines.append("human")
-    if "human" in engines and not all_gold:
-        raise RunInputError("Human requires gold.")
-    combos, dropped = validate_selection(
-        {m.id: {t.id: list(t.efforts) for t in m.tiers.values()} for m in models.values()},
-        body.selection.model_dump(),
-        any(e != "human" for e in engines),
-    )
-    n_sessions = len(sources) if sources is not None else len(sessions_in)
-    plan = plan_units([{"session_id": str(i)} for i in range(n_sessions)], engines, combos,
-                      body.repeats)
-    if sources is not None and any(e.startswith("oneshot") for e in engines):
-        if any(not (src.change_goal or "").strip() for src, _ in sources):
-            # The one-shot schema requires a non-empty change_goal; fail now, not per run.
-            raise RunInputError("A change goal is required for the one-shot engine.")
+    except Exception as exc:
+        # No exc_info: the JSON log filter reduces exception records to the class name. The
+        # message of a Cloud Tasks API error carries no run content, so log it (bounded).
+        logger.error(
+            "tick_enqueue_failed: %s: %s",
+            type(exc).__name__,
+            str(exc)[:200],
+            extra={"json_fields": {"eval_run_id": rid}},
+        )
+        services.repository.update_run(
+            rid, {"status": "failed", "finished_at": now(), "error": {"code": "enqueue_failed"}}
+        )
 
-    base = (saved_config or {}).get("base_preset") or config.default_preset
-    previous = (saved_config or {}).get("resolved_combos") or {}
-    resolved_combos = {
-        combo_key(c): (
-            RouteSnapshot.model_validate(previous[combo_key(c)])
-            if combo_key(c) in previous else route_snapshot(services, base, c)
-        ).model_dump(mode="json")
-        for c in combos
+
+def _session_set(sessions: list[EvalSession]) -> str:
+    identities = [
+        (
+            session.source,
+            session.dataset_id if session.source == "dataset" else session.dataset_session_id,
+            session.dataset_session_id,
+            session.transcript_ref.sha256,
+            session.gold_ref.sha256 if session.gold_ref else None,
+        )
+        for session in sessions
+    ]
+    return canonical_sha256(sorted(identities, key=canonical_bytes))
+
+
+def _run_doc(
+    settings, *, engine, combo, snapshot, provenance, launch_id, created_by,
+    sessions: list[EvalSession],
+    session_set_hash,
+):
+    ref = settings["input"]
+    input_id = "dataset_id" if "dataset_id" in ref else "upload_id"
+    execution = {
+        field: settings[field] for field in ("repeats", "change_goal", "language", "coded_span")
     }
-
-    if sources is not None:
-        sessions_in = []
-        for source, _ in sources:
-            sid = ensure_session(services, source)
-            session = services.repository.get_session(sid)
-            sha = session.transcript_ref.sha256
-            sessions_in.append((sid, source.dataset_session_id, sha, session.gold_ref))
-        if "human" in engines and any(gold is None for *_, gold in sessions_in):
-            raise RunInputError("Human requires gold.")
-
-    rid = uuid4().hex
-    human_units = n_sessions if "human" in engines else 0
-    doc = build_group_doc(
-        name=body.name,
-        description=body.description,
-        input=ref.model_dump(exclude_none=True),
+    # Cells use the normalized inputs pinned on each session.
+    session_settings = {
+        session.dataset_session_id: {
+            "change_goal": session.change_goal,
+            "language": session.language,
+            "coded_span": session.coded_span.model_dump() if session.coded_span else None,
+        }
+        for session in sessions
+    }
+    dedupe_key = canonical_sha256({
+        "input": {input_id: ref[input_id]},
+        "session_set_hash": session_set_hash,
+        "engine": engine,
+        "engine_version": provenance["engine_version"],
+        "route_alias": snapshot.alias,
+        "repeats": execution["repeats"],
+        "session_settings": session_settings,
+    })
+    doc = build_run_doc(
+        name=settings["name"],
+        description=settings["description"],
+        input=ref,
         created_by=created_by,
         created_at=now(),
-        engines=engines,
-        selection=body.selection.model_dump(),
-        combos=combos,
-        repeats=body.repeats,
-        base_preset=base,
-        resolved_combos=resolved_combos,
-        engine_versions={e: Engine.load(e).protocol().version for e in engines if e != "human"},
-        engine_git_sha=_git_sha(),
-        change_goal=body.change_goal,
-        language=body.language,
-        coded_span=body.coded_span,
-        sessions={
-            sid: session_entry(dataset_session_id, order, sha)
-            for order, (sid, dataset_session_id, sha, _) in enumerate(sessions_in)
-        },
-        total_units=len(plan),
-        human_units=human_units,
+        launch_id=launch_id,
+        engine=engine,
+        combo=combo,
+        combo_key=combo_key(combo),
+        route_snapshot=snapshot.model_dump(mode="json"),
+        sessions=_session_entries(sessions),
+        total_units=len(sessions) * execution["repeats"],
+        **execution,
+        **provenance,
     )
-    doc["eval_run_id"] = rid
-    services.repository.create_group(rid, doc)
-    if doc["status"] != "done":
-        try:
-            services.queue.enqueue(
-                "tick", {"eval_run_id": rid, "n": 1}, task_id=f"{rid}-tick-1"
-            )
-        except Exception as exc:
-            # No exc_info: the JSON log filter reduces exception records to the class name. The
-            # message of a Cloud Tasks API error carries no run content, so log it (bounded).
-            logger.error(
-                "tick_enqueue_failed: %s: %s",
-                type(exc).__name__,
-                str(exc)[:200],
-                extra={"json_fields": {"eval_run_id": rid}},
-            )
-            services.repository.update_run(
-                rid, {"status": "failed", "finished_at": now(), "error": {"code": "enqueue_failed"}}
-            )
-    return rid, services.repository.get_run(rid)["status"]
+    return {**doc, "session_set_hash": session_set_hash, "dedupe_key": dedupe_key}
+
+
+def _session_entries(sessions: list[EvalSession]) -> dict:
+    return {
+        session.sid: session_entry(
+            session.dataset_session_id, order, session.transcript_ref.sha256
+        )
+        for order, session in enumerate(sessions)
+    }
+
+
+def _persist_run(services, doc):
+    rid = uuid4().hex
+    services.repository.create_group(rid, {**doc, "eval_run_id": rid})
+    _enqueue_tick(services, rid)
+    return {
+        "run_id": rid,
+        "engine": doc["engine"],
+        "combo_key": doc["combo_key"],
+        "status": services.repository.get_run(rid)["status"],
+    }
+
+
+def create_run(services, config, body, created_by):
+    """Pin sessions, check all combinations for duplicates, then create and queue the runs."""
+    choices = set(EVALUATION_IDS)
+    engines = list(body.engines)
+    if any(e not in choices for e in engines):
+        raise ValueError("Unknown engine")
+    models = services.models
+    ref = body.input
+    combos, _dropped = validate_selection(
+        {m.id: {t.id: list(t.efforts) for t in m.tiers.values()} for m in models.values()},
+        body.selection.model_dump(),
+    )
+
+    # Pure and IO-free: an oversized launch is rejected before anything is read or written.
+    n_requested = len(ref.session_ids or [ref.upload_id])
+    plan_units([{"session_id": str(i)} for i in range(n_requested)], engines, combos, body.repeats)
+
+    sources = dataset_sources(services, body) if ref.dataset_id else upload_sources(services, body)
+    if any(e.startswith("oneshot") for e in engines) and any(
+        not (src.change_goal or "").strip() for src in sources
+    ):
+        raise RunInputError("A change goal is required for the one-shot engine.")
+
+    snapshots = [route_snapshot(services, config.default_preset, combo) for combo in combos]
+    sessions = [
+        services.repository.get_session(ensure_session(services, source)) for source in sources
+    ]
+    session_set_hash = _session_set(sessions)
+    launch_id = uuid4().hex
+    provenance = {**engine_identity(), "eval_git_sha": _git_sha()}
+    settings = body.model_dump()
+    settings["input"] = ref.model_dump(exclude_none=True)
+    docs = []
+    for engine in engines:
+        protocol_version = str(Engine.load(engine).protocol().version)
+        for combo, snapshot in zip(combos, snapshots, strict=True):
+            docs.append(_run_doc(
+                settings, engine=engine, combo=combo, snapshot=snapshot,
+                provenance={**provenance, "protocol_version": protocol_version},
+                launch_id=launch_id, created_by=created_by,
+                sessions=sessions, session_set_hash=session_set_hash,
+            ))
+
+    # Check the whole launch before writing its first run. Concurrent launches may both pass.
+    if not body.allow_duplicates:
+        keys = dict.fromkeys(doc["dedupe_key"] for doc in docs)
+        matches = [
+            match for key in keys for match in services.repository.find_duplicate_runs(key)
+        ]
+        if matches:
+            raise DuplicateRuns(matches)
+    return launch_id, [_persist_run(services, doc) for doc in docs]
+
+
+def rerun_saved(services, saved, body, created_by):
+    """Queue one fresh run with the saved route and verified pinned sessions."""
+    ref = InputRef.model_validate(saved["input"])
+    sessions = pinned_sessions(services, ref, saved.get("sessions") or {})
+    session_set_hash = _session_set(sessions)
+    if session_set_hash != saved["session_set_hash"]:
+        raise SavedInputUnavailable("The saved input sessions have changed. Create a new run.")
+    engine = saved["engine"]
+    snapshot = RouteSnapshot.model_validate(saved["route_snapshot"])
+    provenance = {
+        **engine_identity(),
+        "eval_git_sha": _git_sha(),
+        "protocol_version": str(Engine.load(engine).protocol().version),
+    }
+    settings = saved if body is None else {**saved, **body.model_dump(exclude_unset=True)}
+    launch_id = uuid4().hex
+    doc = _run_doc(
+        settings, engine=engine, combo=saved["combo"], snapshot=snapshot,
+        provenance=provenance, launch_id=launch_id, created_by=created_by,
+        sessions=sessions, session_set_hash=session_set_hash,
+    )
+    return {"launch_id": launch_id, **_persist_run(services, doc)}

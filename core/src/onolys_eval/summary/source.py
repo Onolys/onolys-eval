@@ -16,10 +16,9 @@ class SourceNotFound(LookupError):
 @runtime_checkable
 class EvalRunSource(Protocol):
     def eval_run(self, eval_run_id: str) -> dict[str, Any]:
-        """Grouping doc: {eval_run_id, name, dataset_id, status, cancelled_at,
+        """One eval run: {name, dataset_id, status, cancelled_at, session_set_hash, session_count,
         sessions[{session_id, dataset_session_id, gold_sha256, transcript_sha256}],
-        combos[{combo_key, engine, provider, litellm_id, effort}], repeats,
-        runs[{session_id, run_id, combo_key, repeat, attempt, status, reason}]}."""
+        combo{combo_key, engine, provider, litellm_id, effort}, repeats, progress}."""
 
     def cells(self, eval_run_id: str) -> list[dict[str, Any]]:
         """`eval_view.list_cells` shape, all attempts, ordered session -> plan -> attempt:

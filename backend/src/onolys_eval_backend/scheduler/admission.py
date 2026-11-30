@@ -17,12 +17,12 @@ from onolys_eval_backend.eval_cells import EvalCell, RouteSnapshot
 from onolys_eval_backend.scheduler.plan import (
     cell_key,
     cell_refs,
-    plan_cells,
     provider_of,
     run_id_for,
 )
 from onolys_eval_backend.scheduler.recovery import (
     recover_cell,
+    utc_now,
 )
 from onolys_eval_backend.scheduler.state import (
     STATE_KEYS,
@@ -74,8 +74,7 @@ def _create(services, doc, eval_run_id, sid, cell, run_id) -> bool:
     planned = EvalCell(
         cell_id=run_id, eval_run_id=eval_run_id, sid=sid,
         engine=cell["engine"], combo_key=cell["combo_key"], repeat=cell["repeat"],
-        route_snapshot=RouteSnapshot.model_validate(
-            doc["saved_config"]["resolved_combos"][cell["combo_key"]]),
+        route_snapshot=RouteSnapshot.model_validate(doc["route_snapshot"]),
         git_sha=doc["engine_git_sha"],
     )
     if not services.repository.admit_cell(eval_run_id, doc["_tick_owner"], planned):
@@ -90,7 +89,7 @@ def fill_session(services, doc: dict, eval_run_id: str, sid: str, cells: list[di
     """Start the session's next cell if its provider has a free slot. True if a run was recorded."""
     entry = doc["sessions"][sid]
     cell = cells[entry["cursor"]]
-    provider = provider_of(doc, cell)
+    provider = provider_of(doc)
     attempt = len(cell_refs(entry, cell))
     run_id = run_id_for(eval_run_id, sid, cell, attempt)
     repository = services.repository
@@ -127,6 +126,8 @@ def inspect_session(services, eval_run_id, doc, sid, cells):
     attempt = len(cell_refs(entry, cell))
     run_id = entry["active_run_id"] or run_id_for(eval_run_id, sid, cell, attempt)
     run = services.repository.get_cell(run_id)
+    if run is not None and run.status == "pending" and doc.get("cancel_requested"):
+        run = services.repository.cancel_pending_cell(run_id, utc_now())
     if run is None:
         if entry["active_run_id"]:
             raise LookupError(run_id)
@@ -147,7 +148,7 @@ def _holder_dead(services, owner_doc: dict | None, run_id: str) -> bool:
 def sweep_slots(services, doc: dict, eval_run_id: str) -> None:
     """Crash recovery: drop holders whose cell is terminal or whose eval run is gone/over."""
     repository = services.repository
-    for provider in sorted({provider_of(doc, c) for c in plan_cells(doc)}):
+    for provider in [provider_of(doc)]:
         for run_id, owner in repository.get_slots(provider).get("holders", {}).items():
             try:
                 owner_doc = doc if owner == eval_run_id else repository.get_run(owner)

@@ -11,12 +11,13 @@ import { getChart } from './registry';
 import type { Report } from './types';
 
 /** Draws a report: one card per section, looping the sections; the chart comes from the registry by `chart.use`. No per-report code. */
-export function ReportView({ report, legend, runId, state, navigate, footer }: { report: Report; legend: ComboLegendEntry[]; runId: string; state: CompareUrlState; navigate: CompareNavigate; footer?: ReactNode }) {
+export function ReportView({ report, legend, state, navigate, footer }: { report: Report; legend: ComboLegendEntry[]; state: CompareUrlState; navigate: CompareNavigate; footer?: ReactNode }) {
   const { meta } = report;
   const ctx = useMemo<ReportContext>(() => ({
-    runId, state, navigate, labels: meta.session_labels, hasHuman: meta.has_human,
+    state, navigate, labels: meta.session_labels, hasHuman: meta.has_human,
+    comboLabels: new Map(meta.combos.map(combo => [combo.combo_key, combo.label])),
     failed: new Map(failedCombos(meta).filter(f => f.all).map(f => [f.combo_key, f])),
-  }), [runId, state, navigate, meta]);
+  }), [state, navigate, meta]);
   useEffect(() => { if (state.metric) document.querySelector(`[data-item="${CSS.escape(state.metric)}"]`)?.scrollIntoView?.({ block: 'start' }); }, [state.metric, report]);
   return <ReportCtx.Provider value={ctx}><div className="report-view" data-report={report.title}>
     <h2>{report.title}</h2>

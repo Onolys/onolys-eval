@@ -121,7 +121,8 @@ def _repeat_agreement(sessions, line_sessions, combo):
             "lines": _share(lines_agree, NEEDS_REPEATS)}
 
 
-def build_verdict(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
+def build_verdict(payload: Mapping[str, Any], labels: Mapping[str, str]
+                  ) -> list[dict[str, Any]]:
     """Fixed Count-error clauses, only from payload['count_error'].
 
     No metric is inferred from other measurements, and an unavailable/empty cell
@@ -137,7 +138,7 @@ def build_verdict(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     for combo, cell in winners:
         n = cell["n"]
         prefix = "Lowest Count error" if len(winners) == 1 else "Tied lowest Count error"
-        clauses.append({"text": f"{prefix}: {combo} ({cell['off']}; {n} "
+        clauses.append({"text": f"{prefix}: {labels[combo]} ({cell['off']}; {n} "
                         f"{'session' if n == 1 else 'sessions'}).",
                         "claims": [{"metric": "count_error", "combo": combo,
                                     "value": cell["off"], "n": n}]})
@@ -222,7 +223,8 @@ def frontier_rows(data, combos: Sequence[str], **opts) -> MetricResult:
 def verdict(data, combos: Sequence[str], **opts) -> MetricResult:
     """The combos with the lowest Count error, each with its fixed sentence."""
     errors = {k: data.metrics.cells["count_error"][k] for k in combos}
-    clauses = build_verdict({"count_error": errors})
+    labels = {c["combo_key"]: c["label"] for c in data.combos}
+    clauses = build_verdict({"count_error": errors}, labels)
     return MetricResult([Row("verdict", c["claims"][0]["combo"], value=c["claims"][0]["value"],
                              n=c["claims"][0]["n"],
                              extra={"text": c["text"], "claims": c["claims"]})

@@ -1,14 +1,18 @@
 import type { CodedSpan, RunStatus } from '../api';
 import type { Report } from './report/types';
 /** Relative to the existing authenticated /v1 request transport. */
-export const COMPARE_PREFIX = '/eval-runs';
+export const COMPARE_PREFIX = '/compare';
 export type NA = { reason: string } | null;
 export interface CompareCoverage {
  eval_status: RunStatus; cancelled_at: string | null; runs_done: number; runs_total: number;
 }
-export interface CompareCombo {combo_key:string;engine:string;model:string|null;tier:string|null;effort:string|null}
+export interface ComparePairing { paired: number; of: number }
+export interface CompareCombo {
+ combo_key:string; label:string; engine:string; engine_version:number; status:RunStatus; failed_units:number;
+ model:string|null; tier:string|null; effort:string|null;
+}
 export interface CompareCommon {
- eval_run_id:string;has_human:boolean;combos:CompareCombo[];coverage:CompareCoverage;
+ run_ids:string[];pairing:ComparePairing;has_human:boolean;combos:CompareCombo[];coverage:CompareCoverage;
  /** Display name (dataset session id) per internal session id; absent on older servers, so use `sessionLabel`. */
  session_labels?:Record<string,string>;
  excluded:{session_id:string;combo_key:string|null;reason:string;repeat?:number;metric?:string}[];
@@ -25,22 +29,25 @@ export interface CompareLines extends CompareCommon {
 }
 /** `GET /compare/lines`: every session's line payload, same shape as the per-session route. */
 export interface CompareAllLines {sessions:CompareLines[]}
+export interface LineMatch { session_id: string; matched_lines: number | null }
+export interface CompareLineMatches { sessions: LineMatch[] }
 /** Unlike the other projections, the popup's `combos` is a keyed lane map. */
 export interface CompareTurn extends Omit<CompareCommon,'combos'> {
  session_id:string;turn_id:string;text:string;human:{codes:string[];note:string|null}|null;missing:string|null;
  combos:Record<string,{missing:string|null;codes:string[][];rationales:Snippet[];agree:{k:number;r:number}|null}>;
 }
-export interface CompareOptions {combos?:string[];code?:string;combo?:string;metric?:string;cursor?:string;session?:string;kind?:'global'}
+export interface CompareOptions {code?:string;combo?:string;cursor?:string;session?:string;kind?:'global'}
 export interface ReportSummary {id:string;title:string}
 export interface ReportCode {id:string;label:string;definition:string}
 export interface Reports {evaluation:string;tabs:ReportSummary[];codes:ReportCode[]}
 export interface CompareApi {
- compareReports(runId:string,signal?:AbortSignal):Promise<Reports>;
- compareReport(runId:string,reportId:string,options?:CompareOptions,signal?:AbortSignal):Promise<Report>;
- compareReasoning(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareReasoning>;
- compareLines(runId:string,sessionId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareLines>;
- compareAllLines(runId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareAllLines>;
- compareTurn(runId:string,sessionId:string,turnId:string,options?:CompareOptions,signal?:AbortSignal):Promise<CompareTurn>;
+ compareReports(runIds:string[],signal?:AbortSignal):Promise<Reports>;
+ compareReport(runIds:string[],reportId:string,signal?:AbortSignal):Promise<Report>;
+ compareLineMatches(runIds:string[],signal?:AbortSignal):Promise<CompareLineMatches>;
+ compareReasoning(runIds:string[],options?:CompareOptions,signal?:AbortSignal):Promise<CompareReasoning>;
+ compareLines(runIds:string[],sessionId:string,signal?:AbortSignal):Promise<CompareLines>;
+ compareAllLines(runIds:string[],signal?:AbortSignal):Promise<CompareAllLines>;
+ compareTurn(runIds:string[],sessionId:string,turnId:string,signal?:AbortSignal):Promise<CompareTurn>;
 }
 export class ComparePayloadError extends Error {constructor(){super('The server returned an invalid compare response. Please retry.');this.name='ComparePayloadError';}}
 const object = (v:unknown): v is Record<string,unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -56,15 +63,17 @@ const shape=(required:Record<string,Check>,optional:Record<string,Check>={}):Che
 const strings=array(string), numericRecord=record(number);
 const na=nullable(shape({reason:string}));
 const coverage=shape({eval_status:string,cancelled_at:nullable(string),runs_done:number,runs_total:number});
-const combo=shape({combo_key:string,engine:string,model:nullable(string),tier:nullable(string),effort:nullable(string)});
+const combo=shape({combo_key:string,label:string,engine:string,engine_version:number,status:string,failed_units:number,model:nullable(string),tier:nullable(string),effort:nullable(string)});
 const excluded=array(shape({session_id:string,combo_key:nullable(string),reason:string},{repeat:number,metric:string}));
-const cohorts=record(shape({paired:number,of:number}));
+const pairing=shape({paired:number,of:number});
+const cohorts=record(pairing);
+const lineMatch=shape({session_id:string,matched_lines:nullable(number)});
 const note=shape({turn_id:string,codes:strings,note:nullable(string)});
 const snippet=shape({session_id:string,combo_key:string,repeat:number,rationale:string,withheld:boolean},{turn_id:string,quote:nullable(string),quote_verified:boolean,evidence:array(shape({turn_id:string,quote:string}))});
 const popupLane=shape({missing:nullable(string),codes:array(strings),rationales:array(snippet),agree:nullable(shape({k:number,r:number}))});
 const modelLane=shape({missing:nullable(string),n:number,repeats:number,turns:record(array(strings))});
 const lineLanes:Check=value=>object(value)&&Object.entries(value).every(([key,lane])=>key==='human'?record(strings)(lane):modelLane(lane));
-const common=shape({eval_run_id:string,has_human:boolean,coverage,excluded},{session_labels:record(string)});
+const common=shape({run_ids:strings,pairing,has_human:boolean,coverage,excluded},{session_labels:record(string)});
 const progress=shape({done_units:number,total_units:number});
 
 const projections:Record<'reasoning'|'lines'|'turn',Check>={
@@ -79,39 +88,46 @@ const projections:Record<'reasoning'|'lines'|'turn',Check>={
 };
 const reportRow=shape({metric:string,combo:string,item:nullable(string),session:nullable(string),value:nullable(number),n:number,of:number,repeats:number,na,best:boolean,extra:object});
 const reportMeta=shape({
- header:shape({name:nullable(string),dataset_id:nullable(string),sessions:number,repeats:number,progress,label_coverage:nullable(shape({counts:strings,globals:strings,line_labels:boolean})),coverage},{line_sessions:array(shape({session_id:string,matched_lines:nullable(number)}))}),
+ header:shape({name:nullable(string),dataset_id:nullable(string),sessions:number,repeats:number,progress,pairing,label_coverage:nullable(shape({counts:strings,globals:strings,line_labels:boolean})),coverage},{line_sessions:array(lineMatch)}),
  cohorts,
 });
-const reportShape=shape({title:string,sections:array(shape({id:string,title:string,caption:string,chart:shape({use:string,with:object}),collapsed:boolean,rows:array(reportRow),cohort:nullable(shape({paired:number,of:number})),notes:strings})),meta:value=>common(value)&&reportMeta(value)&&object(value)&&array(combo)(value.combos)});
+const reportShape=shape({title:string,sections:array(shape({id:string,title:string,caption:string,chart:shape({use:string,with:object}),collapsed:boolean,rows:array(reportRow),cohort:nullable(pairing),notes:strings})),meta:value=>common(value)&&reportMeta(value)&&object(value)&&array(combo)(value.combos)});
 function checked<T>(value:unknown,kind:keyof typeof projections):T {
  if(!common(value)||!projections[kind](value)||!object(value)||(kind!=='turn'&&!array(combo)(value.combos)))throw new ComparePayloadError();
  return value as T;
 }
 export function createCompareApi(request:<T>(path:string,init?:RequestInit)=>Promise<T>):CompareApi {
- const fetchCompare = (run:string,path:string,options:CompareOptions={},signal?:AbortSignal):Promise<unknown> => {
-  const query=new URLSearchParams();if(options.combos?.length)query.set('combos',options.combos.join(','));
-  for(const key of ['code','combo','metric','cursor','session','kind'] as const)if(options[key])query.set(key,options[key]);
-  return request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(run)}/compare/${path}${query.size?`?${query}`:''}`,{signal});
+ const fetchCompare = (runs:string[],path:string,options:CompareOptions & {turn_id?:string}={},signal?:AbortSignal):Promise<unknown> => {
+  const query = new URLSearchParams({runs:runs.join(',')});
+  for (const key of ['code','combo','cursor','session','kind','turn_id'] as const) {
+   const value = options[key];
+   if (value) query.set(key,value);
+  }
+  return request<unknown>(`${COMPARE_PREFIX}/${path}?${query}`,{signal});
  };
- const get = async <T>(run:string,path:string,kind:Parameters<typeof checked>[1],options:CompareOptions={},signal?:AbortSignal):Promise<T> => checked<T>(await fetchCompare(run,path,options,signal),kind);
  return {
-  compareReports:async(r,signal)=>{
-   const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports`,{signal});
+  compareReports:async(runs,signal)=>{
+   const value=await fetchCompare(runs,'reports',{},signal);
    if(!shape({evaluation:string,tabs:array(shape({id:string,title:string})),codes:array(shape({id:string,label:string,definition:string}))})(value))throw new ComparePayloadError();
    return value as unknown as Reports;
   },
-  compareReport:async(r,id,o={},signal)=>{
-   const query=new URLSearchParams();if(o.combos?.length)query.set('combos',o.combos.join(','));
-   const value=await request<unknown>(`${COMPARE_PREFIX}/${encodeURIComponent(r)}/reports/${encodeURIComponent(id)}${query.size?`?${query}`:''}`,{signal});
+  compareReport:async(runs,id,signal)=>{
+   const value=await fetchCompare(runs,`reports/${encodeURIComponent(id)}`,{},signal);
    if(!reportShape(value))throw new ComparePayloadError();
-   return value as unknown as Report;
+   return value as Report;
   },
-  compareAllLines:async(r,o,signal)=>{
-   const value=await fetchCompare(r,'lines',o,signal);
+  compareLineMatches:async(runs,signal)=>{
+   const value=await fetchCompare(runs,'line-matches',{},signal);
+   if(!shape({sessions:array(lineMatch)})(value))throw new ComparePayloadError();
+   return value as CompareLineMatches;
+  },
+  compareAllLines:async(runs,signal)=>{
+   const value=await fetchCompare(runs,'lines',{session:'all'},signal);
    if(!object(value)||!Array.isArray(value.sessions))throw new ComparePayloadError();
    return {sessions:value.sessions.map(item=>checked<CompareLines>(item,'lines'))};
   },
-  compareReasoning:(r,o,s)=>get(r,'reasoning','reasoning',o,s),
-  compareLines:(r,sid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines`,'lines',o,s),compareTurn:(r,sid,tid,o,s)=>get(r,`sessions/${encodeURIComponent(sid)}/lines/${encodeURIComponent(tid)}`,'turn',o,s),
+  compareReasoning:async(runs,options,signal)=>checked<CompareReasoning>(await fetchCompare(runs,'reasoning',options,signal),'reasoning'),
+  compareLines:async(runs,session,signal)=>checked<CompareLines>(await fetchCompare(runs,'lines',{session},signal),'lines'),
+  compareTurn:async(runs,session,turn_id,signal)=>checked<CompareTurn>(await fetchCompare(runs,'turn',{session,turn_id},signal),'turn'),
  };
 }

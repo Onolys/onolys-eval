@@ -23,13 +23,13 @@ it('lists uppercase id and label from codes inside a disclosure, and nothing whe
 });
 it('renders the API legend in the tabs and in Line view', async () => {
  const api = client();
- const view = render(<CompareApp api={api} runId="r1" state={parseCompareUrl('?run=r1&view=compare&tab=overview')} navigate={vi.fn()} />);
+ const view = render(<CompareApp api={api} state={parseCompareUrl('?runs=r1&view=compare&tab=overview')} navigate={vi.fn()} />);
  expect(await screen.findByRole('button', { name: 'Code legend' })).toBeTruthy();
- view.rerender(<CompareApp api={api} runId="r1" state={parseCompareUrl('?run=r1&view=compare&tab=lines')} navigate={vi.fn()} />);
+ view.rerender(<CompareApp api={api} state={parseCompareUrl('?runs=r1&view=compare&tab=lines')} navigate={vi.fn()} />);
  expect(await screen.findByRole('button', { name: 'Code legend' })).toBeTruthy();
  expect(screen.getAllByRole('button', { name: 'Code legend' })).toHaveLength(1);
 });
 it('LineFilters code options match the API list', () => {
- render(<LineFilters state={{ view: 'compare', run: 'r1' }} sessionId="s" sessions={[]} codes={codes} differing={0} change={vi.fn()} />);
+ render(<LineFilters state={{ view: 'compare', runs: ['r1'] }} sessionId="s" sessions={[]} codes={codes} differing={0} change={vi.fn()} />);
  for (const label of ['Human code', 'Prediction code']) expect([...(screen.getByLabelText(label) as HTMLSelectElement).options].map(o => o.value).filter(Boolean)).toEqual(['gi', 'sr', 'none']);
 });

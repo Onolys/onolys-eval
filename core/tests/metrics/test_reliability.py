@@ -35,6 +35,7 @@ def session(sid="s1", *, human=None, **runs):
 def data(sessions=(), combos=("A",), *, line_sessions=(), ops=None):
     return SimpleNamespace(sessions=sessions, line_sessions=line_sessions,
                            metrics=compute_metrics(sessions, combos),
+                           combos=[{"combo_key": c, "label": f"Model {c}"} for c in combos],
                            ops=ops or {})
 
 
@@ -110,15 +111,17 @@ def test_verdict_never_names_na_winner_and_claims_are_grounded():
     payload = {"count_error": {
         "safe": {"off": 2.5, "n": 1, "na": None},
         "missing": {"off": None, "n": 0, "na": {"reason": "not labeled"}}}}
-    clauses = build_verdict(payload)
+    clauses = build_verdict(payload, {"safe": "Example model"})
     assert len(clauses) == 1 and "1 session" in clauses[0]["text"]
-    assert "missing" not in clauses[0]["text"]
+    assert "Example model" in clauses[0]["text"]
+    assert "safe" not in clauses[0]["text"]
     assert clauses[0]["claims"] == [{"metric": "count_error", "combo": "safe", "value": 2.5, "n": 1}]
     assert "2.5" in clauses[0]["text"]
-    assert build_verdict({"count_error": {"missing": payload["count_error"]["missing"]}}) == []
+    assert build_verdict({"count_error": {"missing": payload["count_error"]["missing"]}}, {}) == []
     source = data([session(A=[run()])], ["A"])
     [winner] = run_metric("verdict", source, ["A"]).rows
     assert winner.combo == "A"
+    assert "Model A" in winner.extra["text"]
 
 
 def test_partial_labels_undefined_repeats_and_empty_analysis_stay_na():
@@ -140,12 +143,12 @@ def test_unavailable_error_cannot_enter_frontier_and_zero_n_cannot_win():
              "empty": {"off": 0, "n": 0, "na": None}}
     assert frontier(cells, {})["points"] == []
     assert frontier(cells, {})["unpriced"] == []
-    assert build_verdict({"count_error": cells}) == []
+    assert build_verdict({"count_error": cells}, {}) == []
 
 
 def test_tied_verdict_clauses_use_each_payload_n():
     payload = {"count_error": {c: {"off": 1.25, "n": 2, "na": None} for c in ("A", "B")}}
-    clauses = build_verdict(payload)
+    clauses = build_verdict(payload, {"A": "Model A", "B": "Model B"})
     assert len(clauses) == 2
     for clause in clauses:
         assert "Tied lowest" in clause["text"] and "2 sessions" in clause["text"]

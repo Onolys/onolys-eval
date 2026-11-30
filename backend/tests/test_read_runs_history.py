@@ -21,11 +21,11 @@ def test_history_provenance_and_private_snapshot_paths(services):
     saved = services.repository.get_run(rid)
     summary = c.get("/v1/runs", headers=AUTH).json()["runs"][0]
     assert summary["run_id"] == rid
-    for field in ["input", "engine_versions", "engine_git_sha", "created_at", "usage",
+    for field in ["input", "engine_version", "engine_git_sha", "created_at", "usage",
                   "cost_usd_est", "unpriced_units", "total_units", "done_units"]:
         assert summary[field] == saved[field]
     body = detail(c, rid)
-    for private in ("input_ref", "sessions", "cells_wait", "saved_config"):
+    for private in ("input_ref", "sessions", "cells_wait"):
         assert private not in summary and private not in body
     assert "gold/" not in str(body)
 
@@ -35,7 +35,7 @@ def test_history_paginates_past_default_cap_with_stable_cursor(services):
     for i in range(7):
         repository.create_group(
             f"r{i}",
-            {"created_at": f"2026-01-01T00:00:0{i}+00:00", "input": {}, "engines": []},
+            {"created_at": f"2026-01-01T00:00:0{i}+00:00", "input": {}},
         )
     c = client(services=services)
     seen, cursor = [], None

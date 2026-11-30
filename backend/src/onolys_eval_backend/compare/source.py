@@ -8,9 +8,8 @@ from onolys_eval.summary.source import SourceNotFound
 
 from onolys_eval_backend import eval_view
 from onolys_eval_backend.compare.errors import GoldHashMismatch, ReadLimitExceeded
-from onolys_eval_backend.constants import MAX_COMPARE_ATTEMPTS, MAX_UNITS
+from onolys_eval_backend.constants import GOLD_PREFIX, MAX_COMPARE_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.eval_sessions import canonical_sha256
-from onolys_eval_backend.scheduler.plan import plan_cells
 
 
 class ServiceEvalRunSource:
@@ -29,45 +28,35 @@ class ServiceEvalRunSource:
         if not doc:
             raise SourceNotFound(eval_run_id)
         sessions_raw = doc.get("sessions") or {}
-        planned = (len(sessions_raw) * len(doc.get("combos") or [])
-                   * sum(e != "human" for e in doc.get("engines") or []) * doc["repeats"])
+        planned = len(sessions_raw) * doc["repeats"]
         attempts = sum(len(s.get("runs") or []) for s in sessions_raw.values())
         if planned > self.max_runs or attempts > self.max_attempts:
             raise ReadLimitExceeded(eval_run_id)
         self._groups[eval_run_id] = doc
         self._cells.pop(eval_run_id, None)
         cells = self.cells(eval_run_id)
-        sessions = []
-        for sid, entry in sorted((doc.get("sessions") or {}).items(),
-                                 key=lambda kv: kv[1].get("order", 0)):
-            ref = next((c.get("gold_ref") for c in cells if c["sid"] == sid), None)
-            sessions.append({"session_id": sid,
-                             "dataset_session_id": entry.get("dataset_session_id"),
-                             "gold_sha256": ref.get("sha256") if ref else None,
-                             "transcript_sha256": entry.get("transcript_sha256")})
-        combos = {}
-        resolved = (doc.get("saved_config") or {}).get("resolved_combos") or {}
-        for cell in plan_cells(doc):
-            ck = f"{cell['engine']}|{cell['combo_key']}"
-            route = resolved[cell["combo_key"]]["route"]
-            model = route.get("litellm_id", "")
-            combos[ck] = {**cell["combo"], "combo_key": ck, "engine": cell["engine"],
-                          "litellm_id": model, "provider": model.split("/")[0]}
-        return {"eval_run_id": eval_run_id, "name": doc.get("name"),
-                "dataset_id": (doc.get("input") or {}).get("dataset_id"),
-                "status": doc["status"],
-                "cancelled_at": doc.get("cancelled_at"), "sessions": sessions,
-                "progress": {key: doc.get(key) or 0
-                             for key in ("done_units", "total_units")},
-                "combos": list(combos.values()), "repeats": doc["repeats"],
-                "runs": [{**c, "session_id": c["sid"]} for c in cells]}
+        gold_refs = {cell["sid"]: cell.get("gold_ref") for cell in cells}
+        sessions = [{"session_id": sid, "dataset_session_id": entry["dataset_session_id"],
+                     "gold_sha256": (gold_refs.get(sid) or {}).get("sha256"),
+                     "transcript_sha256": entry["transcript_sha256"]}
+                    for sid, entry in sorted(sessions_raw.items(), key=lambda kv: kv[1]["order"])]
+        model = doc["route_snapshot"]["route"]["litellm_id"]
+        combo = {**doc["combo"], "combo_key": eval_run_id, "litellm_id": model,
+                 "provider": model.split("/")[0],
+                 **{key: doc[key] for key in (
+                     "engine", "engine_version", "status", "failed_units")}}
+        return {**{key: doc[key] for key in ("status", "session_set_hash", "session_count",
+                                             "repeats", "cancelled_at")},
+                "name": doc.get("name"), "dataset_id": doc["input"].get("dataset_id"),
+                "sessions": sessions, "combo": combo,
+                "progress": {key: doc[key] for key in ("done_units", "total_units")}}
 
     def cells(self, eval_run_id: str) -> list[dict[str, Any]]:
         if eval_run_id not in self._groups:
             self.eval_run(eval_run_id)
         if eval_run_id not in self._cells:
             self._cells[eval_run_id] = [
-                {**c, "combo_key": f"{c['engine']}|{c['combo_key']}"} if c.get("engine") else c
+                {**c, "combo_key": eval_run_id}
                 for c in eval_view.list_cells(
                     self.services, eval_run_id, self._groups[eval_run_id])]
         return self._cells[eval_run_id]
@@ -110,6 +99,6 @@ class ServiceEvalRunSource:
         if not re.fullmatch(r"[0-9a-f]{64}", sha256):
             raise GoldHashMismatch(sha256)
         try:
-            return json.loads(self.services.blobs.get_bytes(f"gold/{sha256}.json"))
+            return json.loads(self.services.blobs.get_bytes(f"{GOLD_PREFIX}/{sha256}.json"))
         except BlobNotFoundError as exc:
             raise SourceNotFound(sha256) from exc

@@ -1,4 +1,4 @@
-"""The `eval_runs/{id}` grouping doc: the single rollup record of an eval run.
+"""The `eval_runs/{id}` doc: one engine x one combo, the rollup record of a run.
 
 Run refs are embedded (no units subcollection). The doc is bounded by `MAX_UNITS` cells x at
 most 8 attempts, which stays well under Firestore's 1 MiB document limit.
@@ -19,54 +19,56 @@ def session_entry(dataset_session_id: str, order: int, transcript_sha256: str) -
     }
 
 
-def build_group_doc(
+def build_run_doc(
     *,
     name,
     description,
     input,  # noqa: A002
     created_by,
     created_at,
-    engines,
-    selection,
-    combos,
+    launch_id,
+    engine,
+    combo,
+    combo_key,
+    route_snapshot,
     repeats,
-    base_preset,
-    resolved_combos,
-    engine_versions,
+    eval_git_sha,
+    protocol_version,
+    engine_version,
     engine_git_sha,
     change_goal,
     language,
     coded_span,
     sessions: dict,
     total_units: int,
-    human_units: int,
 ) -> dict:
-    """All units start `pending` except Human, which is gold by sha and complete at creation."""
-    finished = human_units == total_units
+    """One run = one engine x one combo. All units start `pending`."""
     doc = {
         "name": name,
         "description": description,
         "input": input,
         "created_by": created_by,
         "created_at": created_at,
-        "status": "done" if finished else "queued",
+        "status": "queued",
         "cancel_requested": False,
         "cancelled_at": None,
-        "engines": engines,
-        "selection": selection,
-        "combos": combos,
+        "launch_id": launch_id,
+        "engine": engine,
+        "combo": combo,
+        "combo_key": combo_key,
+        "route_snapshot": route_snapshot,
         "repeats": repeats,
-        "base_preset": base_preset,
         "change_goal": change_goal,
         "language": language,
         "coded_span": coded_span,
-        "saved_config": {"base_preset": base_preset, "resolved_combos": resolved_combos},
-        "engine_versions": engine_versions,
+        "eval_git_sha": eval_git_sha,
+        "protocol_version": protocol_version,
+        "engine_version": engine_version,
         "engine_git_sha": engine_git_sha,
-        "human": "human" in engines,
+        "session_count": len(sessions),
         "total_units": total_units,
-        "completed_units": human_units,
-        "done_units": human_units,
+        "completed_units": 0,
+        "done_units": 0,
         "failed_units": 0,
         "cancelled_units": 0,
         "usage": {**ZERO_USAGE, "cost_usd": 0.0},
@@ -77,6 +79,4 @@ def build_group_doc(
         "cells_wait": {},
         "sessions": sessions,
     }
-    if finished:
-        doc["finished_at"] = created_at
     return doc

@@ -8,11 +8,11 @@ import { RunConfigDialog } from './RunConfigDialog';
 afterEach(cleanup);
 const run = (over: Partial<RunSummary> = {}): RunSummary => ({
   run_id: 'run_7f3a', status: 'done', created_at: '2026-11-26T09:00:00Z', name: 'Pilot 4',
-  input: { dataset_id: 'annomi-sample', session_ids: ['gi', 'persuade'] }, engines: ['miti', 'oneshot-single', 'human'],
-  selection: null, combos: [{ model: 'claude-sonnet-4.5', tier: 'standard', effort: 'medium' }, { model: 'gpt-5', tier: 'standard', effort: 'high' }],
-  combo_keys: ['a', 'b'], combo_labels: {}, repeats: 3, change_goal: 'reduce alcohol use', language: 'en',
+  input: { dataset_id: 'annomi-sample', session_ids: ['gi', 'persuade'] },
+  launch_id: 'launch', engine: 'miti', combo: { model: 'claude-sonnet-4.5', tier: 'standard', effort: 'medium' },
+  combo_key: 'claude-sonnet-4.5/standard/medium', session_count: 2, session_set_hash: 'hash', repeats: 3, change_goal: 'reduce alcohol use', language: 'en',
   total_units: 4, completed_units: 4, done_units: 4, failed_units: 0, cancelled_units: 0, usage: { input_tokens: 1, output_tokens: 1 }, cost_usd_est: null, unpriced_units: 0,
-  engine_versions: { miti: '4.2.1', 'oneshot-single': '0.3.0' }, engine_git_sha: 'abc123', ...over,
+  engine_version: 5, engine_git_sha: 'abc123', eval_git_sha: 'eval-sha', ...over,
 });
 const open = (r: RunSummary | null = run(), onClose = vi.fn()) => render(<RunConfigDialog run={r} onClose={onClose} returnFocus={createRef()} />);
 
@@ -27,28 +27,20 @@ it('shows key-fact tiles and the run id', () => {
     const tile = within(d).getByText(label).closest('.ui-stat') as HTMLElement;
     expect(within(tile).getByText(value)).toBeTruthy();
   }
-  const versions = within(d).getByText('Engine versions').closest('.ui-stat') as HTMLElement;
-  expect(versions.textContent).toContain('miti 4.2.1');
+  const versions = within(d).getByText('Engine version').closest('.ui-stat') as HTMLElement;
+  expect(versions.textContent).toContain('v5');
   expect(versions.textContent).toContain('abc123');
   expect(within(d).getByText('run_7f3a')).toBeTruthy();
 });
-it('lists combos with model, tier and effort, without letter tags', () => {
+it('shows the combo with model, tier and effort, without letter tags', () => {
   open();
   const d = screen.getByRole('dialog');
   expect(within(d).queryAllByRole('img', { name: /^Combo / })).toHaveLength(0);
   expect(within(d).getByText('claude-sonnet-4.5')).toBeTruthy();
-  expect(within(d).getByText('gpt-5')).toBeTruthy();
-  expect(within(d).getAllByText('standard')).toHaveLength(2);
+  expect(within(d).getByText('standard')).toBeTruthy();
   expect(within(d).getByText('medium')).toBeTruthy();
   expect(within(d).getAllByText('miti').length).toBeGreaterThan(0);
   expect(within(d).queryByText('human')).toBeNull();
-});
-it('shows no combo letters with 1 or 2+ AI engines (they would mismatch the Compare legend)', () => {
-  for (const engines of [['miti', 'human'], ['miti', 'oneshot-single', 'human']]) {
-    const { unmount } = open(run({ engines }));
-    expect(screen.queryAllByRole('img', { name: /^Combo / })).toHaveLength(0);
-    unmount();
-  }
 });
 it('hides raw JSON until the disclosure is toggled, and omits private refs', () => {
   open(run({ description: '<script>x</script>', ...({ output_ref: 'private-location' } as object) }));
@@ -83,8 +75,9 @@ it('closes via Escape', async () => {
   await waitFor(() => expect(onClose).toHaveBeenCalled());
 });
 it('uses an upload label and tolerates missing optional fields', () => {
-  open(run({ input: { upload_id: 'u1' }, change_goal: undefined, language: undefined, engine_versions: {}, engine_git_sha: '', combos: null, combo_keys: [] }));
+  open(run({ input: { upload_id: 'u1' }, change_goal: undefined, language: undefined }));
   const d = screen.getByRole('dialog');
   expect(within(d).getByText('Uploaded recording')).toBeTruthy();
-  expect(within(d).queryByText('Combos')).toBeNull();
+  const sessions = within(d).getByText('Sessions').closest('.ui-stat') as HTMLElement;
+  expect(within(sessions).getByText('—')).toBeTruthy();
 });

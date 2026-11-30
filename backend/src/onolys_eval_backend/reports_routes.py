@@ -3,8 +3,9 @@ reasoning, session lines and turn popup drill-downs."""
 import base64
 import binascii
 import json
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from onolys_engine import Engine
 from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
@@ -14,11 +15,18 @@ from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
 from onolys_eval.summary.transcript_view import TranscriptChanged
 
+from onolys_eval_backend.compare.data import CompareData
 from onolys_eval_backend.compare.request import fail, load_view
 from onolys_eval_backend.reports import evaluate
 
-reports_router = APIRouter(prefix="/v1/eval-runs/{eval_run_id}/reports")
-compare_router = APIRouter(prefix="/v1/eval-runs/{eval_run_id}/compare")
+compare_router = APIRouter(prefix="/v1/compare")
+CompareView = Annotated[CompareData, Depends(load_view)]
+
+
+def _line_matches(v):
+    return [{"session_id": sid, "matched_lines": None if s.transcript_changed else len(aligned(
+        LineSession(sid, s.gold, s.turns, {}), frozenset(s.gold.counts)))}
+        for sid, s in v.projection.sessions.items()]
 
 
 def envelope(v):
@@ -30,10 +38,7 @@ def envelope(v):
               "progress": group.get("progress") or {
                   key: group.get(key) or 0
                   for key in ("done_units", "total_units")},
-              "line_sessions": [{"session_id": sid, "matched_lines": None
-                  if s.transcript_changed else len(aligned(
-                      LineSession(sid, s.gold, s.turns, {}), frozenset(s.gold.counts)))}
-                  for sid, s in v.projection.sessions.items()],
+              "line_sessions": _line_matches(v), "pairing": v.common["pairing"],
               "label_coverage": None if labels is None else {
                   "counts": list(labels.counts), "globals": list(labels.globals),
                   "line_labels": labels.line_labels}, "coverage": v.common["coverage"]}
@@ -57,18 +62,16 @@ def _codes():
          "definition": "More than one count code assigned to this turn."}]
 
 
-@reports_router.get("")
-def list_reports(request: Request, eval_run_id: str):
-    data = load_view(request, eval_run_id, None)
+@compare_router.get("/reports")
+def list_reports(request: Request, data: CompareView):
     family = _report_file(request, data)
     return {"evaluation": family.id,
             "tabs": [{"id": tab.id, "title": tab.title} for tab in family.tabs],
             "codes": _codes()}
 
 
-@reports_router.get("/{tab_id}")
-def get_report(request: Request, eval_run_id: str, tab_id: str, combos: str | None = None):
-    data = load_view(request, eval_run_id, combos)
+@compare_router.get("/reports/{tab_id}")
+def get_report(request: Request, tab_id: str, data: CompareView):
     family = _report_file(request, data)
     tab = next((tab for tab in family.tabs if tab.id == tab_id), None)
     if tab is None:
@@ -115,22 +118,19 @@ def _human_notes(v, code, session):
 
 
 @compare_router.get("/reasoning")
-def reasoning(request: Request, eval_run_id: str, combos: str | None = None,
-              code: str | None = None, combo: str | None = None,
+def reasoning(v: CompareView, code: str | None = None, combo: str | None = None,
               session: str | None = None, kind: str | None = None,
               cursor: str | None = Query(None, max_length=2048)):
-    v = load_view(request, eval_run_id, combos)
-    if combo and combo not in v.keys or code and code not in (*COUNT_IDS, *GLOBAL_IDS) \
+    if combo is not None and combo not in v.keys or code and code not in (*COUNT_IDS, *GLOBAL_IDS) \
             or kind not in (None, "global"):
         fail(422, "invalid_filter")
     if session is not None and session not in v.projection.sessions:
         fail(404, "not_found")
-    scope = [eval_run_id, v.keys, code, combo, session, kind]
+    scope = [sorted(v.keys), code, combo, session, kind]
     offset = _cursor_decode(cursor, scope) if cursor else 0
     rows = []
     for run in v.projection.runs:
-        if run.parsed.status != "ok" or run.cell["combo_key"] not in v.keys \
-                or combo and run.cell["combo_key"] != combo \
+        if run.parsed.status != "ok" or combo and run.cell["combo_key"] != combo \
                 or session is not None and run.cell["sid"] != session:
             continue
         if kind is None:
@@ -190,9 +190,15 @@ def _session_lines(v, sid):
             if v.projection.group.get("dataset_id") in DATASET_NOTES else []}
 
 
+@compare_router.get("/line-matches")
+def line_matches(v: CompareView):
+    return {"sessions": _line_matches(v)}
+
+
 @compare_router.get("/lines")
-def all_lines(request: Request, eval_run_id: str, combos: str | None = None):
-    v = load_view(request, eval_run_id, combos)
+def lines(v: CompareView, session: str | None = None):
+    if session not in (None, "all"):
+        return _session_lines(v, session)
     sessions = []
     for sid in v.projection.sessions:
         try:
@@ -203,16 +209,9 @@ def all_lines(request: Request, eval_run_id: str, combos: str | None = None):
     return {"sessions": sessions}
 
 
-@compare_router.get("/sessions/{sid}/lines")
-def session_lines(request: Request, eval_run_id: str, sid: str, combos: str | None = None):
-    return _session_lines(load_view(request, eval_run_id, combos), sid)
-
-
-@compare_router.get("/sessions/{sid}/lines/{turn_id}")
-def turn_popup(request: Request, eval_run_id: str, sid: str, turn_id: str,
-               combos: str | None = None):
-    v = load_view(request, eval_run_id, combos)
-    s, turns = _session(v, sid)
+@compare_router.get("/turn")
+def turn_popup(v: CompareView, session: str, turn_id: str):
+    s, turns = _session(v, session)
     turn = next((t for t in turns if t.id == turn_id), None)
     if turn is None:
         fail(404, "not_found")
@@ -220,13 +219,13 @@ def turn_popup(request: Request, eval_run_id: str, sid: str, turn_id: str,
     engines = _engines(v)
     combos_out = {}
     for key in v.keys:
-        loaded = [r for r in v.projection.runs if r.cell["sid"] == sid
+        loaded = [r for r in v.projection.runs if r.cell["sid"] == session
                   and r.cell["combo_key"] == key and r.parsed.status == "ok"]
         combos_out[key] = {
             **turn_lane(human, s.human.counts, [r.parsed for r in loaded], engines[key], turn_id),
             "rationales": [_snippet(r, i) for r in loaded for i in r.parsed.instances
                            if i.turn_id == turn_id]}
-    return {**v.common, "session_id": sid, "turn_id": turn_id, "text": turn.text,
+    return {**v.common, "session_id": session, "turn_id": turn_id, "text": turn.text,
             "human": {"codes": list(human.codes), "note": human.note} if human else None,
             "combos": combos_out if s.human.utterance_codes is not None else {},
             "missing": "human" if s.human.utterance_codes is None else None}

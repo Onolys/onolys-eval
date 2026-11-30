@@ -33,7 +33,7 @@ function CoverageChips({ cohorts }: { cohorts: ReportMeta['cohorts'] }) {
 
 /** Title, partial badge and four compact summary cards. Full coverage sits behind "Show all"; Config opens the saved-configuration popup. */
 export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }: {
- data: ReportMeta; run?: RunDetail; runId: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
+ data: ReportMeta; run?: RunDetail; runId?: string; navigate: CompareNavigate; legend: ComboLegendEntry[];
  cohorts?: ReportMeta['cohorts'];
 }) {
  const [config, setConfig] = useState<RunDetail | null>(null);
@@ -48,13 +48,14 @@ export function ComparisonHeader({ data, run, runId, navigate, legend, cohorts }
  const sub = failed.length ? (failed.every(item => item.all) ? 'all runs failed' : 'some runs failed') : excludedItems.length ? 'not compared' : 'Nothing excluded';
  return <header className="compare-header">
   <div className="compare-title">
-   <div className="compare-title-row"><EvalLink state={{ view: 'run', run: runId }} navigate={navigate} className="compare-back"><span aria-hidden="true">←</span> Back to run</EvalLink>
-    <h1>Compare - {data.header.name || runId}</h1>
+   <div className="compare-title-row"><EvalLink state={runId ? { view: 'run', run: runId } : { view: 'history' }} navigate={navigate} className="compare-back"><span aria-hidden="true">←</span> {runId ? 'Back to run' : 'Back to history'}</EvalLink>
+    <h1>{runId ? `Compare - ${data.header.name || runId}` : 'Compare runs'}</h1>
     <PartialBadge run={{ status: cov.eval_status, cancelled_at: cov.cancelled_at, ...data.header.progress }}/>
+    {data.header.pairing.paired < data.header.pairing.of && <StatusChip tone="muted">paired on {data.header.pairing.paired} of {data.header.pairing.of} sessions</StatusChip>}
     {run && <Button type="button" variant="outline" size="sm" onClick={event => { trigger.current = event.currentTarget; setConfig(run); }}>Config</Button>}</div>
   </div>
   <div className="compare-cards">
-   <SummaryCard title="Sessions" value={data.header.sessions} sub={`${data.header.repeats} attempts each · ${data.combos.length} combos`}/>
+   <SummaryCard title="Sessions" value={data.header.sessions} sub={runId ? `${data.header.repeats} attempts each` : `${data.combos.length} runs compared`}/>
    <SummaryCard title="Human labels" value={<span className="compare-chips"><Labels data={data}/></span>}/>
    <SummaryCard title="Coverage" value={<CoverageChips cohorts={cohorts ?? data.cohorts}/>} sub={`${cov.runs_done} of ${cov.runs_total} runs done`}/>
    <SummaryCard title="Excluded" value={total} sub={<>{excludedItems.length > 0 && <span className="compare-chips">{excludedItems.map(item => <StatusChip key={item.key} tone={item.tone}>{item.text}</StatusChip>)}</span>}<span>{sub}</span></>}/>

@@ -35,23 +35,32 @@ export interface RunInput {
   change_goal?: string;
   language?: string;
   coded_span?: CodedSpan;
+  allow_duplicates?: boolean;
 }
 export type RunStatus = 'queued' | 'running' | 'done' | 'partial' | 'failed' | 'cancelled' | 'deleting';
-export interface RunSummary extends Omit<RunInput, 'selection'> {
- selection: Selection | null; combos: Combo[] | null; combo_keys: string[]; combo_labels: Record<string, string>;
- run_id: string; status: RunStatus; created_at: string; cancel_requested?: boolean; cancelled_at?: string | null;
- total_units: number; running_units?: number; queued_units?: number; completed_units: number; done_units: number; failed_units: number; cancelled_units: number;
- usage: { input_tokens: number; output_tokens: number; cost_usd?: number | null; calls?: number };
- cost_usd_est: number | null; unpriced_units: number; error?: { code: string } | null;
- engine_versions: Record<string, string>; engine_git_sha: string;
- resolved_combos?: Record<string, unknown>; base_preset?: string;
+export interface RunSummary {
+  run_id: string; launch_id: string; status: RunStatus; created_at: string;
+  name?: string | null; description?: string | null; input: RunInput['input'];
+  engine: string; combo: Combo; combo_key: string; repeats: RunInput['repeats'];
+  session_count: number; session_set_hash: string;
+  change_goal?: string | null; language?: string | null; coded_span?: CodedSpan | null;
+  cancel_requested?: boolean | null; cancelled_at?: string | null;
+  total_units: number; running_units?: number; queued_units?: number; completed_units: number; done_units: number; failed_units: number; cancelled_units: number;
+  usage: { input_tokens: number; output_tokens: number; cost_usd?: number | null; calls?: number };
+  cost_usd_est: number | null; unpriced_units: number; error?: { code: string } | null;
+  engine_version: number; engine_git_sha: string; eval_git_sha: string;
 }
 export interface RunUnit {
  unit_id: string; session_id: string; engine: string; combo?: Combo | null; combo_key?: string | null; repeat?: number | null;
  status: Exclude<RunStatus, 'partial' | 'deleting'>; stage?: string; error?: { code: string; message?: string } | string; output?: unknown;
 }
 export interface RunDetail extends RunSummary { units: RunUnit[] }
-export type RunSelection = Pick<RunInput, 'engines' | 'selection' | 'repeats' | 'name' | 'description'>;
+interface CreatedRun { run_id: string; engine: string; combo_key: string; status: RunStatus }
+export interface LaunchResult { launch_id: string; runs: CreatedRun[] }
+export interface RerunResult extends CreatedRun { launch_id: string }
+export interface DuplicateRun extends Omit<CreatedRun, 'status'> {
+  status: 'done' | 'queued' | 'running'; created_at: string; engine_version: number;
+}
 export interface EvalApi extends CompareApi {
   me(): Promise<unknown>;
   runs(signal?: AbortSignal, cursor?: string): Promise<{ runs: RunSummary[]; next_cursor?: string | null }>;
@@ -59,14 +68,14 @@ export interface EvalApi extends CompareApi {
   output(runId: string, unitId: string, signal?: AbortSignal): Promise<unknown>;
   cancel(id: string): Promise<{ run_id: string; status: RunStatus; cancelled_at?: string | null }>;
   deleteRun(id: string): Promise<{ run_id: string; status: RunStatus }>;
-  rerun(id: string, selection: RunSelection): Promise<{ run_id: string; status: string }>;
+  rerun(id: string): Promise<RerunResult>;
   options(mode: Mode, uploadId?: string): Promise<Options>;
   datasets(): Promise<{ datasets: DatasetMetadata[] }>;
   dataset(id: string): Promise<Dataset>;
   upload(input: UploadInput): Promise<Upload>;
   getUpload(id: string, signal?: AbortSignal): Promise<Upload>;
   speakers(id: string, speaker: string): Promise<Upload>;
-  start(input: RunInput): Promise<{ run_id: string; status: string }>;
+  start(input: RunInput): Promise<LaunchResult>;
 }
 const text = (value: unknown) => typeof value === 'string' && value.trim() ? value : undefined;
 /** Message from an error body: `{error:{message}}`, FastAPI `{detail: str}` or `{detail:{message}}`; a list `detail` (422) maps to a fixed text because it echoes request input. */
@@ -83,6 +92,11 @@ export class ApiError extends Error {
   readonly code?: string;
   constructor(message: string, status: number, code?: string) { super(message); this.name = 'ApiError'; this.status = status; this.code = code; }
 }
+export class DuplicateRunsError extends ApiError {
+  constructor(readonly matches: DuplicateRun[]) {
+    super('Duplicate runs', 409, 'duplicate_runs');
+  }
+}
 export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch: typeof fetch = (input, init) => fetch(input, init)): EvalApi {
   // Only retain pending attempts for this form object. Completed attempts can be collected.
   const pending = new WeakMap<UploadInput, { upload_id: string; upload: { url: string; method: string; headers: Record<string, string> }; written: boolean }>();
@@ -91,6 +105,9 @@ export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch:
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       const detail = body?.error ?? body?.detail;
+      if (response.status === 409 && detail?.code === 'duplicate_runs' && Array.isArray(detail.matches)) {
+        throw new DuplicateRunsError(detail.matches);
+      }
       throw new ApiError(errorText(body, response.status), response.status, typeof detail?.code === 'string' ? detail.code : undefined);
     }
     return response.json() as Promise<T>;
@@ -105,7 +122,7 @@ export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch:
     output: (runId, unitId, signal) => request(`/runs/${id(runId)}/units/${id(unitId)}/output`, { signal }),
     cancel: runId => request(`/runs/${id(runId)}/cancel`, json({})),
     deleteRun: runId => request(`/runs/${id(runId)}/delete`, json({ confirm_run_id: runId })),
-    rerun: (runId, selection) => request(`/runs/${id(runId)}/rerun`, json(selection)),
+    rerun: runId => request(`/runs/${id(runId)}/rerun`, { method: 'POST' }),
     options: (mode, uploadId) => request(`/options?mode=${mode}${uploadId ? `&upload_id=${id(uploadId)}` : ''}`),
     datasets: () => request('/datasets'),
     dataset: datasetId => request(`/datasets/${id(datasetId)}`),

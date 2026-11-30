@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, Login, PublicOnly, RequireUnverified, RequireVerified, useAuth, type AuthService } from '@onolys/common/auth';
-import { createEvalApi, type RunSummary } from './api';
+import { createEvalApi } from './api';
 import { parseCompareUrl } from './compare/compareUrl';
 import { navigateEval } from './evalNavigation';
 import { History, RunView } from './Runs';
@@ -50,14 +50,14 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
   const [access, setAccess] = useState<'loading' | 'allowed' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [location, setLocation] = useState(() => new URL(window.location.href).searchParams);
-  const [initialRun, setInitialRun] = useState<RunSummary | undefined>(() => window.history.state?.initialRun);
-  const runId = location.get('run');
-  const navigate = (id?: string, history = false, saved?: RunSummary) => {
-    navigateEval({run:id,view:id ? 'run' : history ? 'history' : 'new'}, saved);
+  const state = parseCompareUrl(location);
+  const openRun = (id: string) => navigateEval({ run: id, view: 'run' });
+  const openLaunch = (ids: string[]) => {
+    if (ids.length === 1) openRun(ids[0]);
+    else navigateEval({ view: 'history' });
   };
-  const rerun = (run: RunSummary) => navigate(undefined, false, run);
   useEffect(() => {
-    const update = () => { setInitialRun(window.history.state?.initialRun); setLocation(new URL(window.location.href).searchParams); };
+    const update = () => setLocation(new URL(window.location.href).searchParams);
     window.addEventListener('popstate', update);
     return () => window.removeEventListener('popstate', update);
   }, []);
@@ -71,7 +71,7 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
       {access === 'loading' && <><p role="status">Checking access…</p><SlowStartNotice pending /></>}
       {access === 'error' && <div role="alert"><p>Could not reach the server.</p><Button onClick={() => { setAccess('loading'); setAttempt(n => n + 1); }}>Retry</Button></div>}
       {access === 'allowed' && <>
-        {runId && location.get('view') === 'compare' ? <CompareApp key={runId} api={api} runId={runId} state={parseCompareUrl(location)} navigate={navigateEval} /> : runId ? <RunView key={runId} api={api} runId={runId} onRerun={rerun} /> : location.get('view') === 'history' ? <History api={api} onOpen={navigate} onRerun={rerun} /> : <NewRun key={initialRun?.run_id ?? 'new'} api={api} initialRun={initialRun} onRunCreated={navigate} />}
+        {state.view === 'compare' ? <CompareApp api={api} state={state} navigate={navigateEval} /> : state.run ? <RunView key={state.run} api={api} runId={state.run} onOpen={openRun} /> : state.view === 'history' ? <History api={api} onOpen={openRun} /> : <NewRun api={api} onLaunchCreated={openLaunch} />}
       </>}
   </>;
 }

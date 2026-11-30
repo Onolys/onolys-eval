@@ -3,9 +3,9 @@ import overviewReport from './fixtures/report-overview.json';
 import deepReport from './fixtures/report-deep-dive.json';
 import analysisReport from './fixtures/report-analysis.json';
 
-/** Report responses the real backend served for the synthetic `lines` scenario (see fixtures/README.md). */
-export const reportFixture = (id: 'overview' | 'deep-dive' | 'analysis'): Report =>
-  structuredClone({ overview: overviewReport, 'deep-dive': deepReport, analysis: analysisReport }[id]) as unknown as Report;
+export function reportFixture(id: 'overview' | 'deep-dive' | 'analysis'): Report {
+  return structuredClone({ overview: overviewReport, 'deep-dive': deepReport, analysis: analysisReport }[id]) as Report;
+}
 
 /** Replace the overview's Count error rows, in place: one row per combo in `cells`, each a copy of the first existing row with `patch` applied. */
 export function setCountError(report: Report, cells: Record<string, Partial<ReportRow>>): void {

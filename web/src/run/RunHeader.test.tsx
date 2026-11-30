@@ -7,7 +7,7 @@ import { buildCompareUrl } from '../compare/compareUrl';
 import { runLogsUrl } from './logsUrl';
 
 afterEach(cleanup);
-const run = (patch: Partial<RunDetail> = {}): RunDetail => ({ run_id: 'run_7f3a91c2e8b4', name: 'Pilot 4', description: 'Two engines on AnnoMI', status: 'running', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, engines: ['miti'], selection: null, combos: null, combo_keys: [], combo_labels: {}, repeats: 1, total_units: 2, completed_units: 0, done_units: 0, failed_units: 0, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: 0, unpriced_units: 0, engine_versions: {}, engine_git_sha: 'test-sha', units: [{ unit_id: 'abc123', session_id: 's1', engine: 'miti', status: 'running' }, { unit_id: 'def456', session_id: 's1', engine: 'miti', status: 'queued' }], ...patch });
+const run = (patch: Partial<RunDetail> = {}): RunDetail => ({ run_id: 'run_7f3a91c2e8b4', name: 'Pilot 4', description: 'Two engines on AnnoMI', status: 'running', created_at: '2026-11-23T10:00:00Z', input: { dataset_id: 'saved', session_ids: ['s1'] }, launch_id: 'launch', engine: 'miti', combo: { model: 'claude', tier: 'sonnet', effort: 'low' }, combo_key: 'claude/sonnet/low', session_count: 1, session_set_hash: 'hash', repeats: 1, total_units: 2, completed_units: 0, done_units: 0, failed_units: 0, cancelled_units: 0, usage: { input_tokens: 0, output_tokens: 0 }, cost_usd_est: 0, unpriced_units: 0, engine_version: 5, engine_git_sha: 'test-sha', eval_git_sha: 'eval-sha', units: [{ unit_id: 'abc123', session_id: 's1', engine: 'miti', status: 'running' }, { unit_id: 'def456', session_id: 's1', engine: 'miti', status: 'queued' }], ...patch });
 const setup = (r: RunDetail, handlers: Partial<Parameters<typeof RunHeader>[0]> = {}) => render(<RunHeader run={r} onConfig={vi.fn()} onRerun={vi.fn()} onCancel={vi.fn()} onNavigate={vi.fn()} {...handlers} />);
 
 it('title is exactly "Run - <name>" with a muted description', () => {
@@ -57,7 +57,7 @@ it('Config / Rerun… / Cancel buttons call back; Compare is a link when results
   expect(off.disabled).toBe(true); expect(off.getAttribute('title')).toBe('Compare opens when the run has finished results');
   expect(document.getElementById(off.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Compare opens when the run has finished results');
   view.unmount();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   fireEvent.click(screen.getByRole('link', { name: 'Compare' })); expect(onNavigate).toHaveBeenCalled();
 });
 it.each(['queued', 'running'] as const)('Cancel shown for %s; hidden once cancel requested', status => {
@@ -70,30 +70,30 @@ it.each(['done', 'partial', 'failed', 'cancelled'] as const)('Cancel hidden for 
 });
 it('done: green Compare link-button right beside Rerun, href is the compare overview', () => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   const compare = screen.getByRole('link', { name: 'Compare' });
-  expect(compare.getAttribute('href')).toBe(buildCompareUrl({ run: 'run_7f3a91c2e8b4', view: 'compare', tab: 'overview' }, window.location.search));
+  expect(compare.getAttribute('href')).toBe(buildCompareUrl({ runs: ['run_7f3a91c2e8b4'], view: 'compare', tab: 'overview' }, window.location.search));
   expect(compare.getAttribute('href')).toContain('view=compare');
   expect(compare.className).toContain('run-compare-go');
   expect(compare.className).toContain('run-compact');
   expect(compare.nextElementSibling).toBe(screen.getByRole('button', { name: 'Rerun…' }));
   fireEvent.click(compare);
-  expect(onNavigate).toHaveBeenCalledWith({ run: 'run_7f3a91c2e8b4', view: 'compare', tab: 'overview' });
+  expect(onNavigate).toHaveBeenCalledWith({ runs: ['run_7f3a91c2e8b4'], view: 'compare', tab: 'overview' });
 });
 it('done: modified click is left to the browser (new tab still works)', () => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   fireEvent.click(screen.getByRole('link', { name: 'Compare' }), { ctrlKey: true });
   expect(onNavigate).not.toHaveBeenCalled();
 });
-it('partial: Compare stays an enabled link but is not green', () => {
+it.each(['partial', 'cancelled'] as const)('%s with finished results has an enabled Compare link', status => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'partial' }), { onNavigate });
+  setup(run({ status, done_units: 1 }), { onNavigate });
   const compare = screen.getByRole('link', { name: 'Compare' });
   expect(compare.className).not.toContain('run-compare-go');
   fireEvent.click(compare); expect(onNavigate).toHaveBeenCalled();
 });
-it.each(['queued', 'running', 'failed', 'cancelled'] as const)('%s: Compare is the disabled grey button', status => {
+it.each(['queued', 'running', 'failed', 'cancelled', 'partial', 'done'] as const)('%s without results has a disabled Compare button', status => {
   setup(run({ status }));
   expect(screen.queryByRole('link', { name: 'Compare' })).toBeNull();
   const off = screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement;

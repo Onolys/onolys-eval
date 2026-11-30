@@ -36,9 +36,9 @@ it('error vs length: one series per combo, a Turns/Words switch re-places the po
   expect(document.querySelectorAll('[data-length-series]').length).toBeGreaterThan(0);
 });
 it('error vs length: failed combos are listed, not plotted', () => {
-  showSection('analysis', 'error-vs-length', (_s, report) => failAll(report, 'openai/synthetic-mid/low'));
+  const { report } = showSection('analysis', 'error-vs-length', (_s, report) => failAll(report, report.meta.combos[1].combo_key));
   expect(screen.getByLabelText('Not plotted').textContent).toContain('all runs failed: invalid_parameters');
-  expect(document.querySelector('[data-length-series="openai/synthetic-mid/low"]')).toBeNull();
+  expect(document.querySelector(`[data-length-series="${report.meta.combos[1].combo_key}"]`)).toBeNull();
 });
 
 it('every "Show data" twin of this chart type is a ComboValueTable', () => {

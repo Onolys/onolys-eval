@@ -1,16 +1,12 @@
 """Deterministic identities and expansion of one eval group's cell plan."""
 import hashlib
 
-from onolys_eval_backend.matrix import combo_key
-
 
 def plan_cells(doc: dict) -> list[dict]:
-    """Per-session plan, the same for every session: engine, combo (combo-major), repeat."""
+    """Per-session plan, the same for every session: the run's one engine and combo, per repeat."""
     return [
-        {"engine": engine, "combo": dict(combo), "combo_key": combo_key(combo), "repeat": repeat}
-        for engine in doc["engines"]
-        if engine != "human"
-        for combo in doc["combos"]
+        {"engine": doc["engine"], "combo": dict(doc["combo"]), "combo_key": doc["combo_key"],
+         "repeat": repeat}
         for repeat in range(doc["repeats"])
     ]
 
@@ -25,10 +21,9 @@ def run_id_for(eval_run_id: str, sid: str, cell: dict, attempt: int) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
-def provider_of(doc: dict, cell: dict) -> str:
-    """First segment of the cell's resolved `litellm_id` (`<provider>/<tier>`)."""
-    route = doc["saved_config"]["resolved_combos"][cell["combo_key"]]["route"]
-    return route["litellm_id"].split("/")[0]
+def provider_of(doc: dict) -> str:
+    """First segment of the run's resolved `litellm_id` (`<provider>/<tier>`)."""
+    return doc["route_snapshot"]["route"]["litellm_id"].split("/")[0]
 
 
 def cell_refs(entry: dict, cell: dict) -> list[dict]:

@@ -9,7 +9,7 @@ import { reportFixture } from './testReports';
 afterEach(cleanup);
 function show(data = reportFixture('overview')) {
  const navigate = vi.fn();
- render(<Overview data={data} meta={data.meta} state={parseCompareUrl('?run=r1&view=compare')} navigate={navigate} legend={legendOf(data)} api={createEvalApi('',vi.fn())} runId="r1"/>);
+ render(<Overview data={data} meta={data.meta} state={parseCompareUrl('?runs=r1&view=compare')} navigate={navigate} legend={legendOf(data)} api={createEvalApi('',vi.fn())}/>);
  return navigate;
 }
 it('draws the overview report: leaderboard, verbatim verdict with n, heatmap collapsed behind a toggle',()=>{

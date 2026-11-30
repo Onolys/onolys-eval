@@ -54,13 +54,11 @@ def fold_session(services, doc: dict, sid: str, cells: list[dict], run=None) -> 
     run = run or services.repository.get_cell(entry["active_run_id"])
     if run is None or run.status not in RUN_TERMINAL:
         return
-    cell = cells[entry["cursor"]]
     ref = next(r for r in entry["runs"] if r["run_id"] == run.cell_id)
     ref["status"] = run.status
     if run.error:
         ref["error"] = run.error["code"]
-    route = doc["saved_config"]["resolved_combos"][cell["combo_key"]]["route"]
-    cost, unpriced = _cost(services, run, route["litellm_id"])
+    cost, unpriced = _cost(services, run, doc["route_snapshot"]["route"]["litellm_id"])
     doc["usage"] = _add_usage(doc["usage"], run.usage)
     doc["cost_usd_est"] = doc.get("cost_usd_est", 0) + cost
     doc["unpriced_units"] = doc.get("unpriced_units", 0) + int(unpriced)
@@ -86,12 +84,10 @@ def record_started(entry, cell, run_id, attempt):
 def rollup(doc: dict) -> None:
     if doc["completed_units"] + doc["cancelled_units"] < doc["total_units"]:
         return
-    # Public counters include the auto-completed Human gold refs. Status describes AI work.
-    human = len(doc["sessions"]) if "human" in doc["engines"] else 0
-    done = doc["done_units"] - human
+    done = doc["done_units"]
     if doc.get("cancel_requested"):
         doc["status"] = "partial" if done else "cancelled"
-    elif done == doc["total_units"] - human:
+    elif done == doc["total_units"]:
         doc["status"] = "done"
     elif done:
         doc["status"] = "partial"

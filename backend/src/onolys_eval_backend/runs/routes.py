@@ -14,34 +14,29 @@ from onolys_eval_backend.matrix import (
     SelectionError,
 )
 from onolys_eval_backend.runs.create import create_run
-from onolys_eval_backend.runs.models import RunInputError, RunRequest, SavedInputUnavailable
+from onolys_eval_backend.runs.models import DuplicateRuns, RunInputError, RunRequest
 
 router = APIRouter()
 
 
 @router.post("/v1/runs")
 def post_run(request: Request, body: RunRequest):
-    services = request.app.state.services
     try:
-        rid, status = create_run(
-            services,
+        launch_id, runs = create_run(
+            request.app.state.services,
             request.app.state.config,
             body,
             request.state.user_email,
         )
-        return {
-            "run_id": rid,
-            "status": status,
-            "engines": services.repository.get_run(rid)["engines"],
-        }
+        return {"launch_id": launch_id, "runs": runs}
     except HTTPException:
         raise
     except (SelectionError, RunTooLarge) as error:
         raise HTTPException(422, str(error)) from None
     except (RunInputError, SessionImportError) as error:
         raise HTTPException(422, str(error)) from None
-    except SavedInputUnavailable as error:
-        raise HTTPException(409, str(error)) from None
+    except DuplicateRuns as error:
+        raise HTTPException(409, {"code": "duplicate_runs", "matches": error.matches}) from None
     except (ValueError, BlobNotFoundError, InputError, InvalidCodedSpan, SessionTooLong):
         raise HTTPException(422, "Invalid run selection or input.") from None
     except Exception:
@@ -50,10 +45,10 @@ def post_run(request: Request, body: RunRequest):
 
 @router.post("/v1/runs/{run_id}/cancel")
 def cancel_run(request: Request, run_id: str):
-    """Stop new runs only. Only the flags are written here, in one transaction; the tick
-    marks unstarted cells `cancelled` (it owns every other write to the group doc, so a cancel
-    cannot be lost to, or clobber, a concurrent tick). In-flight runs finish; idempotent; a
-    terminal or already-cancelled run is a no-op (the repository ignores non-active runs)."""
+    """Set this run's cancellation flag so the tick can cancel unstarted cells.
+
+    Claimed cells can finish. Repeating the request preserves the original cancellation time.
+    """
     repository = request.app.state.services.repository
     if not repository.cancel_run(run_id, at=datetime.now(UTC).isoformat()):
         raise HTTPException(404, "Run not found.")

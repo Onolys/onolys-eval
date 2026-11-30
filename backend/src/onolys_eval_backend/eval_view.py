@@ -1,22 +1,14 @@
 """Project eval-owned sessions and cells into the public unit and compare views."""
 
 import hashlib
-import json
 import logging
 
-from onolys_api.data.blobs import BlobNotFoundError
 from onolys_eval.adapters import report_scores
-from onolys_eval.gold import Gold
-from onolys_eval.metrics.comparison import gold_scores
 
 from onolys_eval_backend.constants import ZERO_USAGE
 from onolys_eval_backend.scheduler.plan import plan_cells
 
 logger = logging.getLogger(__name__)
-
-
-def human_unit_id(sid: str) -> str:
-    return f"human-{sid}"
 
 
 def placeholder_unit_id(sid: str, cell: dict, attempt: int = 0) -> str:
@@ -31,16 +23,6 @@ def _ordered_sessions(doc):
 def _gold_ref(services, sid):
     session = services.repository.get_session(sid)
     return session.gold_ref.model_dump() if session and session.gold_ref else None
-
-
-def load_gold(services, sid: str) -> dict | None:
-    ref = _gold_ref(services, sid)
-    if ref is None:
-        return None
-    try:
-        return json.loads(services.blobs.get_bytes(ref["path"]))
-    except (BlobNotFoundError, ValueError):
-        return None
 
 
 def load_report(services, cell: dict) -> dict | None:
@@ -62,8 +44,8 @@ def _cells(services, doc):
             for ref in refs:
                 cell = native.get(ref["run_id"])
                 usage = cell.usage if cell else None
-                route = doc["saved_config"]["resolved_combos"][plan["combo_key"]]["route"]
-                price = services.prices.estimate(usage or {}, route["litellm_id"]).cost_usd
+                litellm_id = doc["route_snapshot"]["route"]["litellm_id"]
+                price = services.prices.estimate(usage or {}, litellm_id).cost_usd
                 projected = {
                     "sid": sid, "dataset_session_id": entry["dataset_session_id"],
                     "engine": plan["engine"], "combo_key": plan["combo_key"],
@@ -98,23 +80,8 @@ def _scores(services, cell):
     return None, ["Scores unavailable: the report could not be scored."]
 
 
-def _human_unit(services, sid, entry):
-    gold = load_gold(services, sid)
-    unit = {
-        "unit_id": human_unit_id(sid), "session_id": entry["dataset_session_id"],
-        "run_id": None, "prod_session_id": sid, "attempt": 0, "final": True,
-        "engine": "human", "combo": None, "combo_key": None, "repeat": None,
-        "status": "done" if gold is not None else "failed",
-        "error": None if gold is not None else {"code": "gold_unavailable"},
-        "run_info": {"usage": dict(ZERO_USAGE)}, "cost_usd_est": 0.0,
-    }
-    if gold is not None:
-        unit["scores"] = gold_scores(Gold.model_validate(gold)).model_dump(mode="json")
-    return unit
-
-
 def live_counts(units):
-    finals = [unit for unit in units if unit["engine"] != "human" and unit["final"]]
+    finals = [unit for unit in units if unit["final"]]
     return {"running_units": sum(unit["status"] == "running" for unit in finals),
             "queued_units": sum(unit["status"] == "queued" for unit in finals)}
 
@@ -122,9 +89,7 @@ def live_counts(units):
 def build_units(services, doc):
     triples = _cells(services, doc)
     units = []
-    for sid, entry in _ordered_sessions(doc):
-        if "human" in doc["engines"]:
-            units.append(_human_unit(services, sid, entry))
+    for sid, _ in _ordered_sessions(doc):
         for cell, plan, _, native in (item for item in triples if item[0]["sid"] == sid):
             unit = {
                 "unit_id": cell["run_id"] or placeholder_unit_id(sid, cell),
@@ -147,9 +112,6 @@ def build_units(services, doc):
 
 def output_for(services, doc, unit_id):
     sessions = doc["sessions"]
-    if unit_id.startswith("human-"):
-        sid = unit_id[len("human-"):]
-        return load_gold(services, sid) if sid in sessions else None
     cell = services.repository.get_cell(unit_id)
     if cell is None or cell.eval_run_id != doc["eval_run_id"] or cell.sid not in sessions:
         return None

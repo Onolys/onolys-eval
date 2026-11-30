@@ -3,31 +3,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -56,30 +72,29 @@
         "t8": false,
         "t9": true
       },
-      "eval_run_id": "eval-annomi_partial",
       "excluded": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-annomi_partial": [
             {
               "cct": 3,
               "empathy": 3,
@@ -93,7 +108,7 @@
               "sst": 3
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-annomi_partial-1": [
             {
               "cct": 3,
               "empathy": 3,
@@ -107,7 +122,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-annomi_partial-2": [
             {
               "cct": 3,
               "empathy": 3,
@@ -121,7 +136,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-annomi_partial-3": [
             {
               "cct": 3,
               "empathy": 3,
@@ -205,6 +220,192 @@
       },
       "has_human": true,
       "lanes": {
+        "eval-annomi_partial": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [
+                "gi"
+              ],
+              [
+                "gi"
+              ]
+            ],
+            "t10": [
+              [],
+              []
+            ],
+            "t11": [
+              [
+                "cr",
+                "sr"
+              ],
+              [
+                "cr",
+                "sr"
+              ]
+            ],
+            "t12": [
+              [],
+              []
+            ],
+            "t13": [
+              [
+                "sr"
+              ],
+              [
+                "sr"
+              ]
+            ],
+            "t14": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [],
+              []
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [],
+              []
+            ],
+            "t6": [
+              [],
+              []
+            ],
+            "t7": [
+              [
+                "question"
+              ],
+              [
+                "question"
+              ]
+            ],
+            "t8": [
+              [],
+              []
+            ],
+            "t9": [
+              [
+                "question",
+                "sr"
+              ],
+              [
+                "question",
+                "sr"
+              ]
+            ]
+          }
+        },
+        "eval-annomi_partial-1": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [
+                "gi"
+              ],
+              [
+                "gi"
+              ]
+            ],
+            "t10": [
+              [],
+              []
+            ],
+            "t11": [
+              [
+                "cr",
+                "sr"
+              ],
+              [
+                "cr",
+                "sr"
+              ]
+            ],
+            "t12": [
+              [],
+              []
+            ],
+            "t13": [
+              [
+                "sr"
+              ],
+              [
+                "sr"
+              ]
+            ],
+            "t14": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [],
+              []
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [],
+              []
+            ],
+            "t6": [
+              [],
+              []
+            ],
+            "t7": [
+              [
+                "question"
+              ],
+              [
+                "question"
+              ]
+            ],
+            "t8": [
+              [],
+              []
+            ],
+            "t9": [
+              [
+                "question",
+                "sr"
+              ],
+              [
+                "question",
+                "sr"
+              ]
+            ]
+          }
+        },
+        "eval-annomi_partial-2": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
+        "eval-annomi_partial-3": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
         "human": {
           "t1": [
             "question"
@@ -227,200 +428,24 @@
           "t9": [
             "sr"
           ]
-        },
-        "miti|claude/synthetic-large/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [
-                "gi"
-              ],
-              [
-                "gi"
-              ]
-            ],
-            "t10": [
-              [],
-              []
-            ],
-            "t11": [
-              [
-                "cr",
-                "sr"
-              ],
-              [
-                "cr",
-                "sr"
-              ]
-            ],
-            "t12": [
-              [],
-              []
-            ],
-            "t13": [
-              [
-                "sr"
-              ],
-              [
-                "sr"
-              ]
-            ],
-            "t14": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [],
-              []
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [],
-              []
-            ],
-            "t6": [
-              [],
-              []
-            ],
-            "t7": [
-              [
-                "question"
-              ],
-              [
-                "question"
-              ]
-            ],
-            "t8": [
-              [],
-              []
-            ],
-            "t9": [
-              [
-                "question",
-                "sr"
-              ],
-              [
-                "question",
-                "sr"
-              ]
-            ]
-          }
-        },
-        "miti|openai/synthetic-mid/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [
-                "gi"
-              ],
-              [
-                "gi"
-              ]
-            ],
-            "t10": [
-              [],
-              []
-            ],
-            "t11": [
-              [
-                "cr",
-                "sr"
-              ],
-              [
-                "cr",
-                "sr"
-              ]
-            ],
-            "t12": [
-              [],
-              []
-            ],
-            "t13": [
-              [
-                "sr"
-              ],
-              [
-                "sr"
-              ]
-            ],
-            "t14": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [],
-              []
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [],
-              []
-            ],
-            "t6": [
-              [],
-              []
-            ],
-            "t7": [
-              [
-                "question"
-              ],
-              [
-                "question"
-              ]
-            ],
-            "t8": [
-              [],
-              []
-            ],
-            "t9": [
-              [
-                "question",
-                "sr"
-              ],
-              [
-                "question",
-                "sr"
-              ]
-            ]
-          }
-        },
-        "oneshot-single|claude/synthetic-large/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
-        },
-        "oneshot-single|openai/synthetic-mid/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
         }
       },
       "missing": null,
-      "session_id": "439a486f98f3f08cf1f13bf7c2a11277",
+      "pairing": {
+        "of": 3,
+        "paired": 3
+      },
+      "run_ids": [
+        "eval-annomi_partial",
+        "eval-annomi_partial-1",
+        "eval-annomi_partial-2",
+        "eval-annomi_partial-3"
+      ],
+      "session_id": "item:syn-01",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {
@@ -543,31 +568,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -594,30 +635,29 @@
         "t8": false,
         "t9": true
       },
-      "eval_run_id": "eval-annomi_partial",
       "excluded": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-annomi_partial": [
             {
               "cct": 3,
               "empathy": 3,
@@ -631,7 +671,7 @@
               "sst": 3
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-annomi_partial-1": [
             {
               "cct": 3,
               "empathy": 3,
@@ -645,7 +685,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-annomi_partial-2": [
             {
               "cct": 3,
               "empathy": 3,
@@ -659,7 +699,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-annomi_partial-3": [
             {
               "cct": 3,
               "empathy": 3,
@@ -734,6 +774,157 @@
       },
       "has_human": true,
       "lanes": {
+        "eval-annomi_partial": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [],
+              []
+            ],
+            "t10": [
+              [],
+              []
+            ],
+            "t11": [
+              [
+                "cr",
+                "sr"
+              ],
+              [
+                "cr",
+                "sr"
+              ]
+            ],
+            "t12": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [],
+              []
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [],
+              []
+            ],
+            "t6": [
+              [],
+              []
+            ],
+            "t7": [
+              [
+                "question"
+              ],
+              []
+            ],
+            "t8": [
+              [],
+              []
+            ],
+            "t9": [
+              [
+                "question",
+                "sr"
+              ],
+              [
+                "sr"
+              ]
+            ]
+          }
+        },
+        "eval-annomi_partial-1": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [],
+              []
+            ],
+            "t10": [
+              [],
+              []
+            ],
+            "t11": [
+              [
+                "cr",
+                "sr"
+              ],
+              [
+                "cr",
+                "sr"
+              ]
+            ],
+            "t12": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [],
+              []
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [],
+              []
+            ],
+            "t6": [
+              [],
+              []
+            ],
+            "t7": [
+              [
+                "question"
+              ],
+              [
+                "question"
+              ]
+            ],
+            "t8": [
+              [],
+              []
+            ],
+            "t9": [
+              [
+                "question",
+                "sr"
+              ],
+              [
+                "question",
+                "sr"
+              ]
+            ]
+          }
+        },
+        "eval-annomi_partial-2": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
+        "eval-annomi_partial-3": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
         "human": {
           "t1": [
             "question"
@@ -751,165 +942,24 @@
           "t9": [
             "cr"
           ]
-        },
-        "miti|claude/synthetic-large/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [],
-              []
-            ],
-            "t10": [
-              [],
-              []
-            ],
-            "t11": [
-              [
-                "cr",
-                "sr"
-              ],
-              [
-                "cr",
-                "sr"
-              ]
-            ],
-            "t12": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [],
-              []
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [],
-              []
-            ],
-            "t6": [
-              [],
-              []
-            ],
-            "t7": [
-              [
-                "question"
-              ],
-              []
-            ],
-            "t8": [
-              [],
-              []
-            ],
-            "t9": [
-              [
-                "question",
-                "sr"
-              ],
-              [
-                "sr"
-              ]
-            ]
-          }
-        },
-        "miti|openai/synthetic-mid/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [],
-              []
-            ],
-            "t10": [
-              [],
-              []
-            ],
-            "t11": [
-              [
-                "cr",
-                "sr"
-              ],
-              [
-                "cr",
-                "sr"
-              ]
-            ],
-            "t12": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [],
-              []
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [],
-              []
-            ],
-            "t6": [
-              [],
-              []
-            ],
-            "t7": [
-              [
-                "question"
-              ],
-              [
-                "question"
-              ]
-            ],
-            "t8": [
-              [],
-              []
-            ],
-            "t9": [
-              [
-                "question",
-                "sr"
-              ],
-              [
-                "question",
-                "sr"
-              ]
-            ]
-          }
-        },
-        "oneshot-single|claude/synthetic-large/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
-        },
-        "oneshot-single|openai/synthetic-mid/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
         }
       },
       "missing": null,
-      "session_id": "b337d5a5a7c0ce969343c11ac137de86",
+      "pairing": {
+        "of": 3,
+        "paired": 3
+      },
+      "run_ids": [
+        "eval-annomi_partial",
+        "eval-annomi_partial-1",
+        "eval-annomi_partial-2",
+        "eval-annomi_partial-3"
+      ],
+      "session_id": "item:syn-02",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {
@@ -1016,31 +1066,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 1",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · Run 2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-annomi_partial-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · Run 2",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -1061,30 +1127,29 @@
         "t5": true,
         "t6": false
       },
-      "eval_run_id": "eval-annomi_partial",
       "excluded": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-annomi_partial-2",
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "b337d5a5a7c0ce969343c11ac137de86"
+          "session_id": "item:syn-02"
         },
         {
           "combo_key": null,
           "metric": "reflection_question_ratio",
           "reason": "no Questions in this session",
-          "session_id": "3242bbcbd261fed980b9617fed70227b"
+          "session_id": "item:syn-03"
         }
       ],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-annomi_partial": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1098,7 +1163,7 @@
               "sst": 3
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-annomi_partial-1": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1112,7 +1177,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-annomi_partial-2": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1126,7 +1191,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-annomi_partial-3": [
             {
               "cct": 3,
               "empathy": 3,
@@ -1180,6 +1245,96 @@
       },
       "has_human": true,
       "lanes": {
+        "eval-annomi_partial": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [
+                "sr"
+              ],
+              [
+                "sr"
+              ]
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [
+                "cr"
+              ],
+              [
+                "cr"
+              ]
+            ],
+            "t6": [
+              [],
+              []
+            ]
+          }
+        },
+        "eval-annomi_partial-1": {
+          "missing": null,
+          "n": 1,
+          "repeats": 2,
+          "turns": {
+            "t1": [
+              [],
+              []
+            ],
+            "t2": [
+              [],
+              []
+            ],
+            "t3": [
+              [
+                "sr"
+              ],
+              [
+                "sr"
+              ]
+            ],
+            "t4": [
+              [],
+              []
+            ],
+            "t5": [
+              [
+                "cr"
+              ],
+              [
+                "cr"
+              ]
+            ],
+            "t6": [
+              [],
+              []
+            ]
+          }
+        },
+        "eval-annomi_partial-2": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
+        "eval-annomi_partial-3": {
+          "missing": "no line-level output",
+          "n": 1,
+          "repeats": 2,
+          "turns": {}
+        },
         "human": {
           "t1": [
             "sr"
@@ -1188,104 +1343,24 @@
             "cr"
           ],
           "t5": []
-        },
-        "miti|claude/synthetic-large/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [
-                "sr"
-              ],
-              [
-                "sr"
-              ]
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [
-                "cr"
-              ],
-              [
-                "cr"
-              ]
-            ],
-            "t6": [
-              [],
-              []
-            ]
-          }
-        },
-        "miti|openai/synthetic-mid/low": {
-          "missing": null,
-          "n": 1,
-          "repeats": 2,
-          "turns": {
-            "t1": [
-              [],
-              []
-            ],
-            "t2": [
-              [],
-              []
-            ],
-            "t3": [
-              [
-                "sr"
-              ],
-              [
-                "sr"
-              ]
-            ],
-            "t4": [
-              [],
-              []
-            ],
-            "t5": [
-              [
-                "cr"
-              ],
-              [
-                "cr"
-              ]
-            ],
-            "t6": [
-              [],
-              []
-            ]
-          }
-        },
-        "oneshot-single|claude/synthetic-large/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
-        },
-        "oneshot-single|openai/synthetic-mid/low": {
-          "missing": "no line-level output",
-          "n": 1,
-          "repeats": 2,
-          "turns": {}
         }
       },
       "missing": null,
-      "session_id": "3242bbcbd261fed980b9617fed70227b",
+      "pairing": {
+        "of": 3,
+        "paired": 3
+      },
+      "run_ids": [
+        "eval-annomi_partial",
+        "eval-annomi_partial-1",
+        "eval-annomi_partial-2",
+        "eval-annomi_partial-3"
+      ],
+      "session_id": "item:syn-03",
       "session_labels": {
-        "3242bbcbd261fed980b9617fed70227b": "syn-03",
-        "439a486f98f3f08cf1f13bf7c2a11277": "syn-01",
-        "b337d5a5a7c0ce969343c11ac137de86": "syn-02"
+        "item:syn-01": "syn-01",
+        "item:syn-02": "syn-02",
+        "item:syn-03": "syn-03"
       },
       "turns": [
         {

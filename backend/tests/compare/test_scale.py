@@ -16,7 +16,7 @@ def test_499_runs_payload_cache_and_cold_timing(isolated_world, monkeypatch):
     source = RecordingSource(ServiceEvalRunSource(seeded.services))
     monkeypatch.setattr(compare_request, "ServiceEvalRunSource", lambda services: source)
     c = client(services=seeded.services)
-    path = f"/v1/eval-runs/{seeded.eval_run_id}/reports/overview"
+    path = f"/v1/compare/reports/overview?runs={seeded.eval_run_id}"
     started = perf_counter()
     response = c.get(path, headers=AUTH)
     elapsed = perf_counter() - started

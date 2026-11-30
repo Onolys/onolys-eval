@@ -2,10 +2,14 @@
 
 import re
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 from onolys_eval_backend.catalog import IDENTIFIER
-from onolys_eval_backend.constants import MAX_CHANGE_GOAL_CHARS, MAX_DESCRIPTION_CHARS
+from onolys_eval_backend.constants import (
+    MAX_CHANGE_GOAL_CHARS,
+    MAX_DESCRIPTION_CHARS,
+    MAX_RUN_NAME_CHARS,
+)
 
 
 class InputRef(BaseModel):
@@ -47,7 +51,7 @@ class Selection(BaseModel):
 
 
 class RunMetadata(BaseModel):
-    name: str | None = Field(default=None, max_length=200)
+    name: str | None = Field(default=None, max_length=MAX_RUN_NAME_CHARS)
     description: str | None = Field(default=None, max_length=MAX_DESCRIPTION_CHARS)
 
 
@@ -57,6 +61,7 @@ class RunRequest(RunMetadata):
     engines: list[str] = Field(min_length=1)
     selection: Selection = Field(default_factory=Selection)
     repeats: StrictInt = 1
+    allow_duplicates: StrictBool = False
     change_goal: str | None = Field(default=None, min_length=1, max_length=MAX_CHANGE_GOAL_CHARS)
     language: str | None = Field(default=None, min_length=1, max_length=64)
     coded_span: dict | None = None
@@ -68,6 +73,19 @@ class RunRequest(RunMetadata):
         if self.input.dataset_id and self.coded_span is not None:
             raise ValueError("Dataset spans come from the manifest")
         return self
+
+
+class RerunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = Field(default=None, max_length=MAX_RUN_NAME_CHARS)
+
+
+class DuplicateRuns(Exception):
+    """Existing queued, running, or completed runs with the requested settings."""
+
+    def __init__(self, matches: list[dict]):
+        super().__init__("Duplicate runs")
+        self.matches = matches
 
 
 class RunInputError(ValueError):
