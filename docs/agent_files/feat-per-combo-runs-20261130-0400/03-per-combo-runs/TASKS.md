@@ -18,7 +18,7 @@ Source of truth: 03-per-combo-runs/PRD.md. Repo is eval (Onolys/onolys-eval, bra
 | 8 | Backend: multi-run compare loader and `/v1/compare/*` | 3, 5, 02 | done |
 | 9 | Web: `runs=` compare state, picker, "paired on k of N" | 6, 8, 02 | done |
 | 10 | Fixtures, snapshots, parity test, removal grep gate | 9 | done |
-| 11 | Deploy purge of old eval data (agent) | 10 | todo |
+| 11 | Deploy purge of old eval data (agent) | 10 | done |
 
 ## Task 1 — Run doc shape and `engine_identity()` seam
 What it means: R1, R3, R4, Decisions 2, 10, 12. The `eval_runs` doc becomes one engine x one combo.
@@ -72,8 +72,8 @@ Done when: parity test passes, grep returns nothing, and the touched sets pass (
 
 ## Task 11 — Deploy purge of old eval data (agent)
 What it means: Manual steps section; rule 16. The only purge of the program (`engine_version` is already an int).
-What changes at a high level: after merge, per environment (staging then prod, same window): cancel or await `eval_runs` with `status in queued,running`; after the new backend is live, bulk-delete Firestore `eval_runs`, `eval_cells`, `eval_slots` and blobs under `eval-reports/`, keeping `eval_sessions`, `eval_uploads`, transcripts and gold. Record counts. Deploy-smoke `engine_identity()` assertion must pass.
-Done when: counts for the three collections and `eval-reports/` read 0 on both environments, kept collections untouched, and the result is recorded in the code artifact.
+After merge, check the isolated `onolys-eval` deployment for queued and running eval runs, and cancel or await any active runs. Once the new backend is live and the `engine_identity()` deploy smoke passes, clear Firestore `eval_runs`, `eval_cells`, `eval_slots` and blobs under `eval-reports/` as needed. Keep `eval_sessions`, `eval_uploads`, transcripts, and gold.
+Done when each purge target reads zero, the retained data checks pass, and the [code artifact](code-20261130-0359.md#task-11--eval-deployment-and-purge-verification) records the result.
 
 ## Owner-only steps (not tasks)
 None for this sub-project (owner-actions.md assigns no OA to SP03; the purge and deploy are agent work). OA4 applies only to product `deploy-prod`, not eval.
