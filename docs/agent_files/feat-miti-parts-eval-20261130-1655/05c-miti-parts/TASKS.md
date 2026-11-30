@@ -20,7 +20,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 10 | Engine: version bump, CHANGELOG, relock | 9, 01 merged | done |
 | 11 | After merge: tag the engine version | 10 | done |
 | 12 | Eval: `EVALUATION_IDS`, `LINE_EVALUATIONS`, line gate, report claim | 11 | done |
-| 13 | Eval: pin bump to the engine merge sha, relock | 11, 06b merged | todo |
+| 13 | Eval: pin bump to the engine merge sha, relock | 11, 06b merged | done |
 | 14 | Eval: `miti-parts` fixture tests (line, slot, no-reasons display) | 12, 13, 05a merged | todo |
 | 15 | Eval: staged-session run after deploy | 14 merged and deployed | todo |
 
@@ -90,6 +90,8 @@ Done when: tests prove `EVALUATION_IDS` contains `miti-parts`; `no_line_output` 
 Repo: eval. What it is / what it means: R8. Eval uses the engine only through the pin.
 What changes at a high level: bump `onolys-engine` and `onolys-api` `rev` in `pyproject.toml` to the Task 11 merge sha (same sha, with the comment), relock eval `uv.lock`. Rebase on 06b first since both edit the pin and `constants.py`.
 Done when: `uv lock --check` clean; a smoke test imports the engine and finds `miti-parts` in `Engine.evaluations()`; both pins and the lock show one sha.
+
+Verified after rebasing onto 06b. Both dependency pins and lock entries already resolve to `d5405ee08d359816fb5a3abaaf1a036d7e3198fa` (engine-v6). Git confirms this SHA descends from `engine-v5` (`ac4df9c806cb1907537814af01c3f7ef86bb94ca`) and the previously deployed v6 revision `b6740ab34b224dc4f0e1d21fdd21412afd5c3dcc`, so it includes both `miti-parts` and the reflection judge. `uv lock`, `uv lock --check`, and frozen sync passed. The lock was byte-identical to 06b, both installed packages reported the pinned SHA, and `Engine.evaluations()` listed `miti-parts`. `Engine.load("miti-parts")` loaded its report schema and `engine_version()` returned `6`. The targeted backend and scheduler tests passed (33), including all four evaluation types, and the line-drilldown tests passed (7).
 
 ## Task 14 — Eval: `miti-parts` fixture tests (line, slot, no-reasons display)
 Repo: eval. What it is / what it means: R9, acceptance criteria. Proves 05a and the line view work on a parts run without new code.
