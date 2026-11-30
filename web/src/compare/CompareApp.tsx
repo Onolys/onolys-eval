@@ -50,7 +50,8 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
  /* Line view shows at most MAX_LANES combos; the shared selection is trimmed there and the picker says so. */
  const trimmed=tab==='lines'?Math.max(0,requestedCombos.length-MAX_LANES):0;
  const effectiveCombos=tab==='lines'?requestedCombos.slice(0,MAX_LANES):requestedCombos;
- const activeState={...state,tab,combos:effectiveCombos};
+ /* Navigation keeps the full requested list so the hidden combos survive tab switches. */
+ const activeState={...state,tab,combos:requestedCombos};
  const unfilteredOverview=tab==='overview'&&allCombos.length===effectiveCombos.length&&allCombos.every(key=>effectiveCombos.includes(key));
  const combosKey=JSON.stringify(effectiveCombos);
  const sessions=overview.data?.meta.header.line_sessions??[];
@@ -93,7 +94,7 @@ export function CompareApp({api,runId,state,navigate}:{api:EvalApi;runId:string;
  const cohorts=tab==='deep-dive'&&active&&'meta' in active?active.meta.cohorts:data.meta.cohorts;
  const retryTab=()=>{setCache(previous=>{const next={...previous};delete next[cacheKey];return next;});setTabAttempt(n=>n+1);};
  return <section className="compare-app"><ComparisonHeader data={data.meta} run={run} runId={runId} navigate={navigate} legend={legend} cohorts={cohorts}/>
- <ComboSelector legend={legend} failed={failed} selected={effectiveCombos} paired={pairedSessions(countError,effectiveCombos)} max={tab==='lines'?MAX_LANES:undefined} note={trimmed?`Line view shows at most ${MAX_LANES} combos; ${trimmed} selected ${trimmed===1?'combo is':'combos are'} hidden here.`:undefined} onChange={combos=>navigate({...activeState,view:'compare',run:runId,combos})}/>
+ <ComboSelector legend={legend} failed={failed} selected={effectiveCombos} paired={pairedSessions(countError,effectiveCombos)} max={tab==='lines'?MAX_LANES:undefined} note={trimmed?`Line view shows at most ${MAX_LANES} combos; ${trimmed} selected ${trimmed===1?'combo is':'combos are'} hidden here.`:undefined} onChange={combos=>navigate({...activeState,view:'compare',run:runId,combos:[...combos,...requestedCombos.slice(effectiveCombos.length).filter(key=>!combos.includes(key))]})}/>
  <div role="tablist" aria-label="Compare screens">{tabs.map((item,index)=><button key={item.id} ref={node=>{tabRefs.current[index]=node;}} type="button" role="tab" id={`compare-tab-${item.id}`} aria-selected={tab===item.id} aria-controls="compare-panel" tabIndex={tab===item.id?0:-1} onClick={()=>navigate({...activeState,view:'compare',run:runId,tab:item.id})} onKeyDown={event=>{
   let next:number;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;
   event.preventDefault();tabRefs.current[next]?.focus();navigate({...activeState,view:'compare',run:runId,tab:tabs[next].id});

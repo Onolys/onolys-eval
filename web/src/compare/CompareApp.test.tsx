@@ -164,6 +164,23 @@ it('Line view never exceeds four lanes: trims extra shared selections with a vis
  expect(chips.filter(c=>c.getAttribute('aria-pressed')==='false').every(c=>(c as HTMLButtonElement).disabled)).toBe(true);
  expect(view.container.querySelectorAll('.line-view thead [role=img]')).toHaveLength(4);
 });
+it('Line view keeps every requested combo in navigation state so other tabs still see all of them',async()=>{
+ const report=overview(),base=report.meta.combos[0];
+ report.meta.combos=Array.from({length:6},(_,i)=>({...base,combo_key:`c${i}`}));
+ const lines=structuredClone(linesFixture) as CompareLines,lane=lines.lanes[lines.combos[0].combo_key];
+ lines.combos=report.meta.combos;for(const combo of lines.combos)lines.lanes[combo.combo_key]=structuredClone(lane);
+ const client={...api(),compareReport:vi.fn().mockResolvedValue(report),compareLines:vi.fn().mockResolvedValue(lines)},navigate=vi.fn();
+ const all=['c0','c1','c2','c3','c4','c5'];
+ render(<CompareApp api={client} runId="r1" state={{...state('lines'),session:lines.session_id,combos:all}} navigate={navigate}/>);
+ await screen.findByRole('button',{name:'Inspect turn t5'});
+ fireEvent.click(screen.getByRole('tab',{name:'Overview'}));
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'overview',combos:all}));
+ fireEvent.click(screen.getByRole('button',{name:'Inspect turn t5'}));
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({tab:'lines',turn:'t5',combos:all}));
+ const chips=within(screen.getByRole('group',{name:'Combos to compare'})).getAllByRole('button').slice(1);
+ fireEvent.click(chips.find(c=>c.getAttribute('aria-pressed')==='true')!);
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({combos:expect.arrayContaining(['c4','c5'])}));
+});
 it('flags a combo whose runs all failed on its chip, disabled',async()=>{
  const key=overview().meta.combos[0].combo_key;
  const failed=withMeta(meta=>{meta.excluded=[0,1].flatMap(repeat=>['synthetic-s01','synthetic-s02'].map(session_id=>({session_id,combo_key:key,repeat,reason:'failed:invalid_parameters'})));});
