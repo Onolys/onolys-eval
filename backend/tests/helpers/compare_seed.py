@@ -17,7 +17,7 @@ from onolys_eval_backend.cell_worker import CellWorker
 from onolys_eval_backend.costs import PriceBook
 from onolys_eval_backend.runs import create
 from onolys_eval_backend.runs.models import RunRequest
-from onolys_eval_backend.scheduler import recovery, state, tick
+from onolys_eval_backend.scheduler import admission, recovery, state, tick
 from onolys_eval_backend.scheduler.plan import provider_of, run_id_for
 
 CREATED_AT = "2026-11-20T10:00:00+00:00"
@@ -220,7 +220,7 @@ def _outcomes(scenario, engine, combo):
     return {key: sorted(cells, key=lambda c: c["attempt"]) for key, cells in by_cell.items()}
 
 
-async def _execute(services, cell, outcomes):
+async def _execute(services, cell, outcomes) -> datetime | None:
     outcome = outcomes[-1]
     status = outcome["status"]
     started = when(outcome.get("started")) or when(CREATED_AT)
@@ -247,7 +247,7 @@ async def _execute(services, cell, outcomes):
     if stopped is None:
         result = await worker.execute(cell.cell_id)
         assert result == status, services.repository.get_cell(cell.cell_id)
-        return
+        return ended
     task = asyncio.create_task(worker.execute(cell.cell_id))
     waiting = asyncio.create_task(stopped.wait())
     try:
@@ -257,19 +257,26 @@ async def _execute(services, cell, outcomes):
         task.cancel()
         waiting.cancel()
         await asyncio.gather(task, waiting, return_exceptions=True)
+    return None
 
 
-async def _consume(services, jobs):
+async def _consume(services, jobs, rollup_at: datetime) -> datetime:
     # Keep concurrent emulator calls bounded even when a fixture admits hundreds of cells.
     for start in range(0, len(jobs), 32):
-        await asyncio.gather(*(
+        completed = await asyncio.gather(*(
             _execute(services, cell, outcomes) for cell, outcomes in jobs[start:start + 32]
         ))
+        for ended in completed:
+            if ended is not None:
+                rollup_at = max(rollup_at, ended)
+    return rollup_at
 
 
 def _drive(services, scenario, rid, outcomes):
     repository = services.repository
     cancel_at = scenario["cancelled_at"]
+    launch_at = when(CREATED_AT)
+    rollup_at = launch_at
     expected = {key for key, deliveries in outcomes.items()
                 if deliveries[-1]["status"] in {"done", "failed", "running"}}
     # Limit admissions in one-round interrupted fixtures, so unstarted cells have no doc.
@@ -284,11 +291,14 @@ def _drive(services, scenario, rid, outcomes):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(services, "config", services.config.model_copy(
             update={"max_per_provider": max(1, capacity)}))
-        for module in (recovery, state):
-            patch.setattr(module, "utc_now", lambda: when(CREATED_AT))
+        # Keep recovery on its fixed clock while cancellation and rollup follow completed work.
+        patch.setattr(recovery, "utc_now", lambda: launch_at)
+        for module in (admission, state):
+            patch.setattr(module, "utc_now", lambda: rollup_at)
         while True:
             if cancel_at and expected <= observed:
                 assert repository.cancel_run(rid, at=cancel_at)
+                rollup_at = max(rollup_at, when(cancel_at))
             doc = repository.get_run(rid)
             if doc["status"] not in {"queued", "running"}:
                 return
@@ -313,7 +323,7 @@ def _drive(services, scenario, rid, outcomes):
                 jobs.append((cell, deliveries))
                 observed.add(key)
             if jobs:
-                asyncio.run(_consume(services, jobs))
+                rollup_at = asyncio.run(_consume(services, jobs, rollup_at))
             elif scenario["status"] == "running" and expected <= observed:
                 return
             elif repository.get_run(rid)["status"] in {"queued", "running"}:

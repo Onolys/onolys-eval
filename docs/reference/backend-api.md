@@ -44,7 +44,7 @@ responses include `WWW-Authenticate: Bearer`.
 | `TASKS_OIDC_AUDIENCE` | Required | Expected task token audience, set to `WORKER_URL` in Cloud Run |
 | `DEFAULT_PRESET`, `ROUTES_FILE` | Required | Configured route profile and YAML file used to derive launch defaults and resolve run routes |
 | `PROD_ENGINE` | `miti` | Evaluation used for the default launch selection |
-| `GIT_SHA` | `dev` | Eval release commit. The deployed worker checks it against the run's saved commit |
+| `GIT_SHA` | `dev` | Eval release commit recorded as `eval_git_sha` when a run launches |
 | `MAX_PER_PROVIDER` | `2` | Maximum in-flight evaluation cells per provider |
 | `INTERNAL_RETRIES` | `1` | Retry allowance in the cell's LLM router |
 | `CELL_TIMEOUT_S` | `840` seconds | Evaluation cell deadline |

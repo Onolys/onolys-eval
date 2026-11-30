@@ -12,6 +12,7 @@ from helpers.compare_edits import (
     edit_cell,
     edit_group,
 )
+from helpers.compare_seed import when
 from jsonschema.validators import validator_for
 from onolys_engine import Engine
 from onolys_eval.metrics.operations import final_attempts
@@ -51,7 +52,16 @@ def test_every_scenario_uses_one_run_per_engine_combo(compare_world, name):
     source = ServiceEvalRunSource(seeded.services)
     scenario = seeded.scenario
     assert len(seeded.keys) == len(scenario["engines"]) * len(scenario["combos"])
+    repository = seeded.services.repository
     for rid in seeded.keys:
+        run = repository.get_run(rid)
+        if run["status"] not in {"queued", "running"}:
+            finished_at = when(run["finished_at"])
+            if run.get("cancelled_at"):
+                assert finished_at >= when(run["cancelled_at"])
+            for cell in repository.list_cells(rid):
+                if cell.ended is not None:
+                    assert finished_at >= cell.ended
         combo = source.eval_run(rid)["combo"]
         assert combo["combo_key"] == rid
         assert combo["model"] and combo["tier"] and combo["engine"] in scenario["engines"]
@@ -63,6 +73,25 @@ def test_every_scenario_uses_one_run_per_engine_combo(compare_world, name):
         for cell in cells:
             if cell["status"] == "done":
                 validator.validate(source.report(cell["sid"], cell["run_id"])["report"])
+
+
+def test_pending_cancellation_has_fixture_timestamp(isolated_world):
+    scenario = load_scenario("lines")
+    scenario["engines"] = ["miti"]
+    scenario["combos"] = scenario["combos"][:1]
+    scenario["cancelled_at"] = "2026-11-25T01:00:00Z"
+    sid = scenario["sessions"][0]["dataset_session_id"]
+    for delivery in scenario["cells"]:
+        if delivery["repeat"] == 1 and delivery["session"] == sid:
+            delivery["status"] = "cancelled"
+    seeded = isolated_world.seed(scenario)
+    repository = seeded.services.repository
+    run = repository.get_run(seeded.eval_run_id)
+    cancelled = [cell for cell in repository.list_cells(seeded.eval_run_id)
+                 if cell.status == "cancelled"]
+    assert cancelled
+    for cell in cancelled:
+        assert when(run["cancelled_at"]) <= cell.ended <= when(run["finished_at"])
 
 
 def test_load_projects_and_bounds_reads_and_hits_cache(setup):
