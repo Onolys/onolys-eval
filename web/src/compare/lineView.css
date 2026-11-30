@@ -1,4 +1,5 @@
 .line-view { min-width: 0; }
+.line-view .line-combo-filter { display: inline-flex; align-items: center; gap: .3rem; }
 .line-view .line-filters { display: flex; flex-wrap: wrap; gap: .8rem; margin-block: 1rem; align-items: center; }
 .line-view label { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
 .line-view .line-lanes { min-width: 0; max-width: 100%; }

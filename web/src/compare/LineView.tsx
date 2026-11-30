@@ -63,7 +63,7 @@ export function LineView({data,meta,state,navigate,legend,api,runId,codes}:Omit<
    {d.dataset_notes.map((note,i)=><p key={i} className="line-verbatim">{note}</p>)}
    <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} runId={runId} selected={selected} letter={letter} index={index}/></>}
  </Fragment>;
- return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} change={change}/>
+ return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} comboLabel={state.combo?letter(state.combo):undefined} change={change}/>
  {sessions.map((d,i)=>all&&filtering&&derived[i].turns.length===0&&!derived[i].unusable?null:section(d,derived[i]))}
  {all&&filtering&&derived.every(item=>item.turns.length===0&&!item.unusable)&&<p>No matching lines</p>}
  <LinePopup turnId={single?state.turn:undefined} selected={selected} letter={letter} index={index} loaded={active} unavailable={single?derived[0].unavailable:()=>null} retry={()=>setAttempt(n=>n+1)} onClose={()=>navigate({...state,turn:undefined})} returnFocus={returnFocus}/>

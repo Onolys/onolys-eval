@@ -104,6 +104,14 @@ it('filters and marks disagreement for the selected combo instead of another com
  view.rerender(<LineView {...p} state={{...p.state,combo:a,only:'disagree'}}/>);expect(screen.getByRole('button',{name:'Inspect turn t5'})).toBeTruthy();
  view.rerender(<LineView {...p} state={{...p.state,combo:b}}/>);const row=view.container.querySelector('[data-turn="t5"]') as HTMLElement;expect(within(row).queryByLabelText('Disagreement')).toBeNull();
 });
+it('shows the active combo filter as a removable chip that clears it',()=>{
+ const p=props(),key=p.data.combos[0].combo_key;
+ const view=render(<LineView {...p} state={{...p.state,combo:key,code:'sr',metric:'cr'}}/>);
+ expect(view.container.querySelector('.line-combo-filter')?.textContent).toContain(`Combo ${p.legend[0].letter}`);
+ fireEvent.click(screen.getByRole('button',{name:'Clear combo filter'}));
+ expect(p.navigate).toHaveBeenLastCalledWith(expect.objectContaining({combo:undefined,code:'sr',metric:'cr'}));
+ view.rerender(<LineView {...p}/>);expect(view.container.querySelector('.line-combo-filter')).toBeNull();
+});
 it('shows differing-lines chip count for the selected scope',()=>{
  const p=props();const view=render(<LineView {...p}/>);const n=p.data.turns.filter(t=>p.data.disagreement[t.id]).length;
  expect(view.container.querySelector('.line-differing')?.textContent).toBe(`${n} differing ${n===1?'line':'lines'}`);
