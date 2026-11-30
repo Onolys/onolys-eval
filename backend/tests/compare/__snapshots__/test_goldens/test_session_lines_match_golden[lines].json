@@ -318,6 +318,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t10": [
               [],
@@ -514,6 +515,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t10": [
               [],
@@ -586,6 +588,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "eval-lines-3": {
@@ -593,6 +596,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "human": {
@@ -999,6 +1003,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [
@@ -1140,6 +1145,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [
@@ -1194,6 +1200,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "eval-lines-3": {
@@ -1201,6 +1208,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "human": {

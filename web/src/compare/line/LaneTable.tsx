@@ -14,8 +14,8 @@ export const laneLabel = (value: string[]) => value.length ? value.join(', ') : 
  * Transcript lane table: turn, speaker chip, text, human lane, one column per combo lane (at most 4; the Combo lanes filter picks which).
  * Fixed layout (no horizontal scroll); rows stack as cards on narrow screens. Disagreeing rows are amber with a warning mark.
  */
-export function LaneTable({ turns, selected, human, lane, letter, index, unavailable, isDisagreement, inspect, setTrigger }: {
- turns: LaneTurn[]; selected: string[]; index: (key: string) => number; human: Record<string, string[]>; lane: (key: string) => ModelLane | undefined;
+export function LaneTable({ turns, selected, human, lane, showReasons, letter, index, unavailable, isDisagreement, inspect, setTrigger }: {
+ turns: LaneTurn[]; selected: string[]; index: (key: string) => number; human: Record<string, string[]>; lane: (key: string) => ModelLane | undefined; showReasons: boolean;
  letter: (key: string) => string; unavailable: (key: string, turnId: string) => string | null;
  isDisagreement: (turnId: string) => boolean;
  inspect: (turnId: string, trigger: HTMLElement) => void; setTrigger: (turnId: string, node: HTMLButtonElement | null) => void;
@@ -31,7 +31,18 @@ export function LaneTable({ turns, selected, human, lane, letter, index, unavail
      <td data-label="Speaker" className="line-verbatim"><StatusChip tone={turn.is_clinician ? 'progress' : 'neutral'}>{speakerLabel(turn.speaker)}</StatusChip></td>
      <td data-label="Transcript" data-transcript className="line-verbatim">{turn.text}</td>
      <td data-label="Human" data-human>{human[turn.id] === undefined ? '' : laneLabel(human[turn.id])}</td>
-     {selected.map(key => <td key={key} data-label={`Combo ${letter(key)}`}><p className="line-chip">{unavailable(key, turn.id) ?? lane(key)?.turns[turn.id]?.map(laneLabel).join(' / ') ?? ''}</p></td>)}
+     {selected.map(key => {
+      const model = lane(key);
+      return <td key={key} data-label={`Combo ${letter(key)}`}>
+       <p className="line-chip">{unavailable(key, turn.id) ?? model?.turns[turn.id]?.map(laneLabel).join(' / ') ?? ''}</p>
+       {showReasons && model?.reasons[turn.id]?.flatMap((reasons, repeatIndex) => reasons.map((reason, reasonIndex) => {
+        const text = model.supports_reasons ? reason.rationale || 'reason withheld' : reason.quote && `"${reason.quote}"`;
+        if (!text) return null;
+        const prefix = model.repeats > 1 ? `r${repeatIndex + 1} ` : '';
+        return <div key={`${repeatIndex}-${reasonIndex}`} className={`${NOTE} line-verbatim mt-1`}>{prefix}{reason.code}: {text}</div>;
+       }))}
+      </td>;
+     })}
     </tr>;
    })}</tbody>
   </table>

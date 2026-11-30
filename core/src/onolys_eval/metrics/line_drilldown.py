@@ -58,10 +58,10 @@ def session_lanes(human, runs_of: Mapping[str, Sequence[ParsedRun]], engines: Ma
         runs = runs_of.get(key, ())
         engine = engines[key]
         missing = _missing_reason(runs, engine)
+        quote_only = engine in EVALUATIONS_WITHOUT_REASONS
         lane: dict[str, Any] = {"missing": missing,
                                 "n": int(bool(runs)), "repeats": len(runs), "turns": {},
-                                "reasons": {}}
-        quote_only = engine in EVALUATIONS_WITHOUT_REASONS
+                                "reasons": {}, "supports_reasons": not quote_only}
         # Project saved quotes even when this evaluation is excluded from line scoring.
         if missing is None or (quote_only and runs and not no_line_output(runs)):
             by_repeat = [_repeat_reasons(r, turns_by_id, quote_only) for r in runs]

@@ -45,9 +45,9 @@ def test_lanes_flag_disagreement_and_missing_line_output():
     assert lanes["human"] == {"t1": ["question"], "t3": ["sr"]}
     assert lanes["A"] == {"missing": None, "n": 1, "repeats": 1,
                           "turns": {"t1": [["question"]], "t2": [[]], "t3": [["cr"]], "t4": [[]]},
-                          "reasons": {f"t{i}": [[]] for i in range(1, 5)}}
+                          "reasons": {f"t{i}": [[]] for i in range(1, 5)}, "supports_reasons": True}
     assert lanes["B"] == {"missing": NO_LINE_OUTPUT, "n": 1, "repeats": 1, "turns": {},
-                          "reasons": {}}
+                          "reasons": {}, "supports_reasons": True}
     assert disagreement == {"t1": False, "t2": False, "t3": True, "t4": False}
 
 
@@ -79,6 +79,7 @@ def test_lanes_return_only_verified_quotes_for_evaluations_without_reasons(evalu
         rationales={0: "Do not include this reason", 1: ""})
     lanes, _ = session_lanes(human({"t1": ["question"]}), {"A": [quote_run]},
                              {"A": evaluation}, ["A"], turns(2))
+    assert lanes["A"]["supports_reasons"] is False
     assert lanes["A"]["missing"] == NO_LINE_OUTPUT
     assert lanes["A"]["turns"] == {}
     assert lanes["A"]["reasons"]["t1"] == [[

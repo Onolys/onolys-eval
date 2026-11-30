@@ -20,7 +20,11 @@ export interface CompareCommon {
 export interface Snippet {session_id:string;combo_key:string;repeat:number;rationale:string;withheld:boolean;turn_id?:string;quote?:string|null;quote_verified?:boolean;evidence?:{turn_id:string;quote:string}[]}
 export interface CompareReasoning extends CompareCommon {groups:{code:string;snippets:Snippet[];human_notes?:{session_id:string;turn_id:string;note:string}[]}[];next_cursor:string|null}
 export interface TranscriptTurn {id:string;speaker:string;is_clinician:boolean;text:string;start_ms?:number|null;end_ms?:number|null}
-export interface ModelLane {missing:string|null;n:number;repeats:number;turns:Record<string,string[][]>}
+export interface LaneReason {code:string;quote:string|null;rationale?:string;withheld?:boolean}
+export interface ModelLane {
+ missing:string|null;n:number;repeats:number;turns:Record<string,string[][]>;
+ supports_reasons:boolean;reasons:Record<string,LaneReason[][]>;
+}
 export interface CompareLines extends CompareCommon {
  session_id:string;turns:TranscriptTurn[];gold:{coded_span?:CodedSpan|null;counts:Record<string,number>;globals:Record<string,number>;quality_label:string|null;utterance_codes:{turn_id:string;codes:string[];note:string|null}[]|null};missing:string|null;
  // The human lane is a turn-to-code map; model lanes contain repeat code sets.
@@ -71,7 +75,8 @@ const lineMatch=shape({session_id:string,matched_lines:nullable(number)});
 const note=shape({turn_id:string,codes:strings,note:nullable(string)});
 const snippet=shape({session_id:string,combo_key:string,repeat:number,rationale:string,withheld:boolean},{turn_id:string,quote:nullable(string),quote_verified:boolean,evidence:array(shape({turn_id:string,quote:string}))});
 const popupLane=shape({missing:nullable(string),codes:array(strings),rationales:array(snippet),agree:nullable(shape({k:number,r:number}))});
-const modelLane=shape({missing:nullable(string),n:number,repeats:number,turns:record(array(strings))});
+const laneReason=shape({code:string,quote:nullable(string)},{rationale:string,withheld:boolean});
+const modelLane=shape({missing:nullable(string),n:number,repeats:number,turns:record(array(strings)),supports_reasons:boolean,reasons:record(array(array(laneReason)))});
 const lineLanes:Check=value=>object(value)&&Object.entries(value).every(([key,lane])=>key==='human'?record(strings)(lane):modelLane(lane));
 const common=shape({run_ids:strings,pairing,has_human:boolean,coverage,excluded},{session_labels:record(string)});
 const progress=shape({done_units:number,total_units:number});

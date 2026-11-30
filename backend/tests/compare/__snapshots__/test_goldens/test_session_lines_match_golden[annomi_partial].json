@@ -376,6 +376,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [
@@ -615,6 +616,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [
@@ -703,6 +705,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "eval-annomi_partial-3": {
@@ -710,6 +713,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "human": {
@@ -1187,6 +1191,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [],
@@ -1371,6 +1376,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [],
@@ -1443,6 +1449,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "eval-annomi_partial-3": {
@@ -1450,6 +1457,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "human": {
@@ -1830,6 +1838,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [],
@@ -1923,6 +1932,7 @@
             ]
           },
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {
             "t1": [
               [],
@@ -1963,6 +1973,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "eval-annomi_partial-3": {
@@ -1970,6 +1981,7 @@
           "n": 1,
           "reasons": {},
           "repeats": 2,
+          "supports_reasons": true,
           "turns": {}
         },
         "human": {
