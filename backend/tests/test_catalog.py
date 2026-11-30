@@ -50,6 +50,9 @@ def test_options_exact_ids_config_prod_and_mode_defaults(services):
     assert parts["engine"] == "miti-parts" and parts["prod"] is False
     assert jev["engine"] == "miti-jev" and jev["prod"] is False
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
+    assert [e["model_kind"] for e in data["engines"]] == [
+        "chat", "chat", "chat", "chat", "classifier",
+    ]
     assert oneshot["version"]
     assert data["defaults"] == {
         "dataset": {"engines": ["oneshot-single"], "selection": SELECTION,
@@ -65,14 +68,16 @@ SELECTION = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["
 def test_options_models_match_models_yaml(services):
     data = client(services).get("/v1/options", headers=AUTH).json()
     expected = [
-        {"id": m.id, "label": m.label, "context_tokens": m.context_tokens,
+        {"id": m.id, "label": m.label, "kind": m.kind, "context_tokens": m.context_tokens,
          "max_output_tokens": m.max_output_tokens,
          "tiers": [{"id": t.id, "efforts": list(t.efforts), "default_effort": t.default_effort}
                    for t in m.tiers.values()]}
         for m in load_models(MODELS_YAML).values()
     ]
     assert data["models"] == expected
-    assert [m["id"] for m in data["models"]] == ["claude", "gemini", "openai", "typesafe"]
+    assert {m["id"]: m["kind"] for m in data["models"]} == {
+        "claude": "chat", "gemini": "chat", "openai": "chat", "typesafe": "classifier",
+    }
 
 
 def test_default_selection_equals_resolved_mid_route_of_staging_config(services):

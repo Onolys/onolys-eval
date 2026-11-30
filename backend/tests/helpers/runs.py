@@ -65,6 +65,9 @@ SEL1 = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low"]
 SEL2 = {"models": ["claude"], "tiers": ["claude-sonnet-5-5"], "efforts": ["low", "high"]}
 
 
+SELECTION_JEV = {"models": ["typesafe"], "tiers": ["jev-1.14.0"], "efforts": ["none"]}
+
+
 def start(c, **overrides):
     return c.post(
         "/v1/runs",

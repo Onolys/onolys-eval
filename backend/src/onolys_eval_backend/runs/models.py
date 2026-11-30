@@ -92,5 +92,18 @@ class RunInputError(ValueError):
     """A client-fixable input problem whose message is safe to show."""
 
 
+class ModelKindMismatch(RunInputError):
+    """A selected model cannot be used with the evaluation's coder."""
+
+    def __init__(self, engine: str, model: str):
+        super().__init__(f"Evaluation {engine!r} cannot use model {model!r}.")
+        self.detail = {
+            "code": "model_kind_mismatch",
+            "message": str(self),
+            "engine": engine,
+            "model": model,
+        }
+
+
 class SavedInputUnavailable(Exception):
     """A rerun's pinned session is gone or no longer matches what was saved (HTTP 409)."""

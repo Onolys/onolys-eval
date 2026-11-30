@@ -14,7 +14,12 @@ from onolys_eval_backend.matrix import (
     SelectionError,
 )
 from onolys_eval_backend.runs.create import create_run
-from onolys_eval_backend.runs.models import DuplicateRuns, RunInputError, RunRequest
+from onolys_eval_backend.runs.models import (
+    DuplicateRuns,
+    ModelKindMismatch,
+    RunInputError,
+    RunRequest,
+)
 
 router = APIRouter()
 
@@ -33,6 +38,8 @@ def post_run(request: Request, body: RunRequest):
         raise
     except (SelectionError, RunTooLarge) as error:
         raise HTTPException(422, str(error)) from None
+    except ModelKindMismatch as error:
+        raise HTTPException(422, error.detail) from None
     except (RunInputError, SessionImportError) as error:
         raise HTTPException(422, str(error)) from None
     except DuplicateRuns as error:

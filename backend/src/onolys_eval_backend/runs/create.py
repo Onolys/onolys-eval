@@ -5,7 +5,7 @@ import os
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from onolys_engine import Engine
+from onolys_engine import ConfigError, Engine, InputError, Model
 from onolys_eval.constants import EVALUATION_IDS
 
 from onolys_eval_backend.eval_cells import RouteSnapshot
@@ -24,6 +24,7 @@ from onolys_eval_backend.matrix import (
 from onolys_eval_backend.runs.models import (
     DuplicateRuns,
     InputRef,
+    ModelKindMismatch,
     RunInputError,
     SavedInputUnavailable,
 )
@@ -154,6 +155,16 @@ def _persist_run(services, doc):
     }
 
 
+def _check_model_kind(engine_name: str, engine: Engine, model: Model) -> None:
+    combo = engine.combo
+    if combo is None:
+        raise ConfigError(f"Evaluation {engine_name!r} has no model kind.")
+    try:
+        combo.check_kind(model.kind)
+    except InputError:
+        raise ModelKindMismatch(engine_name, model.id) from None
+
+
 def create_run(services, config, body, created_by):
     """Pin sessions, check all combinations for duplicates, then create and queue the runs."""
     choices = set(EVALUATION_IDS)
@@ -171,6 +182,11 @@ def create_run(services, config, body, created_by):
     n_requested = len(ref.session_ids or [ref.upload_id])
     plan_units([{"session_id": str(i)} for i in range(n_requested)], engines, combos, body.repeats)
 
+    loaded_engines = {name: Engine.load(name) for name in engines}
+    for name, engine in loaded_engines.items():
+        for model_id in body.selection.models:
+            _check_model_kind(name, engine, models[model_id])
+
     sources = dataset_sources(services, body) if ref.dataset_id else upload_sources(services, body)
     if any(e.startswith("oneshot") for e in engines) and any(
         not (src.change_goal or "").strip() for src in sources
@@ -187,11 +203,11 @@ def create_run(services, config, body, created_by):
     settings = body.model_dump()
     settings["input"] = ref.model_dump(exclude_none=True)
     docs = []
-    for engine in engines:
-        protocol_version = str(Engine.load(engine).protocol().version)
+    for name, engine in loaded_engines.items():
+        protocol_version = str(engine.protocol().version)
         for combo, snapshot in zip(combos, snapshots, strict=True):
             docs.append(_run_doc(
-                settings, engine=engine, combo=combo, snapshot=snapshot,
+                settings, engine=name, combo=combo, snapshot=snapshot,
                 provenance={**provenance, "protocol_version": protocol_version},
                 launch_id=launch_id, created_by=created_by,
                 sessions=sessions, session_set_hash=session_set_hash,
@@ -211,21 +227,25 @@ def create_run(services, config, body, created_by):
 def rerun_saved(services, saved, body, created_by):
     """Queue one fresh run with the saved route and verified pinned sessions."""
     ref = InputRef.model_validate(saved["input"])
+    name = saved["engine"]
+    engine = Engine.load(name)
+    combo = saved["combo"]
+    _check_model_kind(name, engine, services.models[combo["model"]])
+
     sessions = pinned_sessions(services, ref, saved.get("sessions") or {})
     session_set_hash = _session_set(sessions)
     if session_set_hash != saved["session_set_hash"]:
         raise SavedInputUnavailable("The saved input sessions have changed. Create a new run.")
-    engine = saved["engine"]
     snapshot = RouteSnapshot.model_validate(saved["route_snapshot"])
     provenance = {
         **engine_identity(),
         "eval_git_sha": _git_sha(),
-        "protocol_version": str(Engine.load(engine).protocol().version),
+        "protocol_version": str(engine.protocol().version),
     }
     settings = saved if body is None else {**saved, **body.model_dump(exclude_unset=True)}
     launch_id = uuid4().hex
     doc = _run_doc(
-        settings, engine=engine, combo=saved["combo"], snapshot=snapshot,
+        settings, engine=name, combo=combo, snapshot=snapshot,
         provenance=provenance, launch_id=launch_id, created_by=created_by,
         sessions=sessions, session_set_hash=session_set_hash,
     )

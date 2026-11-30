@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from onolys_api.data.blobs import BlobNotFoundError, BlobStore
-from onolys_engine import Engine, find_model, resolve_preset
+from onolys_engine import ConfigError, Engine, find_model, resolve_preset
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
@@ -20,6 +20,7 @@ class EngineOption(BaseModel):
     id: str
     label: str
     engine: str
+    model_kind: Literal["chat", "classifier"]
     config: str | None = None
     prod: bool = False
     version: str | None = None
@@ -34,6 +35,7 @@ class TierOption(BaseModel):
 class ModelOption(BaseModel):
     id: str
     label: str
+    kind: Literal["chat", "classifier"]
     context_tokens: int
     max_output_tokens: int
     tiers: list[TierOption]
@@ -112,14 +114,17 @@ def options(
     try:
         engines = []
         for name in EVALUATION_IDS:
-            protocol = Engine.load(name).protocol()
+            engine = Engine.load(name)
+            combo = engine.combo
+            if combo is None:
+                raise ConfigError(f"Evaluation {name!r} has no model kind.")
             prod = name == config.prod_engine
             engines.append(EngineOption(
                 id=name, label=name + (" (prod)" if prod else ""), engine=name,
-                prod=prod, version=protocol.version,
+                prod=prod, version=engine.protocol().version, model_kind=combo.model_kind,
             ))
         models = [ModelOption(
-            id=m.id, label=m.label, context_tokens=m.context_tokens,
+            id=m.id, label=m.label, kind=m.kind, context_tokens=m.context_tokens,
             max_output_tokens=m.max_output_tokens,
             tiers=[TierOption(id=t.id, efforts=list(t.efforts), default_effort=t.default_effort)
                    for t in m.tiers.values()],

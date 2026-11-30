@@ -2,7 +2,7 @@
 
 import pytest
 from helpers.app import client
-from helpers.runs import SEL1, SEL2, queued, saved_upload, start
+from helpers.runs import SEL1, SEL2, SELECTION_JEV, queued, saved_upload, start
 
 
 @pytest.mark.parametrize(
@@ -53,3 +53,36 @@ def test_oneshot_without_change_goal_is_422_before_writes(services):
     response = start(client(services=services), input={"upload_id": "saved"}, engines=["oneshot-single"])
     assert response.status_code == 422 and "change goal" in response.text
     assert services.repository.list_runs() == {} and services.audio_bucket.list_keys("") == before
+
+
+@pytest.mark.parametrize(
+    "engines, selection, engine, model",
+    [
+        (["miti-jev"], SEL1, "miti-jev", "claude"),
+        (["miti"], SELECTION_JEV, "miti", "typesafe"),
+        (["miti", "miti-jev"], SEL1, "miti-jev", "claude"),
+        (
+            ["miti"],
+            {"models": ["claude", "typesafe"],
+             "tiers": ["claude-sonnet-5-5", "jev-1.14.0"], "efforts": ["low"]},
+            "miti",
+            "typesafe",
+        ),
+    ],
+    ids=["classifier-with-chat", "chat-with-classifier", "mixed-engines", "dropped-model"],
+)
+def test_model_kind_mismatch_rejects_whole_launch_before_writes(
+    services, engines, selection, engine, model,
+):
+    before = (services.blobs.list_keys(""), services.datasets.list_keys(""))
+    response = start(client(services=services), engines=engines, selection=selection)
+    assert response.status_code == 422, response.text
+    assert response.json()["error"] == {
+        "code": "model_kind_mismatch",
+        "message": f"Evaluation {engine!r} cannot use model {model!r}.",
+        "engine": engine,
+        "model": model,
+    }
+    assert services.repository.list_runs() == {} and queued(services) == []
+    assert list(services.repository.sessions.stream()) == []
+    assert (services.blobs.list_keys(""), services.datasets.list_keys("")) == before

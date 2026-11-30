@@ -20,7 +20,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 10 | Engine: version bump, CHANGELOG, relock, staging smoke | 9, 01 merged | done |
 | 11 | After merge: tag the engine version | 10 | done |
 | 12 | Eval: constants, report list entry, models.yaml copy, prices, secret map | 11, 05c eval merged | done |
-| 13 | Eval: run-path kind check and `/options` kind | 12 | todo |
+| 13 | Eval: run-path kind check and `/options` kind | 12 | done |
 | 14 | Eval: `NewRun` kind filter and mixed-kind block | 13 | todo |
 | 15 | Eval: pin bump, relock, rule 5 copy | 11, 06b and 05c eval merged | done |
 | 16 | Eval: `miti-jev` fixture tests (line, slot, no-reasons views) | 12, 15, 05a, 04 merged | todo |

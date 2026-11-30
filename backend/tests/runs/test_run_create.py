@@ -2,9 +2,11 @@
 
 import json
 from copy import deepcopy
+from dataclasses import replace
 
+import pytest
 from helpers.app import AUTH, client
-from helpers.runs import SEL2, queued, start
+from helpers.runs import SEL1, SEL2, SELECTION_JEV, queued, start
 from onolys_engine import MAX_CHANGE_GOAL_CHARS
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
@@ -113,6 +115,54 @@ def test_rerun_reuses_pinned_sid_and_keeps_response_shape(services):
     assert queued(services)[-1]["payload"]["eval_run_id"] == r.json()["run_id"]
 
 
+def test_classifier_launch_and_rerun_queue_the_typesafe_route(services):
+    c = client(services=services)
+    response = start(c, engines=["miti-jev"], selection=SELECTION_JEV)
+    assert response.status_code == 200, response.text
+    (launch,) = response.json()["runs"]
+    assert launch["engine"] == "miti-jev" and launch["status"] == "queued"
+    saved = services.repository.get_run(launch["run_id"])
+    assert saved["combo_key"] == "typesafe/jev-1.14.0/none"
+    route = saved["route_snapshot"]["route"]
+    assert route["litellm_id"] == "typesafe/jev-1.14.0"
+    assert "reasoning_effort" not in route["extra_params"]
+
+    response = rerun(c, launch["run_id"])
+    assert response.status_code == 200, response.text
+    repeated = services.repository.get_run(response.json()["run_id"])
+    assert repeated["route_snapshot"] == saved["route_snapshot"]
+    assert list(repeated["sessions"]) == list(saved["sessions"])
+    assert len(queued(services)) == 2
+
+
+@pytest.mark.parametrize(
+    "original_engine, selection, saved_engine, model",
+    [
+        ("miti", SEL1, "miti-jev", "claude"),
+        ("miti-jev", SELECTION_JEV, "miti", "typesafe"),
+    ],
+)
+def test_rerun_rejects_saved_model_kind_mismatch(
+    services, original_engine, selection, saved_engine, model,
+):
+    c = client(services=services)
+    response = start(c, engines=[original_engine], selection=selection)
+    assert response.status_code == 200, response.text
+    rid = response.json()["runs"][0]["run_id"]
+    services.repository.update_run(rid, {"engine": saved_engine})
+    before = services.repository.list_runs()
+    response = rerun(c, rid)
+    assert response.status_code == 422, response.text
+    assert response.json()["error"] == {
+        "code": "model_kind_mismatch",
+        "message": f"Evaluation {saved_engine!r} cannot use model {model!r}.",
+        "engine": saved_engine,
+        "model": model,
+    }
+    assert services.repository.list_runs() == before
+    assert len(sessions_of(services)) == 1 and len(queued(services)) == 1
+
+
 def test_rerun_refused_when_pinned_session_missing_or_transcript_changed(services):
     c = client(services=services)
     rid = start(c).json()["runs"][0]["run_id"]
@@ -147,7 +197,7 @@ def test_rerun_uses_frozen_resolved_route_instead_of_current_deployment(services
     c = client(services=services)
     rid = start(c).json()["runs"][0]["run_id"]
     saved = services.repository.get_run(rid)["route_snapshot"]
-    services.models.clear()
+    services.models["claude"] = replace(services.models["claude"], max_output_tokens=2048)
     c.app.state.config = c.app.state.config.model_copy(update={"default_preset": "removed"})
     before = len(services.repository.list_runs())
     r = rerun(c, rid)
