@@ -59,13 +59,22 @@ def test_shipped_reports_load():
     assert [t.id for t in reports["miti"].tabs] == ["overview", "deep-dive", "more-analysis"]
     sections = {s.id: s for t in reports["miti"].tabs for s in t.sections}
     assert set(sections) == {
-        "leaderboard", "verdict", "heatmap", "globals", "lines", "confusion", "rationales",
+        "leaderboard", "verdict", "heatmap", "globals", "lines", "slots", "confusion", "rationales",
         "analysis-verdict", "frontier", "reliability", "grid", "error-vs-length", "baseline"}
     assert sections["globals"].chart.model_dump(by_alias=True) == {
         "use": "table.ranked", "with": {"per": "per_session"}}
     assert [m.use for m in sections["globals"].metrics] == ["global_ratings"]
-    assert "globals_exact" in [m.use for m in sections["leaderboard"].metrics]
+    assert [m.use for m in sections["leaderboard"].metrics] == [
+        "count_error", "globals_exact", "line_accuracy", "macro_f1",
+        "slot_accuracy", "slot_macro_f1", "ops_cost", "ops_time", "ops_failures"]
     assert sections["leaderboard"].chart.with_["sort"] == "count_error"
+    assert [s.id for s in reports["miti"].tabs[1].sections] == [
+        "globals", "lines", "slots", "confusion", "rationales"]
+    slots = sections["slots"]
+    assert slots.title == "Slot-level agreement"
+    assert [m.use for m in slots.metrics] == ["slot_detail"]
+    assert slots.chart.model_dump(by_alias=True) == {
+        "use": "table.ranked", "with": {"per": "per_code"}}
 
 
 def test_unknown_metric_is_a_load_error(tmp_path):
@@ -166,6 +175,34 @@ def test_run_selection_limits_rows(served):
     one = full["sections"][0]["rows"][0]["combo"]
     only = get("/overview", params={"runs": one}).json()
     assert {r["combo"] for s in only["sections"] for r in s["rows"]} == {one}
+
+
+def test_report_serves_slot_agreement(served):
+    get, _, _, seeded = served("lines")
+    key = seeded.key("miti", "A")
+    overview = get("/overview", params={"runs": key})
+    assert overview.status_code == 200, overview.text
+    leaderboard = overview.json()["sections"][0]
+    assert [row["metric"] for row in leaderboard["rows"]] == [
+        "count_error", "globals_exact", "line_accuracy", "macro_f1",
+        "slot_accuracy", "slot_macro_f1", "ops_cost", "ops_time", "ops_failures"]
+
+    deep_dive = get("/deep-dive", params={"runs": key})
+    assert deep_dive.status_code == 200, deep_dive.text
+    sections = deep_dive.json()["sections"]
+    assert [section["id"] for section in sections] == [
+        "globals", "lines", "slots", "confusion", "rationales"]
+    slots = sections[2]
+    assert slots["title"] == "Slot-level agreement"
+    assert slots["chart"] == {"use": "table.ranked", "with": {"per": "per_code"}}
+    [row] = slots["rows"]
+    assert (row["metric"], row["combo"]) == ("slot_detail", key)
+    values = {row["metric"]: row["value"] for row in leaderboard["rows"]}
+    assert row["value"] == values["slot_accuracy"]
+    assert row["extra"]["macro_f1"] == values["slot_macro_f1"]
+    assert row["extra"]["per_code"].keys() == set(row["extra"]["codes_labeled"])
+    assert set(row["extra"]["per_code"]["question"]) == {"p", "r", "f1"}
+    assert row["extra"]["per_code"]["question"]["f1"] > 0
 
 
 def test_rationales_section_carries_human_count_rows(served):
