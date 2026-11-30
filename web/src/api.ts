@@ -35,6 +35,7 @@ export interface RunInput {
   change_goal?: string;
   language?: string;
   coded_span?: CodedSpan;
+  allow_duplicates?: boolean;
 }
 export type RunStatus = 'queued' | 'running' | 'done' | 'partial' | 'failed' | 'cancelled' | 'deleting';
 export interface RunSummary {
@@ -54,7 +55,12 @@ export interface RunUnit {
  status: Exclude<RunStatus, 'partial' | 'deleting'>; stage?: string; error?: { code: string; message?: string } | string; output?: unknown;
 }
 export interface RunDetail extends RunSummary { units: RunUnit[] }
-export interface RerunResult { run_id: string; launch_id: string; engine: string; combo_key: string; status: RunStatus }
+interface CreatedRun { run_id: string; engine: string; combo_key: string; status: RunStatus }
+export interface LaunchResult { launch_id: string; runs: CreatedRun[] }
+export interface RerunResult extends CreatedRun { launch_id: string }
+export interface DuplicateRun extends Omit<CreatedRun, 'status'> {
+  status: 'done' | 'queued' | 'running'; created_at: string; engine_version: number;
+}
 export interface EvalApi extends CompareApi {
   me(): Promise<unknown>;
   runs(signal?: AbortSignal, cursor?: string): Promise<{ runs: RunSummary[]; next_cursor?: string | null }>;
@@ -69,7 +75,7 @@ export interface EvalApi extends CompareApi {
   upload(input: UploadInput): Promise<Upload>;
   getUpload(id: string, signal?: AbortSignal): Promise<Upload>;
   speakers(id: string, speaker: string): Promise<Upload>;
-  start(input: RunInput): Promise<{ run_id: string; status: string }>;
+  start(input: RunInput): Promise<LaunchResult>;
 }
 const text = (value: unknown) => typeof value === 'string' && value.trim() ? value : undefined;
 /** Message from an error body: `{error:{message}}`, FastAPI `{detail: str}` or `{detail:{message}}`; a list `detail` (422) maps to a fixed text because it echoes request input. */
@@ -86,6 +92,11 @@ export class ApiError extends Error {
   readonly code?: string;
   constructor(message: string, status: number, code?: string) { super(message); this.name = 'ApiError'; this.status = status; this.code = code; }
 }
+export class DuplicateRunsError extends ApiError {
+  constructor(readonly matches: DuplicateRun[]) {
+    super('Duplicate runs', 409, 'duplicate_runs');
+  }
+}
 export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch: typeof fetch = (input, init) => fetch(input, init)): EvalApi {
   // Only retain pending attempts for this form object. Completed attempts can be collected.
   const pending = new WeakMap<UploadInput, { upload_id: string; upload: { url: string; method: string; headers: Record<string, string> }; written: boolean }>();
@@ -94,6 +105,9 @@ export function createEvalApi(base: string, fetcher: typeof fetch, storageFetch:
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       const detail = body?.error ?? body?.detail;
+      if (response.status === 409 && detail?.code === 'duplicate_runs' && Array.isArray(detail.matches)) {
+        throw new DuplicateRunsError(detail.matches);
+      }
       throw new ApiError(errorText(body, response.status), response.status, typeof detail?.code === 'string' ? detail.code : undefined);
     }
     return response.json() as Promise<T>;

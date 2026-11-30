@@ -10,7 +10,7 @@ export const modelMap = (models: ModelOption[]): ModelMap => Object.fromEntries(
 
 export type Validation = { combos: Combo[]; dropped: Combo[]; error?: undefined } | { error: string };
 
-export function validateSelection(models: ModelMap, selection: Selection, needsCombos = true): Validation {
+export function validateSelection(models: ModelMap, selection: Selection): Validation {
   const { models: selModels, tiers: selTiers, efforts: selEfforts } = selection;
   const owner: Record<string, string> = {};
   for (const [m, tiers] of Object.entries(models)) for (const t of Object.keys(tiers)) owner[t] = m;
@@ -26,16 +26,15 @@ export function validateSelection(models: ModelMap, selection: Selection, needsC
     if (owner[t] !== m) continue;
     for (const e of selEfforts) (models[m][t].includes(e) ? combos : dropped).push({ model: m, tier: t, effort: e });
   }
-  if (needsCombos && !combos.length) return { error: 'Selection has no valid model, tier and effort combination.' };
+  if (!combos.length) return { error: 'Selection has no valid model, tier and effort combination.' };
   return { combos, dropped };
 }
 
-export interface Plan { units: number; human: number; engines: number; combos: number; sessions: number; repeats: number }
+export interface Plan { units: number; engines: number; combos: number; sessions: number; repeats: number }
 export function planCount(sessions: number, engines: string[], combos: number, repeats: number): Plan {
-  const human = engines.includes('human') ? 1 : 0, ai = engines.filter(e => e !== 'human').length;
-  return { units: sessions * (human + ai * combos * repeats), human, engines: ai, combos, sessions, repeats };
+  return { units: sessions * engines.length * combos * repeats, engines: engines.length, combos, sessions, repeats };
 }
-export const countText = (p: Plan) => `${p.units} units = ${p.sessions} sessions x (${p.human} human + ${p.engines} engines x ${p.combos} combos x ${p.repeats} repeats)`;
+export const countText = (p: Plan) => `${p.units} units = ${p.sessions} sessions x ${p.engines} engines x ${p.combos} combos x ${p.repeats} repeats`;
 export const skippedText = (dropped: Combo[]) => dropped.map(c => `skipped: ${c.tier} has no ${c.effort}`);
 
 /** Tiers offered for the selected models, and the union of their efforts (in catalog order). */

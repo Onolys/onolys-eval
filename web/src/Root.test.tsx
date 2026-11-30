@@ -137,3 +137,31 @@ it('an unverified account lands on a static not-verified page (no redirect loop)
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   await screen.findByRole('button', { name: 'Log in' });
 });
+
+it('opens History after a launch creates multiple runs', async () => {
+  const selection = { models: ['claude'], tiers: ['sonnet'], efforts: ['low'] };
+  const defaults = { engines: ['miti', 'oneshot-single'], selection, label: 'Default' };
+  const launch = { launch_id: 'launch', runs: defaults.engines.map((engine, index) => ({
+    run_id: `run-${index}`, status: 'queued', engine, combo_key: 'claude/sonnet/low',
+  })) };
+  const baseFetch = vi.fn<typeof fetch>(async (input, init) => {
+    const path = new URL(String(input), window.location.href).pathname;
+    const data = {
+      '/v1/me': {},
+      '/v1/options': {
+        engines: defaults.engines.map(id => ({ id, label: id, engine: id, prod: id === 'miti' })),
+        models: [{ id: 'claude', label: 'Claude', tiers: [{ id: 'sonnet', efforts: ['low'] }] }],
+        defaults: { dataset: defaults, upload: defaults },
+      },
+      '/v1/datasets': { datasets: [{ dataset_id: 'sample', title: 'Sample' }] },
+      '/v1/datasets/sample': { dataset_id: 'sample', title: 'Sample', sessions: [{ session_id: 's1' }] },
+      '/v1/runs': init?.method === 'POST' ? launch : { runs: [] },
+    };
+    return new Response(JSON.stringify(data[path as keyof typeof data]));
+  });
+  render(<Root service={await signedInService()} baseFetch={baseFetch} />);
+  await screen.findByRole('slider');
+  fireEvent.click(screen.getByRole('button', { name: 'Start run' }));
+  await screen.findByRole('heading', { name: 'History' });
+  expect(window.location.search).toBe('?view=history');
+});

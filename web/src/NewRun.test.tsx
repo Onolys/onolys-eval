@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import fixture from '../../fixtures/selection_cases.json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NewRun } from './NewRun';
@@ -7,30 +7,35 @@ import { createEvalApi, type EvalApi, type Options, type Upload } from './api';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const sonnetLow = { models: ['claude'], tiers: ['claude-sonnet-5-5'], efforts: ['low'] };
+const createdRun = { run_id: 'run-1', status: 'queued', engine: 'miti', combo_key: 'claude/claude-sonnet-5-5/low' } as const;
+const launch = { launch_id: 'launch-1', runs: [createdRun] };
+const duplicates = ['done', 'running', 'queued'].map(status => ({
+  ...createdRun, run_id: status + '/run', status, created_at: '2026-11-23T10:00:00Z', engine_version: 5,
+}));
 const options: Options = {
-  engines: [{ id: 'human', engine: 'human', label: 'Human score', prod: false }, { id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true }, { id: 'oneshot-single', engine: 'oneshot-single', label: 'One-shot single', prod: false }, { id: 'oneshot-split', engine: 'oneshot-split', label: 'One-shot split', prod: false }],
+  engines: [{ id: 'miti', engine: 'miti', label: 'MITI lean (prod)', prod: true }, { id: 'oneshot-single', engine: 'oneshot-single', label: 'One-shot single', prod: false }, { id: 'oneshot-split', engine: 'oneshot-split', label: 'One-shot split', prod: false }],
   models: Object.entries(fixture.models).map(([id, tiers]) => ({ id, label: id === 'claude' ? 'Claude' : 'Gemini', context_tokens: 1000, max_output_tokens: 100, tiers: Object.entries(tiers).map(([tier, efforts]) => ({ id: tier, efforts, default_effort: 'low' })) })),
-  defaults: { dataset: { engines: ['human', 'miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' }, upload: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' } },
+  defaults: { dataset: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' }, upload: { engines: ['miti'], selection: sonnetLow, label: 'Claude / claude-sonnet-5-5 / low (prod)' } },
 };
 function makeApi(sessionCount = 2) {
   return {
     ...createEvalApi('', vi.fn()),
     me: vi.fn().mockResolvedValue({}),
-    options: vi.fn(async (_mode: string, uploadId?: string) => ({ ...options, engines: uploadId === 'gold' || _mode === 'dataset' ? options.engines : options.engines.filter(e => e.id !== 'human') })),
+    options: vi.fn().mockResolvedValue(options),
     datasets: vi.fn().mockResolvedValue({ datasets: [{ dataset_id: 'sample', title: 'Sample dataset', source_media: ['video', 'transcript'], transcript_origin: 'human', labels_summary: 'MITI counts', miti_version: '4.2.1' }] }),
     dataset: vi.fn().mockResolvedValue({ dataset_id: 'sample', title: 'Sample dataset', sessions: sessionCount === 2 ? [{ session_id: 's1', title: 'First session' }, { session_id: 's2', title: 'Second session' }] : Array.from({ length: sessionCount }, (_, i) => ({ session_id: i === 0 ? 's1' : `x${i}`, title: i === 0 ? 'First session' : `Session ${i}` })) }),
     upload: vi.fn().mockResolvedValue({ upload_id: 'plain', status: 'ready', has_gold: false, speakers: [] }),
     getUpload: vi.fn().mockResolvedValue({ upload_id: 'plain', status: 'ready', has_gold: false, speakers: [] }),
     speakers: vi.fn().mockResolvedValue({ upload_id: 'plain', status: 'ready', has_gold: false, speakers: [] }),
-    start: vi.fn().mockResolvedValue({ run_id: 'run-1', status: 'queued' }),
+    start: vi.fn().mockResolvedValue(launch),
     rerun: vi.fn().mockResolvedValue({ run_id: 'run-2', status: 'queued' }),
   } satisfies EvalApi;
 }
 async function mount(sessionCount = 2) {
-  const api = makeApi(sessionCount); const onRunCreated = vi.fn();
-  render(<NewRun api={api} onRunCreated={onRunCreated} />);
+  const api = makeApi(sessionCount); const onLaunchCreated = vi.fn();
+  render(<NewRun api={api} onLaunchCreated={onLaunchCreated} />);
   await screen.findByRole('slider');
-  return { api, onRunCreated };
+  return { api, onLaunchCreated };
 }
 async function uploadMode() {
   const ctx = await mount();
@@ -50,7 +55,7 @@ describe('new run', () => {
   it('shows the shared slow-start notice while choices stay loading', async () => {
     vi.useFakeTimers();
     const api = { ...makeApi(), options: vi.fn(() => new Promise<Options>(() => undefined)) };
-    render(<NewRun api={api} onRunCreated={vi.fn()} />);
+    render(<NewRun api={api} onLaunchCreated={vi.fn()} />);
     expect(screen.queryByText(/Starting the server/)).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
     expect(screen.getByText(/Starting the server/)).toBeTruthy();
@@ -86,15 +91,15 @@ describe('new run', () => {
     expect(screen.getByRole('option', { name: 'Sample dataset (Video + transcript)' })).toBeTruthy();
   });
   it('loads configured dataset defaults, all sessions, prod labels and starts with a selection', async () => {
-    const { api, onRunCreated } = await mount();
+    const { api, onLaunchCreated } = await mount();
     expect(screen.getByLabelText(/Sessions to run: 2 of 2/)).toBeTruthy();
-    expect(checked('Human score')).toBe(true); expect((screen.getByLabelText('Human score') as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByLabelText('Human score')).toBeNull();
     expect(checked('MITI lean (prod)')).toBe(true);
     expect(checked('Claude')).toBe(true); expect(checked('claude-sonnet-5-5')).toBe(true); expect(checked('low')).toBe(true);
-    expect(screen.getByText('4 units = 2 sessions x (1 human + 1 engines x 1 combos x 1 repeats)')).toBeTruthy();
+    expect(screen.getByText('2 units = 2 sessions x 1 engines x 1 combos x 1 repeats')).toBeTruthy();
     fireEvent.click(start());
-    await waitFor(() => expect(api.start).toHaveBeenCalledWith({ input: { dataset_id: 'sample', session_ids: ['s1', 's2'] }, engines: ['human', 'miti'], selection: sonnetLow, repeats: 1 }));
-    expect(onRunCreated).toHaveBeenCalledWith('run-1');
+    await waitFor(() => expect(api.start).toHaveBeenCalledWith({ input: { dataset_id: 'sample', session_ids: ['s1', 's2'] }, engines: ['miti'], selection: sonnetLow, repeats: 1 }));
+    expect(onLaunchCreated).toHaveBeenCalledWith(['run-1']);
   });
   it('deselecting a model drops its tiers and the efforts only they offered', async () => {
     await mount();
@@ -123,16 +128,17 @@ describe('new run', () => {
     await mount();
     fireEvent.click(screen.getByLabelText('Gemini')); fireEvent.click(screen.getByLabelText('gemini-4-neon'));
     fireEvent.click(screen.getByLabelText('low')); fireEvent.click(screen.getByLabelText('max'));
-    expect(screen.getByText('4 units = 2 sessions x (1 human + 1 engines x 1 combos x 1 repeats)')).toBeTruthy();
+    expect(screen.getByText('2 units = 2 sessions x 1 engines x 1 combos x 1 repeats')).toBeTruthy();
     expect(screen.getByText('claude/claude-sonnet-5-5/max')).toBeTruthy();
     expect(screen.getByText('skipped: gemini-4-neon has no max')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('One-shot single'));
     fireEvent.change(screen.getByLabelText('Runs per cell'), { target: { value: '3' } });
-    expect(screen.getByText('14 units = 2 sessions x (1 human + 2 engines x 1 combos x 3 repeats)')).toBeTruthy();
+    expect(screen.getByText('12 units = 2 sessions x 2 engines x 1 combos x 3 repeats')).toBeTruthy();
   });
   it('disables Start with the server message above 499 units', async () => {
     await mount(250);
     const slider = screen.getByRole('slider');
+    fireEvent.click(screen.getByLabelText('One-shot single'));
     fireEvent.change(slider, { target: { value: '250' } });
     expect(screen.getByText('Run has 500 units; the maximum is 499. Remove sessions, combos or repeats.')).toBeTruthy();
     expect(start().disabled).toBe(true);
@@ -140,12 +146,14 @@ describe('new run', () => {
     expect(screen.queryByText(/the maximum is 499/)).toBeNull();
     expect(start().disabled).toBe(false);
   });
-  it('requires a combo when an AI engine is selected and allows Human only', async () => {
+  it('requires a selected engine and a valid combo', async () => {
     await mount();
     fireEvent.click(screen.getByLabelText('low'));
     expect(start().disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText('MITI lean (prod)'));
+    fireEvent.click(screen.getByLabelText('low'));
     expect(start().disabled).toBe(false);
+    fireEvent.click(screen.getByLabelText('MITI lean (prod)'));
+    expect(start().disabled).toBe(true);
   });
   it('upload defaults omit Human and require a saved ready upload; changing input invalidates it', async () => {
     const { api } = await uploadMode();
@@ -159,17 +167,16 @@ describe('new run', () => {
     fireEvent.change(screen.getByLabelText('Change goal'), { target: { value: 'A different goal' } });
     expect(start().disabled).toBe(true);
   });
-  it('offers Human only after the saved upload options confirm actual gold', async () => {
+  it('keeps uploaded gold as a reference without launching a Human engine', async () => {
     const { api } = await uploadMode();
     chooseFile(); chooseFile('Gold file (optional)', 'gold.json');
     expect(screen.queryByLabelText('Human score')).toBeNull();
     api.upload.mockResolvedValueOnce({ upload_id: 'gold', status: 'ready', has_gold: true, speakers: [] });
     fireEvent.click(screen.getByRole('button', { name: 'Prepare upload' }));
-    expect(await screen.findByLabelText('Human score')).toBeTruthy();
-    expect(api.options).toHaveBeenLastCalledWith('upload', 'gold');
-    expect(checked('Human score')).toBe(false);
-    fireEvent.click(screen.getByLabelText('Human score'));
-    expect(screen.getByText('2 units = 1 sessions x (1 human + 1 engines x 1 combos x 1 repeats)')).toBeTruthy();
+    await waitFor(() => expect(start().disabled).toBe(false));
+    expect(screen.queryByLabelText('Human score')).toBeNull();
+    fireEvent.click(start());
+    await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ input: { upload_id: 'gold' }, engines: ['miti'] })));
   });
   it('uses actual detected labels and samples for clinician selection before Start', async () => {
     const { api } = await uploadMode(); chooseFile();
@@ -234,40 +241,23 @@ describe('new run', () => {
     await waitFor(() => expect((screen.getByRole('button', { name: 'Prepare upload' }) as HTMLButtonElement).disabled).toBe(false));
   });
   it('does not submit a run twice while Start is pending', async () => {
-    const { api, onRunCreated } = await mount();
-    let resolve!: (run: { run_id: string; status: string }) => void;
+    const { api, onLaunchCreated } = await mount();
+    let resolve!: (run: typeof launch) => void;
     api.start.mockImplementationOnce(() => new Promise(r => { resolve = r; }));
     const button = start(); fireEvent.click(button); fireEvent.click(button);
     expect(button.disabled).toBe(true); expect(api.start).toHaveBeenCalledOnce();
-    resolve({ run_id: 'one-run', status: 'queued' });
-    await waitFor(() => expect(onRunCreated).toHaveBeenCalledOnce());
+    resolve(launch);
+    await waitFor(() => expect(onLaunchCreated).toHaveBeenCalledOnce());
   });
 
-  it('flags dataset sessions without gold, leaves them unselected and starts with the rest', async () => {
-    const api = makeApi(); const onRunCreated = vi.fn();
+  it('runs all selected dataset sessions regardless of gold availability', async () => {
+    const api = makeApi();
     api.dataset.mockResolvedValue({ dataset_id: 'sample', title: 'Sample dataset', sessions: [{ session_id: 's1', title: 'First session', has_gold: true }, { session_id: 's2', title: 'Second session', has_gold: false }] });
-    render(<NewRun api={api} onRunCreated={onRunCreated} />);
-    await screen.findByText(/Sessions to run: 1 of 1/);
-    expect(screen.getByText(/without a gold file are excluded/i)).toBeTruthy();
-    await waitFor(() => expect(start().disabled).toBe(false));
+    render(<NewRun api={api} onLaunchCreated={vi.fn()} />);
+    await screen.findByText(/Sessions to run: 2 of 2/);
+    expect(screen.queryByLabelText('Human score')).toBeNull();
     fireEvent.click(start());
-    await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ input: { dataset_id: 'sample', session_ids: ['s1'] } })));
-  });
-  it('runs datasets without gold using AI engines and omits Human', async () => {
-    const api = makeApi();
-    api.dataset.mockResolvedValue({ dataset_id: 'sample', title: 'Sample dataset', sessions: [{ session_id: 's1', title: 'First session', has_gold: false }] });
-    render(<NewRun api={api} onRunCreated={vi.fn()} />);
-    await screen.findByText(/Sessions to run: 1 of 1/);
-    expect(checked('Human score')).toBe(false); expect(start().disabled).toBe(false);
-    fireEvent.click(start()); await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ input: { dataset_id: 'sample', session_ids: ['s1'] }, engines: ['miti'] })));
-  });
-  it('includes sessions without gold after deselecting Human on a mixed dataset', async () => {
-    const api = makeApi();
-    api.dataset.mockResolvedValue({ dataset_id: 'sample', title: 'Sample dataset', sessions: [{ session_id: 's1', title: 'First session', has_gold: true }, { session_id: 's2', title: 'Second session', has_gold: false }] });
-    render(<NewRun api={api} onRunCreated={vi.fn()} />);
-    await screen.findByText(/Sessions to run: 1 of 1/); fireEvent.click(screen.getByLabelText('Human score'));
-    expect(screen.getByText(/Sessions to run: 2 of 2/)).toBeTruthy();
-    fireEvent.click(start()); await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ input: { dataset_id: 'sample', session_ids: ['s1', 's2'] }, engines: ['miti'] })));
+    await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ input: { dataset_id: 'sample', session_ids: ['s1', 's2'] }, engines: ['miti'] })));
   });
   it('limits the change goal to 4000 characters with a counter', async () => {
     await uploadMode();
@@ -331,4 +321,57 @@ it('saves optional run details only after explicit submit', async () => {
   expect(api.start).not.toHaveBeenCalled();
   fireEvent.click(start());
   await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ name: 'Baseline', description: 'Compare the same sessions' })));
+});
+
+async function duplicateLaunch(errorField = 'error') {
+  const fetcher = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ [errorField]: { code: 'duplicate_runs', matches: duplicates } }), { status: 409 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ ...launch, runs: [createdRun, { ...createdRun, run_id: 'run-2' }] })));
+  const api = { ...makeApi(), start: createEvalApi('', fetcher).start };
+  const onLaunchCreated = vi.fn();
+  render(<NewRun api={api} onLaunchCreated={onLaunchCreated} />);
+  await waitFor(() => expect(start().disabled).toBe(false));
+  fireEvent.change(screen.getByLabelText('Name (optional)'), { target: { value: 'Baseline' } });
+  const trigger = start();
+  trigger.focus();
+  fireEvent.click(trigger);
+  const dialog = await screen.findByRole('dialog', { name: 'Duplicate runs' });
+  return { dialog, fetcher, onLaunchCreated, trigger };
+}
+
+it('links each duplicate to its Compare or run detail view in a new tab and resends the original launch with permission', async () => {
+  const { dialog, fetcher, onLaunchCreated } = await duplicateLaunch();
+  const links = within(dialog).getAllByRole('link', { name: 'Open' });
+  expect(links).toHaveLength(3);
+  for (const [index, link] of links.entries()) {
+    expect(link.getAttribute('target')).toBe('_blank');
+    const query = new URL(link.getAttribute('href')!, window.location.href).searchParams;
+    if (index === 0) {
+      expect(query.get('view')).toBe('compare');
+      expect(query.get('runs')).toBe('done/run');
+    } else {
+      expect(query.get('view')).toBeNull();
+      expect(query.get('run')).toBe(duplicates[index].run_id);
+    }
+  }
+  expect(onLaunchCreated).not.toHaveBeenCalled();
+  const override = within(dialog).getByRole('button', { name: 'Run all anyway' });
+  fireEvent.click(override);
+  fireEvent.click(override);
+  await waitFor(() => expect(onLaunchCreated).toHaveBeenCalledExactlyOnceWith(['run-1', 'run-2']));
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  const original = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+  expect(original).not.toHaveProperty('allow_duplicates');
+  expect(fetcher.mock.calls[1][0]).toBe('/v1/runs');
+  expect(JSON.parse(String(fetcher.mock.calls[1][1]?.body))).toEqual({ ...original, allow_duplicates: true });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('cancels the duplicate dialog without another launch and restores focus to Start', async () => {
+  const { dialog, fetcher, onLaunchCreated, trigger } = await duplicateLaunch('detail');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect(onLaunchCreated).not.toHaveBeenCalled();
 });

@@ -52,6 +52,10 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
   const [location, setLocation] = useState(() => new URL(window.location.href).searchParams);
   const runId = location.get('run');
   const openRun = (id: string) => navigateEval({ run: id, view: 'run' });
+  const openLaunch = (ids: string[]) => {
+    if (ids.length === 1) openRun(ids[0]);
+    else navigateEval({ view: 'history' });
+  };
   useEffect(() => {
     const update = () => setLocation(new URL(window.location.href).searchParams);
     window.addEventListener('popstate', update);
@@ -67,7 +71,7 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
       {access === 'loading' && <><p role="status">Checking access…</p><SlowStartNotice pending /></>}
       {access === 'error' && <div role="alert"><p>Could not reach the server.</p><Button onClick={() => { setAccess('loading'); setAttempt(n => n + 1); }}>Retry</Button></div>}
       {access === 'allowed' && <>
-        {runId && location.get('view') === 'compare' ? <CompareApp key={runId} api={api} runId={runId} state={parseCompareUrl(location)} navigate={navigateEval} /> : runId ? <RunView key={runId} api={api} runId={runId} onOpen={openRun} /> : location.get('view') === 'history' ? <History api={api} onOpen={openRun} /> : <NewRun api={api} onRunCreated={openRun} />}
+        {runId && location.get('view') === 'compare' ? <CompareApp key={runId} api={api} runId={runId} state={parseCompareUrl(location)} navigate={navigateEval} /> : runId ? <RunView key={runId} api={api} runId={runId} onOpen={openRun} /> : location.get('view') === 'history' ? <History api={api} onOpen={openRun} /> : <NewRun api={api} onLaunchCreated={openLaunch} />}
       </>}
   </>;
 }

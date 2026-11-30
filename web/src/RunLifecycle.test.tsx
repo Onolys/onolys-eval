@@ -59,3 +59,20 @@ it('uses one cancel POST for duplicate confirm clicks and accepts a terminal no-
  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
  const posts = fetcher.mock.calls.filter(call => call[1]?.method === 'POST'); expect(posts).toHaveLength(1); expect(posts[0][0]).toBe('/v1/runs/r1/cancel'); expect(screen.getByText('Done')).toBeTruthy(); expect(screen.queryByRole('alert')).toBeNull();
 });
+
+it('posts Re-run directly from History and opens the new run without a dialog', async () => {
+ const original = run('done');
+ const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(JSON.stringify({ runs: [original] })))
+  .mockResolvedValueOnce(new Response(JSON.stringify({ run_id: 'rerun-id', launch_id: 'new-launch', engine: original.engine, combo_key: original.combo_key, status: 'queued' })));
+ const onOpen = vi.fn();
+ render(<History api={createEvalApi('', fetcher)} onOpen={onOpen} />);
+ fireEvent.keyDown(await screen.findByRole('button', { name: 'Actions for Morning' }), { key: 'Enter' });
+ const item = await screen.findByRole('menuitem', { name: 'Re-run' });
+ item.focus();
+ fireEvent.keyDown(item, { key: 'Enter' });
+ expect(screen.queryByRole('dialog')).toBeNull();
+ await waitFor(() => expect(onOpen).toHaveBeenCalledExactlyOnceWith('rerun-id'));
+ expect(fetcher.mock.calls.slice(1)).toEqual([['/v1/runs/r1/rerun', { method: 'POST' }]]);
+ expect(screen.getByRole('button', { name: 'Actions for Morning' })).toBeTruthy();
+ expect(screen.queryByRole('dialog')).toBeNull();
+});
