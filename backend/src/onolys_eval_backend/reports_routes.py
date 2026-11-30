@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from onolys_engine import Engine
 from onolys_eval.constants import DEFAULT_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
+from onolys_eval.metrics.line_drilldown import instance_snippet, session_lanes, turn_lane
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
@@ -82,12 +82,9 @@ def get_report(request: Request, tab_id: str, data: CompareView):
 
 def _snippet(run, instance):
     turn = next((t for t in run.turns if t.id == instance.turn_id), None)
-    verified = turn is not None and instance.quote in turn.text
-    text = run.parsed.rationales[instance.ref]
     return {"session_id": run.cell["sid"], "combo_key": run.cell["combo_key"],
             "repeat": run.cell["repeat"], "turn_id": instance.turn_id,
-            "quote": instance.quote if verified else None, "quote_verified": verified,
-            "rationale": text, "withheld": text == ""}
+            **instance_snippet(run.parsed, instance, turn)}
 
 
 def _cursor_decode(cursor, scope):

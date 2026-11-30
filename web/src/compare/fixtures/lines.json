@@ -150,6 +150,121 @@
   "eval-lines": {
    "missing": null,
    "n": 1,
+   "reasons": {
+    "t10": [
+     [],
+     []
+    ],
+    "t11": [
+     [
+      {
+       "code": "gi",
+       "quote": "Synthetic clinician turn 11.",
+       "rationale": "Synthetic rationale for gi at t11.",
+       "withheld": false
+      }
+     ],
+     []
+    ],
+    "t12": [
+     [],
+     []
+    ],
+    "t2": [
+     [],
+     []
+    ],
+    "t3": [
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 3.",
+       "rationale": "",
+       "withheld": true
+      }
+     ],
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 3.",
+       "rationale": "Synthetic rationale for question at t3.",
+       "withheld": false
+      }
+     ]
+    ],
+    "t4": [
+     [],
+     []
+    ],
+    "t5": [
+     [
+      {
+       "code": "sr",
+       "quote": "Synthetic clinician turn 5.",
+       "rationale": "Synthetic rationale for sr at t5.",
+       "withheld": false
+      }
+     ],
+     [
+      {
+       "code": "cr",
+       "quote": "Synthetic clinician turn 5.",
+       "rationale": "Synthetic rationale for cr at t5.",
+       "withheld": false
+      }
+     ]
+    ],
+    "t6": [
+     [],
+     []
+    ],
+    "t7": [
+     [
+      {
+       "code": "cr",
+       "quote": "Synthetic clinician turn 7.",
+       "rationale": "Synthetic rationale for cr at t7.",
+       "withheld": false
+      }
+     ],
+     [
+      {
+       "code": "cr",
+       "quote": "Synthetic clinician turn 7.",
+       "rationale": "Synthetic rationale for cr at t7.",
+       "withheld": false
+      },
+      {
+       "code": "affirm",
+       "quote": "Synthetic clinician turn 7.",
+       "rationale": "Synthetic rationale for affirm at t7.",
+       "withheld": false
+      }
+     ]
+    ],
+    "t8": [
+     [],
+     []
+    ],
+    "t9": [
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 9.",
+       "rationale": "Synthetic rationale for question at t9.",
+       "withheld": false
+      }
+     ],
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 9.",
+       "rationale": "Synthetic rationale for question at t9.",
+       "withheld": false
+      }
+     ]
+    ]
+   },
    "repeats": 2,
    "turns": {
     "t10": [
@@ -220,6 +335,7 @@
   "eval-lines-3": {
    "missing": "no line-level output",
    "n": 1,
+   "reasons": {},
    "repeats": 2,
    "turns": {}
   },

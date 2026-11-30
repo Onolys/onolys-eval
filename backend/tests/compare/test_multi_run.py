@@ -52,7 +52,9 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     assert [s["session_id"] for s in both] == runs[0].items
     last = both[-1]
     if count > 1:
-        assert last["lanes"][ids[1]] == {"missing": "no result", "n": 0, "repeats": 0, "turns": {}}
+        assert last["lanes"][ids[1]] == {
+            "missing": "no result", "n": 0, "repeats": 0, "turns": {}, "reasons": {},
+        }
     params["session"] = last["session_id"]
     one = http.get("/v1/compare/lines", params=params, headers=AUTH)
     assert one.json() == last

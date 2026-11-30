@@ -92,7 +92,6 @@ def test_lines_popup_safe_projections_and_fresh_hash(routes):
     assert response.status_code == 200
     data = response.json()
     assert data["turns"]
-    assert '"rationale"' not in response.text
     tid = data["turns"][0]["id"]
     popup = c(base + "/turn", params={**params, "turn_id": tid}).json()
     assert popup["text"] == data["turns"][0]["text"]
@@ -104,6 +103,37 @@ def test_lines_popup_safe_projections_and_fresh_hash(routes):
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "transcript_changed"
 
+
+def test_inline_reasons_keep_repeats_and_sessions_separate_and_popup_keeps_its_shape(routes):
+    seeded, _, c, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+    rationale_by_session = ("First session, first repeat.", "Second session, first repeat.")
+
+    def set_reason(report, quote, rationale):
+        question = next(b for b in report["behaviours"] if b["item_id"] == "question")
+        question["instances"][0].update(turn_id="t3", quote=quote, rationale=rationale)
+
+    for session, rationale in enumerate(rationale_by_session):
+        edit_report(seeded, seeded.cell_id(session, "miti", "A", repeat=0),
+                    lambda report, rationale=rationale: set_reason(report, "clinician", rationale))
+        edit_report(seeded, seeded.cell_id(session, "miti", "A", repeat=1),
+                    lambda report: set_reason(report, "wrong quote", ""))
+
+    response = c(base + "/lines", params={"runs": key, "session": "all"})
+    assert response.status_code == 200
+    for sid, rationale, session in zip(seeded.items, rationale_by_session,
+                                       response.json()["sessions"], strict=True):
+        assert session["session_id"] == sid
+        groups = session["lanes"][key]["reasons"]["t3"]
+        assert [[entry for entry in group if entry["code"] == "question"] for group in groups] == [
+            [{"code": "question", "quote": "clinician", "rationale": rationale, "withheld": False}],
+            [{"code": "question", "quote": None, "rationale": "", "withheld": True}],
+        ]
+        popup = c(base + "/turn", params={"runs": key, "session": sid, "turn_id": "t3"})
+        assert popup.status_code == 200
+        assert {"session_id": sid, "combo_key": key, "repeat": 1, "turn_id": "t3",
+                "quote": None, "quote_verified": False, "rationale": "", "withheld": True
+                } in popup.json()["combos"][key]["rationales"]
 
 
 @pytest.mark.parametrize("name,with_gold", [

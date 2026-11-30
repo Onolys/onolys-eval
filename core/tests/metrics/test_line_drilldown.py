@@ -1,10 +1,13 @@
 """Confusion-cell session lookup, per-turn lanes and popup entries (pure)."""
+from dataclasses import replace
 from types import SimpleNamespace
+
+import pytest
 
 from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
 from onolys_eval.metrics.lines import NO_LINE_OUTPUT, no_line_output
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
-from onolys_eval.summary.projections import ParsedRun, TurnView
+from onolys_eval.summary.projections import Instance, ParsedRun, TurnView
 
 COUNTS = {"question": 1, "sr": 1, "cr": 1}
 
@@ -41,9 +44,46 @@ def test_lanes_flag_disagreement_and_missing_line_output():
     lanes, disagreement = session_lanes(h, runs, {"A": "miti", "B": "miti"}, ["A", "B"], turns(4))
     assert lanes["human"] == {"t1": ["question"], "t3": ["sr"]}
     assert lanes["A"] == {"missing": None, "n": 1, "repeats": 1,
-                          "turns": {"t1": [["question"]], "t2": [[]], "t3": [["cr"]], "t4": [[]]}}
-    assert lanes["B"] == {"missing": NO_LINE_OUTPUT, "n": 1, "repeats": 1, "turns": {}}
+                          "turns": {"t1": [["question"]], "t2": [[]], "t3": [["cr"]], "t4": [[]]},
+                          "reasons": {f"t{i}": [[]] for i in range(1, 5)}}
+    assert lanes["B"] == {"missing": NO_LINE_OUTPUT, "n": 1, "repeats": 1, "turns": {},
+                          "reasons": {}}
     assert disagreement == {"t1": False, "t2": False, "t3": True, "t4": False}
+
+
+def test_lanes_group_reasons_in_repeat_order_and_verify_quotes():
+    h = human({"t1": ["question"], "t3": ["sr"]})
+    first = replace(run({"t1": ["question", "cr"]}), instances=(
+        Instance(0, "question", "t1", "x1"), Instance(1, "cr", "t1", "x3"),
+        Instance(2, "question", "unknown", "x1")),
+        rationales={0: "First question", 1: "", 2: "Unknown turn"})
+    second = replace(run({"t1": ["sr"], "t3": ["sr"]}), instances=(
+        Instance(0, "sr", "t1", "x"), Instance(1, "sr", "t3", "x3")),
+        rationales={0: "Second reflection", 1: ""})
+    lanes, _ = session_lanes(h, {"A": [first, second]}, {"A": "miti"}, ["A"], turns(3))
+    assert lanes["A"]["reasons"] == {
+        "t1": [
+            [{"code": "question", "quote": "x1", "rationale": "First question", "withheld": False},
+             {"code": "cr", "quote": None, "rationale": "", "withheld": True}],
+            [{"code": "sr", "quote": "x", "rationale": "Second reflection", "withheld": False}],
+        ],
+        "t2": [[], []],
+        "t3": [[], [{"code": "sr", "quote": "x3", "rationale": "", "withheld": True}]],
+    }
+
+
+@pytest.mark.parametrize("evaluation", ["miti-parts", "miti-jev"])
+def test_lanes_return_only_verified_quotes_for_evaluations_without_reasons(evaluation):
+    quote_run = replace(run({"t1": ["question", "sr"]}), engine=evaluation, instances=(
+        Instance(0, "question", "t1", "x1"), Instance(1, "sr", "t1", "x2")),
+        rationales={0: "Do not include this reason", 1: ""})
+    lanes, _ = session_lanes(human({"t1": ["question"]}), {"A": [quote_run]},
+                             {"A": evaluation}, ["A"], turns(2))
+    assert lanes["A"]["missing"] == NO_LINE_OUTPUT
+    assert lanes["A"]["turns"] == {}
+    assert lanes["A"]["reasons"]["t1"] == [[
+        {"code": "question", "quote": "x1"}, {"code": "sr", "quote": None},
+    ]]
 
 
 def test_turn_lane_reports_codes_and_agreement_or_missing():
