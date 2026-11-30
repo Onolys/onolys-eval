@@ -38,7 +38,9 @@ tabs:
         collapsed: true
       - id: rationales
         title: Rationales
-        metrics: [rationale_count]
+        metrics:
+          - rationale_count
+          - {use: item_miss, with: {items: [counts]}}
         chart: {use: bars.grouped}
   - id: more-analysis
     title: More analysis

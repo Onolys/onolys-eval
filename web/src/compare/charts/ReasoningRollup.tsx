@@ -7,6 +7,8 @@ import { NOTE, Disclosure } from '@onolys/common';
 
 interface PanelCache{snippets:Snippet[];notes:{session_id:string;turn_id:string;note:string}[];cursor:string|null|undefined}
 type Cache=Map<string,PanelCache>;
+export type HumanCount={value:number|null;n:number;na:{reason:string}|null};
+const unavailable=(na:HumanCount['na'])=>`n/a${na?` - ${na.reason}`:''}`;
 type Api=CompareTabProps<unknown>['api'];
 function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels}:{labels?:SessionLabels;cache:Cache;code:string;combo?:string;letter:string;count:number|undefined;api:Api;runId:string;selected:string[]}) {
  const cacheKey=`${code}|${combo??'human'}`;
@@ -40,7 +42,7 @@ function ReasoningPanel({code,combo,letter,count,api,runId,selected,cache,labels
 }
 
 /** Reasoning roll-up: collapsed accordion per code (Human count + combo snippets). Panels mount, and fetch, only when a code is expanded. */
-export function ReasoningRollup({codes,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];rationaleCounts:Record<string,Record<string,number>>;combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
+export function ReasoningRollup({codes,human,rationaleCounts,combos,letter,api,runId,selected,labels}:{labels?:SessionLabels;codes:string[];human:Record<string,HumanCount>;rationaleCounts:Record<string,Record<string,number>>;combos:string[];letter:(key:string)=>string;api:Api;runId:string;selected:string[]}) {
  // Loaded pages survive collapsing a code; the cache lives in state and is reset when the selected combos change.
  const selectedKey=selected.join(',');
  const [store,setStore]=useState<{key:string;cache:Cache}>(()=>({key:selectedKey,cache:new Map()}));
@@ -49,7 +51,7 @@ export function ReasoningRollup({codes,rationaleCounts,combos,letter,api,runId,s
  return <section className="deep-reasoning"><h3 className="deep-section-title">Reasoning roll-up</h3>
   <Disclosure label="Show reasoning roll-up">
    <p className={`${NOTE} mt-2`}>Snippets load when a code is opened, up to 50 per page. Empty saved reasoning is shown as withheld.</p>
-   {codes.map(code=><Disclosure key={code} label={code}><div className="deep-reasoning-columns"><section aria-label={`${code} Human`}><h5>Human</h5><ReasoningPanel key={`h-${selected.join(',')}`} code={code} letter="Human" count={undefined} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/></section>{combos.map(key=><ReasoningPanel key={`${key}-${selected.join(',')}`} code={code} combo={key} letter={letter(key)} count={rationaleCounts[code]?.[key]} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/>)}</div></Disclosure>)}
+   {codes.map(code=><Disclosure key={code} label={code}><div className="deep-reasoning-columns"><section aria-label={`${code} Human`}><h5>Human</h5><p>Count: {human[code]?.value??unavailable(human[code]?.na??null)} · n={human[code]?.n??0}</p><ReasoningPanel key={`h-${selected.join(',')}`} code={code} letter="Human" count={undefined} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/></section>{combos.map(key=><ReasoningPanel key={`${key}-${selected.join(',')}`} code={code} combo={key} letter={letter(key)} count={rationaleCounts[code]?.[key]} api={api} runId={runId} selected={selected} cache={cache} labels={labels}/>)}</div></Disclosure>)}
   </Disclosure>
  </section>;
 }

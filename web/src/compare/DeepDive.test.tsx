@@ -36,6 +36,13 @@ it('loads reasoning on demand, preserves verbatim and withheld text and follows 
   expect(await screen.findByText('withheld')).toBeTruthy(); fireEvent.click(await screen.findByRole('button', { name: 'Load more' })); expect(await screen.findByText(group.snippets[1].rationale)).toBeTruthy();
   expect(p.api.compareReasoning).toHaveBeenLastCalledWith('r1', expect.objectContaining({ code: 'question', combo: p.data.meta.combos[0].combo_key, cursor: 'page2' }), expect.any(AbortSignal));
 });
+it('shows the Human count and n for each code from the report', async () => {
+  const p = props(); render(<DeepDive {...p} />); openCode('question');
+  const row = p.data.sections.flatMap(s => s.rows).find(r => r.metric === 'item_miss' && r.item === 'question')!;
+  const human = row.extra.paired_human as { value: number | null; n: number };
+  expect(screen.getByText(`Count: ${human.value} · n=${human.n}`)).toBeTruthy();
+  await act(async () => {});
+});
 it('keeps loaded reasoning pages when a code is collapsed and reopened', async () => {
   const p = props(); const group = pages(p);
   render(<DeepDive {...p} />); openCode('question');

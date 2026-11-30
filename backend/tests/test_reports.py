@@ -9,6 +9,7 @@ from helpers.app import AUTH, client
 from helpers.snapshots import CompactJSONSnapshotExtension, round_floats
 from onolys_engine import Engine
 from onolys_eval.constants import EVALUATION_IDS
+from onolys_eval.gold import COUNT_IDS
 
 from onolys_eval_backend.reports import REPORTS_DIR, load_reports
 
@@ -160,6 +161,16 @@ def test_combos_param_limits_rows(served):
     one = full["sections"][0]["rows"][0]["combo"]
     only = get("/overview", params={"combos": one}).json()
     assert {r["combo"] for s in only["sections"] for r in s["rows"]} == {one}
+
+
+def test_rationales_section_carries_human_count_rows(served):
+    """The reasoning roll-up shows each code's paired human count from `item_miss` rows."""
+    get, _, _, _ = served("lines")
+    section = next(s for s in get("/deep-dive").json()["sections"] if s["id"] == "rationales")
+    rows = [r for r in section["rows"] if r["metric"] == "item_miss"]
+    assert {r["item"] for r in rows} == set(COUNT_IDS)
+    assert all(r["extra"]["paired_human"]["n"] >= 0 for r in rows)
+    assert {r["metric"] for r in section["rows"]} == {"rationale_count", "item_miss"}
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
