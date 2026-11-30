@@ -41,10 +41,11 @@ def test_options_exact_ids_config_prod_and_mode_defaults(services):
     response = c.get("/v1/options?mode=dataset", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
-    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split"]
-    lean, oneshot, split = data["engines"]
+    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
+    lean, oneshot, split, parts = data["engines"]
     assert lean["prod"] is False and "(prod)" not in lean["label"]
     assert oneshot["engine"] == "oneshot-single" and split["engine"] == "oneshot-split"
+    assert parts["engine"] == "miti-parts" and parts["prod"] is False
     assert oneshot["prod"] is True and "(prod)" in oneshot["label"]
     assert oneshot["version"]
     assert data["defaults"] == {
@@ -114,7 +115,7 @@ def test_upload_gold_does_not_change_engine_choices(services, has_gold):
     services.repository.create_upload("saved", {"has_gold": has_gold})
     c = client(services)
     data = c.get("/v1/options?mode=upload&upload_id=saved&has_gold=true", headers=AUTH).json()
-    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split"]
+    assert [e["id"] for e in data["engines"]] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
     assert data["defaults"]["upload"]["engines"] == ["miti"]
     data = c.get("/v1/options?mode=upload&has_gold=true", headers=AUTH).json()
     assert "human" not in [e["id"] for e in data["engines"]]
@@ -189,7 +190,9 @@ def test_default_composition_is_lazy_but_usable_without_cloud(tmp_path, monkeypa
     c = client(ROUTES_FILE=str(routes))
     assert c.app.state.services is not None
     assert c.get("/v1/datasets").status_code == 401
-    assert c.get("/v1/options?mode=dataset", headers=AUTH).status_code == 200
+    response = c.get("/v1/options?mode=dataset", headers=AUTH)
+    assert response.status_code == 200
+    assert "miti-parts" in [engine["id"] for engine in response.json()["engines"]]
     registry = c.app.state.services.routes
     assert c.app.state.services.routes is registry
     assert Engine.load("oneshot-single").output_schema()
@@ -208,7 +211,7 @@ def test_bucket_failures_never_expose_details(services):
 def test_all_shipped_engine_options_use_public_protocol_metadata(services):
     data = client(services).get("/v1/options", headers=AUTH).json()
     ai = [entry for entry in data["engines"] if entry["engine"] != "human"]
-    assert [entry["id"] for entry in ai] == ["miti", "oneshot-single", "oneshot-split"]
+    assert [entry["id"] for entry in ai] == ["miti", "oneshot-single", "oneshot-split", "miti-parts"]
     for entry in ai:
         assert entry["version"] == Engine.load(entry["id"]).protocol().version
         assert entry["engine"] == entry["id"]
