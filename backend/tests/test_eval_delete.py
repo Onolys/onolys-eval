@@ -12,14 +12,19 @@ from onolys_eval_backend.eval_delete import run_delete
 pytestmark = pytest.mark.emulator
 
 
-def finished(services):
+def finished(services, status="done"):
     rid = group(services, sessions=2)
     tick(services, rid)
-    for cell in services.repository.list_cells(rid):
-        finish(services, cell, report={"synthetic": True})
+    if status == "cancelled":
+        # Cancel while admitted cells are still waiting for a worker.
+        services.repository.cancel_run(rid)
+    for i, cell in enumerate(services.repository.list_cells(rid)):
+        if status != "cancelled":
+            outcome = "failed" if status == "failed" or (status == "partial" and i == 1) else "done"
+            finish(services, cell, outcome, report={"synthetic": True})
         services.blobs.put_bytes(f"eval-reports/{cell.cell_id}/trace.json", b"{}", "application/json")
     tick(services, rid)
-    assert services.repository.get_run(rid)["status"] == "done"
+    assert services.repository.get_run(rid)["status"] == status
     return rid
 
 
@@ -33,6 +38,10 @@ def test_delete_rejects_active_mismatched_unknown_and_unallowlisted(native_servi
     s = native_services
     active = group(s)
     assert delete(s, active).status_code == 409
+    tick(s, active)
+    assert delete(s, active).status_code == 409
+    finish(s, s.repository.list_cells(active)[0])
+    tick(s, active)
     rid = finished(s)
     for confirm in ("", "other"):
         assert delete(s, rid, confirm).status_code == 422
@@ -60,9 +69,13 @@ def test_accepted_delete_is_queued_and_logged_without_email(native_services, cap
     assert log.json_fields["email_hash"] == expected and "alice@example.com" not in caplog.text
 
 
-def test_delete_removes_only_its_cells_and_outputs_preserving_inputs(native_services):
+@pytest.mark.parametrize("status", ["done", "partial", "failed", "cancelled"])
+def test_delete_removes_only_its_cells_and_outputs_preserving_inputs(native_services, status):
     s = native_services
-    rid, other = finished(s), finished(s)
+    rid, other = finished(s, status), finished(s)
+    s.repository.update_run(other, {"launch_id": s.repository.get_run(rid)["launch_id"]})
+    sibling_doc = s.repository.get_run(other)
+    sibling_cells = s.repository.list_cells(other)
     cells = s.repository.list_cells(rid)
     sessions = [s.repository.get_session(cell.sid) for cell in cells]
     assert delete(s, rid).status_code == 202
@@ -74,14 +87,18 @@ def test_delete_removes_only_its_cells_and_outputs_preserving_inputs(native_serv
         assert not s.blobs.exists(f"eval-reports/{cell.cell_id}/trace.json")
         assert s.repository.get_session(cell.sid) == session
         assert s.blobs.exists(session.transcript_ref.path)
-    assert len(s.repository.list_cells(other)) == 2
-    assert s.repository.get_run(other)["status"] == "done"
+    assert s.repository.list_cells(other) == sibling_cells
+    assert s.repository.get_run(other) == sibling_doc
+    assert all(s.blobs.exists(f"eval-reports/{cell.cell_id}/trace.json") for cell in sibling_cells)
     assert s.repository.get_slots(provider(s, other))["holders"] == {}
 
 
 def test_midway_failure_keeps_group_for_retry_and_group_is_deleted_last(native_services, monkeypatch):
     s = native_services
     rid = finished(s)
+    provider_name = provider(s, rid)
+    for cell in s.repository.list_cells(rid):
+        assert s.repository.claim_slot(provider_name, cell.cell_id, rid, 2)
     delete(s, rid)
     remove = s.repository.delete_cell
     calls = [0]
@@ -95,13 +112,25 @@ def test_midway_failure_keeps_group_for_retry_and_group_is_deleted_last(native_s
 
     monkeypatch.setattr(s.repository, "delete_cell", crash)
     assert run_delete(s, rid, 1) == "failed"
-    assert len(s.repository.list_cells(rid)) == 1
+    (remaining,) = s.repository.list_cells(rid)
+    assert set(s.repository.get_slots(provider_name)["holders"]) <= {remaining.cell_id}
     saved = s.repository.get_run(rid)
     assert saved["status"] == "deleting" and saved["delete_n"] == 1
     assert s.queue.transport.pending[-1].task_id == f"{rid}-delete-2"
     monkeypatch.setattr(s.repository, "delete_cell", remove)
     assert run_delete(s, rid, 2) == "deleted"
     assert not s.repository.list_cells(rid)
+    assert s.repository.get_slots(provider_name)["holders"] == {}
+
+
+def test_delete_request_can_be_retried_before_cleanup(native_services):
+    s = native_services
+    rid = finished(s)
+    assert delete(s, rid).status_code == 202
+    assert delete(s, rid).status_code == 202
+    assert s.queue.transport.pending[-1].task_id == f"{rid}-delete-2"
+    assert run_delete(s, rid, 2) == "deleted"
+    assert run_delete(s, rid, 1) == "noop"
 
 
 def test_authenticated_task_route_dispatches_native_delete(native_services):

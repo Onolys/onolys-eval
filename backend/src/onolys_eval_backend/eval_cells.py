@@ -87,6 +87,31 @@ def create_cell(db: Db, cell: EvalCell, *, owner: str | None = None) -> bool:
     return in_transaction(db, create)
 
 
+def _cancelled_cell(now: datetime) -> dict:
+    return {"status": "cancelled", "ended": now, "lease_owner": None, "lease_until": None}
+
+
+def cancel_pending_cell(db: Db, cell_id: str, now: datetime) -> EvalCell | None:
+    """Cancel an admitted cell that has no live worker claim."""
+    ref = db.client.collection(CELLS_COLLECTION).document(cell_id)
+
+    def cancel(txn):
+        snap = ref.get(transaction=txn)
+        if not snap.exists:
+            return None
+        cell = EvalCell.model_validate(snap.to_dict())
+        if cell.status == "pending":
+            parent = (db.client.collection(RUNS_COLLECTION).document(cell.eval_run_id)
+                      .get(transaction=txn).to_dict() or {})
+            if parent.get("cancel_requested"):
+                updates = _cancelled_cell(now)
+                txn.update(ref, updates)
+                return cell.model_copy(update=updates)
+        return cell
+
+    return in_transaction(db, cancel)
+
+
 def claim_cell(db: Db, cell_id: str, owner: str, now: datetime, until: datetime) -> str:
     if not owner or until <= now:
         raise ValueError("A live worker lease is required")
@@ -105,8 +130,7 @@ def claim_cell(db: Db, cell_id: str, owner: str, now: datetime, until: datetime)
             return "busy"
         parent = group.to_dict() or {}
         if parent.get("cancel_requested") or parent.get("status") not in ACTIVE_RUN_STATES:
-            txn.update(ref, {"status": "cancelled", "ended": now,
-                             "lease_owner": None, "lease_until": None})
+            txn.update(ref, _cancelled_cell(now))
             return "terminal"
         if cell.attempt >= cell.max_attempts:
             txn.update(ref, {"status": "failed", "ended": now,

@@ -45,10 +45,10 @@ def post_run(request: Request, body: RunRequest):
 
 @router.post("/v1/runs/{run_id}/cancel")
 def cancel_run(request: Request, run_id: str):
-    """Stop new runs only. Only the flags are written here, in one transaction; the tick
-    marks unstarted cells `cancelled` (it owns every other write to the group doc, so a cancel
-    cannot be lost to, or clobber, a concurrent tick). In-flight runs finish; idempotent; a
-    terminal or already-cancelled run is a no-op (the repository ignores non-active runs)."""
+    """Set this run's cancellation flag so the tick can cancel unstarted cells.
+
+    Claimed cells can finish. Repeating the request preserves the original cancellation time.
+    """
     repository = request.app.state.services.repository
     if not repository.cancel_run(run_id, at=datetime.now(UTC).isoformat()):
         raise HTTPException(404, "Run not found.")

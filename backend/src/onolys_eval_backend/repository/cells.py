@@ -62,6 +62,9 @@ class CellOps:
     def claim_cell(self, cell_id: str, owner: str, now: datetime, until: datetime) -> str:
         return eval_cells.claim_cell(self.db, cell_id, owner, now, until)
 
+    def cancel_pending_cell(self, cell_id: str, now: datetime) -> EvalCell | None:
+        return eval_cells.cancel_pending_cell(self.db, cell_id, now)
+
     def finish_cell(self, cell_id: str, owner: str, attempt: int, updates: dict, **kwargs) -> bool:
         return eval_cells.finish_cell(self.db, cell_id, owner, attempt, updates, **kwargs)
 

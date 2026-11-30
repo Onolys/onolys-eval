@@ -22,6 +22,7 @@ from onolys_eval_backend.scheduler.plan import (
 )
 from onolys_eval_backend.scheduler.recovery import (
     recover_cell,
+    utc_now,
 )
 from onolys_eval_backend.scheduler.state import (
     STATE_KEYS,
@@ -125,6 +126,8 @@ def inspect_session(services, eval_run_id, doc, sid, cells):
     attempt = len(cell_refs(entry, cell))
     run_id = entry["active_run_id"] or run_id_for(eval_run_id, sid, cell, attempt)
     run = services.repository.get_cell(run_id)
+    if run is not None and run.status == "pending" and doc.get("cancel_requested"):
+        run = services.repository.cancel_pending_cell(run_id, utc_now())
     if run is None:
         if entry["active_run_id"]:
             raise LookupError(run_id)
