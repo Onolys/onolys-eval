@@ -3,7 +3,8 @@ import { useId, type ReactNode } from 'react';
 import { Button } from '@onolys/common';
 import type { RunDetail } from '../api';
 import { canCancelRun } from '../CancelRunDialog';
-import { CompareLink, EvalLink, type CompareNavigate } from '../compare/CompareLink';
+import { CompareLink, type CompareNavigate } from '../compare/CompareLink';
+import { COMPARABLE_RUN_STATES } from '../constants';
 import { CopyField } from '../ui/CopyField';
 import { runLogsUrl } from './logsUrl';
 import './run.css';
@@ -15,7 +16,7 @@ export function RunHeader({ run, onConfig, onRerun, rerunPending = false, onCanc
   run: RunDetail; onConfig: (run: RunDetail, trigger: HTMLElement) => void; onRerun: (run: RunDetail) => void; rerunPending?: boolean;
   onCancel: (run: RunDetail, trigger: HTMLElement) => void; onNavigate: CompareNavigate; children?: ReactNode;
 }) {
-  const compareReady = run.status === 'done' || run.status === 'partial';
+  const compareReady = COMPARABLE_RUN_STATES.includes(run.status) && run.done_units > 0;
   const noteId = useId();
   const logs = runLogsUrl(run.units.map(unit => unit.unit_id));
   return <>
@@ -31,10 +32,8 @@ export function RunHeader({ run, onConfig, onRerun, rerunPending = false, onCanc
           : <span className="run-logs is-disabled" aria-disabled="true" title="No logs yet: units have not started"><SquareArrowOutUpRight aria-hidden="true" /><span>Logs</span></span>}
         <div className="run-actions">
           <Button variant="outline" size="sm" className="run-compact" onClick={event => onConfig(run, event.currentTarget)}><Settings aria-hidden="true" />Config</Button>
-          {run.status === 'done'
-            ? <Button asChild variant="outline" size="sm" className="run-compact run-compare-go"><EvalLink state={{ run: run.run_id, view: 'compare', tab: 'overview' }} navigate={onNavigate}>Compare</EvalLink></Button>
-            : compareReady
-            ? <CompareLink run={run} navigate={onNavigate} />
+          {compareReady
+            ? <Button asChild variant="outline" size="sm" className={run.status === 'done' ? 'run-compact run-compare-go' : 'run-compact'}><CompareLink run={run} navigate={onNavigate} /></Button>
             : <><Button variant="outline" size="sm" className="run-compact" disabled title={COMPARE_NOTE} aria-describedby={noteId}>Compare</Button><span id={noteId} hidden>{COMPARE_NOTE}</span></>}
           <Button variant="outline" size="sm" className="run-compact" disabled={rerunPending || run.status === 'deleting'} onClick={() => onRerun(run)}>Rerun…</Button>
           {canCancelRun(run) && <Button variant="outline" size="sm" className="run-compact run-cancel" onClick={event => onCancel(run, event.currentTarget)}>Cancel run</Button>}

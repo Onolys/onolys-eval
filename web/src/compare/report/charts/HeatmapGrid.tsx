@@ -17,7 +17,7 @@ const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.le
 type Human = { values?: { session_id: string; value: number }[] };
 
 function Grid({ rows, options, combos }: ChartProps<Options>) {
-  const { failed, navigate, state, runId, labels } = useReportContext();
+  const { failed, navigate, state, labels } = useReportContext();
   const by = options.rows === 'session' ? 'session' : 'item';
   const ids = uniq(rows.map(r => r[by]).filter((v): v is string => Boolean(v)));
   const cols = combos.filter(c => rows.some(r => r.combo === c.combo.combo_key));
@@ -25,9 +25,9 @@ function Grid({ rows, options, combos }: ChartProps<Options>) {
   const kindOf = (id: string) => rows.find(r => r[by] === id)?.extra.kind as string | undefined;
   const humanOf = (id: string) => (rows.find(r => r[by] === id)?.extra.human ?? undefined) as Human | undefined;
   const showHuman = ids.some(id => humanOf(id));
-  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, run: runId, view: 'compare', tab: 'deep-dive', combos: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
+  const drill = (combo: string, item?: string): CompareUrlState => ({ ...state, view: 'compare', tab: 'deep-dive', runs: [combo], combo, metric: item, code: undefined, session: undefined, turn: undefined, only: undefined });
   const open = (combo: string, id: string): CompareUrlState => (by === 'session'
-    ? { run: runId, view: 'compare', tab: 'lines', session: id } : drill(combo, id));
+    ? { view: 'compare', runs: state.runs, tab: 'lines', session: id } : drill(combo, id));
   if (!ids.length) return <p className="chart-empty">No results available</p>;
   const groups = ids.some(kindOf) ? GROUPS.map(g => ({ title: g.title, ids: ids.filter(id => g.kinds.includes(kindOf(id) ?? ''))})).filter(g => g.ids.length)
     : [{ title: '', ids }];
@@ -71,7 +71,7 @@ type Confusion = Record<string, Record<string, number>>;
 const confusionOf = (r: ReportRow) => (r.extra.confusion ?? {}) as Confusion;
 
 function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
-  const { navigate, state, runId } = useReportContext();
+  const { navigate, state } = useReportContext();
   const usable = rows.filter(r => !r.na && r.extra.confusion);
   const [choice, setChoice] = useState<string>();
   const current = usable.find(r => r.combo === choice) ?? usable[0];
@@ -79,7 +79,7 @@ function ConfusionGrid({ rows, combos }: ChartProps<Options>) {
   const conf = confusionOf(current), multi = num(current.extra.multi) ?? 0;
   const letter = comboLetterOf(combos, current.combo);
   const humans = Object.keys(conf), preds = uniq(Object.values(conf).flatMap(row => Object.keys(row)));
-  const go = (code: string, metric: string) => navigate({ ...state, run: runId, view: 'compare', tab: 'lines', combos: usable.map(r => r.combo), combo: current.combo, code, metric, session: 'all', turn: undefined, only: 'disagree' });
+  const go = (code: string, metric: string) => navigate({ ...state, view: 'compare', tab: 'lines', combo: current.combo, code, metric, session: 'all', turn: undefined, only: 'disagree' });
   const shade = (value: number, total: number, agree: boolean) => {
     if (value <= 0) return undefined; const share = total > 0 ? value / total : 0;
     return agree ? { background: `rgba(23,91,66,${(0.15 + share * 0.55).toFixed(2)})`, color: share > 0.45 ? '#fff' : undefined } : { background: `rgba(180,83,9,${(0.1 + share * 0.5).toFixed(2)})` };

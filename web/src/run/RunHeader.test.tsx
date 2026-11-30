@@ -57,7 +57,7 @@ it('Config / Rerun… / Cancel buttons call back; Compare is a link when results
   expect(off.disabled).toBe(true); expect(off.getAttribute('title')).toBe('Compare opens when the run has finished results');
   expect(document.getElementById(off.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Compare opens when the run has finished results');
   view.unmount();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   fireEvent.click(screen.getByRole('link', { name: 'Compare' })); expect(onNavigate).toHaveBeenCalled();
 });
 it.each(['queued', 'running'] as const)('Cancel shown for %s; hidden once cancel requested', status => {
@@ -70,30 +70,30 @@ it.each(['done', 'partial', 'failed', 'cancelled'] as const)('Cancel hidden for 
 });
 it('done: green Compare link-button right beside Rerun, href is the compare overview', () => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   const compare = screen.getByRole('link', { name: 'Compare' });
-  expect(compare.getAttribute('href')).toBe(buildCompareUrl({ run: 'run_7f3a91c2e8b4', view: 'compare', tab: 'overview' }, window.location.search));
+  expect(compare.getAttribute('href')).toBe(buildCompareUrl({ runs: ['run_7f3a91c2e8b4'], view: 'compare', tab: 'overview' }, window.location.search));
   expect(compare.getAttribute('href')).toContain('view=compare');
   expect(compare.className).toContain('run-compare-go');
   expect(compare.className).toContain('run-compact');
   expect(compare.nextElementSibling).toBe(screen.getByRole('button', { name: 'Rerun…' }));
   fireEvent.click(compare);
-  expect(onNavigate).toHaveBeenCalledWith({ run: 'run_7f3a91c2e8b4', view: 'compare', tab: 'overview' });
+  expect(onNavigate).toHaveBeenCalledWith({ runs: ['run_7f3a91c2e8b4'], view: 'compare', tab: 'overview' });
 });
 it('done: modified click is left to the browser (new tab still works)', () => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'done' }), { onNavigate });
+  setup(run({ status: 'done', done_units: 1 }), { onNavigate });
   fireEvent.click(screen.getByRole('link', { name: 'Compare' }), { ctrlKey: true });
   expect(onNavigate).not.toHaveBeenCalled();
 });
-it('partial: Compare stays an enabled link but is not green', () => {
+it.each(['partial', 'cancelled'] as const)('%s with finished results has an enabled Compare link', status => {
   const onNavigate = vi.fn();
-  setup(run({ status: 'partial' }), { onNavigate });
+  setup(run({ status, done_units: 1 }), { onNavigate });
   const compare = screen.getByRole('link', { name: 'Compare' });
   expect(compare.className).not.toContain('run-compare-go');
   fireEvent.click(compare); expect(onNavigate).toHaveBeenCalled();
 });
-it.each(['queued', 'running', 'failed', 'cancelled'] as const)('%s: Compare is the disabled grey button', status => {
+it.each(['queued', 'running', 'failed', 'cancelled', 'partial', 'done'] as const)('%s without results has a disabled Compare button', status => {
   setup(run({ status }));
   expect(screen.queryByRole('link', { name: 'Compare' })).toBeNull();
   const off = screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement;

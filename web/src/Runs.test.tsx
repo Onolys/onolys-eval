@@ -341,8 +341,8 @@ it.each(['done','partial','queued','running','failed','cancelled','deleting'] as
  const onNavigate=vi.fn();
  const view=render(<RunView api={client} runId={run.run_id} onNavigate={onNavigate}/>);
  await act(async()=>{});
- if(status==='done'||status==='partial'){
-  const link=screen.getByRole('link',{name:'Compare'});expect(link.getAttribute('href')).toContain(`run=entry-${status}&view=compare&tab=overview`);fireEvent.click(link);expect(onNavigate).toHaveBeenCalledWith({run:run.run_id,view:'compare',tab:'overview'});
+ if(status==='done'||status==='partial'||status==='cancelled'){
+  const link=screen.getByRole('link',{name:'Compare'});expect(link.getAttribute('href')).toContain(`view=compare&runs=entry-${status}&tab=overview`);fireEvent.click(link);expect(onNavigate).toHaveBeenCalledWith({runs:[run.run_id],view:'compare',tab:'overview'});
  }else{expect(screen.queryByRole('link',{name:'Compare'})).toBeNull();const off=screen.getByRole('button',{name:'Compare'});expect((off as HTMLButtonElement).disabled).toBe(true);expect(off.getAttribute('title')).toBe('Compare opens when the run has finished results');}
  view.unmount();
 });

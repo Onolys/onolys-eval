@@ -11,7 +11,7 @@ import { MoreAnalysis } from './MoreAnalysis';
 import { LineView } from './LineView';
 import type { CompareLines } from './compareApi';
 import lines from './fixtures/lines.json';
-import { reportFixture } from './testReports';
+import { compareFixture, reportFixture } from './testReports';
 import { ComboValueTable } from './report/ComboValueTable';
 import { pivotRows } from './report/helpers';
 import type { ReportRow } from './report/types';
@@ -29,7 +29,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
  Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
  const overview = reportFixture('overview'), deep = reportFixture('deep-dive'), analysis = reportFixture('analysis');
  const props = {
-  meta: overview.meta, countError: overview.sections[0].rows, state: { view: 'compare' as const, run: 'r1' }, runId: 'r1', navigate: vi.fn(),
+  meta: overview.meta, countError: overview.sections[0].rows, state: { view: 'compare' as const, runs: overview.meta.run_ids }, navigate: vi.fn(),
   api: { ...createEvalApi('', vi.fn()), compareReasoning: vi.fn().mockResolvedValue({ groups: [], next_cursor: null }) },
   legend: overview.meta.combos.map((combo, index) => ({ combo, letter: String.fromCharCode(65 + index), label: combo.combo_key })),
  };
@@ -37,7 +37,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
   <Overview {...props} data={overview}/>
   <DeepDive {...props} codes={[]} data={deep}/>
   <MoreAnalysis {...props} data={analysis}/>
-  <LineView {...props} codes={[]} data={lines as CompareLines}/>
+  <LineView {...props} codes={[]} data={compareFixture(lines) as CompareLines}/>
  </>);
  // Every remaining scroll region (Overview/MoreAnalysis/LineView) must stay named and keyboard-focusable.
  view.container.querySelectorAll('[role="region"]').forEach(region => {
@@ -92,7 +92,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
 // ComboValueTable with 4 combo columns (design rule 1). jsdom has no layout: assert the priority classes it renders and the 1000/760 rules in the shipped common CSS.
 it('ComboValueTable: 4 combos keep item + first combo, mark the other combos low, and the shipped CSS hides them at 1000px and stacks cards at 760px', () => {
  const keys = ['a/x/low', 'b/x/low', 'c/x/low', 'd/x/low'];
- const legend = keys.map((key, i) => ({ combo: { combo_key: key, engine: 'e', model: null, tier: null, effort: null }, letter: String.fromCharCode(65 + i), label: key }));
+ const legend = keys.map((key, i) => ({ combo: { ...reportFixture('overview').meta.combos[0], combo_key: key }, letter: String.fromCharCode(65 + i), label: key }));
  const rows: ReportRow[] = keys.map((combo, i) => ({ metric: 'macro_f1', combo, item: null, session: null, value: 0.5 + i / 10, n: 3, of: 3, repeats: 1, na: null, best: false, extra: {} }));
  const view = render(<ComboValueTable spec={pivotRows(rows, legend, { itemHeader: 'Metric' })} combos={legend} ariaLabel="Four combos" />);
  const heads = [...view.container.querySelectorAll('thead th')];

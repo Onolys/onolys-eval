@@ -6,7 +6,7 @@ import { legendOf } from './testChart';
 import { ReportView } from './ReportView';
 
 afterEach(cleanup);
-const view = (report = reportFixture('overview')) => render(<ReportView report={report} legend={legendOf(report)} runId="r1" state={{ view: 'compare', run: 'r1' }} navigate={vi.fn()} />);
+const view = (report = reportFixture('overview')) => render(<ReportView report={report} legend={legendOf(report)} state={{ view: 'compare', runs: ['r1'] }} navigate={vi.fn()} />);
 
 it('loops the sections of a report in order, one card each, collapsed ones behind a verb toggle', () => {
   const report = reportFixture('overview');

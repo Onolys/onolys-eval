@@ -50,7 +50,7 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
   const [access, setAccess] = useState<'loading' | 'allowed' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [location, setLocation] = useState(() => new URL(window.location.href).searchParams);
-  const runId = location.get('run');
+  const state = parseCompareUrl(location);
   const openRun = (id: string) => navigateEval({ run: id, view: 'run' });
   const openLaunch = (ids: string[]) => {
     if (ids.length === 1) openRun(ids[0]);
@@ -71,7 +71,7 @@ function AllowedApp({ baseFetch }: { baseFetch: typeof fetch }) {
       {access === 'loading' && <><p role="status">Checking access…</p><SlowStartNotice pending /></>}
       {access === 'error' && <div role="alert"><p>Could not reach the server.</p><Button onClick={() => { setAccess('loading'); setAttempt(n => n + 1); }}>Retry</Button></div>}
       {access === 'allowed' && <>
-        {runId && location.get('view') === 'compare' ? <CompareApp key={runId} api={api} runId={runId} state={parseCompareUrl(location)} navigate={navigateEval} /> : runId ? <RunView key={runId} api={api} runId={runId} onOpen={openRun} /> : location.get('view') === 'history' ? <History api={api} onOpen={openRun} /> : <NewRun api={api} onLaunchCreated={openLaunch} />}
+        {state.view === 'compare' ? <CompareApp api={api} state={state} navigate={navigateEval} /> : state.run ? <RunView key={state.run} api={api} runId={state.run} onOpen={openRun} /> : state.view === 'history' ? <History api={api} onOpen={openRun} /> : <NewRun api={api} onLaunchCreated={openLaunch} />}
       </>}
   </>;
 }

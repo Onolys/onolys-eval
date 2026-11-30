@@ -28,7 +28,7 @@ it('renders four summary cards from the payload', () => {
  show(base);
  const sessions = screen.getByText('Sessions').closest('.ui-summary') as HTMLElement;
  expect(within(sessions).getByText('2')).toBeTruthy();
- expect(within(sessions).getByText('2 attempts each · 2 combos')).toBeTruthy();
+ expect(within(sessions).getByText('2 attempts each')).toBeTruthy();
  const labels = screen.getByText('Human labels').closest('.ui-summary') as HTMLElement;
  expect(within(labels).getByText('All 10 counts')).toBeTruthy();
  expect(within(labels).getByText('4 globals')).toBeTruthy();
@@ -67,7 +67,7 @@ it('has no Show all toggle when all coverage fits', () => {
 });
 it('Excluded card lists the failed combo with its error code', () => {
  const [first] = base.combos;
- const failed = { ...base, excluded: [0, 1].flatMap(repeat => ['s1', 's2'].map(session_id => ({ session_id, combo_key: first.combo_key, repeat, reason: 'failed:invalid_parameters' }))) } as ReportMeta;
+ const failed = { ...base, combos: [{ ...first, status: 'failed', failed_units: 4 }, ...base.combos.slice(1)], excluded: [0, 1].flatMap(repeat => ['s1', 's2'].map(session_id => ({ session_id, combo_key: first.combo_key, repeat, reason: 'failed:invalid_parameters' }))) } as ReportMeta;
  show(failed);
  const card = screen.getByText('Excluded').closest('.ui-summary') as HTMLElement;
  expect(within(card).getByText('1')).toBeTruthy();
@@ -89,7 +89,7 @@ it('Config opens the saved-configuration popup only when the run detail is loade
  show(base);
  expect(screen.queryByRole('button', { name: 'Config' })).toBeNull();
  cleanup();
- const run = { run_id: 'r1', name: 'Synthetic lines', engines: ['miti'], combo_keys: [], input: {}, repeats: 2 };
+ const run = { run_id: 'r1', name: 'Synthetic lines', engine: 'miti', combo: { model: 'claude', tier: 'synthetic-large', effort: 'low' }, input: { dataset_id: 'synthetic', session_ids: ['s1'] }, repeats: 2 };
  show(base, { run });
  fireEvent.click(screen.getByRole('button', { name: 'Config' }));
  expect(screen.getByRole('dialog')).toBeTruthy();

@@ -5,7 +5,7 @@ import { navigateEval, Root } from './Root';
 import { signedInService, signedOutService } from './testAuth';
 
 afterEach(() => { cleanup(); window.history.replaceState({}, '', '/'); });
-it.each(['/', '/?run=r1&view=compare&tab=overview'])('never calls the API while signed out at %s', async path => {
+it.each(['/', '/?runs=r1&view=compare&tab=overview'])('never calls the API while signed out at %s', async path => {
   window.history.replaceState({}, '', path);
   const baseFetch = vi.fn();
   render(<Root service={signedOutService()} baseFetch={baseFetch} />);
@@ -86,17 +86,17 @@ it('signed-out login page is the prod login and still never calls the API', asyn
 });
 
 it('preserves compare drill-down state during pushState navigation', () => {
- navigateEval({run:'saved/run', view:'compare', tab:'lines', combos:['miti|m/t/e'], session:'s1', turn:'t3', only:'disagree'});
+ navigateEval({runs:['r1','r2'], view:'compare', tab:'lines', combo:'r2', session:'s1', turn:'t3', only:'disagree'});
  expect(new URLSearchParams(window.location.search).get('view')).toBe('compare');
  expect(new URLSearchParams(window.location.search).get('session')).toBe('s1');
- expect(new URLSearchParams(window.location.search).get('combos')).toBe('miti|m/t/e');
+ expect(new URLSearchParams(window.location.search).get('runs')).toBe('r1,r2');
 });
 it('opens Compare separately and restores tab URL navigation and browser back',async()=>{
- const overview=(await import('./compare/fixtures/report-overview.json')).default;
- const analysis=(await import('./compare/fixtures/report-analysis.json')).default;
- window.history.replaceState({},'', '/?run=r1&view=compare&tab=overview');
+ const {reportFixture}=await import('./compare/testReports');
+ const overview=reportFixture('overview'), analysis=reportFixture('analysis');
+ window.history.replaceState({},'', '/?runs=r1&view=compare&tab=overview');
  const baseFetch=vi.fn(async(input:RequestInfo|URL)=>{
-  const path=String(input);return new Response(JSON.stringify(path.endsWith('/reports')?{evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'more-analysis',title:'More analysis'}],codes:[]}:path.includes('/reports/overview')?overview:path.includes('/reports/more-analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},units:[]}));
+  const path=new URL(String(input),'https://eval').pathname;return new Response(JSON.stringify(path.endsWith('/reports')?{evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'more-analysis',title:'More analysis'}],codes:[]}:path.includes('/reports/overview')?overview:path.includes('/reports/more-analysis')?analysis:path.endsWith('/me')?{}:{run_id:'r1',status:'done',input:{dataset_id:'saved',session_ids:['s1']},units:[]}));
  });
  render(<Root service={await signedInService()} baseFetch={baseFetch}/>);
  expect(await screen.findByRole('heading',{name:'Compare - Synthetic lines'})).toBeTruthy();expect(screen.queryByRole('heading',{name:'Unit progress'})).toBeNull();

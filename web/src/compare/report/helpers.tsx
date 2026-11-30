@@ -20,7 +20,10 @@ export const seconds = (v: number) => `${v.toFixed(1)} s`;
 /** Signed bias as displayed ("+2", "-1"); null when it rounds to 0 so a zero bias is never shown as "+0". */
 export const signed = (v: number) => { const r = round2(v); return r === 0 ? null : r > 0 ? `+${r}` : String(r); };
 
-export const comboIndex = (combos: ComboLegendEntry[], key: string) => Math.max(0, combos.findIndex(e => e.combo.combo_key === key));
+export function comboIndex(combos: ComboLegendEntry[], key: string) {
+ const index = combos.findIndex(entry => entry.combo.combo_key === key);
+ return combos[index]?.index ?? Math.max(0, index);
+}
 export const comboLetterOf = (combos: ComboLegendEntry[], key: string) => combos.find(e => e.combo.combo_key === key)?.letter ?? key;
 export const comboLabelOf = (combos: ComboLegendEntry[], key: string) => combos.find(e => e.combo.combo_key === key)?.label ?? key;
 export const comboTag = (combos: ComboLegendEntry[], key: string): ReactNode => <ComboTag index={comboIndex(combos, key)} letter={comboLetterOf(combos, key)} />;

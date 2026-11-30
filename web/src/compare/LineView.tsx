@@ -1,31 +1,32 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { CompareAllLines, CompareLines, CompareTurn, ModelLane, ReportCode } from './compareApi';
 import { ALL_SESSIONS } from './compareUrl';
+import { comboIndex, comboLetterOf } from './report/helpers';
 import { sessionLabel } from './sessionLabel';
 import type { CompareTabProps } from './compareTypes';
 import { LineFilters } from './line/LineFilters';
-import { LaneTable, MAX_LANES } from './line/LaneTable';
+import { LaneTable } from './line/LaneTable';
 import { LinePopup } from './line/LinePopup';
 import { SessionRatings } from './line/SessionRatings';
 import { LINE_MULTI, LINE_NONE } from '../constants';
 import './lineView.css';
 const category=(value:string[])=>value.length>1?LINE_MULTI:value[0]??LINE_NONE;
 const same=(a:string[],b:string[])=>a.length===b.length&&a.every(code=>b.includes(code));
-export function LineView({data,meta,state,navigate,legend,api,runId,codes}:Omit<CompareTabProps<CompareLines>,'data'>&{data:CompareLines|CompareAllLines;codes:ReportCode[]}) {
+export function LineView({data,meta,state,navigate,legend,api,codes}:Omit<CompareTabProps<CompareLines>,'data'>&{data:CompareLines|CompareAllLines;codes:ReportCode[]}) {
  const all='sessions' in data,sessions=all?data.sessions:[data],single=all?undefined:data,first=sessions[0];
  const [popup,setPopup]=useState<{key:string;data?:CompareTurn;error?:unknown}>();const [attempt,setAttempt]=useState(0);
  const returnFocus=useRef<HTMLElement|null>(null);const triggers=useRef<Record<string,HTMLButtonElement|null>>({});
- const selected=(state.combos?.length?state.combos:(first?.combos??[]).map(combo=>combo.combo_key)).slice(0,MAX_LANES),keys=JSON.stringify(selected);
+ const selected=state.runs??[],keys=JSON.stringify(selected);
  const popupKey=JSON.stringify([single?.session_id,state.turn,keys]);
  useEffect(()=>{
   if(!single||!state.turn||!single.has_human||single.missing==='human'||single.missing==='both')return;const controller=new AbortController();
   returnFocus.current=returnFocus.current??triggers.current[state.turn];
-  api.compareTurn(runId,single.session_id,state.turn,{combos:JSON.parse(keys) as string[]},controller.signal).then(value=>{if(!controller.signal.aborted)setPopup({key:popupKey,data:value});}).catch(error=>{if(!controller.signal.aborted)setPopup({key:popupKey,error});});
+  api.compareTurn(JSON.parse(keys) as string[],single.session_id,state.turn,controller.signal).then(value=>{if(!controller.signal.aborted)setPopup({key:popupKey,data:value});}).catch(error=>{if(!controller.signal.aborted)setPopup({key:popupKey,error});});
   return ()=>controller.abort();
- },[api,runId,single,state.turn,keys,popupKey,attempt]);
- const change=(next:Partial<typeof state>)=>navigate({...state,...next,view:'compare',run:runId,tab:'lines',turn:undefined});
- const letter=(key:string)=>legend.find(item=>item.combo.combo_key===key)?.letter??key;
- const index=(key:string)=>Math.max(0,legend.findIndex(item=>item.combo.combo_key===key));
+ },[api,single,state.turn,keys,popupKey,attempt]);
+ const change=(next:Partial<typeof state>)=>navigate({...state,...next,view:'compare',tab:'lines',turn:undefined});
+ const letter=(key:string)=>comboLetterOf(legend,key);
+ const index=(key:string)=>comboIndex(legend,key);
  /** Per-session rows after the code / prediction / only-disagree filters; the same filters apply to every session. */
  const derive=(d:CompareLines)=>{
   const human=d.lanes.human??{};
@@ -54,14 +55,14 @@ export function LineView({data,meta,state,navigate,legend,api,runId,codes}:Omit<
  const active=popup?.key===popupKey?popup:undefined;
  const differingCount=derived.reduce((sum,item)=>sum+item.differing,0);
  const labels=first?.session_labels??meta.session_labels;
- const inspect=(sessionId:string)=>(id:string,trigger:HTMLElement)=>{returnFocus.current=trigger;navigate({...state,view:'compare',run:runId,tab:'lines',session:sessionId,turn:id});};
+ const inspect=(sessionId:string)=>(id:string,trigger:HTMLElement)=>{returnFocus.current=trigger;navigate({...state,view:'compare',tab:'lines',session:sessionId,turn:id});};
  const filtering=Boolean(state.code||state.metric||state.only);
  const section=(d:CompareLines,item:ReturnType<typeof derive>)=><Fragment key={d.session_id}>
   {all&&<h3>{sessionLabel(labels,d.session_id)}</h3>}
   {item.unusable?<p>{d.has_human?'no line-level output (human)':'no human reference'}</p>:<>
    <LaneTable turns={item.turns} selected={selected} human={item.human} lane={item.lane} letter={letter} index={index} unavailable={item.unavailable} isDisagreement={id=>item.isDisagreement(id)} inspect={inspect(d.session_id)} setTrigger={(id,node)=>{triggers.current[id]=node;}}/>
    {d.dataset_notes.map((note,i)=><p key={i} className="line-verbatim">{note}</p>)}
-   <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} runId={runId} selected={selected} letter={letter} index={index}/></>}
+   <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} selected={selected} letter={letter} index={index}/></>}
  </Fragment>;
  return <section className="line-view"><h2>Line view</h2><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} comboLabel={state.combo?letter(state.combo):undefined} change={change}/>
  {sessions.map((d,i)=>all&&filtering&&derived[i].turns.length===0&&!derived[i].unusable?null:section(d,derived[i]))}
