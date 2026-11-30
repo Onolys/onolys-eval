@@ -31,6 +31,7 @@ Copied per repo: the eval repo and onolys-common keep their own copies, synced b
 5. **Package boundary: engine = `Engine.run` plus one public types module.** (Block)
    - Do: keep product features (STT, voice, rating, scenarios) in the product; import only the public surface: `from onolys_engine import Engine, EngineError`.
    - Don't: reach into internals such as `onolys_engine.steps.prepare`.
+   - Allowed exception: eval-only optional fields in the shared report contract (e.g. `classifier`), which must be null in the product.
 
 6. **Dev tools live in `tools/` and are not shipped.** (Flag)
    - Do: put them in `engine/tools/`.

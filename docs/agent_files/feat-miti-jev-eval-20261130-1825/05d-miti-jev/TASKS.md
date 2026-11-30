@@ -22,7 +22,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 12 | Eval: constants, report list entry, models.yaml copy, prices, secret map | 11, 05c eval merged | done |
 | 13 | Eval: run-path kind check and `/options` kind | 12 | todo |
 | 14 | Eval: `NewRun` kind filter and mixed-kind block | 13 | todo |
-| 15 | Eval: pin bump, relock, rule 5 copy | 11, 06b and 05c eval merged | todo |
+| 15 | Eval: pin bump, relock, rule 5 copy | 11, 06b and 05c eval merged | done |
 | 16 | Eval: `miti-jev` fixture tests (line, slot, no-reasons views) | 12, 15, 05a, 04 merged | todo |
 | 17 | Eval: staging run after OA3 and deploy | 14, 16 merged and deployed, OA3 | todo |
 
@@ -112,6 +112,10 @@ Done when: component/matrix tests prove wrong-kind models are disabled, a mixed 
 Repo: eval. What it is / what it means: R12, R8b, R13. Eval uses the engine only through the pin.
 What changes at a high level: bump `onolys-engine` and `onolys-api` `rev` to the Task 11 merge sha (same sha for both), relock eval `uv.lock`; rebase on 06b and the 05c eval PR first. Add the same rule 5 exception line to `docs/rules/coding-rules.md` in eval (docs-only commit).
 Done when: `uv lock --check` clean; a smoke test finds `miti-jev` in `Engine.evaluations()`; both pins and the lock show one sha; grep "eval-only optional" finds the line in the eval copy; `parse_report` accepts a report with a `classifier` block unchanged.
+
+Verified Eval main contains #10 (`b891892`) and #11 (`fa21b89`), both ancestors of the task branch. The remote `engine-v7` tag, both declared and locked pins, and both installed distributions resolve to `b40cf8a8c6346a18a61fc32bc4de85500475bb58`. `uv lock --check` and the offline frozen workspace sync passed.
+
+The installed engine reports version 7, lists and loads `miti-jev` with classifier model kind, and its rule 5 exception matches the Eval copy exactly. The existing Eval `parse_report` returned the same successful score projection for a synthetic Jev report before and after adding classifier probabilities. The focused common-report and summary-projection tests passed (43 tests).
 
 ## Task 16 — Eval: `miti-jev` fixture tests (line, slot, no-reasons views)
 Repo: eval. What it is / what it means: R8 table, acceptance criteria. Proves 05a and 04 views work on a reason-less Jev run; no new view code.
