@@ -18,7 +18,10 @@ issued by the operator in the separate `onolys-eval` Firebase project.
    identify the clinician, review the speaker samples and confirm the label.
 3. Select **Engines**, **Models**, **Tiers** and **Efforts**. Each model has its
    own tiers, and each tier lists its supported efforts. Select `miti-parts`
-   to assign codes to parts within clinician turns. The preview shows
+   to assign codes to parts within clinician turns with a chat model. Select
+   `miti-jev` to classify parts and rate globals with **TypeSafe Jev**.
+   The form disables models that do not match the selected evaluations.
+   Start separate runs for chat and classifier evaluations. The preview shows
    valid combinations, skipped combinations and planned units. The site
    gets its options and mode-specific defaults from `GET /v1/options`. The
    defaults use the configured production evaluation and resolved `mid`
@@ -49,7 +52,7 @@ or sorting to find a run.
 |---|---|
 | **Open** | Opens Compare for a finished run with completed units. For other runs it opens the details and progress page. |
 | **Details** | Opens progress, usage, the saved configuration and individual unit results. |
-| **Re-run** | Starts a new run with the saved sessions, model route and repeats using the currently installed engine. Changed or missing saved input prevents the rerun. |
+| **Re-run** | Starts a new run with the saved sessions, model route and repeats using the currently installed engine. Changed or missing saved input or an incompatible model kind prevents the rerun. |
 | **Cancel run** | Stops work that has yet to start. A claimed unit can finish, and finished results stay available. |
 | **Delete** | Removes a finished run, its units, reports and output files after confirmation. Datasets, gold and saved sessions stay available. |
 
@@ -80,6 +83,7 @@ see its scores and evidence. The **Globals** chips filter Cultivating Change Tal
 Softening Sustain Talk, Partnership and Empathy. Expand a session's details to
 see saved reasons, evidence quotes and any tips, grouped by run and repeat.
 Unavailable ratings or reasons have an accompanying status when one was saved.
+`miti-jev` shows global scores and saves empty reasons and tips.
 
 ### Line view
 
@@ -90,9 +94,11 @@ evidence below. Use the filters to focus on particular codes or disagreements,
 and select a turn to inspect the human code and saved engine evidence where
 available.
 
-For `miti-parts`, line agreement uses the combined codes from all parts of
-each clinician turn. Slot agreement uses the same fixed transcript volleys as
-`miti`. The turn popup shows each saved part as a quote.
+For `miti-parts` and `miti-jev`, line agreement uses the combined codes from
+all parts of each clinician turn. Slot agreement uses the same fixed
+transcript volleys as `miti`. The turn popup shows each saved part as a quote.
+The saved `miti-jev` unit output includes each part's and global's classifier
+probabilities.
 
 ### Engine changes and cost
 

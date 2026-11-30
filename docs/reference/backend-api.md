@@ -63,7 +63,7 @@ used for audio takes the URL and headers returned by the upload-start route.
 |---|---|---|
 | `GET` | `/healthz` | Return service status to an authenticated user |
 | `GET` | `/v1/me` | Confirm Firebase and allowlist access |
-| `GET` | `/v1/options` | List evaluations (`miti`, `oneshot-single`, `oneshot-split`, `miti-parts`), models with their tiers and efforts, and defaults for dataset and upload modes |
+| `GET` | `/v1/options` | List evaluations (`miti`, `oneshot-single`, `oneshot-split`, `miti-parts`, `miti-jev`), models with their tiers and efforts, and defaults for dataset and upload modes |
 | `GET` | `/v1/datasets` | List datasets and original-source metadata |
 | `GET` | `/v1/datasets/{dataset_id}` | List sessions, gold availability and coded spans for a dataset |
 | `POST` | `/v1/uploads` | Prepare a multipart upload with a transcript or supported small audio file, optional gold and session settings |
@@ -78,8 +78,8 @@ used for audio takes the URL and headers returned by the upload-start route.
 | `POST` | `/v1/runs/{run_id}/cancel` | Request cancellation of work that has yet to start |
 | `POST` | `/v1/runs/{run_id}/rerun` | Create one run using the saved input and route configuration |
 | `POST` | `/v1/runs/{run_id}/delete` | Accept asynchronous deletion of a finished run with `confirm_run_id` in the body. Returns 202 |
-| `GET` | `/v1/compare/reports` | List YAML-defined report tabs and MITI codes for the selected evaluations, including `miti-parts` |
-| `GET` | `/v1/compare/reports/{tab_id}` | Render one report tab with metrics and coverage. `miti-parts` supports line and slot agreement when aligned human labels are available |
+| `GET` | `/v1/compare/reports` | List YAML-defined report tabs and MITI codes for the selected evaluations, including `miti-parts` and `miti-jev` |
+| `GET` | `/v1/compare/reports/{tab_id}` | Render one report tab with metrics and coverage. `miti-parts` and `miti-jev` support line and slot agreement when aligned human labels are available |
 | `GET` | `/v1/compare/reasoning` | Page through rationale snippets, evidence and eligible human notes |
 | `GET` | `/v1/compare/line-matches` | Return aligned line counts by session |
 | `GET` | `/v1/compare/line-table` | Return MITI line agreement and aligned counts per session and run |
@@ -92,3 +92,18 @@ used for audio takes the URL and headers returned by the upload-start route.
 | `POST` | `/tasks/sweep` | Reconcile stale work on a bounded scheduler pass |
 | `POST` | `/tasks/delete` | Clean up artifacts and records for a run marked for deletion |
 | `POST` | `/tasks/transcribe` | Transcribe a saved recording so the user can confirm speakers |
+
+## Evaluation and model kinds
+
+`GET /v1/options` includes `engines[].model_kind` and `models[].kind`. Both
+fields are required strings with the values `chat` or `classifier`.
+`miti-jev` requires `classifier`, which matches the `typesafe` model and its
+`jev-1.14.0` tier with effort `none`. The other evaluations require `chat`.
+
+Both launch and rerun return HTTP 422 when an evaluation and model have
+different kinds. The response's `error` object has code `model_kind_mismatch`,
+a `message`, and the incompatible `engine` and `model` IDs. A launch with
+any incompatible pair is rejected in full.
+
+The unit output route returns the saved `miti-jev` report. Its `classifier`
+block contains labels and probabilities for each classified part and global.

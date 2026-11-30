@@ -83,7 +83,8 @@ function LineLanes({data,meta,state,navigate,legend,api,codes}:LineLanesProps) {
   {item.unusable?<p>{d.has_human?'no line-level output (human)':'no human reference'}</p>:<>
    <LaneTable turns={item.turns} selected={selected} human={item.human} lane={item.lane} showReasons={!canToggleReasons||showReasons} letter={letter} index={index} unavailable={item.unavailable} isDisagreement={id=>item.isDisagreement(id)} inspect={inspect(d.session_id)} setTrigger={(id,node)=>{triggers.current[id]=node;}}/>
    {d.dataset_notes.map((note,i)=><p key={i} className="line-verbatim">{note}</p>)}
-   <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} selected={selected} letter={letter} index={index}/></>}
+   <SessionRatings key={`${d.session_id}-${keys}`} data={d} api={api} selected={selected} letter={letter} index={index}
+    supportsReasons={key=>item.lane(key)?.supports_reasons !== false}/></>}
  </Fragment>;
  return <><LineFilters state={state} sessionId={all?ALL_SESSIONS:first.session_id} sessions={meta.header.line_sessions??sessions.map(d=>({session_id:d.session_id,matched_lines:null}))} labels={labels} codes={codes} differing={differingCount} comboLabel={state.combo?letter(state.combo):undefined} reasons={canToggleReasons?{shown:showReasons,setShown:setShowReasons}:undefined} change={change}/>
  {sessions.map((d,i)=>all&&filtering&&derived[i].turns.length===0&&!derived[i].unusable?null:section(d,derived[i]))}

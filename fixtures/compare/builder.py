@@ -42,6 +42,8 @@ COMBOS = {
           "litellm_id": "gemini/synthetic-small", "engine": "miti"},
     "U": {"model": "mistral", "tier": "synthetic-unpriced", "effort": "low",
           "litellm_id": "mistral/synthetic-unpriced", "engine": "miti"},
+    "J": {"model": "typesafe", "tier": "jev-1.14.0", "effort": "none",
+          "litellm_id": "typesafe/jev-1.14.0", "engine": "miti-jev"},
 }
 # Import needs at least 50 words in the transcript. One closing client turn after the coded span
 # carries them, so the coded turns (and every count, quote and length measured on them) stay
@@ -173,7 +175,7 @@ class Scenario:
                 start_offset=0):
         """One recorded outcome for every engine of the grid. `repeat` counts from 1 here and is
         stored from 0, as the scheduler plans it."""
-        started = BASE + timedelta(minutes=30 * idx + 5 * "ABCU".index(combo) + repeat
+        started = BASE + timedelta(minutes=30 * idx + 5 * list(COMBOS).index(combo) + repeat
                                    + start_offset + 10 * attempt)
         ended = started + timedelta(seconds=60 + 10 * (idx % 5))
         usage = {"input_tokens": 10_000 + 100 * idx, "output_tokens": 1_500, "calls": 1}

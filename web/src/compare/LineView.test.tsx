@@ -7,6 +7,7 @@ import { LineView } from './LineView';
 import { CompareApp } from './CompareApp';
 import type { CompareLines, CompareTurn, ModelLane } from './compareApi';
 import linesFixture from './fixtures/lines.json';
+import jevFixture from './fixtures/miti-jev.json';
 import partsFixture from './fixtures/miti-parts.json';
 import { reportFixture, setCountError } from './testReports';
 import turnFixture from './fixtures/turn.json';
@@ -89,10 +90,11 @@ it.each(['miti-parts','miti-jev'])('keeps only verified quotes and omits the swi
  expect(within(cell).queryByText(/cr:|question:|reason withheld/)).toBeNull();
 });
 
-it('shows each saved MITI parts quote with no reason text in its lane or popup', async () => {
+it.each([['miti-parts', partsFixture], ['miti-jev', jevFixture]])(
+ 'shows saved %s codes and quotes without reasons in the lane or turn popup', async (_, fixture) => {
  const p = props();
- const data = partsFixture.lines as CompareLines;
- const popup = partsFixture.turn as CompareTurn;
+ const data = fixture.lines as CompareLines;
+ const popup = fixture.turn as CompareTurn;
  const state = { ...p.state, runs: data.run_ids, session: data.session_id };
  const legend = [{ combo: data.combos[0], letter: 'A', label: data.combos[0].label }];
  p.api.compareTurn.mockResolvedValue(popup);
@@ -100,10 +102,18 @@ it('shows each saved MITI parts quote with no reason text in its lane or popup',
 
  const trigger = screen.getByRole('button', { name: 'Inspect turn t1' });
  const lane = within(trigger.closest('tr')!).getAllByRole('cell').at(-1)!;
+ expect(within(lane).getByText('affirm, question')).toBeTruthy();
  expect(within(lane).getByText('question: "What has helped?"')).toBeTruthy();
  expect(within(lane).getByText('affirm: "You have worked hard."')).toBeTruthy();
  expect(within(lane).queryByText(/withheld/)).toBeNull();
  expect(screen.queryByRole('switch', { name: 'Show reasons' })).toBeNull();
+ if ('global_reasoning' in fixture) {
+  p.api.compareReasoning.mockResolvedValue(fixture.global_reasoning);
+  openRatings();
+  await waitFor(() => expect(screen.queryByText('Loading global reasons…')).toBeNull());
+  expect(screen.getByRole('table', { name: 'Session global ratings' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Show reasoning' })).toBeNull();
+ }
 
  fireEvent.click(trigger);
  expect(p.navigate).toHaveBeenCalledWith({ ...state, turn: 't1' });
@@ -114,6 +124,25 @@ it('shows each saved MITI parts quote with no reason text in its lane or popup',
   'What has helped?', 'You have worked hard.',
  ]);
  expect(dialog.queryAllByText(/withheld/)).toHaveLength(0);
+});
+
+it('keeps verified global quotes for a quote-only lane alongside saved reasons for another lane', async () => {
+ const p = props(), [reasonKey, quoteKey] = p.state.runs;
+ (p.data.lanes[quoteKey] as ModelLane).supports_reasons = false;
+ const response = await p.api.compareReasoning();
+ response.groups[0].snippets.push({
+  session_id: p.data.session_id, combo_key: quoteKey, repeat: 1,
+  rationale: '', withheld: false, evidence: [{ turn_id: 't3', quote: 'Verified quote only.' }],
+ });
+ render(<LineView {...p}/>);
+ openRatings();
+ await openReasoning();
+ const quote = await screen.findByText('Verified quote only.');
+ expect(within(quote.closest('article')!).queryByText('withheld')).toBeNull();
+ expect(await screen.findByText(/Exact global reason/)).toBeTruthy();
+ expect(p.api.compareReasoning).toHaveBeenLastCalledWith(
+  [reasonKey, quoteKey], { session: p.data.session_id, kind: 'global' }, expect.any(AbortSignal),
+ );
 });
 
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{

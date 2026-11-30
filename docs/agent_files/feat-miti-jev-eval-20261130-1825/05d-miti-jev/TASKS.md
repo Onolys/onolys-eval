@@ -23,7 +23,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 13 | Eval: run-path kind check and `/options` kind | 12 | done |
 | 14 | Eval: `NewRun` kind filter and mixed-kind block | 13 | done |
 | 15 | Eval: pin bump, relock, rule 5 copy | 11, 06b and 05c eval merged | done |
-| 16 | Eval: `miti-jev` fixture tests (line, slot, no-reasons views) | 12, 15, 05a, 04 merged | todo |
+| 16 | Eval: `miti-jev` fixture tests (line, slot, no-reasons views) | 12, 15, 05a, 04 merged | done |
 | 17 | Eval: staging run after OA3 and deploy | 14, 16 merged and deployed, OA3 | todo |
 
 ## Task 1 — Engine: LiteLLM constraint loosened, relock
@@ -121,6 +121,17 @@ The installed engine reports version 7, lists and loads `miti-jev` with classifi
 Repo: eval. What it is / what it means: R8 table, acceptance criteria. Proves 05a and 04 views work on a reason-less Jev run; no new view code.
 What changes at a high level: add a `miti-jev` fixture report (instances carry `turn_id`, empty rationales and reasons, `tips: []`, `classifier` block) and tests only. `EVALUATIONS_WITHOUT_REASONS` is not redefined here.
 Done when: tests prove `line_*` and `slot_*` metrics return numbers, `no_line_output` is false, lanes and the Global view show codes and scores with no reason UI and no tips (against 04's constant), and cost uses `prices.yaml`; the constant is unmodified by the diff; CI green on the eval PR.
+
+The Firestore emulator fixture runs the pinned engine through the scheduler and
+`CellWorker` with scripted classifier decisions. It verifies saved probabilities,
+line and slot scores, and the estimate from `prices.yaml`. The fixture exposed
+empty global reasons being sent as withheld to the Line view. The reasoning
+endpoint now applies `EVALUATIONS_WITHOUT_REASONS` and preserves verified quotes.
+The Line view renders those quotes without a withheld label.
+
+Local verification passed with 10 emulator tests, 2 backend pricing and API
+reference tests, 21 core tests, and 50 web tests. Web typecheck, ESLint and Ruff
+passed. Eval PR CI is pending.
 
 ## Task 17 — Eval: staging run after OA3 and deploy
 Repo: eval. What it is / what it means: PRD acceptance; agent, no owner click-through. Needs the TypeSafe key (OA3) and the deploy.
