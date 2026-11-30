@@ -12,7 +12,7 @@ export const laneLabel = (value: string[]) => value.length ? value.join(', ') : 
 
 /**
  * Transcript lane table: turn, speaker chip, text, human lane, one column per combo lane (at most 4; the Combo lanes filter picks which).
- * Fixed layout (no horizontal scroll); rows stack as cards on narrow screens. Disagreeing rows are amber with a warning mark.
+ * The first selected combo stays visible at medium widths. On narrow screens all lanes are stacked in cards.
  */
 export function LaneTable({ turns, selected, human, lane, showReasons, letter, index, unavailable, isDisagreement, inspect, setTrigger }: {
  turns: LaneTurn[]; selected: string[]; index: (key: string) => number; human: Record<string, string[]>; lane: (key: string) => ModelLane | undefined; showReasons: boolean;
@@ -23,7 +23,9 @@ export function LaneTable({ turns, selected, human, lane, showReasons, letter, i
  return <div className="line-lanes">
   <table>
    <caption>Transcript and saved line codes</caption>
-   <thead><tr><th scope="col">Turn</th><th scope="col">Speaker</th><th scope="col">Transcript</th><th scope="col">Human</th>{selected.map(key => <th scope="col" key={key}><ComboTag index={index(key)} letter={letter(key)} /></th>)}</tr></thead>
+   <thead><tr><th scope="col">Turn</th><th scope="col">Speaker</th><th scope="col">Transcript</th><th scope="col">Human</th>{selected.map((key, position) => (
+    <th scope="col" key={key} className={position > 0 ? 'line-lane-low' : undefined}><ComboTag index={index(key)} letter={letter(key)} /></th>
+   ))}</tr></thead>
    <tbody>{turns.map(turn => {
     const flagged = isDisagreement(turn.id);
     return <tr key={turn.id} data-turn={turn.id} className={flagged ? 'line-disagree' : undefined}>
@@ -31,9 +33,9 @@ export function LaneTable({ turns, selected, human, lane, showReasons, letter, i
      <td data-label="Speaker" className="line-verbatim"><StatusChip tone={turn.is_clinician ? 'progress' : 'neutral'}>{speakerLabel(turn.speaker)}</StatusChip></td>
      <td data-label="Transcript" data-transcript className="line-verbatim">{turn.text}</td>
      <td data-label="Human" data-human>{human[turn.id] === undefined ? '' : laneLabel(human[turn.id])}</td>
-     {selected.map(key => {
+     {selected.map((key, position) => {
       const model = lane(key);
-      return <td key={key} data-label={`Combo ${letter(key)}`}>
+      return <td key={key} data-label={`Combo ${letter(key)}`} className={position > 0 ? 'line-lane-low' : undefined}>
        <p className="line-chip">{unavailable(key, turn.id) ?? model?.turns[turn.id]?.map(laneLabel).join(' / ') ?? ''}</p>
        {showReasons && model?.reasons[turn.id]?.flatMap((reasons, repeatIndex) => reasons.map((reason, reasonIndex) => {
         const text = model.supports_reasons ? reason.rationale || 'reason withheld' : reason.quote && `"${reason.quote}"`;

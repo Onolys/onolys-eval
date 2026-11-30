@@ -8,9 +8,11 @@ import { History } from '../Runs';
 import { Overview } from './Overview';
 import { DeepDive } from './DeepDive';
 import { MoreAnalysis } from './MoreAnalysis';
+import { GlobalView } from './GlobalView';
 import { LineView } from './LineView';
 import { LineTable } from './LineTable';
-import type { CompareLines } from './compareApi';
+import { LaneTable } from './line/LaneTable';
+import type { CompareGlobals, CompareLines, ModelLane } from './compareApi';
 import lines from './fixtures/lines.json';
 import { reportFixture } from './testReports';
 import { ComboValueTable } from './report/ComboValueTable';
@@ -135,20 +137,78 @@ it('Run history keeps its core columns visible and uses the shared 1000px and 76
  expect(historyStyles).toMatch(/@media \(max-width: 760px\)\s*\{\s*\.history \.ui-table td\.ui-col-low\s*\{\s*display:\s*none/);
 });
 
-it('Agreement by session keeps the session, Human and first run at 1000px and includes every run in the 760px cards', () => {
- const keys = ['r1', 'r2', 'r3', 'r4'];
- const legend = keys.map((key, i) => ({ combo: { ...reportFixture('overview').meta.combos[0], combo_key: key }, letter: String.fromCharCode(65 + i), label: key }));
- const data = { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: Object.fromEntries(keys.map(key => [key, { value: 0.75, aligned: 4 }])) }] };
- const view = render(<LineTable data={data} state={{ view: 'compare', runs: keys }} legend={legend} navigate={vi.fn()} />);
- fireEvent.click(view.getByRole('button', { name: 'Agreement by session' }));
- const table = view.getByRole('table', { name: 'Agreement by session' });
+const fourRuns = ['r1', 'r2', 'r3', 'r4'];
+const meta = reportFixture('overview').meta;
+const fourRunLegend = fourRuns.map((key, i) => ({
+ combo: { ...meta.combos[0], combo_key: key },
+ letter: String.fromCharCode(65 + i),
+ label: key,
+}));
+const fourRunState = { view: 'compare' as const, runs: fourRuns };
+
+function expectScoreTableColumns(table: HTMLElement, core: string[]) {
  const heads = within(table).getAllByRole('columnheader');
+ const low = ['Combo B', 'Combo C', 'Combo D'];
+ expect(heads.filter(head => !head.classList.contains('ui-col-low')).map(head => head.textContent)).toEqual(core);
+ expect(heads.filter(head => head.classList.contains('ui-col-low')).map(head => head.textContent)).toEqual(low);
+ for (const row of within(table).getAllByRole('row').slice(1)) {
+  const cells = within(row).getAllByRole('cell');
+  expect(cells.map(cell => cell.getAttribute('data-label'))).toEqual([...core, ...low]);
+  expect(cells.filter(cell => cell.classList.contains('ui-col-low')).map(cell => cell.getAttribute('data-label'))).toEqual(low);
+ }
+ expect(table.classList.contains('ui-table')).toBe(true);
+}
+
+it.each([
+ { session: 'all', name: 'Global scores by session', core: ['Session', 'Global', 'Human', 'Combo A'] },
+ { session: 's1', name: 'Global scores', core: ['Global', 'Human', 'Combo A'] },
+])('applies the shared responsive columns to $name with four runs', ({ session, name, core }) => {
+ const data: CompareGlobals = { sessions: [{
+  session_id: 's1', human: { cct: 5 },
+  runs: Object.fromEntries(fourRuns.map((key, i) => [key, [{ repeat: 0, globals: { cct: i + 1 }, reasons: {}, tips: [] }]])),
+ }] };
+ const view = render(<GlobalView data={data} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
+  state={{ ...fourRunState, tab: 'global', session, globals: 'cct' }} />);
+ expectScoreTableColumns(view.getByRole('table', { name }), core);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('applies the shared responsive columns to Agreement by session with four runs', () => {
+ const data = { rows: [{ session_id: 's1', human: { aligned: 4 }, runs: Object.fromEntries(fourRuns.map(key => [key, { value: 0.75, aligned: 4 }])) }] };
+ const view = render(<LineTable data={data} state={fourRunState} legend={fourRunLegend} navigate={vi.fn()} />);
+ fireEvent.click(view.getByRole('button', { name: 'Agreement by session' }));
+ expectScoreTableColumns(view.getByRole('table', { name: 'Agreement by session' }), ['Session', 'Human', 'Combo A']);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('hides secondary transcript lanes at 1000px and restores their inline reasons in the 760px cards', () => {
+ const longReason = 'unbroken'.repeat(30);
+ const lanes = new Map<string, ModelLane>(fourRuns.map(key => [key, {
+  missing: null, n: 1, repeats: 1, turns: { t1: [['sr']] }, supports_reasons: true,
+  reasons: { t1: [[{ code: 'sr', quote: null, rationale: `${key} ${longReason}` }]] },
+ }]));
+ const index = (key: string) => fourRuns.indexOf(key);
+ const view = render(<div className="line-view">
+  <LaneTable turns={[{ id: 't1', speaker: 'A', is_clinician: true, text: 'A transcript line.' }]}
+   selected={fourRuns} human={{ t1: ['sr'] }} lane={key => lanes.get(key)} showReasons index={index}
+   letter={key => fourRunLegend[index(key)].letter} unavailable={() => null} isDisagreement={() => false}
+   inspect={vi.fn()} setTrigger={vi.fn()} />
+ </div>);
+ const table = view.getByRole('table', { name: 'Transcript and saved line codes' });
+ const headers = within(table).getAllByRole('columnheader');
  const cells = within(table).getAllByRole('cell');
- expect(heads.filter(cell => !cell.classList.contains('ui-col-low')).map(cell => cell.textContent)).toEqual(['Session', 'Human', 'Combo A']);
- expect(cells.filter(cell => cell.classList.contains('ui-col-low')).map(cell => cell.getAttribute('data-label'))).toEqual(['Combo B', 'Combo C', 'Combo D']);
- expect(cells.map(cell => cell.getAttribute('data-label'))).toEqual(['Session', 'Human', 'Combo A', 'Combo B', 'Combo C', 'Combo D']);
- const base = readFileSync(resolve(process.cwd(), 'node_modules/@onolys/common/dist/base.css'), 'utf8');
- expect(base).toMatch(/@media \(max-width: 1000px\)\s*\{\s*\.ui-table \.ui-col-low\s*\{\s*display:\s*none/);
- expect(base).toMatch(/@media \(max-width: 760px\)\s*\{[^]*\.ui-table td\.ui-col-low\s*\{\s*display:\s*grid/);
+ expect(headers.map(header => header.classList.contains('line-lane-low')))
+  .toEqual([false, false, false, false, false, true, true, true]);
+ expect(cells.filter(cell => cell.classList.contains('line-lane-low')).map(cell => cell.getAttribute('data-label')))
+  .toEqual(['Combo B', 'Combo C', 'Combo D']);
+ fourRuns.forEach((key, i) => {
+  const reason = within(table).getByText(`sr: ${key} ${longReason}`);
+  expect(reason.closest('td')?.dataset.label).toBe(`Combo ${fourRunLegend[i].letter}`);
+  expect(reason.classList.contains('line-verbatim')).toBe(true);
+ });
+ const lineCss = css('lineView.css');
+ expect(lineCss).toMatch(/@media \(max-width: 1000px\)\s*\{\s*\.line-view \.line-lanes \.line-lane-low\s*\{\s*display:\s*none/);
+ expect(lineCss).toMatch(/@media \(max-width: 760px\)\s*\{[^]*\.line-view \.line-lanes td\.line-lane-low\s*\{\s*display:\s*block/);
+ expect(lineCss).toMatch(/\.line-view \.line-verbatim[^{]*\{[^}]*overflow-wrap:\s*anywhere/);
  expect(view.queryByRole('region')).toBeNull();
 });
