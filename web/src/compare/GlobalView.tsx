@@ -15,6 +15,8 @@ export function selectedGlobals(value: string | undefined) {
 
 type GlobalKey = (typeof GLOBAL_RATING_IDS)[number];
 type GlobalRow = { session: GlobalSession; global: GlobalKey };
+type ScoreRun = { key: string; label: string };
+type ScoreTableProps = { sessions: GlobalSession[]; globals: readonly GlobalKey[]; runs: ScoreRun[] };
 
 function orderedRepeats(session: GlobalSession, run: string) {
  return [...(session.runs[run] ?? [])].sort((a, b) => a.repeat - b.repeat);
@@ -30,31 +32,46 @@ function scoreText({ session, global }: GlobalRow, run: string, withReason = fal
  }).join(' / ');
 }
 
-function GlobalScoreTable({ sessions, globals, runs, legend, labels, all }: {
- sessions: GlobalSession[];
- globals: readonly GlobalKey[];
- runs: string[];
- legend: CompareTabProps<CompareGlobals>['legend'];
- labels: SessionLabels;
- all: boolean;
-}) {
+function SessionScoreTable({ sessions, globals, runs }: ScoreTableProps) {
  const rows = sessions.flatMap(session => globals.map(global => ({ session, global })));
- const columns: Column<GlobalRow>[] = [];
- if (all) columns.push({
-  key: 'session', header: 'Session', value: row => sessionLabel(labels, row.session.session_id),
- });
- columns.push(
+ const columns: Column<GlobalRow>[] = [
   { key: 'global', header: 'Global', value: row => itemLabel(row.global), sortable: false },
   { key: 'human', header: 'Human', value: row => row.session.human[row.global] ?? 'n/a',
    render: row => row.session.human[row.global] ?? <span title="No human rating">n/a</span>, sortable: false },
-  ...runs.map((run, index): Column<GlobalRow> => ({
-   key: `run:${run}`, header: `Combo ${comboLetterOf(legend, run)}`, priority: index === 0 ? undefined : 'low',
-   value: row => scoreText(row, run, true), render: row => scoreText(row, run), sortable: false,
+  ...runs.map(({ key, label }, index): Column<GlobalRow> => ({
+   key: `run:${key}`, header: label, priority: index === 0 ? undefined : 'low',
+   value: row => scoreText(row, key, true), render: row => scoreText(row, key), sortable: false,
   })),
- );
+ ];
 
  return <DataTable rows={rows} columns={columns} rowKey={row => `${row.session.session_id}:${row.global}`}
-  ariaLabel={all ? 'Global scores by session' : 'Global scores'} searchLabel="Search sessions" />;
+  ariaLabel="Global scores" searchLabel="Search sessions" />;
+}
+
+function GlobalScoreMatrix({ sessions, globals, runs, labels }: ScoreTableProps & { labels: SessionLabels }) {
+ const columns: Column<GlobalSession>[] = [
+  { key: 'session', header: 'Session', value: session => sessionLabel(labels, session.session_id) },
+  ...globals.map((global): Column<GlobalSession> => ({
+   key: global, header: itemLabel(global), sortable: false,
+   value: session => [
+    `Human: ${session.human[global] ?? 'n/a · No human rating'}`,
+    ...runs.map(({ key, label }) => `${label}: ${scoreText({ session, global }, key, true)}`),
+   ].join(' · '),
+   render: session => {
+    const human = session.human[global];
+    return <>
+     <span className="block" title={human === undefined ? 'No human rating' : undefined}>Human: {human ?? 'n/a'}</span>
+     {runs.map(({ key, label }, index) => <span key={key}
+      className={index === 0 ? 'block' : 'block global-matrix-score-low'}
+      title={scoreText({ session, global }, key, true)}>{label}: {scoreText({ session, global }, key)}</span>)}
+    </>;
+   },
+  })),
+ ];
+ return <div className="global-score-matrix">
+  <DataTable rows={sessions} columns={columns} rowKey={session => session.session_id}
+   ariaLabel="Global scores by session" searchLabel="Search sessions" />
+ </div>;
 }
 
 function TipDetails({ tip }: { tip: GlobalTip }) {
@@ -114,7 +131,7 @@ export function GlobalView({ data, meta, state, navigate, legend, fallback }: {
  const selected = state.session ?? ALL_SESSIONS;
  const all = selected === ALL_SESSIONS;
  const globals = selectedGlobals(state.globals);
- const runs = state.runs ?? [];
+ const runs = (state.runs ?? []).map(key => ({ key, label: `Combo ${comboLetterOf(legend, key)}` }));
  const labels = meta.session_labels;
  const sessions = data?.sessions ?? [];
  const options = new Set([
@@ -137,10 +154,11 @@ export function GlobalView({ data, meta, state, navigate, legend, fallback }: {
    }))} onValueChange={next => navigate({ ...state, globals: selectedGlobals(next.join(',')).join(',') })} />
   </div>
   {!data ? fallback : sessions.length === 0 ? <p>No sessions available</p> : <>
-   <GlobalScoreTable sessions={sessions} globals={globals} runs={runs} legend={legend} labels={labels} all={all} />
+   {all ? <GlobalScoreMatrix sessions={sessions} globals={globals} runs={runs} labels={labels} /> :
+    <SessionScoreTable sessions={sessions} globals={globals} runs={runs} />}
    {sessions.map(session => {
-    const details = <div className="space-y-3">{runs.map(run => <RunDetails key={run}
-     combo={`Combo ${comboLetterOf(legend, run)}`} repeats={orderedRepeats(session, run)} globals={globals} />)}</div>;
+    const details = <div className="space-y-3">{runs.map(({ key, label }) => <RunDetails key={key}
+     combo={label} repeats={orderedRepeats(session, key)} globals={globals} />)}</div>;
     return all ? <Disclosure key={session.session_id}
      label={`Show details for ${sessionLabel(labels, session.session_id)}`}>{details}</Disclosure> :
      <div key={session.session_id}>{details}</div>;

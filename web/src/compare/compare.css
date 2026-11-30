@@ -10,3 +10,7 @@
 .compare-app [aria-label="Cohorts"] { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .compare-app [aria-label="Cohorts"] p { margin-block: .25rem; }
 @media (max-width: 760px) { .compare-app dl > div { flex-wrap: wrap; } }
+
+.global-score-matrix .ui-table th,
+.global-score-matrix .ui-cell { white-space: normal; }
+@media (760px < width <= 1000px) { .global-matrix-score-low { display: none; } }

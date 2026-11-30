@@ -90,15 +90,35 @@ it('shows an unavailable first repeat and labels the two saved reasons with thei
  expect(within(tips).getByText('Repeat 2')).toBeTruthy();
 });
 
+it('shows one matrix row per session with a score column for each selected global', () => {
+ render(<GlobalView data={data} meta={meta}
+  state={{ view: 'compare', tab: 'global', runs: ['a', 'd'], session: 'all', globals: 'cct,empathy' }}
+  legend={legend} navigate={vi.fn()} />);
+ const table = screen.getByRole('table', { name: 'Global scores by session' });
+ expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent))
+  .toEqual(['Session', 'Cultivating change talk', 'Empathy']);
+ const rows = within(table).getAllByRole('row').slice(1);
+ expect(rows).toHaveLength(2);
+ const [firstSession, changeTalk, empathy] = within(rows[0]).getAllByRole('cell');
+ expect(firstSession.textContent).toBe('First interview');
+ expect(within(changeTalk).getByText('Human: 5')).toBeTruthy();
+ expect(within(changeTalk).getByText('Combo A: 3 / 4')).toBeTruthy();
+ expect(within(changeTalk).getByText('Combo D: n/a').getAttribute('title')).toContain('no global output');
+ expect(within(empathy).getByText('Human: 2')).toBeTruthy();
+ expect(within(empathy).getByText('Combo A: 4 / n/a').getAttribute('title')).toContain('No saved score for this global');
+ const [secondSession, , secondEmpathy] = within(rows[1]).getAllByRole('cell');
+ expect(secondSession.textContent).toBe('Second interview');
+ expect(within(secondEmpathy).getByText('Human: n/a').getAttribute('title')).toContain('No human rating');
+ expect(within(secondEmpathy).getByText('Combo A: n/a').getAttribute('title')).toContain('No saved output');
+});
+
 it('lists session scores first and expands only the selected session details', () => {
  const navigate = vi.fn();
  render(<GlobalView data={data} meta={meta}
   state={{ view: 'compare', tab: 'global', runs: ['a'], session: 'all', globals: 'cct' }} legend={legend} navigate={navigate} />);
  const table = screen.getByRole('table', { name: 'Global scores by session' });
  expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent))
-  .toEqual(['Session', 'Global', 'Human', 'Combo A']);
- expect(within(table).getByRole('row', { name: /First interview.+Cultivating change talk/ })).toBeTruthy();
- expect(within(table).getByRole('row', { name: /Second interview.+Cultivating change talk/ })).toBeTruthy();
+  .toEqual(['Session', 'Cultivating change talk']);
  expect(within(table).queryByText('Empathy')).toBeNull();
  const first = screen.getByRole('button', { name: 'Show details for First interview' });
  const second = screen.getByRole('button', { name: 'Show details for Second interview' });

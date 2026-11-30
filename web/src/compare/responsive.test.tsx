@@ -159,17 +159,32 @@ function expectScoreTableColumns(table: HTMLElement, core: string[]) {
  expect(table.classList.contains('ui-table')).toBe(true);
 }
 
-it.each([
- { session: 'all', name: 'Global scores by session', core: ['Session', 'Global', 'Human', 'Combo A'] },
- { session: 's1', name: 'Global scores', core: ['Global', 'Human', 'Combo A'] },
-])('applies the shared responsive columns to $name with four runs', ({ session, name, core }) => {
- const data: CompareGlobals = { sessions: [{
-  session_id: 's1', human: { cct: 5 },
-  runs: Object.fromEntries(fourRuns.map((key, i) => [key, [{ repeat: 0, globals: { cct: i + 1 }, reasons: {}, tips: [] }]])),
- }] };
- const view = render(<GlobalView data={data} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
-  state={{ ...fourRunState, tab: 'global', session, globals: 'cct' }} />);
- expectScoreTableColumns(view.getByRole('table', { name }), core);
+const globalData: CompareGlobals = { sessions: [{
+ session_id: 's1', human: { cct: 5, empathy: 4 },
+ runs: Object.fromEntries(fourRuns.map((key, i) => [key, [{ repeat: 0, globals: { cct: i + 1, empathy: 4 - i }, reasons: {}, tips: [] }]])),
+}] };
+
+it('applies the shared responsive columns to a single session with four runs', () => {
+ const view = render(<GlobalView data={globalData} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
+  state={{ ...fourRunState, tab: 'global', session: 's1', globals: 'cct' }} />);
+ expectScoreTableColumns(view.getByRole('table', { name: 'Global scores' }), ['Global', 'Human', 'Combo A']);
+ expect(view.queryByRole('region')).toBeNull();
+});
+
+it('hides secondary scores inside each global at medium widths and keeps every score in the mobile cards', () => {
+ const view = render(<GlobalView data={globalData} meta={meta} legend={fourRunLegend} navigate={vi.fn()}
+  state={{ ...fourRunState, tab: 'global', session: 'all', globals: 'cct,empathy' }} />);
+ const table = view.getByRole('table', { name: 'Global scores by session' });
+ expect(table.classList.contains('ui-table')).toBe(true);
+ const [, ...globals] = within(table).getAllByRole('cell');
+ expect(globals.map(cell => cell.getAttribute('data-label'))).toEqual(['Cultivating change talk', 'Empathy']);
+ for (const cell of globals) {
+  expect(within(cell).getByText(/^Human:/).classList.contains('global-matrix-score-low')).toBe(false);
+  expect(within(cell).getByText(/^Combo A:/).classList.contains('global-matrix-score-low')).toBe(false);
+  expect([...cell.querySelectorAll('.global-matrix-score-low')].map(score => score.textContent?.split(':')[0]))
+   .toEqual(['Combo B', 'Combo C', 'Combo D']);
+ }
+ expect(css('compare.css')).toMatch(/@media \(760px < width <= 1000px\)\s*\{\s*\.global-matrix-score-low\s*\{\s*display:\s*none/);
  expect(view.queryByRole('region')).toBeNull();
 });
 
