@@ -13,7 +13,7 @@ pytestmark = pytest.mark.emulator
 
 
 def finished(services):
-    rid = group(services, ("miti",), sessions=2)
+    rid = group(services, sessions=2)
     tick(services, rid)
     for cell in services.repository.list_cells(rid):
         finish(services, cell, report={"synthetic": True})
@@ -31,7 +31,7 @@ def delete(services, rid, confirm=None, **kwargs):
 
 def test_delete_rejects_active_mismatched_unknown_and_unallowlisted(native_services):
     s = native_services
-    active = group(s, ("miti",))
+    active = group(s)
     assert delete(s, active).status_code == 409
     rid = finished(s)
     for confirm in ("", "other"):

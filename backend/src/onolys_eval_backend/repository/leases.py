@@ -16,8 +16,7 @@ from onolys_eval_backend.constants import (
 def _respect_cancel(saved, updates):
     if (saved.get("cancel_requested")
             and updates.get("status") in TERMINAL_RUN_STATES):
-        human = len(saved.get("sessions", {})) if "human" in saved.get("engines", []) else 0
-        status = "partial" if updates.get("done_units", 0) > human else "cancelled"
+        status = "partial" if updates.get("done_units", 0) > 0 else "cancelled"
         return {**updates, "status": status}
     return updates
 

@@ -13,7 +13,7 @@ from pydantic import ConfigDict, Field, StrictInt
 
 from onolys_eval_backend import eval_view
 from onolys_eval_backend.eval_sessions import SessionImportError
-from onolys_eval_backend.matrix import RunTooLarge, SelectionError, combo_key
+from onolys_eval_backend.matrix import RunTooLarge, SelectionError
 from onolys_eval_backend.runs.create import create_run
 from onolys_eval_backend.runs.models import (
     RunInputError,
@@ -34,9 +34,12 @@ SUMMARY_FIELDS = (
     "cancel_requested",
     "cancelled_at",
     "input",
-    "engines",
-    "selection",
-    "combos",
+    "launch_id",
+    "engine",
+    "combo",
+    "combo_key",
+    "session_set_hash",
+    "session_count",
     "repeats",
     "change_goal",
     "language",
@@ -49,10 +52,9 @@ SUMMARY_FIELDS = (
     "usage",
     "cost_usd_est",
     "unpriced_units",
-    "engine_versions",
+    "engine_version",
     "engine_git_sha",
-    "resolved_combos",
-    "base_preset",
+    "eval_git_sha",
 )
 def _valid_id(value):
     # Reject Firestore path syntax before passing any document ID to a repository.
@@ -66,24 +68,13 @@ def _run(repository, rid):
     return run
 
 
-def _run_keys(run):
-    return [combo_key(c) for c in run.get("combos") or []]
-
-
 def run_summary(rid, run):
     """Allowlist the public saved fields so storage paths never become API fields."""
-    keys = _run_keys(run)
     out = {"run_id": rid, **{key: run.get(key) for key in SUMMARY_FIELDS}}
     error = run.get("error")
     code = error.get("code") if isinstance(error, dict) else None
     out["error"] = {"code": code} if code else None  # code only; never the raw error body
-    if out["resolved_combos"] is None:
-        out["resolved_combos"] = (run.get("saved_config") or {}).get("resolved_combos")
-    return {
-        **out,
-        "combo_keys": keys,
-        "combo_labels": {key: key for key in keys},
-    }
+    return out
 
 
 def _decode_cursor(cursor):

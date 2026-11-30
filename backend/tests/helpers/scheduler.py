@@ -14,7 +14,7 @@ from onolys_eval_backend.scheduler.routes import route_snapshot
 from onolys_eval_backend.scheduler.tick import run_tick
 
 
-def group(services, engines=EVALUATION_IDS, *, sessions=1, repeats=1):
+def group(services, engine=EVALUATION_IDS[0], *, sessions=1, repeats=1):
     entries = {}
     for order in range(sessions):
         sid = ensure_session(services, source(services))
@@ -28,14 +28,11 @@ def group(services, engines=EVALUATION_IDS, *, sessions=1, repeats=1):
     doc = build_run_doc(
         name="Synthetic", description=None, input={"upload_id": "synthetic"},
         created_by="allowed@example.test", created_at=datetime.now(UTC).isoformat(),
-        launch_id=rid, engine=list(engines)[0], combo=combo, combo_key=combo_key(combo),
+        launch_id=rid, engine=engine, combo=combo, combo_key=combo_key(combo),
         route_snapshot=snapshot, repeats=repeats, eval_git_sha="test-sha", protocol_version="1",
         engine_version=1, engine_git_sha="a" * 40, change_goal="Synthetic goal", language="en",
-        coded_span=None, sessions=entries, total_units=sessions * repeats * len(engines),
+        coded_span=None, sessions=entries, total_units=sessions * repeats,
     )
-    # Interim: multi-engine grid until Tasks 2-3 (single-combo scheduler) land.
-    doc.update(engines=list(engines), combos=[combo],
-               saved_config={"base_preset": "default", "resolved_combos": {combo_key(combo): snapshot}})
     services.repository.create_group(rid, {**doc, "eval_run_id": rid})
     return rid
 
@@ -70,5 +67,4 @@ def finish(services, cell, status="done", *, error=None, usage=None, report=None
 
 
 def provider(services, rid):
-    saved = services.repository.get_run(rid)["saved_config"]["resolved_combos"]
-    return next(iter(saved.values()))["route"]["litellm_id"].split("/")[0]
+    return services.repository.get_run(rid)["route_snapshot"]["route"]["litellm_id"].split("/")[0]

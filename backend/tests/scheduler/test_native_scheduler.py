@@ -19,13 +19,14 @@ pytestmark = pytest.mark.emulator
 
 
 
-def test_all_three_evaluations_finish_without_product_sessions(native_services):
+@pytest.mark.parametrize("evaluation", EVALUATION_IDS)
+def test_each_evaluation_finishes_without_product_sessions(native_services, evaluation):
     services = native_services
-    rid = group(services)
+    rid = group(services, evaluation, repeats=3)
     executor = CellWorker(services.repository, services.config,
                           llm_factory=lambda cell: FixtureClient(replies=reply))
     tick(services, rid)
-    for evaluation in EVALUATION_IDS:
+    for _ in range(3):
         cell = next(c for c in services.repository.list_cells(rid) if c.status == "pending")
         assert cell.engine == evaluation
         assert asyncio.run(executor.execute(cell.cell_id)) == "done"
@@ -39,7 +40,7 @@ def test_all_three_evaluations_finish_without_product_sessions(native_services):
 
 def test_terminal_provider_failure_does_not_create_a_paid_retry(native_services):
     services = native_services
-    rid = group(services, ("miti",))
+    rid = group(services)
     tick(services, rid)
     cell = services.repository.list_cells(rid)[0]
     executor = CellWorker(services.repository, services.config,
@@ -54,7 +55,7 @@ def test_terminal_provider_failure_does_not_create_a_paid_retry(native_services)
 
 def test_cancel_preserves_an_inflight_result_and_stops_new_admissions(native_services):
     services = native_services
-    rid = group(services)
+    rid = group(services, repeats=3)
     tick(services, rid)
     cell = services.repository.list_cells(rid)[0]
 
@@ -89,7 +90,7 @@ def test_expired_cell_lease_gets_a_new_queue_identity(native_services):
 
 def test_provider_capacity_is_shared_across_groups(native_services):
     services = native_services
-    groups = [group(services, ("miti",)) for _ in range(services.config.max_per_provider + 1)]
+    groups = [group(services) for _ in range(services.config.max_per_provider + 1)]
     for rid in groups:
         tick(services, rid)
     assert not services.repository.list_cells(groups[-1])

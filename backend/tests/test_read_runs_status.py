@@ -5,14 +5,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from helpers.app import AUTH, client
 from helpers.read_runs import LOW, detail, lean_report, make_run, put_run, scores, units_of
-from helpers.runs import SEL2
 
 pytestmark = pytest.mark.emulator
 
 
 def test_live_status_then_final_status_without_any_earlier_get(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
+    rid, by = make_run(c)
     sid = by["one"]
     run_id = put_run(services, rid, sid, LOW, status="running", stage="evaluating")
     live = units_of(detail(c, rid), engine="miti")[0]
@@ -29,7 +28,7 @@ def test_live_status_then_final_status_without_any_earlier_get(services):
 
 def test_created_but_not_started_unit_stays_queued_without_stage(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
+    rid, by = make_run(c)
     sid = by["one"]
     put_run(services, rid, sid, LOW, status="pending", ref_status="running")
     unit = units_of(detail(c, rid), engine="miti")[0]
@@ -38,7 +37,7 @@ def test_created_but_not_started_unit_stays_queued_without_stage(services):
 
 def test_run_detail_reports_running_and_queued_counts_and_flips_queued_group(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"], selection=SEL2)
+    rid, by = make_run(c, repeats=3)
     sid = by["one"]
     assert services.repository.get_run(rid)["status"] == "queued"  # scheduler has not ticked
     put_run(services, rid, sid, LOW, status="running")
@@ -52,7 +51,7 @@ def test_run_detail_reports_running_and_queued_counts_and_flips_queued_group(ser
 
 def test_scheduler_failed_cell_without_run_id_is_listed(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
+    rid, by = make_run(c)
     sid = by["one"]
     doc = services.repository.get_run(rid)
     doc["sessions"][sid]["runs"].append({
@@ -66,7 +65,7 @@ def test_scheduler_failed_cell_without_run_id_is_listed(services):
 
 def test_done_run_with_unreadable_report_is_listed_without_scores(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
+    rid, by = make_run(c)
     put_run(services, rid, by["one"], LOW, report={"behaviours": "broken"})
     body = detail(c, rid)
     assert units_of(body, engine="miti")[0]["status"] == "done"
@@ -83,7 +82,7 @@ def test_summary_exposes_cancel_requested(services):
 
 def test_failed_run_exposes_error_code_in_summary_and_detail(services):
     c = client(services=services)
-    rid, _ = make_run(c, engines=["miti"])
+    rid, _ = make_run(c)
     services.repository.update_run(
         rid, {"status": "failed", "error": {"code": "enqueue_failed", "secret": "x"}}
     )
@@ -108,7 +107,7 @@ def test_enqueue_failure_logs_exception_message(services, caplog):
 
 def test_storage_retry_keeps_one_unit_and_exposes_native_attempt(services):
     c = client(services=services)
-    rid, by = make_run(c, engines=["miti"])
+    rid, by = make_run(c)
     run_id = put_run(services, rid, by["one"], LOW, status="running")
     assert services.repository.retry_cell(run_id, "test-worker", 1)
     now = datetime.now(UTC)

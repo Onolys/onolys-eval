@@ -15,7 +15,7 @@ pytestmark = pytest.mark.emulator
 
 def test_slow_tick_excludes_next_delivery_without_losing_created_refs(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",), sessions=2)
+    rid = group(s, sessions=2)
     create = admission._create
     overlaps = []
 
@@ -36,7 +36,7 @@ def test_slow_tick_excludes_next_delivery_without_losing_created_refs(native_ser
 
 def test_cancel_between_idle_sessions_prevents_later_start(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",), sessions=2)
+    rid = group(s, sessions=2)
     create = admission._create
 
     def cancel_after_first(*args):
@@ -52,7 +52,7 @@ def test_cancel_between_idle_sessions_prevents_later_start(native_services, monk
 
 def test_cancellation_inside_atomic_admission_prevents_creation(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     admit = s.repository.admit_cell
 
     def cancel_then_admit(*args):
@@ -67,7 +67,7 @@ def test_cancellation_inside_atomic_admission_prevents_creation(native_services,
 
 def test_expired_owner_cannot_save_release_or_admit(native_services):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     now = datetime.now(UTC)
     old = now - timedelta(minutes=10)
     assert s.repository.claim_tick(rid, 1, old.isoformat(), "old",
@@ -81,7 +81,7 @@ def test_expired_owner_cannot_save_release_or_admit(native_services):
 
 def test_creation_before_group_save_is_adopted_without_new_cell(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     save = tick_module._save
     count = [0]
 
@@ -108,7 +108,7 @@ def test_creation_before_group_save_is_adopted_without_new_cell(native_services,
 
 def test_successor_enqueue_failure_does_not_advance_or_claim(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     before = s.repository.get_run(rid)
 
     def fail(*args, **kwargs):

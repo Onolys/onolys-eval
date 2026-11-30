@@ -14,7 +14,7 @@ pytestmark = pytest.mark.emulator
 
 def test_busy_delivery_queues_recovery_beyond_the_current_lease(native_services):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     now = datetime.now(UTC)
     assert s.repository.claim_tick(rid, 1, now.isoformat(), "slow-owner",
                                     (now + timedelta(minutes=2)).isoformat()) == "claimed"
@@ -28,7 +28,7 @@ def test_busy_delivery_queues_recovery_beyond_the_current_lease(native_services)
 
 def test_recovery_resolves_latest_sequence_and_uses_a_distinct_successor(native_services):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     assert dispatch_tick(s, {"eval_run_id": rid, "n": 1,
                                    "recover": True, "resume_key": "crash"}) == {"status": "ok"}
@@ -38,7 +38,7 @@ def test_recovery_resolves_latest_sequence_and_uses_a_distinct_successor(native_
 
 def test_uncertain_active_lookup_keeps_slot_and_does_not_repeat_paid_admission(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     cell = s.repository.list_cells(rid)[0]
     get = s.repository.get_cell
@@ -60,7 +60,7 @@ def test_uncertain_active_lookup_keeps_slot_and_does_not_repeat_paid_admission(n
 
 def test_stalled_pending_cell_requeues_in_new_epoch(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     cell = s.repository.list_cells(rid)[0]
     stamp = cell.created_at + timedelta(minutes=2)
@@ -77,7 +77,7 @@ def test_stalled_pending_cell_requeues_in_new_epoch(native_services, monkeypatch
 
 def test_created_cell_keeps_capacity_when_initial_delivery_enqueue_fails(native_services, monkeypatch):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     enqueue = s.queue.enqueue
 
     def fail_cell(kind, *args, **kwargs):
@@ -97,7 +97,7 @@ def test_created_cell_keeps_capacity_when_initial_delivery_enqueue_fails(native_
 
 def test_watchdog_recovery_uses_fresh_successor_identity(native_services):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     stale = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
     s.repository.update_run(rid, {"last_tick_at": stale})

@@ -15,6 +15,7 @@ from onolys_eval_backend.constants import (
 from onolys_eval_backend.constants import (
     TERMINAL_RUN_STATES,
 )
+from onolys_eval_backend.scheduler.plan import provider_of
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -27,8 +28,7 @@ def _email_hash(services, email: str) -> str:
 
 def _release_slots(services, doc: dict, run_ids: list[str]) -> None:
     for entry_ref in run_ids:
-        for combo in doc.get("saved_config", {}).get("resolved_combos", {}).values():
-            services.repository.release_slot(combo["route"]["litellm_id"].split("/")[0], entry_ref)
+        services.repository.release_slot(provider_of(doc), entry_ref)
 
 
 def _delete_all(services, doc: dict) -> None:

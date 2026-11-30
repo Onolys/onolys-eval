@@ -59,7 +59,7 @@ def put_run(
     cell = EvalCell(
         cell_id=run_id, eval_run_id=rid, sid=sid, engine=engine, combo_key=combo_key,
         repeat=repeat, git_sha=doc["engine_git_sha"],
-        route_snapshot=RouteSnapshot.model_validate(doc["saved_config"]["resolved_combos"][combo_key]),
+        route_snapshot=RouteSnapshot.model_validate(doc["route_snapshot"]),
     )
     assert repo.create_cell(cell)
     now = datetime.now(UTC)

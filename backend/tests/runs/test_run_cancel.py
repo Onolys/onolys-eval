@@ -26,7 +26,7 @@ def test_cancel_sets_timestamp_and_is_idempotent(native_services):
 
 def test_no_new_admission_while_live_worker_finishes(native_services):
     s = native_services
-    rid = group(s, ("miti",), sessions=2, repeats=3)
+    rid = group(s, sessions=2, repeats=3)
     tick(s, rid)
     cells = s.repository.list_cells(rid)
     assert len(cells) == 2
@@ -62,7 +62,7 @@ def test_cancel_before_admission_finishes_without_cells(native_services):
     assert cancel(s, rid).json()["status"] == "queued"
     tick(s, rid)
     saved = s.repository.get_run(rid)
-    assert saved["status"] == "cancelled" and saved["cancelled_units"] == 6
+    assert saved["status"] == "cancelled" and saved["cancelled_units"] == 2
     assert not s.repository.list_cells(rid)
     snapshot = saved
     tick(s, rid)
@@ -72,7 +72,7 @@ def test_cancel_before_admission_finishes_without_cells(native_services):
 def test_pending_delivery_after_cancel_is_cancelled_without_execution(native_services):
     from datetime import UTC, datetime, timedelta
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     tick(s, rid)
     cell = s.repository.list_cells(rid)[0]
     cancel(s, rid)
@@ -87,7 +87,7 @@ def test_pending_delivery_after_cancel_is_cancelled_without_execution(native_ser
 @pytest.mark.parametrize("status", ["done", "partial", "failed", "cancelled", "deleting"])
 def test_cancel_terminal_group_is_a_noop(native_services, status):
     s = native_services
-    rid = group(s, ("miti",))
+    rid = group(s)
     s.repository.update_run(rid, {"status": status})
     saved = s.repository.get_run(rid)
     assert cancel(s, rid).json() == {"run_id": rid, "status": status, "cancelled_at": None}
