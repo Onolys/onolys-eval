@@ -4,7 +4,7 @@ import { sourceLine, originalMedia } from './sourceMedia';
 import { DuplicateRunsError, type CodedSpan, type Dataset, type DatasetMetadata, type DuplicateRun, type EvalApi, type Mode, type Options, type RunInput, type Selection, type Upload, type UploadInput } from './api';
 import { buildCompareUrl } from './compare/compareUrl';
 import { MAX_UNITS } from './constants';
-import { countText, effortsFor, modelMap, planCount, skippedText, tiersFor, tooLargeMessage, validateSelection, comboKey } from './matrix';
+import { comboKey, countText, effortsFor, modelChoices, modelMap, planCount, restrictSelection, skippedText, tiersFor, tooLargeMessage, validateSelection } from './matrix';
 
 const emptySelection: Selection = { models: [], tiers: [], efforts: [] };
 const message = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.';
@@ -58,9 +58,11 @@ export function NewRun({ api, onLaunchCreated }: { api: EvalApi; onLaunchCreated
     let active = true;
     api.options(mode, mode === 'upload' ? uploadId : undefined).then(result => {
       if (!active) return;
+      const defaults = result.defaults[mode];
+      const choices = modelChoices(result, defaults.engines);
       setOptions(result);
-      setEngines(result.defaults[mode].engines);
-      setSelection(result.defaults[mode].selection);
+      setEngines(defaults.engines);
+      setSelection(choices.mixed ? defaults.selection : restrictSelection(choices.models, defaults.selection));
       setOptionsLoading(false);
     }).catch(e => { if (active) { setErrorKind('load'); setError(message(e)); setOptions(undefined); setEngines([]); setSelection(emptySelection); setOptionsLoading(false); } });
     return () => { active = false; };
@@ -125,19 +127,28 @@ export function NewRun({ api, onLaunchCreated }: { api: EvalApi; onLaunchCreated
   const spanValid = !overrideSpan || (spanStart !== '' && spanEnd !== '' && Number.isInteger(startNumber) && Number.isInteger(endNumber) && startNumber >= 0 && endNumber > startNumber);
   const codedSpan: CodedSpan | undefined = !overrideSpan || !spanValid ? undefined : spanUnit === 'turns' ? { start_turn: startNumber, end_turn: endNumber } : { start_ms: startNumber, end_ms: endNumber };
   const sessionCount = mode === 'dataset' ? sessionIds.length : 1;
-  const validation = validateSelection(modelMap(options?.models ?? []), selection);
+  const models = options?.models ?? [];
+  const choices = modelChoices(options, engines);
+  const validation = choices.mixed
+    ? { error: 'A chat evaluation and a classifier evaluation cannot use the same model. Start them as separate runs.' }
+    : validateSelection(modelMap(models), selection);
   const combos = validation.error === undefined ? validation.combos : [];
   const dropped = validation.error === undefined ? validation.dropped : [];
   const plan = planCount(sessionCount, engines, combos.length, repeats);
   const unitCount = plan.units;
   const tooLarge = unitCount > MAX_UNITS;
-  const tiers = tiersFor(options?.models ?? [], selection.models);
-  const efforts = effortsFor(options?.models ?? [], selection.tiers);
-  const pruneEfforts = (next: Selection): Selection => ({ ...next, efforts: next.efforts.filter(e => effortsFor(options?.models ?? [], next.tiers).includes(e)) });
+  const tiers = tiersFor(models, selection.models);
+  const efforts = effortsFor(models, selection.tiers);
+  const toggleEngine = (id: string) => {
+    const next = toggle(engines, id);
+    const nextChoices = modelChoices(options, next);
+    setEngines(next);
+    if (!nextChoices.mixed) setSelection(cur => restrictSelection(nextChoices.models, cur));
+  };
+  const pruneEfforts = (next: Selection): Selection => ({ ...next, efforts: next.efforts.filter(e => effortsFor(models, next.tiers).includes(e)) });
   const toggleModel = (id: string) => setSelection(cur => {
     if (!cur.models.includes(id)) return { ...cur, models: [...cur.models, id] };
-    const own = new Set((options?.models ?? []).find(m => m.id === id)?.tiers.map(t => t.id));
-    return pruneEfforts({ ...cur, models: cur.models.filter(m => m !== id), tiers: cur.tiers.filter(t => !own.has(t)) });
+    return restrictSelection(models.filter(m => m.id !== id), cur);
   });
   const toggleTier = (id: string) => setSelection(cur => cur.tiers.includes(id) ? pruneEfforts({ ...cur, tiers: cur.tiers.filter(t => t !== id) }) : { ...cur, tiers: [...cur.tiers, id] });
   const toggleEffort = (id: string) => setSelection(cur => ({ ...cur, efforts: toggle(cur.efforts, id) }));
@@ -221,10 +232,10 @@ export function NewRun({ api, onLaunchCreated }: { api: EvalApi; onLaunchCreated
         </>}
       </fieldset>
       <div className="configuration-row">
-      <fieldset disabled={busy || optionsLoading}><legend>Engines</legend>{optionsLoading && <p role="status">Loading choices…</p>}<SlowStartNotice pending={optionsLoading && !error} />{options?.engines.map(e => <Check key={e.id} checked={engines.includes(e.id)} onChange={() => setEngines(ids => toggle(ids, e.id))}>{e.label}</Check>)}</fieldset>
-      <fieldset disabled={busy || optionsLoading}><legend>Models</legend>{options?.models.map(m => <Check key={m.id} checked={selection.models.includes(m.id)} onChange={() => toggleModel(m.id)}>{m.label}</Check>)}</fieldset>
-      <fieldset disabled={busy || optionsLoading}><legend>Tiers</legend>{tiers.map(t => <Check key={t.id} checked={selection.tiers.includes(t.id)} onChange={() => toggleTier(t.id)}>{t.id}</Check>)}</fieldset>
-      <fieldset disabled={busy || optionsLoading}><legend>Efforts</legend>{efforts.map(e => <Check key={e} checked={selection.efforts.includes(e)} onChange={() => toggleEffort(e)}>{e}</Check>)}</fieldset>
+      <fieldset disabled={busy || optionsLoading}><legend>Engines</legend>{optionsLoading && <p role="status">Loading choices…</p>}<SlowStartNotice pending={optionsLoading && !error} />{options?.engines.map(e => <Check key={e.id} checked={engines.includes(e.id)} onChange={() => toggleEngine(e.id)}>{e.label}</Check>)}</fieldset>
+      <fieldset disabled={busy || optionsLoading}><legend>Models</legend>{models.map(m => <Check key={m.id} checked={selection.models.includes(m.id)} disabled={!choices.models.includes(m)} onChange={() => toggleModel(m.id)}>{m.label}</Check>)}</fieldset>
+      <fieldset disabled={busy || optionsLoading || choices.mixed}><legend>Tiers</legend>{tiers.map(t => <Check key={t.id} checked={selection.tiers.includes(t.id)} onChange={() => toggleTier(t.id)}>{t.id}</Check>)}</fieldset>
+      <fieldset disabled={busy || optionsLoading || choices.mixed}><legend>Efforts</legend>{efforts.map(e => <Check key={e} checked={selection.efforts.includes(e)} onChange={() => toggleEffort(e)}>{e}</Check>)}</fieldset>
       </div>
       <label>Runs per cell<Select disabled={busy} value={repeats} onChange={event => setRepeats(Number(event.target.value) as 1 | 3)}><option value="1">1</option><option value="3">3</option></Select></label>
       <p>Each repeat codes the same session again with each selected engine and model configuration. Choose 3 to compare variation between attempts.</p>
