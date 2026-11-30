@@ -85,6 +85,40 @@ def test_reasoning_paged_filtered_verbatim_and_withheld(routes):
     assert all(g["code"] == "question" for g in filtered["groups"])
 
 
+def test_line_table_requires_auth_and_valid_runs():
+    http = client()
+    route = "/v1/compare/line-table"
+    assert http.get(route).status_code == 401
+    response = http.get(route, params={"runs": "a,a"}, headers=AUTH)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_runs"
+
+
+def test_line_table_missing_without_human_line_labels(routes):
+    _, _, c, base = routes("lines", with_gold=False)
+    response = c(base + "/line-table")
+    assert response.status_code == 200, response.text
+    assert response.json() == {"rows": [], "missing": "human"}
+
+
+def test_line_table_all_matches_overview_across_the_miti_family(routes):
+    seeded, source, c, base = routes("lines", record=True)
+    response = c(base + "/line-table")
+    assert response.status_code == 200, response.text
+    all_row = response.json()["rows"][-1]
+    assert {call[1] for call in source.calls if call[0] == "report"} == set(seeded.sids)
+    overview = c(reports(base) + "/overview").json()
+    expected = {row["combo"]: row["value"] for section in overview["sections"]
+                for row in section["rows"] if row["metric"] == "line_accuracy"}
+    assert len(expected) == 4
+    assert {key: cell["value"] for key, cell in all_row["runs"].items()} == expected
+    deep_dive = c(reports(base) + "/deep-dive").json()
+    line_detail = next(section for section in deep_dive["sections"] if section["id"] == "lines")
+    assert {key: cell["aligned"] for key, cell in all_row["runs"].items()} == {
+        row["combo"]: row["extra"]["aligned"] for row in line_detail["rows"]
+    }
+
+
 def test_lines_popup_safe_projections_and_fresh_hash(routes):
     seeded, _, c, base = routes("lines", own=True)
     params = {"session": seeded.items[0]}

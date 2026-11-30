@@ -12,7 +12,7 @@ Source of truth: [PRD.md](PRD.md). Repo is eval (Onolys/onolys-eval, branch `fea
 | 2 | Parse tips with the engine's public `Tip` | 1 | done |
 | 3 | `EVALUATIONS_WITHOUT_REASONS` + reasons in `session_lanes` | none | done |
 | 4 | Web: inline reasons in `LaneTable` + "Show reasons" switch | 3 | done |
-| 5 | Backend: per-line table and `/v1/compare/line-table` | none | todo |
+| 5 | Backend: per-line table and `/v1/compare/line-table` | none | done |
 | 6 | Web: "Agreement by session" panel | 5 | todo |
 | 7 | Backend: `/v1/compare/globals` | 2, 3 | todo |
 | 8 | Web: Global view tab | 7 | todo |

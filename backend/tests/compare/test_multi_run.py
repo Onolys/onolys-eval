@@ -47,6 +47,22 @@ def test_compares_same_items_across_launch_settings(native_services, count):
 
     matches = http.get("/v1/compare/line-matches", params=params, headers=AUTH)
     assert matches.json()["sessions"] == meta["header"]["line_sessions"]
+    table = http.get("/v1/compare/line-table", params=params, headers=AUTH)
+    assert table.status_code == 200, table.text
+    *session_rows, all_row = table.json()["rows"]
+    assert [row["session_id"] for row in session_rows] == runs[0].items
+    assert all_row["session_id"] == "all"
+    for row, match in zip(session_rows, matches.json()["sessions"], strict=True):
+        assert row["human"]["aligned"] == match["matched_lines"]
+        assert list(row["runs"]) == list(reversed(ids))
+    leaderboard = next(s for s in report.json()["sections"] if s["id"] == "leaderboard")
+    overview_scores = {r["combo"]: r["value"] for r in leaderboard["rows"]
+                       if r["metric"] == "line_accuracy"}
+    assert {key: cell["value"] for key, cell in all_row["runs"].items()} == overview_scores
+    if count > 1:
+        assert all_row["human"] == session_rows[0]["human"]
+        assert session_rows[-1]["runs"][ids[1]]["na"] == {"reason": "no result"}
+
     lines = http.get("/v1/compare/lines", params={**params, "session": "all"}, headers=AUTH)
     both = lines.json()["sessions"]
     assert [s["session_id"] for s in both] == runs[0].items
@@ -54,6 +70,7 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     if count > 1:
         assert last["lanes"][ids[1]] == {
             "missing": "no result", "n": 0, "repeats": 0, "turns": {}, "reasons": {},
+            "supports_reasons": True,
         }
     params["session"] = last["session_id"]
     one = http.get("/v1/compare/lines", params=params, headers=AUTH)

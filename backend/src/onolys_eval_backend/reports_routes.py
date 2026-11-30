@@ -7,9 +7,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from onolys_engine import Engine
-from onolys_eval.constants import DEFAULT_EVALUATION
+from onolys_eval.constants import DEFAULT_EVALUATION, LINE_TABLE_EVALUATION
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.metrics.line_drilldown import instance_snippet, session_lanes, turn_lane
+from onolys_eval.metrics.line_table import line_table
 from onolys_eval.metrics.lines import DATASET_NOTES, MULTI, NONE, LineSession, aligned
 from onolys_eval.summary.gold_view import label_coverage
 from onolys_eval.summary.source import SourceNotFound
@@ -190,6 +191,13 @@ def _session_lines(v, sid):
 @compare_router.get("/line-matches")
 def line_matches(v: CompareView):
     return {"sessions": _line_matches(v)}
+
+
+@compare_router.get("/line-table")
+def get_line_table(request: Request, v: CompareView):
+    if _report_file(request, v).id != LINE_TABLE_EVALUATION:
+        fail(422, "unsupported_evaluation")
+    return line_table(v)
 
 
 @compare_router.get("/lines")
