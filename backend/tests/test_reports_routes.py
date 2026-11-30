@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 import pytest
-from compare.builder import combo_key
+from compare.builder import Scenario, combo_key
 from compare.data import load_scenario
 from helpers.app import AUTH, client
 from helpers.compare_edits import (
@@ -13,7 +13,7 @@ from helpers.compare_edits import (
     edit_group,
     edit_report,
 )
-from onolys_eval.gold import GLOBAL_IDS
+from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
 from onolys_eval.summary import run_report
 
 from onolys_eval_backend.compare import request as compare_request
@@ -122,6 +122,51 @@ def test_line_table_all_matches_overview_across_the_miti_family(routes):
     assert {key: cell["aligned"] for key, cell in all_row["runs"].items()} == {
         row["combo"]: row["extra"]["aligned"] for row in line_detail["rows"]
     }
+
+
+@pytest.fixture
+def slot_styles():
+    """Two MITI runs with the same volley slots and different turn tags."""
+    scenario = Scenario("slot-styles", "casaa-miti421-video2013", combos=("A", "B"),
+                        engines=("miti",))
+    counts = {code: int(code in {"gi", "cr"}) for code in COUNT_IDS}
+    globals_ = dict.fromkeys(GLOBAL_IDS, 4)
+    scenario.add_session(1, n_turns=3, counts=counts, globals_=globals_,
+                         utt=[("t1", ["gi"]), ("t3", ["cr"])])
+    turns = scenario.sessions[1]["transcript"]["turns"]
+    turns[0]["text"] = "The group meets on Mondays."
+    turns[1]["text"] = "Mm-hm."
+    reflection, information = "You have a plan.", "They meet at noon."
+    turns[2]["text"] = f"{reflection} {information}"
+    scenario.add_run(1, "A", counts=counts, globals_=globals_, lines={"gi": ["t1"], "cr": ["t3"]})
+    scenario.add_run(1, "B", counts=counts, globals_=globals_, lines={"gi": ["t3"], "cr": ["t3"]})
+    parts = {row["item_id"]: row["instances"] for row in scenario.cells[-1]["report"]["behaviours"]}
+    parts["cr"][0].update(end=len(reflection), quote=reflection)
+    parts["gi"][0].update(start=len(reflection) + 1, quote=information)
+    return scenario.to_dict()
+
+
+def test_slot_report_compares_volley_and_parts_styles_by_saved_run_id(routes, slot_styles):
+    seeded, _, get, base = routes(scenario=slot_styles)
+    volley_key, parts_key = seeded.keys
+    overview = get(reports(base) + "/overview")
+    assert overview.status_code == 200, overview.text
+    leaderboard = overview.json()["sections"][0]
+    rows = {(row["metric"], row["combo"]): row["value"] for row in leaderboard["rows"]}
+    assert rows["line_accuracy", volley_key] == 1.0
+    assert rows["line_accuracy", parts_key] < 1.0
+    for key in (volley_key, parts_key):
+        assert rows["slot_accuracy", key] == rows["slot_macro_f1", key] == 1.0
+
+    deep_dive = get(reports(base) + "/deep-dive")
+    assert deep_dive.status_code == 200, deep_dive.text
+    section = next(section for section in deep_dive.json()["sections"] if section["id"] == "slots")
+    details = {row["combo"]: row["extra"] for row in section["rows"]}
+    assert set(details) == {volley_key, parts_key}
+    assert details[volley_key] == details[parts_key]
+    assert details[volley_key]["aligned"] == 1
+    for code in ("cr", "gi"):
+        assert details[volley_key]["per_code"][code] == {"p": 1.0, "r": 1.0, "f1": 1.0}
 
 
 def test_lines_popup_safe_projections_and_fresh_hash(routes):

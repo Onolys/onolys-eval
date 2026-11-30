@@ -7,6 +7,7 @@ from .agreement import COUNT_ERROR, NO_RUNS, Metrics, kind, mean
 from .formulas import compute_summaries
 from .registry import MetricResult, Row
 from .registry import metric as register_metric
+from .slots import ComboSlots, slot_na_reason
 
 
 @register_metric("globals_exact", better="higher")
@@ -135,3 +136,46 @@ def rationale_count(data, combos: Sequence[str], **opts) -> MetricResult:
                 counts[(instance.code, key)] = counts.get((instance.code, key), 0) + 1
     return MetricResult([Row("rationale_count", key, item=code, value=n, n=n)
                          for (code, key), n in counts.items()])
+
+
+def _slot_rows(metric_id: str, data, combos: Sequence[str], *,
+               macro_f1: bool = False, detail: bool = False) -> MetricResult:
+    result = data.slot_result
+    rows = []
+    for key in combos:
+        slot = result.combos.get(key) or ComboSlots()
+        if macro_f1:
+            value, n, repeats = slot.macro_f1, slot.macro_f1_sessions, slot.macro_f1_repeats
+        else:
+            value, n, repeats = slot.slot_accuracy, slot.accuracy_sessions, slot.accuracy_repeats
+        extra = {
+            "per_code": slot.per_code,
+            "macro_f1": slot.macro_f1,
+            "aligned": slot.aligned,
+            "skipped_volleys": slot.skipped_volleys,
+            "lane": slot.lane,
+            "codes_labeled": list(result.codes_labeled),
+            "missing": result.missing,
+        } if detail else {}
+        rows.append(Row(metric_id, key, value=value, n=n, repeats=repeats,
+                        na=None if value is not None else {"reason": slot_na_reason(result, slot)},
+                        extra=extra))
+    return MetricResult(rows)
+
+
+@register_metric("slot_accuracy", better="higher")
+def slot_accuracy(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Share of aligned volleys whose merged codes equal the human's."""
+    return _slot_rows("slot_accuracy", data, combos)
+
+
+@register_metric("slot_macro_f1", better="higher")
+def slot_macro_f1(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Mean per-code F1 over labeled codes on aligned volleys."""
+    return _slot_rows("slot_macro_f1", data, combos, macro_f1=True)
+
+
+@register_metric("slot_detail", better="higher")
+def slot_detail(data, combos: Sequence[str], **opts) -> MetricResult:
+    """Slot accuracy with per-code precision, recall, F1 and volley coverage."""
+    return _slot_rows("slot_detail", data, combos, detail=True)

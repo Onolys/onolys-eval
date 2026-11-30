@@ -37,11 +37,16 @@ it('tints a combo whose runs all failed and keeps it out of best', () => {
   expect(table.querySelector('.ui-row-danger')).toBeTruthy();
   expect(within(table).getByText('failed')).toBeTruthy();
 });
-it('per_code mode shows per-code F1 with precision and recall beneath', () => {
-  showSection('deep-dive', 'lines');
-  const table = screen.getByRole('table', { name: 'Line agreement' });
+it.each([
+  { section: 'lines', agreement: 'Line agreement', aligned: 'lines', recall: 'lines' },
+  { section: 'slots', agreement: 'Slot agreement', aligned: 'volleys', recall: 'slots' },
+])('per_code mode shows F1 and the units for $agreement', ({ section, agreement, aligned, recall }) => {
+  showSection('deep-dive', section);
+  const table = screen.getByRole('table', { name: agreement });
   expect(within(table).getAllByText(/^P \d\.\d\d · R/).length).toBeGreaterThan(0);
   expect(screen.getByText(/10 of 10 codes labeled/)).toBeTruthy();
+  expect(screen.getByText(`Recall: of the human's X ${recall},`, { exact: false })).toBeTruthy();
+  expect(screen.getByText(`aligned ${aligned} ·`, { exact: false })).toBeTruthy();
 });
 
 it('per_session mode renders Global ratings as a table with Human and combo columns, no SVG dot plot', () => {

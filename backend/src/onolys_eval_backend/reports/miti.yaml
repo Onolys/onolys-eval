@@ -7,7 +7,8 @@ tabs:
       - id: leaderboard
         title: Leaderboard
         caption: Sessions have equal weight; repeats are averaged within each session.
-        metrics: [count_error, globals_exact, line_accuracy, macro_f1, ops_cost, ops_time, ops_failures]
+        metrics: [count_error, globals_exact, line_accuracy, macro_f1,
+                  slot_accuracy, slot_macro_f1, ops_cost, ops_time, ops_failures]
         chart: {use: table.ranked, with: {sort: count_error, order: asc}}
       - id: verdict
         title: Verdict
@@ -29,6 +30,14 @@ tabs:
       - id: lines
         title: Line-level agreement
         metrics: [line_detail]
+        chart: {use: table.ranked, with: {per: per_code}}
+      - id: slots
+        title: Slot-level agreement
+        caption: >-
+          Each labeled code has one position per volley. Volleys are fixed from the transcript
+          so volley and parts coders are scored on the same slots. These volleys are coarser than
+          the engine's final volleys, which can split at reflections.
+        metrics: [slot_detail]
         chart: {use: table.ranked, with: {per: per_code}}
       - id: confusion
         title: Confusion

@@ -16,12 +16,14 @@ from ..constants import DEFAULT_EVALUATION
 from ..gold import COUNT_IDS
 from ..summary.gold_view import GoldProjection
 from ..summary.projections import ParsedRun, TurnView
+from .formulas import precision_recall_f1
 from .registry import MetricResult, Row, metric
 
 NO_LINE_OUTPUT = "no line-level output"
 NONE = "none"
 MULTI = "multi"
 MISSING_HUMAN = "human"
+NO_HUMAN_LINE_LABELS = "no human line labels"
 _ANNOMI_NOTE = ("AnnoMI codes are per utterance and several annotators may disagree; gold takes "
                 "the majority vote per utterance, so line labels are coarser than MITI coding.")
 DATASET_NOTES = {"annomi": _ANNOMI_NOTE, "annosum-mi": _ANNOMI_NOTE}
@@ -103,12 +105,7 @@ def _score_repeat(aligned, run: ParsedRun, universe: frozenset[str], order: Sequ
             row, col = cell
             confusion.setdefault(row, {}).setdefault(col, 0)
             confusion[row][col] += 1
-    prf = {}
-    for code in order:
-        p = tp[code] / (tp[code] + fp[code]) if tp[code] + fp[code] else None
-        r = tp[code] / (tp[code] + fn[code]) if tp[code] + fn[code] else None
-        d = 2 * tp[code] + fp[code] + fn[code]
-        prf[code] = {"p": p, "r": r, "f1": 2 * tp[code] / d if d else None}
+    prf = {code: precision_recall_f1(tp[code], fp[code], fn[code]) for code in order}
     f1s = [v["f1"] for v in prf.values() if v["f1"] is not None]
     return {"prf": prf, "macro": _mean(f1s), "acc": exact / len(aligned) if aligned else None,
             "confusion": confusion, "multi": multi}
@@ -190,7 +187,7 @@ def line_result(data) -> LineMetrics:
 def line_na_reason(result: LineMetrics, line: ComboLines | None) -> str:
     """Explain why a line metric could not give a score."""
     if result.missing:
-        return "no human line labels"
+        return NO_HUMAN_LINE_LABELS
     return (line.lane if line else None) or "no aligned clinician turns"
 
 

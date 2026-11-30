@@ -5,7 +5,7 @@ from functools import cached_property
 from typing import Any
 
 from onolys_eval.metrics.agreement import NOT_LABELED, SessionInput, compute_metrics
-from onolys_eval.metrics.lines import LineSession, line_result
+from onolys_eval.metrics.lines import LineSession, line_cohort, line_result
 from onolys_eval.metrics.operations import (
     cost_cell,
     coverage,
@@ -15,6 +15,7 @@ from onolys_eval.metrics.operations import (
     operational,
     split_parsed,
 )
+from onolys_eval.metrics.slots import SlotMetrics, compute_slot_metrics
 from onolys_eval.summary.source import SourceNotFound
 
 from onolys_eval_backend.compare.errors import CompareError, GoldHashMismatch, ReadLimitExceeded
@@ -41,6 +42,12 @@ class CompareData:
     def line_result(self):
         """Line metrics of the paired cohort, computed once for all line metrics."""
         return line_result(self)
+
+    @cached_property
+    def slot_result(self) -> SlotMetrics:
+        """Slot metrics of the paired cohort, computed once for all slot metrics."""
+        codes, keys, paired = line_cohort(self)
+        return compute_slot_metrics(paired, keys, codes)
 
     def unmet(self, need: str) -> str | None:
         """The n/a reason when a metric's `need` is not met by this data, else None."""
