@@ -52,7 +52,9 @@ def test_shipped_reports_load():
     assert {p.stem for p in REPORTS_DIR.glob("*.yaml")} == {"miti"}
     assert [t.id for t in reports["miti"].tabs] == ["overview", "deep-dive", "more-analysis"]
     sections = {s.id: s for t in reports["miti"].tabs for s in t.sections}
-    assert not {"counts", "miss-buckets", "head-to-head"} & sections.keys()
+    assert set(sections) == {
+        "leaderboard", "verdict", "heatmap", "globals", "lines", "confusion", "rationales",
+        "analysis-verdict", "frontier", "reliability", "grid", "error-vs-length", "baseline"}
     assert sections["globals"].chart.model_dump(by_alias=True) == {
         "use": "table.ranked", "with": {"per": "per_session"}}
     assert [m.use for m in sections["globals"].metrics] == ["global_ratings"]
@@ -161,7 +163,7 @@ def test_combos_param_limits_rows(served):
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
-@pytest.mark.parametrize("report", ["overview", "deep-dive", "analysis"])
+@pytest.mark.parametrize("report", ["overview", "deep-dive", "more-analysis"])
 def test_report_matches_snapshot(served, snapshot, name, report):
     """Every shipped report on every saved scenario: status and body (numbers must not move).
 

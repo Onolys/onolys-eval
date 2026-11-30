@@ -7,14 +7,14 @@
   },
   "combos": [
     {
-      "combo_key": "claude/synthetic-large/low",
+      "combo_key": "miti|claude/synthetic-large/low",
       "engine": "miti",
       "model": null,
       "tier": null,
       "effort": "low"
     },
     {
-      "combo_key": "openai/synthetic-mid/low",
+      "combo_key": "miti|openai/synthetic-mid/low",
       "engine": "oneshot-single",
       "model": null,
       "tier": null,
@@ -34,7 +34,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t11",
           "quote": "Synthetic clinician turn 11.",
@@ -49,7 +49,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t3",
           "quote": "Synthetic clinician turn 3.",
@@ -59,7 +59,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t9",
           "quote": "Synthetic clinician turn 9.",
@@ -69,7 +69,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t3",
           "quote": "Synthetic clinician turn 3.",
@@ -79,7 +79,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t9",
           "quote": "Synthetic clinician turn 9.",
@@ -89,7 +89,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t1",
           "quote": "Synthetic clinician turn 1.",
@@ -99,7 +99,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t1",
           "quote": "Synthetic clinician turn 1.",
@@ -114,7 +114,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t5",
           "quote": "Synthetic clinician turn 5.",
@@ -124,7 +124,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t3",
           "quote": "Synthetic clinician turn 3.",
@@ -134,7 +134,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t3",
           "quote": "Synthetic clinician turn 3.",
@@ -149,7 +149,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t7",
           "quote": "Synthetic clinician turn 7.",
@@ -159,7 +159,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t5",
           "quote": "Synthetic clinician turn 5.",
@@ -169,7 +169,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t7",
           "quote": "Synthetic clinician turn 7.",
@@ -179,7 +179,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t5",
           "quote": "Synthetic clinician turn 5.",
@@ -189,7 +189,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t5",
           "quote": "Synthetic clinician turn 5.",
@@ -204,7 +204,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for cct score 4.",
           "withheld": false,
@@ -221,7 +221,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for cct score 4.",
           "withheld": false,
@@ -238,7 +238,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for cct score 4.",
           "withheld": false,
@@ -255,7 +255,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for cct score 4.",
           "withheld": false,
@@ -277,7 +277,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for sst score 4.",
           "withheld": false,
@@ -294,7 +294,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for sst score 4.",
           "withheld": false,
@@ -311,7 +311,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for sst score 4.",
           "withheld": false,
@@ -328,7 +328,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for sst score 4.",
           "withheld": false,
@@ -350,7 +350,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for partnership score 4.",
           "withheld": false,
@@ -367,7 +367,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for partnership score 4.",
           "withheld": false,
@@ -384,7 +384,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for partnership score 4.",
           "withheld": false,
@@ -401,7 +401,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for partnership score 4.",
           "withheld": false,
@@ -423,7 +423,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for empathy score 4.",
           "withheld": false,
@@ -440,7 +440,7 @@
         },
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for empathy score 4.",
           "withheld": false,
@@ -457,7 +457,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "rationale": "Synthetic reason for empathy score 4.",
           "withheld": false,
@@ -474,7 +474,7 @@
         },
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "rationale": "Synthetic reason for empathy score 4.",
           "withheld": false,
@@ -496,7 +496,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s01",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 2,
           "turn_id": "t7",
           "quote": "Synthetic clinician turn 7.",
@@ -511,7 +511,7 @@
       "snippets": [
         {
           "session_id": "synthetic-s02",
-          "combo_key": "claude/synthetic-large/low",
+          "combo_key": "miti|claude/synthetic-large/low",
           "repeat": 1,
           "turn_id": "t7",
           "quote": "Synthetic clinician turn 7.",
