@@ -203,7 +203,7 @@ it('uses the API tab order without a built-in report order',async()=>{
  await screen.findByRole('tab',{name:'Overview'});
  expect(screen.getAllByRole('tab').map(tab=>tab.textContent)).toEqual(['More analysis','Deep dive','Overview','Line view']);
 });
-it('refetches a narrowed cohort, keeps the original versioned chips and reuses the restored cohort',async()=>{
+it('refetches a narrowed cohort, keeps deselected chips and reuses the restored cohort',async()=>{
  const [first,second]=runs;
  const report=overview();
  report.meta.combos=report.meta.combos.map(combo=>({...combo,label:combo.combo_key===first?'same model (v1)':'same model (v2)'}));
@@ -229,12 +229,62 @@ it('refetches a narrowed cohort, keeps the original versioned chips and reuses t
  expect(client.compareReport).toHaveBeenLastCalledWith([second],'overview',expect.any(AbortSignal));
  expect(screen.queryByText(/paired on/)).toBeNull();
  expect(firstChip().getAttribute('aria-pressed')).toBe('false');
- expect(secondChip()).toHaveProperty('disabled',true);
+ expect(within(group).getByRole('button',{name:/same model$/})).toHaveProperty('disabled',true);
  expect(client.run).toHaveBeenCalledWith(second,expect.any(AbortSignal));
  fireEvent.click(firstChip());
  expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[second,first]}));
  view.rerender(<CompareApp api={client} state={state('overview',[second,first])} navigate={navigate}/>);
  expect(await screen.findByText('paired on 1 of 2 sessions')).toBeTruthy();
+ expect(secondChip().getAttribute('aria-pressed')).toBe('true');
+ expect(client.compareReport).toHaveBeenCalledTimes(2);
+});
+
+it('renumbers selected duplicate runs in chips and reports while keeping their markers',async()=>{
+ const [first,second]=runs;
+ const third='eval-lines-2';
+ const label=(number:number)=>`same model (v1) · Run ${number}`;
+ const reportFor=(ids:string[])=>{
+  const report=overview();
+  const [combo]=report.meta.combos;
+  report.meta.run_ids=ids;
+  report.meta.combos=ids.map((id,index)=>({...combo,combo_key:id,label:label(index+1)}));
+  const leaderboard=report.sections.find(section=>section.id==='leaderboard')!;
+  const rankedRows=leaderboard.rows.filter(row=>row.combo===second);
+  leaderboard.rows=ids.flatMap(id=>rankedRows.map(row=>({...row,combo:id})));
+  const verdict=report.sections.find(section=>section.id==='verdict')!;
+  const winner=label(ids.indexOf(second)+1);
+  verdict.rows[0].extra.text=`Lowest Count error: ${winner}.`;
+  report.sections=[leaderboard,verdict];
+  return report;
+ };
+ const client={...api(),compareReport:vi.fn(async(ids:string[])=>reportFor(ids))};
+ const navigate=vi.fn();
+ const original=[first,second,third];
+ const view=render(<CompareApp api={client} state={state('overview',original)} navigate={navigate}/>);
+ const group=await screen.findByRole('group',{name:'Runs to compare'});
+ const chip=(letter:string)=>within(group).getByRole('img',{name:`Combo ${letter}`}).closest('button')!;
+ expect(within(chip('B')).getByText(label(2))).toBeTruthy();
+ expect(within(chip('C')).getByText(label(3))).toBeTruthy();
+
+ fireEvent.click(chip('A'));
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[second,third]}));
+ view.rerender(<CompareApp api={client} state={navigate.mock.lastCall![0]} navigate={navigate}/>);
+ expect(await screen.findByText(`Lowest Count error: ${label(1)}.`)).toBeTruthy();
+ expect(screen.getByTitle(`count_error: ${label(1)}`)).toBeTruthy();
+ expect(within(chip('B')).getByText(label(1))).toBeTruthy();
+ expect(within(chip('C')).getByText(label(2))).toBeTruthy();
+ const table=within(screen.getByRole('table',{name:'Ranked combos'}));
+ expect(within(table.getByText(label(1)).closest('td')!).getByRole('img',{name:'Combo B'})).toBeTruthy();
+ expect(within(table.getByText(label(2)).closest('td')!).getByRole('img',{name:'Combo C'})).toBeTruthy();
+ expect(chip('A').getAttribute('aria-pressed')).toBe('false');
+
+ fireEvent.click(chip('A'));
+ expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[second,third,first]}));
+ view.rerender(<CompareApp api={client} state={navigate.mock.lastCall![0]} navigate={navigate}/>);
+ expect(await screen.findByText(`Lowest Count error: ${label(2)}.`)).toBeTruthy();
+ expect(chip('A').getAttribute('aria-pressed')).toBe('true');
+ expect(within(chip('B')).getByText(label(2))).toBeTruthy();
+ expect(within(chip('C')).getByText(label(3))).toBeTruthy();
  expect(client.compareReport).toHaveBeenCalledTimes(2);
 });
 

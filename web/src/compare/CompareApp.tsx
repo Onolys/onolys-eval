@@ -100,10 +100,15 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
   const clear=state.combo&&!next.includes(state.combo);
   navigate({...activeState,runs:next,turn:undefined,...(tab==='lines'?{session}:{}),...(clear?{combo:undefined,code:undefined,metric:undefined,only:undefined}:{})});
  };
- const pick=candidates.length>0&&<ComboSelector legend={candidates.map(item=>item.legend)} failed={candidates.flatMap(item=>item.failure?[item.failure]:[])} selected={runs} onChange={changeRuns}/>;
+ const cohortCombos=new Map(data?.meta.combos.map(combo=>[combo.combo_key,combo]));
+ const candidateLegend=candidates.map(({legend})=>{
+  const combo=cohortCombos.get(legend.combo.combo_key);
+  return combo?{...legend,combo,label:combo.label}:legend;
+ });
+ const pick=candidateLegend.length>0&&<ComboSelector legend={candidateLegend} failed={candidates.flatMap(item=>item.failure?[item.failure]:[])} selected={runs} onChange={changeRuns}/>;
  const retryOverview=()=>setCohorts(previous=>{const next={...previous};delete next[runsKey];return next;});
  const active=tab==='overview'?data:entry?.data;
- const legend=candidates.filter(item=>runs.includes(item.legend.combo.combo_key)).map(item=>item.legend);
+ const legend=candidateLegend.filter(item=>runs.includes(item.combo.combo_key));
  const props={state:tab==='lines'?{...activeState,session}:activeState,navigate,legend,api};
  const coverage=tab==='deep-dive'&&active&&'meta' in active?active.meta.cohorts:data?.meta.cohorts;
  const retryTab=()=>setCache(previous=>{const next={...previous};delete next[cacheKey];return next;});
