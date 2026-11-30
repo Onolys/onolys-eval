@@ -1,37 +1,118 @@
 {
-  "eval_run_id": "eval-lines",
-  "has_human": true,
-  "session_labels": {
-    "synthetic-s01": "syn-01",
-    "synthetic-s02": "syn-02"
-  },
-  "combos": {
-    "claude/synthetic-large/low": {
-      "missing": null,
-      "codes": [
-        [],
-        []
-      ],
-      "rationales": [],
-      "agree": null
+ "combos": {
+  "eval-lines": {
+   "agree": {
+    "k": 2,
+    "r": 2
+   },
+   "codes": [
+    [
+     "question"
+    ],
+    [
+     "question"
+    ]
+   ],
+   "missing": null,
+   "rationales": [
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "",
+     "repeat": 0,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": true
     },
-    "openai/synthetic-mid/low": {
-      "missing": "no line-level output",
-      "codes": [],
-      "rationales": [],
-      "agree": null
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for question at t3.",
+     "repeat": 1,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": false
     }
+   ]
   },
-  "coverage": {
-    "eval_status": "done",
-    "cancelled_at": null,
-    "runs_done": 8,
-    "runs_total": 8
-  },
-  "excluded": [],
-  "session_id": "synthetic-s01",
-  "turn_id": "t2",
-  "text": "Synthetic client turn 2.",
-  "human": null,
-  "missing": null
+  "eval-lines-3": {
+   "agree": null,
+   "codes": [],
+   "missing": "no line-level output",
+   "rationales": [
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for gi at t3.",
+     "repeat": 0,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for cr at t3.",
+     "repeat": 0,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for gi at t3.",
+     "repeat": 1,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for cr at t3.",
+     "repeat": 1,
+     "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+     "turn_id": "t3",
+     "withheld": false
+    }
+   ]
+  }
+ },
+ "coverage": {
+  "cancelled_at": null,
+  "eval_status": "done",
+  "runs_done": 8,
+  "runs_total": 8
+ },
+ "excluded": [],
+ "has_human": true,
+ "human": {
+  "codes": [
+   "question"
+  ],
+  "note": null
+ },
+ "missing": null,
+ "pairing": {
+  "of": 2,
+  "paired": 2
+ },
+ "run_ids": [
+  "eval-lines",
+  "eval-lines-3"
+ ],
+ "session_id": "3f21391b6b18b80abb4e0552c11a40f7",
+ "session_labels": {
+  "3f21391b6b18b80abb4e0552c11a40f7": "syn-01",
+  "99edd3b9b7e7964978a0a0051638b194": "syn-02"
+ },
+ "text": "Synthetic clinician turn 3.",
+ "turn_id": "t3"
 }

@@ -7,7 +7,7 @@ import { LineView } from './LineView';
 import { CompareApp } from './CompareApp';
 import type { CompareLines, CompareTurn } from './compareApi';
 import linesFixture from './fixtures/lines.json';
-import { compareFixture, reportFixture, setCountError } from './testReports';
+import { reportFixture, setCountError } from './testReports';
 import turnFixture from './fixtures/turn.json';
 afterEach(cleanup);
 const cssFile='lineView.css'; // variable so Vite does not rewrite new URL() into an asset URL
@@ -16,10 +16,10 @@ const openRatings=()=>fireEvent.click(screen.getByRole('button',{name:'Show glob
 const openReasoning=async()=>fireEvent.click(await screen.findByRole('button',{name:'Show reasoning'}));
 const testCodes=['affirm','confront','cr','emphasize_autonomy','gi','persuade','persuade_permission','question','seek_collab','sr','none','multi'].map(id=>({id,label:id,definition:''}));
 function props() {
- const data=compareFixture(linesFixture) as CompareLines, report=reportFixture('overview');
- report.meta.header.line_sessions=[{session_id:'synthetic-s01',matched_lines:5},{session_id:'uploaded-real-id',matched_lines:8}];
+ const data=structuredClone(linesFixture) as CompareLines, report=reportFixture('overview');
+ report.meta.header.line_sessions=[{session_id:linesFixture.session_id,matched_lines:5},{session_id:'uploaded-real-id',matched_lines:8}];
  const second={...structuredClone(data),session_id:'uploaded-real-id'} as CompareLines;
- const popup=compareFixture(turnFixture) as CompareTurn;
+ const popup=structuredClone(turnFixture) as CompareTurn;
  popup.turn_id='t5';popup.text='Saved text.\n  Spaces preserved.';popup.human={codes:['sr'],note:'Human note.'};
  popup.combos[data.combos[0].combo_key]={missing:null,codes:[['sr'],['cr'],['sr']],rationales:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'',withheld:true}],agree:{k:2,r:3}};
  const api={...createEvalApi('',vi.fn()),compareReports:vi.fn().mockResolvedValue({evaluation:'miti',tabs:[{id:'overview',title:'Overview'},{id:'deep-dive',title:'Deep dive'},{id:'more-analysis',title:'More analysis'}],codes:[]}),run:vi.fn().mockRejectedValue(new Error('unused')),compareReport:vi.fn(async()=>report),compareLines:vi.fn().mockResolvedValue(data),compareAllLines:vi.fn().mockResolvedValue({sessions:[data,second]}),compareTurn:vi.fn().mockResolvedValue(popup),compareReasoning:vi.fn().mockResolvedValue({...linesFixture,groups:[{code:'empathy',snippets:[{session_id:data.session_id,combo_key:data.combos[0].combo_key,repeat:1,rationale:'Exact global reason.\nMore.',withheld:false,evidence:[{turn_id:'t3',quote:'Synthetic clinician turn 3.'}]}]}],next_cursor:null})};
@@ -30,7 +30,7 @@ it('preserves transcript, absent Human vs labelled none, missing lanes and scope
  expect(view.container.querySelector('[data-turn="t2"] [data-human]')?.textContent).toBe('');expect(view.container.querySelector('[data-turn="t3"] [data-human]')?.textContent).toBe('none');
  expect(view.container.querySelector('[data-turn="t5"] [data-transcript]')?.textContent).toBe(p.data.turns[3].text);expect(screen.getAllByText('no line-level output').length).toBeGreaterThan(0);
  openRatings();await openReasoning();expect(await screen.findByText(/Exact global reason/)).toHaveProperty('textContent','Exact global reason.\nMore.');
- expect(p.api.compareReasoning).toHaveBeenCalledWith(p.state.runs,{session:'synthetic-s01',kind:'global'},expect.any(AbortSignal));expect(p.api.compareTurn).not.toHaveBeenCalled();
+ expect(p.api.compareReasoning).toHaveBeenCalledWith(p.state.runs,{session:linesFixture.session_id,kind:'global'},expect.any(AbortSignal));expect(p.api.compareTurn).not.toHaveBeenCalled();
  expect(screen.getByRole('option',{name:'uploaded-real-id · 8 matched lines'})).toBeTruthy();
 });
 it('opens URL popup, preserves rationale and repeats, Escape restores focus',async()=>{
@@ -69,7 +69,7 @@ it('defaults to the most matched real uploaded session',async()=>{
 });
 it('paginates global reasons once per page, preserves old pages and isolates a retry',async()=>{
  const p=props(),payload=await p.api.compareReasoning();p.api.compareReasoning.mockReset().mockRejectedValueOnce(new Error('Global reasons unavailable')).mockResolvedValueOnce({...payload,next_cursor:'page2'}).mockResolvedValueOnce({...payload,groups:[{code:'empathy',snippets:[{...payload.groups[0].snippets[0],rationale:'Second page'}]}]});
- render(<LineView {...p}/>);openRatings();expect(await screen.findByText('Global reasons unavailable')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Retry'}));await openReasoning();await screen.findByText(/Exact global reason/);fireEvent.click(screen.getByRole('button',{name:'Load more global reasons'}));await screen.findByText('Second page');expect(screen.getByText(/Exact global reason/)).toBeTruthy();expect(p.api.compareReasoning).toHaveBeenLastCalledWith(p.state.runs,expect.objectContaining({session:'synthetic-s01',kind:'global',cursor:'page2'}),expect.any(AbortSignal));expect(p.api.compareTurn).not.toHaveBeenCalled();
+ render(<LineView {...p}/>);openRatings();expect(await screen.findByText('Global reasons unavailable')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Retry'}));await openReasoning();await screen.findByText(/Exact global reason/);fireEvent.click(screen.getByRole('button',{name:'Load more global reasons'}));await screen.findByText('Second page');expect(screen.getByText(/Exact global reason/)).toBeTruthy();expect(p.api.compareReasoning).toHaveBeenLastCalledWith(p.state.runs,expect.objectContaining({session:linesFixture.session_id,kind:'global',cursor:'page2'}),expect.any(AbortSignal));expect(p.api.compareTurn).not.toHaveBeenCalled();
 });
 it('filters none and multi against explicit Human labels and selected prediction repeats',()=>{
  const p=props();p.data.lanes.human!.t3=[];
@@ -162,14 +162,14 @@ function fourCombos() {
  return p;
 }
 it('sends the shared four-combo default selection to the line endpoint',async()=>{
- const p=fourCombos();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:'synthetic-s01',only:'disagree'}} navigate={p.navigate}/>);
+ const p=fourCombos();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:linesFixture.session_id,only:'disagree'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Session');
- expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],'synthetic-s01',expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],linesFixture.session_id,expect.any(AbortSignal));
 });
 it('keeps the shared selection when navigating to a particular combo',async()=>{
- const p=fourCombos();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:'synthetic-s01',combo:'c3'}} navigate={p.navigate}/>);
+ const p=fourCombos();render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:linesFixture.session_id,combo:'c3'}} navigate={p.navigate}/>);
  await screen.findByLabelText('Session');
- expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],'synthetic-s01',expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],linesFixture.session_id,expect.any(AbortSignal));
 });
 
 it('renders popup codes as chips; combo codes disagreeing with the human code are warning chips with text',async()=>{
@@ -183,16 +183,16 @@ it('renders popup codes as chips; combo codes disagreeing with the human code ar
 it('uses all four combos by default when their count fits the shared limit',async()=>{
  const p=fourCombos();const err=(value:number|null)=>({value,na:value===null?{reason:'failed'}:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(null)});
- render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:'synthetic-s01'}} navigate={p.navigate}/>);
+ render(<CompareApp api={p.api} state={{view:'compare',runs:p.state.runs,tab:'lines',session:linesFixture.session_id}} navigate={p.navigate}/>);
  await screen.findByLabelText('Session');
- expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],'synthetic-s01',expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1','c2','c3'],linesFixture.session_id,expect.any(AbortSignal));
 });
 it('keeps an explicit combo selection over the shared default',async()=>{
  const p=fourCombos();const err=(value:number)=>({value,na:null});
  setCountError(p.report,{c0:err(9),c1:err(2),c2:err(5),c3:err(1)});
- render(<CompareApp api={p.api} state={{view:'compare',runs:['c0','c1'],tab:'lines',session:'synthetic-s01'}} navigate={p.navigate}/>);
+ render(<CompareApp api={p.api} state={{view:'compare',runs:['c0','c1'],tab:'lines',session:linesFixture.session_id}} navigate={p.navigate}/>);
  await screen.findByLabelText('Session');
- expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1'],'synthetic-s01',expect.any(AbortSignal));
+ expect(p.api.compareLines).toHaveBeenCalledWith(['c0','c1'],linesFixture.session_id,expect.any(AbortSignal));
 });
 
 it('speaker chips differ from combo tag letters and use a compact label',()=>{
@@ -214,7 +214,7 @@ it('does not warn when combo codes equal the human codes in a different order',a
 it('lists sessions by dataset session name, falling back to the id, while option values stay ids',()=>{
  const p=props();render(<LineView {...p}/>);
  const options=Array.from((screen.getByLabelText('Session') as HTMLSelectElement).options);
- expect(options.map(o=>[o.value,o.textContent])).toEqual([['all','All sessions'],['synthetic-s01','syn-01 · 5 matched lines'],['uploaded-real-id','uploaded-real-id · 8 matched lines']]);
+ expect(options.map(o=>[o.value,o.textContent])).toEqual([['all','All sessions'],[linesFixture.session_id,'syn-01 · 5 matched lines'],['uploaded-real-id','uploaded-real-id · 8 matched lines']]);
 });
 
 const allProps=()=>{const p=props();return {...p,state:{...p.state,session:'all'}};};

@@ -106,7 +106,6 @@ def test_compare_rejects_invalid_selection(native_services):
         response = http.get(f"/v1/compare/{endpoint}",
                             params={"runs": ids, "combos": ""}, headers=AUTH)
         assert response.status_code == 422, response.text
-    assert http.get(f"/v1/eval-runs/{first.eval_run_id}/reports", headers=AUTH).status_code == 404
 
 
 def test_cache_uses_unordered_run_ids_and_expires_if_any_run_is_active():

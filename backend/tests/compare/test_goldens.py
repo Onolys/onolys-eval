@@ -21,10 +21,11 @@ def served(compare_world):
     def make(name):
         seeded = compare_world.shared(name)
         c = client(services=seeded.services)
-        base = f"/v1/eval-runs/{seeded.eval_run_id}/compare"
+        base = "/v1/compare"
 
-        def get(path):
-            response = c.get(base + path, headers=AUTH)
+        def get(sid):
+            response = c.get(base + "/lines", headers=AUTH, params={
+                "runs": ",".join(seeded.keys[:4]), "session": sid})
             return {"status": response.status_code, "body": response.json()}
 
         return get, seeded
@@ -34,5 +35,5 @@ def served(compare_world):
 @pytest.mark.parametrize("name", SCENARIOS)
 def test_session_lines_match_golden(served, snap, name):
     get, seeded = served(name)
-    lines = {label: get(f"/sessions/{sid}/lines") for sid, label in seeded.labels.items()}
+    lines = {label: get(sid) for sid, label in seeded.labels.items()}
     assert lines == snap(matcher=round_floats)

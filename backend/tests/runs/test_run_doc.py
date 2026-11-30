@@ -8,9 +8,6 @@ from onolys_eval_backend.eval_group import build_run_doc, session_entry
 from onolys_eval_backend.runs import versions
 from onolys_eval_backend.runs.versions import engine_identity
 
-REMOVED = {"engines", "selection", "combos", "saved_config", "base_preset", "human",
-           "engine_versions"}
-
 
 def _doc():
     combo = {"model": "m", "tier": "t", "effort": "low"}
@@ -36,7 +33,14 @@ def test_run_doc_is_one_engine_one_combo():
     assert doc["eval_git_sha"] == "e" * 40
     assert doc["protocol_version"] == "1"
     assert doc["status"] == "queued"
-    assert not REMOVED & doc.keys()
+    assert set(doc) == {
+        "name", "description", "input", "created_by", "created_at", "status", "cancel_requested",
+        "cancelled_at", "launch_id", "engine", "combo", "combo_key", "route_snapshot", "repeats",
+        "change_goal", "language", "coded_span", "eval_git_sha", "protocol_version",
+        "engine_version", "engine_git_sha", "session_count", "total_units", "completed_units",
+        "done_units", "failed_units", "cancelled_units", "usage", "cost_usd_est",
+        "unpriced_units", "tick_seq", "last_tick_at", "cells_wait", "sessions",
+    }
 
 
 def _dist(version, direct_url):

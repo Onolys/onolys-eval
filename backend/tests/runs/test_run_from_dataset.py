@@ -30,7 +30,6 @@ def test_expansion_one_run_per_engine_and_combo_with_immutable_provenance(servic
     assert all(d["created_by"] == "alice@example.com" for d in docs)
     doc = next(d for d in docs if d["engine"] == "oneshot-single")
     assert doc["protocol_version"] and doc["engine_git_sha"] and doc["eval_git_sha"]
-    assert "saved_config" not in doc and "human" not in doc
     ((sid, entry),) = doc["sessions"].items()
     assert entry["dataset_session_id"] == "one" and entry["transcript_sha256"]
     assert services.repository.get_session(sid).source == "dataset"

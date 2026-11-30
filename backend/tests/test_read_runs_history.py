@@ -25,7 +25,7 @@ def test_history_provenance_and_private_snapshot_paths(services):
                   "cost_usd_est", "unpriced_units", "total_units", "done_units"]:
         assert summary[field] == saved[field]
     body = detail(c, rid)
-    for private in ("input_ref", "sessions", "cells_wait", "saved_config"):
+    for private in ("input_ref", "sessions", "cells_wait"):
         assert private not in summary and private not in body
     assert "gold/" not in str(body)
 

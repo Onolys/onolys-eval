@@ -3,31 +3,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-counts_golden",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-counts_golden",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-counts_golden-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-counts_golden-1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-counts_golden-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-counts_golden-2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-counts_golden-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-counts_golden-3",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -39,11 +55,10 @@
       },
       "dataset_notes": [],
       "disagreement": {},
-      "eval_run_id": "eval-counts_golden",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-counts_golden": [
             {
               "cct": 4,
               "empathy": 4,
@@ -63,7 +78,7 @@
               "sst": 4
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-counts_golden-1": [
             {
               "cct": 4,
               "empathy": 4,
@@ -83,7 +98,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-counts_golden-2": [
             {
               "cct": 4,
               "empathy": 4,
@@ -103,7 +118,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-counts_golden-3": [
             {
               "cct": 4,
               "empathy": 4,
@@ -160,6 +175,16 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-counts_golden",
+        "eval-counts_golden-1",
+        "eval-counts_golden-2",
+        "eval-counts_golden-3"
+      ],
       "session_id": "458595c37d2fcdf5115f02bdd7417634",
       "session_labels": {
         "458595c37d2fcdf5115f02bdd7417634": "syn-01",
@@ -254,31 +279,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-counts_golden",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-counts_golden",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-counts_golden-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-counts_golden-1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-counts_golden-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-counts_golden-2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-counts_golden-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-counts_golden-3",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -290,11 +331,10 @@
       },
       "dataset_notes": [],
       "disagreement": {},
-      "eval_run_id": "eval-counts_golden",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-counts_golden": [
             {
               "cct": 3,
               "empathy": 3,
@@ -314,7 +354,7 @@
               "sst": 3
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-counts_golden-1": [
             {
               "cct": 3,
               "empathy": 3,
@@ -334,7 +374,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-counts_golden-2": [
             {
               "cct": 3,
               "empathy": 3,
@@ -354,7 +394,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-counts_golden-3": [
             {
               "cct": 3,
               "empathy": 3,
@@ -411,6 +451,16 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-counts_golden",
+        "eval-counts_golden-1",
+        "eval-counts_golden-2",
+        "eval-counts_golden-3"
+      ],
       "session_id": "786b7c3024c2223635f1d0ad3eee717b",
       "session_labels": {
         "458595c37d2fcdf5115f02bdd7417634": "syn-01",

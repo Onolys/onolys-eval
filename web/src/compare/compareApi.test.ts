@@ -1,12 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { createEvalApi, ApiError } from '../api';
 import { ComparePayloadError } from './compareApi';
-import rawReasoning from './fixtures/reasoning.json';
-import rawLines from './fixtures/lines.json';
-import rawTurn from './fixtures/turn.json';
-import { compareFixture, reportFixture } from './testReports';
+import reasoning from './fixtures/reasoning.json';
+import lines from './fixtures/lines.json';
+import turn from './fixtures/turn.json';
+import { reportFixture } from './testReports';
 const runs = ['r1', 'r2'];
-const reasoning = compareFixture(rawReasoning), lines = compareFixture(rawLines), turn = compareFixture(rawTurn);
 
 it('loads the drill-down projections with the selected runs and endpoint-specific filters', async () => {
  const fetcher=vi.fn(); const api=createEvalApi('https://eval/',fetcher); const signal=new AbortController().signal;

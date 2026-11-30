@@ -1,8 +1,6 @@
-"""The web report fixtures are the real `/reports/{tab}` responses for the `lines` scenario
-(its two MITI combos).
+"""The web fixtures record compare responses from the synthetic 'lines' scenario.
 
-`pytest tests/test_web_fixtures.py` fails when a fixture drifts from the backend;
-`UPDATE_WEB_FIXTURES=1 pytest tests/test_web_fixtures.py` rewrites them (a deliberate refresh).
+Run under the Firestore emulator. Set UPDATE_WEB_FIXTURES=1 to deliberately refresh them.
 """
 import json
 import os
@@ -12,24 +10,32 @@ import pytest
 from helpers.app import AUTH, client
 
 FIXTURES = Path(__file__).resolve().parents[2] / "web/src/compare/fixtures"
-# fixture file -> report tab id
-# The two MITI combos keep the fixtures small; the scenario also holds two oneshot combos.
-COMBOS = "miti|claude/synthetic-large/low,miti|openai/synthetic-mid/low"
-TABS = {"report-overview": "overview", "report-deep-dive": "deep-dive",
-        "report-analysis": "more-analysis"}
+ENDPOINTS = {
+    "report-overview": "reports/overview",
+    "report-deep-dive": "reports/deep-dive",
+    "report-analysis": "reports/more-analysis",
+    "reasoning": "reasoning",
+    "lines": "lines",
+    "turn": "turn",
+}
 
 
-def dump(body):
-    return json.dumps(body, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
-
-
-@pytest.mark.parametrize("fixture,tab", TABS.items())
-def test_web_report_fixture_matches_backend(compare_world, fixture, tab):
+@pytest.mark.parametrize("fixture,endpoint", ENDPOINTS.items())
+def test_web_fixture_matches_backend(compare_world, fixture, endpoint):
     seeded = compare_world.shared("lines")
+    run_ids = [seeded.key("miti", "A"), seeded.key("miti", "B")]
+    params = {}
+    if fixture in {"lines", "turn"}:
+        run_ids[1] = seeded.key("oneshot-single", "B")
+        params["session"] = seeded.sids[0]
+    if fixture == "turn":
+        params["turn_id"] = "t3"
+
     response = client(services=seeded.services).get(
-        f"/v1/eval-runs/{seeded.eval_run_id}/reports/{tab}", params={"combos": COMBOS}, headers=AUTH)
-    assert response.status_code == 200
+        f"/v1/compare/{endpoint}", params={**params, "runs": ",".join(run_ids)}, headers=AUTH)
+    assert response.status_code == 200, response.text
+    body = response.json()
     path = FIXTURES / f"{fixture}.json"
     if os.environ.get("UPDATE_WEB_FIXTURES"):
-        path.write_text(dump(response.json()))
-    assert json.loads(path.read_text()) == json.loads(dump(response.json()))
+        path.write_text(json.dumps(body, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+    assert json.loads(path.read_text()) == body

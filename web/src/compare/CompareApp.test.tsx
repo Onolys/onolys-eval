@@ -6,7 +6,7 @@ import { ApiError, createEvalApi } from '../api';
 import { CompareApp, comboLetter } from './CompareApp';
 import type { Report, ReportMeta } from './report/types';
 import { parseCompareUrl } from './compareUrl';
-import { compareFixture, reportFixture } from './testReports';
+import { reportFixture } from './testReports';
 import linesFixture from './fixtures/lines.json';
 afterEach(cleanup);
 const css=readFileSync(`${import.meta.dirname}/compare.css`,'utf8');
@@ -60,7 +60,7 @@ it.each([[404,'not_found','Run not found'],[409,'no_completed_runs','No complete
 
 it('handles a tab-local transcript conflict and aborts in-flight requests on unmount',async()=>{
  const client={...api(),compareLines:vi.fn().mockRejectedValue(new ApiError('conflict',409,'transcript_changed'))};
- const view=render(<CompareApp api={client} state={{...state('lines'),session:'synthetic-s01'}} navigate={vi.fn()}/>);
+ const view=render(<CompareApp api={client} state={{...state('lines'),session:linesFixture.session_id}} navigate={vi.fn()}/>);
  expect(await screen.findByText('The saved transcript changed since this run; lines cannot be shown.')).toBeTruthy();
  view.unmount();expect((client.compareLines.mock.calls[0] as unknown as [string[],string,AbortSignal])[2].aborted).toBe(true);
  expect((client.compareReport.mock.calls[0] as unknown as [string[],string,AbortSignal])[2].aborted).toBe(true);
@@ -72,7 +72,7 @@ it('retries an overview failure and uses the report model when saved details omi
  expect((await screen.findByRole('alert')).textContent).toContain('temporary');
  fireEvent.click(screen.getByRole('button',{name:'Retry'}));
  const combo = overview().meta.combos[0];
- expect(await screen.findByRole('button',{name:new RegExp([combo.engine,combo.model,combo.tier,combo.effort].join(' · '))})).toBeTruthy();
+ expect(await screen.findByRole('button',{name:new RegExp(combo.label)})).toBeTruthy();
  expect(client.run).not.toHaveBeenCalled();
 });
 it('uses saved progress for the cancelled partial badge while retaining AI coverage',async()=>{
@@ -86,7 +86,7 @@ it('uses saved progress for the cancelled partial badge while retaining AI cover
  expect(screen.getByText('7 of 10 runs done')).toBeTruthy();
 });
 it('rejects malformed report payloads with local Retry and keeps other tabs usable',async()=>{
- const lines=compareFixture(linesFixture);let lineAttempts=0;
+ const lines=structuredClone(linesFixture);let lineAttempts=0;
  const fetcher=vi.fn(async(input:RequestInfo|URL)=>{
   const path=new URL(String(input),'https://eval').pathname;
   if(path.endsWith('/reports'))return new Response(JSON.stringify(discovered));
@@ -96,7 +96,7 @@ it('rejects malformed report payloads with local Retry and keeps other tabs usab
   if(path.endsWith('/reasoning'))return new Response(JSON.stringify({...lines,groups:[],next_cursor:null}));
   return new Response(JSON.stringify({detail:{code:'not_found'}}),{status:404});
  });
- const client=createEvalApi('https://eval',fetcher),navigate=vi.fn(),lineState={...state('lines'),session:'synthetic-s01'};
+ const client=createEvalApi('https://eval',fetcher),navigate=vi.fn(),lineState={...state('lines'),session:linesFixture.session_id};
  const view=render(<CompareApp api={client} state={lineState} navigate={navigate}/>);
  expect((await screen.findByRole('alert')).textContent).toContain('invalid compare response');expect(screen.getByRole('button',{name:'Retry'})).toBeTruthy();
  view.rerender(<CompareApp api={client} state={state('more-analysis')} navigate={navigate}/>);await screen.findByRole('heading',{name:'More analysis'});expect(screen.queryByRole('alert')).toBeNull();
@@ -126,11 +126,11 @@ it('renders the combo picker once above the tabs on every tab and uses a wrappin
  expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('compare-tab-deep-dive');
 });
 it('shows the picker chips on all four tabs, including Line view and More analysis',async()=>{
- const client={...api(),compareLines:vi.fn().mockResolvedValue(compareFixture(linesFixture))};
+ const client={...api(),compareLines:vi.fn().mockResolvedValue(structuredClone(linesFixture))};
  const view=render(<CompareApp api={client} state={state()} navigate={vi.fn()}/>);
  await screen.findByRole('heading',{name:'Compare runs'});
  for(const tab of ['overview','deep-dive','more-analysis','lines']){
-  view.rerender(<CompareApp api={client} state={{...state(tab),session:'synthetic-s01'}} navigate={vi.fn()}/>);await act(async()=>{});
+  view.rerender(<CompareApp api={client} state={{...state(tab),session:linesFixture.session_id}} navigate={vi.fn()}/>);await act(async()=>{});
   const group=screen.getByRole('group',{name:'Runs to compare'});
   expect(within(group).getAllByRole('button')).toHaveLength(overview().meta.combos.length+1);
  }
@@ -242,7 +242,7 @@ it('replaces a stale line session and turn when the selected runs change the ses
  const prior=overview(), next=overview();
  prior.meta.header.line_sessions=[{session_id:'previous-id',matched_lines:2}];
  next.meta.header.line_sessions=[{session_id:'current-id',matched_lines:2}];
- const lines=compareFixture(linesFixture);
+ const lines=structuredClone(linesFixture);
  const client={...api(),compareReport:vi.fn(async(ids:string[])=>ids.length===1?next:prior),compareLines:vi.fn().mockResolvedValue(lines),compareTurn:vi.fn()};
  const navigate=vi.fn();
  const view=render(<CompareApp api={client} state={{...state('lines'),session:'previous-id'}} navigate={navigate}/>);

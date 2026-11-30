@@ -11,7 +11,7 @@ import { MoreAnalysis } from './MoreAnalysis';
 import { LineView } from './LineView';
 import type { CompareLines } from './compareApi';
 import lines from './fixtures/lines.json';
-import { compareFixture, reportFixture } from './testReports';
+import { reportFixture } from './testReports';
 import { ComboValueTable } from './report/ComboValueTable';
 import { pivotRows } from './report/helpers';
 import type { ReportRow } from './report/types';
@@ -37,7 +37,7 @@ it.each([320, 768, 1280])('retains accessible chart/table structure at the %ipx 
   <Overview {...props} data={overview}/>
   <DeepDive {...props} codes={[]} data={deep}/>
   <MoreAnalysis {...props} data={analysis}/>
-  <LineView {...props} codes={[]} data={compareFixture(lines) as CompareLines}/>
+  <LineView {...props} codes={[]} data={lines as CompareLines}/>
  </>);
  // Every remaining scroll region (Overview/MoreAnalysis/LineView) must stay named and keyboard-focusable.
  view.container.querySelectorAll('[role="region"]').forEach(region => {

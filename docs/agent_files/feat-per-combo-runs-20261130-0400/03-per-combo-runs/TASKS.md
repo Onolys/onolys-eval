@@ -17,7 +17,7 @@ Source of truth: 03-per-combo-runs/PRD.md. Repo is eval (Onolys/onolys-eval, bra
 | 7 | Web: NewRun duplicate popup, rerun prefill removed | 5, 6 | done |
 | 8 | Backend: multi-run compare loader and `/v1/compare/*` | 3, 5, 02 | done |
 | 9 | Web: `runs=` compare state, picker, "paired on k of N" | 6, 8, 02 | done |
-| 10 | Fixtures, snapshots, parity test, removal grep gate | 9 | todo |
+| 10 | Fixtures, snapshots, parity test, removal grep gate | 9 | done |
 | 11 | Deploy purge of old eval data (agent) | 10 | todo |
 
 ## Task 1 — Run doc shape and `engine_identity()` seam

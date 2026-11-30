@@ -3,31 +3,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-no_labels_hlqc",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-no_labels_hlqc-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-no_labels_hlqc-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc-2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-no_labels_hlqc-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-3",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -39,11 +55,10 @@
       },
       "dataset_notes": [],
       "disagreement": {},
-      "eval_run_id": "eval-no_labels_hlqc",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-no_labels_hlqc": [
             {
               "cct": 5,
               "empathy": 5,
@@ -51,7 +66,7 @@
               "sst": 4
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-no_labels_hlqc-1": [
             {
               "cct": 5,
               "empathy": 5,
@@ -59,7 +74,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-no_labels_hlqc-2": [
             {
               "cct": 5,
               "empathy": 5,
@@ -67,7 +82,7 @@
               "sst": 4
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-no_labels_hlqc-3": [
             {
               "cct": 5,
               "empathy": 5,
@@ -91,6 +106,16 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-no_labels_hlqc",
+        "eval-no_labels_hlqc-1",
+        "eval-no_labels_hlqc-2",
+        "eval-no_labels_hlqc-3"
+      ],
       "session_id": "b7ed33a41e0464056f22300db6516478",
       "session_labels": {
         "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
@@ -153,31 +178,47 @@
     "body": {
       "combos": [
         {
-          "combo_key": "miti|claude/synthetic-large/low",
+          "combo_key": "eval-no_labels_hlqc",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "miti|openai/synthetic-mid/low",
+          "combo_key": "eval-no_labels_hlqc-1",
           "effort": "low",
           "engine": "miti",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-1",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         },
         {
-          "combo_key": "oneshot-single|claude/synthetic-large/low",
+          "combo_key": "eval-no_labels_hlqc-2",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "claude/synthetic-large/low (v1) · eval-no_labels_hlqc-2",
           "model": "claude",
+          "status": "done",
           "tier": "synthetic-large"
         },
         {
-          "combo_key": "oneshot-single|openai/synthetic-mid/low",
+          "combo_key": "eval-no_labels_hlqc-3",
           "effort": "low",
           "engine": "oneshot-single",
+          "engine_version": 1,
+          "failed_units": 0,
+          "label": "openai/synthetic-mid/low (v1) · eval-no_labels_hlqc-3",
           "model": "openai",
+          "status": "done",
           "tier": "synthetic-mid"
         }
       ],
@@ -189,11 +230,10 @@
       },
       "dataset_notes": [],
       "disagreement": {},
-      "eval_run_id": "eval-no_labels_hlqc",
       "excluded": [],
       "globals": {
         "combos": {
-          "miti|claude/synthetic-large/low": [
+          "eval-no_labels_hlqc": [
             {
               "cct": 4,
               "empathy": 4,
@@ -201,7 +241,7 @@
               "sst": 3
             }
           ],
-          "miti|openai/synthetic-mid/low": [
+          "eval-no_labels_hlqc-1": [
             {
               "cct": 4,
               "empathy": 4,
@@ -209,7 +249,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|claude/synthetic-large/low": [
+          "eval-no_labels_hlqc-2": [
             {
               "cct": 4,
               "empathy": 4,
@@ -217,7 +257,7 @@
               "sst": 3
             }
           ],
-          "oneshot-single|openai/synthetic-mid/low": [
+          "eval-no_labels_hlqc-3": [
             {
               "cct": 4,
               "empathy": 4,
@@ -241,6 +281,16 @@
       "has_human": true,
       "lanes": {},
       "missing": "human",
+      "pairing": {
+        "of": 2,
+        "paired": 2
+      },
+      "run_ids": [
+        "eval-no_labels_hlqc",
+        "eval-no_labels_hlqc-1",
+        "eval-no_labels_hlqc-2",
+        "eval-no_labels_hlqc-3"
+      ],
       "session_id": "0ff1f7071dbecad429064ebf4993ee32",
       "session_labels": {
         "0ff1f7071dbecad429064ebf4993ee32": "syn-02",
