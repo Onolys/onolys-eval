@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.metrics.line_drilldown import session_lanes, turn_lane
 from onolys_eval.metrics.lines import NO_LINE_OUTPUT, no_line_output
 from onolys_eval.summary.gold_view import GoldProjection, LineLabel
@@ -31,11 +32,18 @@ def data(sessions, keys):
     return SimpleNamespace(sessions=sessions, line_sessions=sessions, keys=keys)
 
 
+def test_miti_parts_is_registered():
+    assert "miti-parts" in EVALUATION_IDS
+
+
 def test_no_line_output_rule():
     assert no_line_output([run({}, has_lines=False)])
     assert not no_line_output([run({})])
     assert no_line_output([run({})], "oneshot-single")
+    assert no_line_output([run({})], "oneshot-split")
     assert not no_line_output([run({})], "miti")
+    assert not no_line_output([run({})], "miti-parts")
+    assert no_line_output([run({}, has_lines=False)], "miti-parts")
 
 
 def test_lanes_flag_disagreement_and_missing_line_output():
@@ -72,16 +80,21 @@ def test_lanes_group_reasons_in_repeat_order_and_verify_quotes():
     }
 
 
-@pytest.mark.parametrize("evaluation", ["miti-parts", "miti-jev"])
-def test_lanes_return_only_verified_quotes_for_evaluations_without_reasons(evaluation):
+@pytest.mark.parametrize(("evaluation", "missing", "expected_turns"), [
+    ("miti-parts", None, {"t1": [["question", "sr"]], "t2": [[]]}),
+    ("miti-jev", NO_LINE_OUTPUT, {}),
+])
+def test_lanes_return_only_verified_quotes_for_evaluations_without_reasons(
+    evaluation, missing, expected_turns,
+):
     quote_run = replace(run({"t1": ["question", "sr"]}), engine=evaluation, instances=(
         Instance(0, "question", "t1", "x1"), Instance(1, "sr", "t1", "x2")),
         rationales={0: "Do not include this reason", 1: ""})
     lanes, _ = session_lanes(human({"t1": ["question"]}), {"A": [quote_run]},
                              {"A": evaluation}, ["A"], turns(2))
     assert lanes["A"]["supports_reasons"] is False
-    assert lanes["A"]["missing"] == NO_LINE_OUTPUT
-    assert lanes["A"]["turns"] == {}
+    assert lanes["A"]["missing"] == missing
+    assert lanes["A"]["turns"] == expected_turns
     assert lanes["A"]["reasons"]["t1"] == [[
         {"code": "question", "quote": "x1"}, {"code": "sr", "quote": None},
     ]]

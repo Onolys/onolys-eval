@@ -9,11 +9,20 @@ from onolys_engine import FixtureClient, LLMBadOutput, LLMError, LLMUnavailable,
 
 def reply(request, evaluation, report=None):
     name = request.response_model.__name__
-    base = fixture_reply(request, evaluation) if name != "OneshotResponse" else {"tips": []}
+    user = json.loads(next(message.content for message in request.messages if message.role == "user"))
+    if name == "PartResponse":
+        codes = {entry["quote"]: item["item_id"]
+                 for item in (report or {}).get("behaviours", []) for entry in item["instances"]}
+        return {"parts": [{"id": part["id"], "code": codes.get(part["text"])}
+                          for turn in user["turns"] for part in turn.get("parts", [])
+                          if "id" in part]}
+
+    # The parts evaluation shares the MITI globals and tips and has no recorded fixture.
+    fixture_evaluation = "miti" if evaluation == "miti-parts" else evaluation
+    base = fixture_reply(request, fixture_evaluation) if name != "OneshotResponse" else {"tips": []}
     if report is None and name != "OneshotResponse":
         return base
 
-    user = json.loads(next(message.content for message in request.messages if message.role == "user"))
     by_turn = {}
     labels = {}
     for item in (report or {}).get("behaviours", []):

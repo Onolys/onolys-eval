@@ -1,0 +1,233 @@
+{
+ "behaviours": [
+  {
+   "instances": [],
+   "item_id": "gi",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "persuade",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "persuade_permission",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [
+    {
+     "end": 16,
+     "id": "i1",
+     "quote": "What has helped?",
+     "rationale": "",
+     "start": 0,
+     "turn_id": "t1"
+    }
+   ],
+   "item_id": "question",
+   "onolys_count": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "sr",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "cr",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [
+    {
+     "end": 38,
+     "id": "i2",
+     "quote": "You have worked hard.",
+     "rationale": "",
+     "start": 17,
+     "turn_id": "t1"
+    }
+   ],
+   "item_id": "affirm",
+   "onolys_count": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "values": [
+     1.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "seek_collab",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "emphasize_autonomy",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  },
+  {
+   "instances": [],
+   "item_id": "confront",
+   "onolys_count": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "values": [
+     0.0
+    ]
+   }
+  }
+ ],
+ "globals": [
+  {
+   "item_id": "cct",
+   "onolys": {
+    "evidence": [
+     {
+      "end": 38,
+      "quote": "What has helped? You have worked hard.",
+      "start": 0,
+      "turn_id": "t1"
+     },
+     {
+      "end": 24,
+      "quote": "Synthetic client turn 2.",
+      "start": 0,
+      "turn_id": "t2"
+     }
+    ],
+    "reason": "Synthetic reason for cct.",
+    "score": 3,
+    "source": "model"
+   }
+  },
+  {
+   "item_id": "sst",
+   "onolys": {
+    "evidence": [
+     {
+      "end": 38,
+      "quote": "What has helped? You have worked hard.",
+      "start": 0,
+      "turn_id": "t1"
+     },
+     {
+      "end": 24,
+      "quote": "Synthetic client turn 2.",
+      "start": 0,
+      "turn_id": "t2"
+     }
+    ],
+    "reason": "Synthetic reason for sst.",
+    "score": 3,
+    "source": "model"
+   }
+  },
+  {
+   "item_id": "partnership",
+   "onolys": {
+    "evidence": [
+     {
+      "end": 38,
+      "quote": "What has helped? You have worked hard.",
+      "start": 0,
+      "turn_id": "t1"
+     },
+     {
+      "end": 24,
+      "quote": "Synthetic client turn 2.",
+      "start": 0,
+      "turn_id": "t2"
+     }
+    ],
+    "reason": "Synthetic reason for partnership.",
+    "score": 3,
+    "source": "model"
+   }
+  },
+  {
+   "item_id": "empathy",
+   "onolys": {
+    "evidence": [
+     {
+      "end": 38,
+      "quote": "What has helped? You have worked hard.",
+      "start": 0,
+      "turn_id": "t1"
+     },
+     {
+      "end": 24,
+      "quote": "Synthetic client turn 2.",
+      "start": 0,
+      "turn_id": "t2"
+     }
+    ],
+    "reason": "Synthetic reason for empathy.",
+    "score": 3,
+    "source": "model"
+   }
+  }
+ ],
+ "tips": []
+}

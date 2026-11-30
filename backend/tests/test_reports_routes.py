@@ -14,7 +14,6 @@ from helpers.compare_edits import (
     edit_report,
 )
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.summary import run_report
 
 from onolys_eval_backend.compare import request as compare_request
 from onolys_eval_backend.compare.source import ServiceEvalRunSource
@@ -623,8 +622,6 @@ def test_globals_surfaces_safe_context_for_malformed_tips(routes, tips, context)
 def test_globals_omits_quote_only_reasons_and_marks_unavailable_modes(routes, monkeypatch):
     seeded, _, get, base = routes("lines", own=True)
     key = seeded.key("miti", "A")
-    # The reason rule applies when these future evaluation IDs have parsed global records.
-    monkeypatch.setattr(run_report, "EVALUATION_IDS", (*run_report.EVALUATION_IDS, "miti-parts"))
     engines = {seeded.cell_id(0, "miti", "A", repeat=0): "miti-parts",
                seeded.cell_id(0, "miti", "A", repeat=1): "miti-jev"}
     run_doc = ServiceEvalRunSource.run_doc

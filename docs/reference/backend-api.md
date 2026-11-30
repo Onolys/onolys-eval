@@ -63,7 +63,7 @@ used for audio takes the URL and headers returned by the upload-start route.
 |---|---|---|
 | `GET` | `/healthz` | Return service status to an authenticated user |
 | `GET` | `/v1/me` | Confirm Firebase and allowlist access |
-| `GET` | `/v1/options` | List engines and models with their tiers and efforts, and defaults for dataset and upload modes |
+| `GET` | `/v1/options` | List evaluations (`miti`, `oneshot-single`, `oneshot-split`, `miti-parts`), models with their tiers and efforts, and defaults for dataset and upload modes |
 | `GET` | `/v1/datasets` | List datasets and original-source metadata |
 | `GET` | `/v1/datasets/{dataset_id}` | List sessions, gold availability and coded spans for a dataset |
 | `POST` | `/v1/uploads` | Prepare a multipart upload with a transcript or supported small audio file, optional gold and session settings |
@@ -78,8 +78,8 @@ used for audio takes the URL and headers returned by the upload-start route.
 | `POST` | `/v1/runs/{run_id}/cancel` | Request cancellation of work that has yet to start |
 | `POST` | `/v1/runs/{run_id}/rerun` | Create one run using the saved input and route configuration |
 | `POST` | `/v1/runs/{run_id}/delete` | Accept asynchronous deletion of a finished run with `confirm_run_id` in the body. Returns 202 |
-| `GET` | `/v1/compare/reports` | List YAML-defined report tabs and MITI codes |
-| `GET` | `/v1/compare/reports/{tab_id}` | Render one report tab with metrics and coverage |
+| `GET` | `/v1/compare/reports` | List YAML-defined report tabs and MITI codes for the selected evaluations, including `miti-parts` |
+| `GET` | `/v1/compare/reports/{tab_id}` | Render one report tab with metrics and coverage. `miti-parts` supports line and slot agreement when aligned human labels are available |
 | `GET` | `/v1/compare/reasoning` | Page through rationale snippets, evidence and eligible human notes |
 | `GET` | `/v1/compare/line-matches` | Return aligned line counts by session |
 | `GET` | `/v1/compare/line-table` | Return MITI line agreement and aligned counts per session and run |

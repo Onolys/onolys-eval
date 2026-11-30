@@ -7,6 +7,7 @@ import { LineView } from './LineView';
 import { CompareApp } from './CompareApp';
 import type { CompareLines, CompareTurn, ModelLane } from './compareApi';
 import linesFixture from './fixtures/lines.json';
+import partsFixture from './fixtures/miti-parts.json';
 import { reportFixture, setCountError } from './testReports';
 import turnFixture from './fixtures/turn.json';
 afterEach(cleanup);
@@ -86,6 +87,33 @@ it.each(['miti-parts','miti-jev'])('keeps only verified quotes and omits the swi
  const cell=within(row).getAllByRole('cell').at(-1)!;
  expect(within(cell).getByText('sr: "Verified text"')).toBeTruthy();
  expect(within(cell).queryByText(/cr:|question:|reason withheld/)).toBeNull();
+});
+
+it('shows each saved MITI parts quote with no reason text in its lane or popup', async () => {
+ const p = props();
+ const data = partsFixture.lines as CompareLines;
+ const popup = partsFixture.turn as CompareTurn;
+ const state = { ...p.state, runs: data.run_ids, session: data.session_id };
+ const legend = [{ combo: data.combos[0], letter: 'A', label: data.combos[0].label }];
+ p.api.compareTurn.mockResolvedValue(popup);
+ const view = render(<LineView {...p} data={data} state={state} legend={legend}/>);
+
+ const trigger = screen.getByRole('button', { name: 'Inspect turn t1' });
+ const lane = within(trigger.closest('tr')!).getAllByRole('cell').at(-1)!;
+ expect(within(lane).getByText('question: "What has helped?"')).toBeTruthy();
+ expect(within(lane).getByText('affirm: "You have worked hard."')).toBeTruthy();
+ expect(within(lane).queryByText(/withheld/)).toBeNull();
+ expect(screen.queryByRole('switch', { name: 'Show reasons' })).toBeNull();
+
+ fireEvent.click(trigger);
+ expect(p.navigate).toHaveBeenCalledWith({ ...state, turn: 't1' });
+ view.rerender(<LineView {...p} data={data} state={{ ...state, turn: 't1' }} legend={legend}/>);
+ const dialog = within(await screen.findByRole('dialog'));
+ await dialog.findByText('What has helped?', { selector: 'blockquote' });
+ expect(dialog.getAllByRole('blockquote').map(quote => quote.textContent)).toEqual([
+  'What has helped?', 'You have worked hard.',
+ ]);
+ expect(dialog.queryAllByText(/withheld/)).toHaveLength(0);
 });
 
 it('preserves transcript, absent Human vs labelled none, missing lanes and scoped globals',async()=>{

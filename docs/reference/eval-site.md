@@ -17,7 +17,8 @@ issued by the operator in the separate `onolys-eval` Firebase project.
    `T:` for the clinician and `C:` for the client. When the upload asks you to
    identify the clinician, review the speaker samples and confirm the label.
 3. Select **Engines**, **Models**, **Tiers** and **Efforts**. Each model has its
-   own tiers, and each tier lists its supported efforts. The preview shows
+   own tiers, and each tier lists its supported efforts. Select `miti-parts`
+   to assign codes to parts within clinician turns. The preview shows
    valid combinations, skipped combinations and planned units. The site
    gets its options and mode-specific defaults from `GET /v1/options`. The
    defaults use the configured production evaluation and resolved `mid`
@@ -88,6 +89,10 @@ with a reason, such as missing line output. Select a row to open its transcript
 evidence below. Use the filters to focus on particular codes or disagreements,
 and select a turn to inspect the human code and saved engine evidence where
 available.
+
+For `miti-parts`, line agreement uses the combined codes from all parts of
+each clinician turn. Slot agreement uses the same fixed transcript volleys as
+`miti`. The turn popup shows each saved part as a quote.
 
 ### Engine changes and cost
 

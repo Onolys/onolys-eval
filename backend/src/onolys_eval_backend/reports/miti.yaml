@@ -1,4 +1,4 @@
-evaluations: [miti, oneshot-single, oneshot-split]
+evaluations: [miti, oneshot-single, oneshot-split, miti-parts]
 title: MITI
 tabs:
   - id: overview

@@ -2,5 +2,6 @@
 
 DEFAULT_EVALUATION = "miti"
 LINE_TABLE_EVALUATION = DEFAULT_EVALUATION
-EVALUATION_IDS = (DEFAULT_EVALUATION, "oneshot-single", "oneshot-split")
+EVALUATION_IDS = (DEFAULT_EVALUATION, "oneshot-single", "oneshot-split", "miti-parts")
+LINE_EVALUATIONS = (DEFAULT_EVALUATION, "miti-parts")
 EVALUATIONS_WITHOUT_REASONS = ("miti-parts", "miti-jev")
