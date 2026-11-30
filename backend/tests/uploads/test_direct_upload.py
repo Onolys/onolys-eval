@@ -5,8 +5,10 @@ import json
 import pytest
 from helpers.app import AUTH, client
 from helpers.uploads import gold, transcript, upload
+from onolys_engine import MAX_CHANGE_GOAL_CHARS
 
 from onolys_eval_backend.constants import MAX_BODY_BYTES
+from onolys_eval_backend.storage import read_json
 
 
 @pytest.mark.parametrize(
@@ -25,7 +27,7 @@ def test_transcripts_persist_v1_and_infer_roles(services, name, mime, data):
     saved = services.repository.get_upload(body["upload_id"])
     assert saved["created_by"] == "alice@example.com"
     assert saved["change_goal"] == "test goal"
-    actual = services.audio_bucket.read_json(saved["transcript_path"])
+    actual = read_json(services.audio_bucket, saved["transcript_path"])
     assert actual["turns"][0]["role"] == "clinician"
     assert services.enqueued == []
     assert c.get(f"/v1/uploads/{body['upload_id']}", headers=AUTH).json() == body
@@ -40,7 +42,7 @@ def test_unknown_speakers_need_observed_pick(services):
     assert c.post(path, headers=AUTH, json={"clinician_speaker": "invented"}).status_code == 422
     assert c.post(path, headers=AUTH, json={"clinician_speaker": "T"}).json()["status"] == "ready"
     saved = services.repository.get_upload(body["upload_id"])
-    assert services.audio_bucket.read_json(saved["transcript_path"])["turns"][1]["role"] == "client"
+    assert read_json(services.audio_bucket, saved["transcript_path"])["turns"][1]["role"] == "client"
 
 
 @pytest.mark.parametrize(
@@ -56,7 +58,7 @@ def test_invalid_upload_has_no_writes(services, name, mime, data, extra, status)
     response = upload(client(services=services), name, data, mime, data=extra)
     assert response.status_code == status
     assert "secret" not in response.text
-    assert services.audio_bucket.list("") == [] and services.enqueued == []
+    assert services.audio_bucket.list_keys("") == [] and services.enqueued == []
 
 
 def test_bad_gold_before_any_write(services):
@@ -70,7 +72,7 @@ def test_bad_gold_before_any_write(services):
         },
     )
     assert response.status_code == 422 and "secret" not in response.text
-    assert services.audio_bucket.list("") == [] and services.enqueued == []
+    assert services.audio_bucket.list_keys("") == [] and services.enqueued == []
 
 
 def test_body_and_file_limits(services, monkeypatch):
@@ -79,11 +81,11 @@ def test_body_and_file_limits(services, monkeypatch):
     monkeypatch.setattr(validation, "MAX_BODY_BYTES", 100)
     response = upload(client(services=services))
     assert response.status_code == 413
-    assert services.audio_bucket.list("") == []
+    assert services.audio_bucket.list_keys("") == []
     monkeypatch.setattr(validation, "MAX_BODY_BYTES", 100000)
     monkeypatch.setattr(direct, "MAX_TRANSCRIPT_BYTES", 10)
     assert upload(client(services=services)).status_code == 413
-    assert services.audio_bucket.list("") == []
+    assert services.audio_bucket.list_keys("") == []
 
 
 @pytest.mark.parametrize("invalid", [None, "id", "span"])
@@ -103,12 +105,12 @@ def test_gold_validates_ids_and_span_before_writes(services, invalid):
     )
     if invalid:
         assert response.status_code == 422
-        assert services.audio_bucket.list("") == []
+        assert services.audio_bucket.list_keys("") == []
     else:
         assert response.status_code == 200
         assert response.json()["has_gold"] is True
         saved = services.repository.get_upload(response.json()["upload_id"])
-        assert services.audio_bucket.read_json(saved["gold_path"])["schema"] == "gold.v1"
+        assert read_json(services.audio_bucket, saved["gold_path"])["schema"] == "gold.v1"
 
 
 def test_streamed_body_limit_without_content_length(services, monkeypatch):
@@ -125,7 +127,7 @@ def test_streamed_body_limit_without_content_length(services, monkeypatch):
         content=iter(chunks),
     )
     assert response.status_code == 413
-    assert services.audio_bucket.list("") == []
+    assert services.audio_bucket.list_keys("") == []
 
 
 def test_named_text_speakers_and_explicit_span(services):
@@ -149,8 +151,8 @@ def test_named_text_speakers_and_explicit_span(services):
 
 def test_change_goal_limit_matches_run_request(services):
     c = client(services=services)
-    assert upload(c, data={"change_goal": "g" * 4000}).status_code == 200
-    assert upload(c, data={"change_goal": "g" * 4001}).status_code == 422
+    assert upload(c, data={"change_goal": "g" * MAX_CHANGE_GOAL_CHARS}).status_code == 200
+    assert upload(c, data={"change_goal": "g" * (MAX_CHANGE_GOAL_CHARS + 1)}).status_code == 422
 
 
 def test_multipart_audio_over_cloud_run_cap_gets_json_error(services, monkeypatch):

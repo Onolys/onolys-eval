@@ -18,6 +18,7 @@ from onolys_eval.gold import Gold
 from pydantic import BaseModel
 
 from onolys_eval_backend.constants import GOLD_PREFIX, TRANSCRIPT_PREFIX
+from onolys_eval_backend.storage import read_json
 
 
 class SessionImportError(ValueError):
@@ -86,7 +87,7 @@ def read_transcript(blobs, session: EvalSession) -> Transcript:
 
 def ensure_session(services, source: SessionSource) -> str:
     reader = services.datasets if source.source == "dataset" else services.audio_bucket
-    transcript = validate_transcript_input(reader.read_json(source.transcript_path))
+    transcript = validate_transcript_input(read_json(reader, source.transcript_path))
     clinician = inferred_clinician_speaker(transcript)
     if clinician is None or not any(t.role == "client" for t in transcript.turns):
         raise SessionImportError("Unresolved speakers")
@@ -95,7 +96,7 @@ def ensure_session(services, source: SessionSource) -> str:
     gold_ref = None
     if source.gold_path:
         try:
-            gold = Gold.model_validate(reader.read_json(source.gold_path))
+            gold = Gold.model_validate(read_json(reader, source.gold_path))
         except BlobNotFoundError:
             gold = None
         if gold is not None:

@@ -18,11 +18,11 @@ from helpers.runs import SEL1, SEL2, queued, saved_upload, start
     ],
 )
 def test_bad_selection_never_writes(services, overrides):
-    before = (services.audio_bucket.list(""), services.datasets.list(""))
+    before = (services.audio_bucket.list_keys(""), services.datasets.list_keys(""))
     response = start(client(services=services), **overrides)
     assert response.status_code == 422
     assert services.repository.list_runs() == {} and queued(services) == []
-    assert (services.audio_bucket.list(""), services.datasets.list("")) == before
+    assert (services.audio_bucket.list_keys(""), services.datasets.list_keys("")) == before
 
 
 @pytest.mark.parametrize(
@@ -49,7 +49,7 @@ def test_oneshot_without_change_goal_is_422_before_writes(services):
     # B15: an empty goal would fail every one-shot cell at execution.
     saved_upload(services)
     services.repository.update_upload("saved", {"change_goal": ""})
-    before = services.audio_bucket.list("")
+    before = services.audio_bucket.list_keys("")
     response = start(client(services=services), input={"upload_id": "saved"}, engines=["oneshot-single"])
     assert response.status_code == 422 and "change goal" in response.text
-    assert services.repository.list_runs() == {} and services.audio_bucket.list("") == before
+    assert services.repository.list_runs() == {} and services.audio_bucket.list_keys("") == before

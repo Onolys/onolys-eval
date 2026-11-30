@@ -9,6 +9,7 @@ from google.api_core.exceptions import ServiceUnavailable
 from onolys_api.transcription import SttParams
 from onolys_api.transcription.chain import SttEnqueueError
 
+from onolys_eval_backend.storage import read_json
 from onolys_eval_backend.task_dispatch import bind_local_tasks
 from onolys_eval_backend.uploads.transcribe import dispatch_transcribe
 
@@ -38,7 +39,7 @@ def test_local_queue_drives_start_and_poll_with_one_cached_fixture_adapter(nativ
     saved = services.repository.get_upload(uid)
     assert saved["status"] in {"awaiting_speakers", "ready"}
     assert saved["stt_handle"] and saved["stt_run"]["provider"] == "fixture"
-    assert services.audio_bucket.read_json(saved["transcript_path"])["turns"]
+    assert read_json(services.audio_bucket, saved["transcript_path"])["turns"]
     assert services.stt_factory("fixture").submits == 1
     asyncio.run(dispatch_transcribe(services, {"upload_id": uid}))
     assert services.stt_factory("fixture").submits == 1

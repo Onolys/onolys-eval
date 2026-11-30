@@ -1,4 +1,4 @@
-# Staging text routes use Claude Sonnet 5.5 with effort low.
+# Eval text routes use Claude Sonnet 5.5 with effort low.
 # Gemini anchors remain for the unchanged oneshot baseline and forced-failure presets.
 # Provider/model overrides are applied before presets (see docs/reference/infra.md).
 _gemini: &gemini
@@ -53,7 +53,7 @@ presets:
       strong: *claude
       oneshot: {<<: *claude, max_output_tokens: 64000}
 
-# Staging-only forced-failure presets (SP09 D4). Reachable via POST /runs {preset}; never in prod.
+# Eval presets for testing provider failures.
 # Task routes are redefined as full working routes (not aliases) so they do not follow a broken `mid`.
   test-broken-llm:
     routes:

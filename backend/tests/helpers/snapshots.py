@@ -3,9 +3,11 @@
 import json
 
 from syrupy.extensions.json import JSONSnapshotExtension
+from syrupy.filters import props
 from syrupy.matchers import path_type
 
 FLOAT_PLACES = 9
+ignore_elapsed_s = props("elapsed_s")
 round_floats = path_type(types=(float,), replacer=lambda data, _: round(data, FLOAT_PLACES))
 
 

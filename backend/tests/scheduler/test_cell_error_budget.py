@@ -38,8 +38,7 @@ def test_terminal_fold_failure_does_not_block_other_sessions(native_services, mo
     rid = group(s, sessions=2)
     tick(s, rid)
     cells = s.repository.list_cells(rid)
-    for cell in cells:
-        finish(s, cell, usage={"calls": 1, "cost_usd": .1})
+    calls = sum(finish(s, cell, usage={"cost_usd": .1}).usage["calls"] for cell in cells)
     fold = tick_module.fold_session
 
     def broken(services, doc, sid, *args):
@@ -54,14 +53,14 @@ def test_terminal_fold_failure_does_not_block_other_sessions(native_services, mo
     tick(s, rid)
     saved = s.repository.get_run(rid)
     assert saved["status"] == "done" and saved["done_units"] == 2
-    assert saved["usage"]["calls"] == 2 and saved["cost_usd_est"] == .2
+    assert saved["usage"]["calls"] == calls and saved["cost_usd_est"] == .2
 
 
 def test_pricing_failure_does_not_block_terminal_accounting(native_services, monkeypatch):
     s = native_services
     rid = group(s)
     tick(s, rid)
-    finish(s, s.repository.list_cells(rid)[0], usage={"cost_usd": .5, "calls": 1})
+    finish(s, s.repository.list_cells(rid)[0], usage={"cost_usd": .5})
 
     def broken(*args):
         raise ValueError("Synthetic invalid pricing")

@@ -4,18 +4,19 @@
 # therefore a variable: pass the live value on plan/apply (git_sha).
 
 locals {
-  # "staging" is required: the product ENV allow-list is local/test/staging/prod. Eval routes and STT providers live in config/staging/; ENV carries the same value.
-  runtime_env = "staging"
+  # The product API uses ENV=staging for non-production deployments. Eval loads its routes
+  # and STT providers from config/staging/.
+  product_env = "staging"
   worker_url  = "https://onolys-worker-eval-${data.google_project.this.number}.${var.region}.run.app"
   # Deterministic run.app URL (same pattern as worker_url); the backend verifies Cloud Tasks OIDC against it.
   eval_backend_url = "https://onolys-eval-backend-eval-${data.google_project.this.number}.${var.region}.run.app"
   routes_env = [
-    { name = "ROUTES_FILE", value = "config/${local.runtime_env}/routes.yaml" },
+    { name = "ROUTES_FILE", value = "config/${local.product_env}/routes.yaml" },
     { name = "DEFAULT_PRESET", value = var.default_preset },
   ]
   # Both eval services run the same app. Every queued task targets the private worker.
-  eval_runtime_env = [
-    { name = "ENV", value = local.runtime_env },
+  shared_env = [
+    { name = "ENV", value = local.product_env },
     { name = "GCP_PROJECT", value = var.project },
     { name = "REGION", value = var.region },
     { name = "AUTH_PROJECT", value = var.auth_project },
@@ -27,7 +28,7 @@ locals {
     { name = "SERVICE_URL", value = local.eval_backend_url },
     { name = "TASKS_OIDC_AUDIENCE", value = local.worker_url },
     { name = "CORS_ORIGINS", value = join(",", var.cors_origins) },
-    { name = "EVAL_MAX_PER_PROVIDER", value = tostring(var.eval_max_per_provider) },
+    { name = "MAX_PER_PROVIDER", value = tostring(var.eval_max_per_provider) },
   ]
 }
 
@@ -73,7 +74,7 @@ resource "google_cloud_run_v2_service" "worker" {
         }
       }
       env {
-        name = "EVAL_ALLOWED_EMAILS"
+        name = "ALLOWED_EMAILS"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.eval_allowed_emails.secret_id
@@ -82,7 +83,7 @@ resource "google_cloud_run_v2_service" "worker" {
         }
       }
       dynamic "env" {
-        for_each = local.eval_runtime_env
+        for_each = local.shared_env
         content {
           name  = env.value.name
           value = env.value.value
@@ -179,7 +180,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         value = google_service_account.api.email
       }
       env {
-        name = "EVAL_ALLOWED_EMAILS"
+        name = "ALLOWED_EMAILS"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.eval_allowed_emails.secret_id
@@ -188,7 +189,7 @@ resource "google_cloud_run_v2_service" "eval_backend" {
         }
       }
       dynamic "env" {
-        for_each = local.eval_runtime_env
+        for_each = local.shared_env
         content {
           name  = env.value.name
           value = env.value.value

@@ -109,8 +109,8 @@
   "coverage": {
    "cancelled_at": null,
    "eval_status": "done",
-   "runs_done": 8,
-   "runs_total": 8
+   "runs_done": 12,
+   "runs_total": 12
   },
   "excluded": [],
   "has_human": true,
@@ -118,8 +118,8 @@
    "coverage": {
     "cancelled_at": null,
     "eval_status": "done",
-    "runs_done": 8,
-    "runs_total": 8
+    "runs_done": 12,
+    "runs_total": 12
    },
    "dataset_id": "casaa-miti421-video2013",
    "label_coverage": {
@@ -159,10 +159,10 @@
     "paired": 2
    },
    "progress": {
-    "done_units": 8,
-    "total_units": 8
+    "done_units": 12,
+    "total_units": 12
    },
-   "repeats": 2,
+   "repeats": 3,
    "sessions": 2
   },
   "pairing": {
@@ -231,7 +231,7 @@
      "best": false,
      "combo": "eval-lines",
      "extra": {
-      "bias": -0.75,
+      "bias": -0.8333333333333333,
       "codes_labeled": 10,
       "codes_total": 10,
       "mean": null,
@@ -242,9 +242,9 @@
      "n": 2,
      "na": null,
      "of": 2,
-     "repeats": 2,
+     "repeats": 3,
      "session": null,
-     "value": 1.25
+     "value": 1.4999999999999998
     },
     {
      "best": true,
@@ -261,7 +261,7 @@
      "n": 2,
      "na": null,
      "of": 2,
-     "repeats": 2,
+     "repeats": 3,
      "session": null,
      "value": 0.0
     },
@@ -269,7 +269,7 @@
      "best": true,
      "combo": "eval-lines-1",
      "extra": {
-      "cost_n": 4,
+      "cost_n": 6,
       "count_error": 0.0,
       "status": "points"
      },
@@ -280,14 +280,14 @@
      "of": 0,
      "repeats": 0,
      "session": null,
-     "value": 0.016149999999999998
+     "value": 0.01615
     },
     {
      "best": false,
      "combo": "eval-lines",
      "extra": {
-      "cost_n": 4,
-      "count_error": 1.25,
+      "cost_n": 6,
+      "count_error": 1.4999999999999998,
       "status": "dominated"
      },
      "item": null,
@@ -320,7 +320,7 @@
       "observed": {
        "max": 4.0,
        "min": 4.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "technical",
@@ -339,7 +339,7 @@
       "observed": {
        "max": 4.0,
        "min": 4.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "relational",
@@ -358,7 +358,7 @@
       "observed": {
        "max": 1.0,
        "min": 0.5,
-       "n": 4
+       "n": 6
       }
      },
      "item": "pct_cr",
@@ -377,7 +377,7 @@
       "observed": {
        "max": 2.0,
        "min": 1.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "reflection_question_ratio",
@@ -396,7 +396,7 @@
       "observed": {
        "max": 4.0,
        "min": 4.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "technical",
@@ -415,7 +415,7 @@
       "observed": {
        "max": 4.0,
        "min": 4.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "relational",
@@ -434,7 +434,7 @@
       "observed": {
        "max": 0.5,
        "min": 0.5,
-       "n": 4
+       "n": 6
       }
      },
      "item": "pct_cr",
@@ -453,7 +453,7 @@
       "observed": {
        "max": 2.0,
        "min": 1.0,
-       "n": 4
+       "n": 6
       }
      },
      "item": "reflection_question_ratio",
@@ -561,13 +561,13 @@
      "extra": {
       "cell": {
        "mean_seconds": 75.0,
-       "n": 4,
+       "n": 6,
        "retried_runs": 0
       }
      },
      "item": null,
      "metric": "ops_time",
-     "n": 4,
+     "n": 6,
      "na": null,
      "of": 0,
      "repeats": 0,
@@ -580,13 +580,13 @@
      "extra": {
       "cell": {
        "mean_seconds": 75.0,
-       "n": 4,
+       "n": 6,
        "retried_runs": 0
       }
      },
      "item": null,
      "metric": "ops_time",
-     "n": 4,
+     "n": 6,
      "na": null,
      "of": 0,
      "repeats": 0,
@@ -618,7 +618,7 @@
       "observed": {
        "max": 3,
        "min": 1,
-       "n": 2
+       "n": 3
       }
      },
      "item": null,
@@ -626,9 +626,9 @@
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-01",
-     "value": 2.0
+     "value": 2.3333333333333335
     },
     {
      "best": true,
@@ -638,7 +638,7 @@
       "observed": {
        "max": 0,
        "min": 0,
-       "n": 2
+       "n": 3
       }
      },
      "item": null,
@@ -646,7 +646,7 @@
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-01",
      "value": 0.0
     },
@@ -658,7 +658,7 @@
       "observed": {
        "max": 1,
        "min": 0,
-       "n": 2
+       "n": 3
       }
      },
      "item": null,
@@ -666,9 +666,9 @@
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-02",
-     "value": 0.5
+     "value": 0.6666666666666666
     },
     {
      "best": true,
@@ -678,7 +678,7 @@
       "observed": {
        "max": 0,
        "min": 0,
-       "n": 2
+       "n": 3
       }
      },
      "item": null,
@@ -686,7 +686,7 @@
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-02",
      "value": 0.0
     }
@@ -709,30 +709,30 @@
      "combo": "eval-lines",
      "extra": {
       "turns": 11,
-      "words": 44
+      "words": 53
      },
      "item": null,
      "metric": "error_vs_length",
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-01",
-     "value": 2.0
+     "value": 2.3333333333333335
     },
     {
      "best": true,
      "combo": "eval-lines-1",
      "extra": {
       "turns": 11,
-      "words": 44
+      "words": 53
      },
      "item": null,
      "metric": "error_vs_length",
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-01",
      "value": 0.0
     },
@@ -740,31 +740,31 @@
      "best": false,
      "combo": "eval-lines",
      "extra": {
-      "turns": 8,
-      "words": 32
+      "turns": 9,
+      "words": 39
      },
      "item": null,
      "metric": "error_vs_length",
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-02",
-     "value": 0.5
+     "value": 0.6666666666666666
     },
     {
      "best": true,
      "combo": "eval-lines-1",
      "extra": {
-      "turns": 8,
-      "words": 32
+      "turns": 9,
+      "words": 39
      },
      "item": null,
      "metric": "error_vs_length",
      "n": 1,
      "na": null,
      "of": 0,
-     "repeats": 2,
+     "repeats": 3,
      "session": "item:syn-02",
      "value": 0.0
     }

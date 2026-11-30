@@ -1,58 +1,80 @@
 # Isolated eval project
 
-Eval runs in `onolys-eval` (project number `976672392004`), with state at
-`gs://onolys-eval-tfstate/environment`. The Terraform root is
-`infra/isolated-environment/`; use its eval backend and explicit eval variables.
-This repository's Terraform manages only the eval environment; product staging and
-production infrastructure lives in `Onolys/onolys`. The root accepts only project
-`onolys-eval`, and `github_repository` defaults to `Onolys/onolys-eval` so the
-deployer WIF trusts this repository. Operator tfvars must not set `environment`
-(the variable no longer exists).
+Eval runs in GCP project `onolys-eval` (project number `976672392004`), with
+Terraform state at `gs://onolys-eval-tfstate/environment`. The Terraform root
+is `infra/isolated-environment/` and accepts only this project. The
+`github_repository` input defaults to `Onolys/onolys-eval`, which the deployer
+Workload Identity Federation binding trusts. The site uses Hosting target
+`eval` and serves `onolys-eval-app.web.app` and `eval.onolys.com`.
+[Terraform reference](../../infra/isolated-environment/README.md)
 
-`deploy-eval` builds `backend/Dockerfile` once. Both `onolys-worker-eval` and
-`onolys-eval-backend-eval` receive that exact image digest and `GIT_SHA`. The backend
-is public with Firebase sign-in and the email allowlist; the worker accepts only
-its Cloud Tasks invoker through Cloud Run IAM. Every task targets the worker:
-`/tasks/cell`, `/tasks/tick`, `/tasks/delete`, `/tasks/transcribe` and `/tasks/sweep`.
-Cloud Scheduler retains `/tasks/sweep` for bounded stale-work reconciliation.
+## Runtime and data
 
-Both services share `ENV=staging` (the product's `ENV` allow-list is local/test/staging/prod, so eval's runtime uses `staging`; its config directory is `config/staging/`), `GCP_PROJECT`, `REGION`, `AUTH_PROJECT`,
-`AUDIO_BUCKET`, `DATASETS_BUCKET`, `TASKS_QUEUE`, `TASKS_SA`, `WORKER_URL`,
-`SERVICE_URL` (the public backend), `TASKS_OIDC_AUDIENCE=WORKER_URL`,
-`DEFAULT_PRESET`, `ROUTES_FILE`, `CORS_ORIGINS`, `EVAL_MAX_PER_PROVIDER` and
-`GIT_SHA`. Both mount `EVAL_ALLOWED_EMAILS` and `UID_HMAC_KEY`; only the worker
-mounts provider credentials. Eval uses the SDK's default database. Model selections are immutable cell
-snapshots, rather than worker-only environment overrides.
+`deploy-eval` builds `backend/Dockerfile` once and deploys the same image
+digest and `GIT_SHA` to `onolys-worker-eval` and `onolys-eval-backend-eval`.
+The public backend uses Firebase sign-in and the email allowlist. Cloud Tasks
+and Cloud Scheduler send OIDC-authenticated work to the worker, which is
+private under Cloud Run IAM. Cloud Scheduler calls `/tasks/sweep` for bounded
+stale-work reconciliation. [API routes and settings](../reference/backend-api.md)
 
-The owned dataset bucket grants both runtime identities read access. An external
-`datasets_source_bucket` remains outside this state: its owner must grant both
-identities access. No bucket contents or users are copied. Eval signs in through
-its own Firebase project, with verified operator-created users; the public site
-is `onolys-eval-app.web.app` and its custom domain is `eval.onolys.com`.
+Both services use `ENV=staging` and load routing and transcription
+configuration in `config/staging/`. The shared `onolys-api` runtime accepts
+`local`, `test`, `staging` and `prod`, with `staging` for deployed non-production
+services. The shared environment includes `MAX_PER_PROVIDER`, and both services
+mount `ALLOWED_EMAILS` and `UID_HMAC_KEY`. The worker mounts provider credentials
+from the Terraform-owned `llm_secrets` map of Secret Manager IDs.
+[Runtime configuration](../../infra/modules/environment/services.tf)
 
-## Reviewed rollout order
+Eval uses the Firebase project's `(default)` Firestore database with
+server-side access through the Admin SDK. Runtime identities have read
+access to the Terraform-managed dataset bucket. When using an external
+`datasets_source_bucket`, the bucket owner grants read access to both
+runtime identities. Recordings and result artifacts use `AUDIO_BUCKET`.
 
-1. Product PR #88 is merged; eval pins `onolys-api`/`onolys-engine` to its merge
-   commit on product main (`pyproject.toml`). Merge eval only after its CI passes.
-2. Inspect live eval state and a plan using the eval backend and verified operator
-   variables. Review the `(default)` database replacement, default-database IAM,
-   shared runtime settings and new worker grants. Keep deletion protection enabled.
-   Any existing default database must be inspected and imported into the intended
-   Terraform address before applying; never attempt to recreate one blindly.
-3. After a separately reviewed apply, verify default-database access and the private
-   worker IAM. Dispatch `deploy-eval`; its preflight refuses release until `(default)`
-   exists and both services have the matching runtime contract. Rules and indexes
-   deploy with `firebase deploy --only firestore --project onolys-eval` from this repo.
-4. Confirm both revisions use the same digest/SHA, sign-in works, and one small run
-   for each evaluation completes. The release itself does not delete any database.
-5. Separately review deletion of the old named `eval` database and all its records.
-   The current database resource uses deletion protection and `deletion_policy=ABANDON`:
-   replacing its Terraform address leaves the old database live and untracked; it
-   does **not** delete it. After the healthy default deployment, identify the exact
-   old database, disable protection on that database alone, delete it explicitly,
-   and verify only `(default)` remains. Do not export, copy or map old runs. Preserve
-   protection on `(default)` and re-plan to confirm the final state is clean.
+## Release configuration
 
-The distinction between abandonment and deletion is documented by the
-[Google Terraform provider](https://registry.terraform.io/providers/hashicorp/google/6.50.0/docs/resources/firestore_database).
-No apply, release, live acceptance run or data deletion was performed by this source change.
+Set these seven GitHub repository variables for the eval workflow.
+
+| Variable | Value |
+|---|---|
+| `GCP_PROJECT` | `onolys-eval` |
+| `WIF_PROVIDER` | Workload Identity Federation provider resource name |
+| `DEPLOYER_SA` | Deployment service account email |
+| `HOSTING_SITE` | Eval Firebase Hosting site ID |
+| `VITE_FIREBASE_API_KEY` | Eval Firebase web app API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Eval Firebase web app auth domain |
+| `VITE_FIREBASE_APP_ID` | Eval Firebase web app ID |
+
+`GCP_REGION` defaults to `us-central1`. The workflow admits only current
+`main` with a successful push CI run for the exact commit. It checks that
+the `(default)` database and both services have the expected runtime
+configuration, then deploys the worker, backend, Hosting, and Firestore
+rules and indexes. Manual dispatch uses the same release checks.
+[Deployment workflow](../../.github/workflows/deploy-eval.yml)
+
+The deployment workflow owns `GIT_SHA` for both services.
+`infra/scripts/live-tfvars.py` reads it from the deployed backend via
+Application Default Credentials and writes the ignored
+`infra/isolated-environment/live.tfvars`. Generate that file before each
+Terraform plan or apply. Keep the operator's `environment-eval.tfvars` free
+of `git_sha`. [Terraform commands](../../infra/isolated-environment/README.md#plan-and-apply)
+
+## Settings rename rollout
+
+1. Populate the seven GitHub variables above before merging the change.
+2. Merge the change, review the Terraform plan and apply the renamed runtime
+   variables. Apply and release back to back so the image matches the settings.
+3. Verify `deploy-eval` succeeds. If its preflight ran before the Terraform
+   apply, dispatch it again on the current CI-green commit.
+4. Remove the superseded GitHub variable names and run a new plan using the
+   deployed SHA. Confirm an empty plan.
+
+## Eval accounts
+
+Create verified email/password users in the eval project with
+`infra/scripts/create-test-user.py --email tester@example.com`. The script
+prompts for a password, supports `--generate`, and requires `--update` to
+reset an existing account. Seed the comma-separated `ALLOWED_EMAILS` value
+with `infra/scripts/seed-secrets.py --env eval --allowlist`, which writes to
+`eval-allowed-emails-eval`. Share account credentials out of band.
+[Operator scripts](../../infra/scripts/)

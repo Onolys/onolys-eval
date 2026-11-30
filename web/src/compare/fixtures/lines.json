@@ -26,8 +26,8 @@
  "coverage": {
   "cancelled_at": null,
   "eval_status": "done",
-  "runs_done": 8,
-  "runs_total": 8
+  "runs_done": 12,
+  "runs_total": 12
  },
  "dataset_notes": [],
  "disagreement": {
@@ -58,9 +58,21 @@
      "empathy": 4,
      "partnership": 4,
      "sst": 4
+    },
+    {
+     "cct": 4,
+     "empathy": 4,
+     "partnership": 4,
+     "sst": 4
     }
    ],
    "eval-lines-3": [
+    {
+     "cct": 4,
+     "empathy": 4,
+     "partnership": 4,
+     "sst": 4
+    },
     {
      "cct": 4,
      "empathy": 4,
@@ -153,6 +165,7 @@
    "reasons": {
     "t10": [
      [],
+     [],
      []
     ],
     "t11": [
@@ -164,13 +177,16 @@
        "withheld": false
       }
      ],
+     [],
      []
     ],
     "t12": [
      [],
+     [],
      []
     ],
     "t2": [
+     [],
      [],
      []
     ],
@@ -190,9 +206,18 @@
        "rationale": "Synthetic rationale for question at t3.",
        "withheld": false
       }
+     ],
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 3.",
+       "rationale": "Synthetic rationale for question at t3.",
+       "withheld": false
+      }
      ]
     ],
     "t4": [
+     [],
      [],
      []
     ],
@@ -212,9 +237,18 @@
        "rationale": "Synthetic rationale for cr at t5.",
        "withheld": false
       }
+     ],
+     [
+      {
+       "code": "cr",
+       "quote": "Synthetic clinician turn 5.",
+       "rationale": "Synthetic rationale for cr at t5.",
+       "withheld": false
+      }
      ]
     ],
     "t6": [
+     [],
      [],
      []
     ],
@@ -236,7 +270,21 @@
       },
       {
        "code": "affirm",
+       "quote": "Synthetic statement t7-1.",
+       "rationale": "Synthetic rationale for affirm at t7.",
+       "withheld": false
+      }
+     ],
+     [
+      {
+       "code": "cr",
        "quote": "Synthetic clinician turn 7.",
+       "rationale": "Synthetic rationale for cr at t7.",
+       "withheld": false
+      },
+      {
+       "code": "affirm",
+       "quote": "Synthetic statement t7-1.",
        "rationale": "Synthetic rationale for affirm at t7.",
        "withheld": false
       }
@@ -244,9 +292,18 @@
     ],
     "t8": [
      [],
+     [],
      []
     ],
     "t9": [
+     [
+      {
+       "code": "question",
+       "quote": "Synthetic clinician turn 9.",
+       "rationale": "Synthetic rationale for question at t9.",
+       "withheld": false
+      }
+     ],
      [
       {
        "code": "question",
@@ -265,11 +322,16 @@
      ]
     ]
    },
-   "repeats": 2,
-   "repeat_indices": [0, 1],
+   "repeat_indices": [
+    0,
+    1,
+    2
+   ],
+   "repeats": 3,
    "supports_reasons": true,
    "turns": {
     "t10": [
+     [],
      [],
      []
     ],
@@ -277,13 +339,16 @@
      [
       "gi"
      ],
+     [],
      []
     ],
     "t12": [
      [],
+     [],
      []
     ],
     "t2": [
+     [],
      [],
      []
     ],
@@ -293,9 +358,13 @@
      ],
      [
       "question"
+     ],
+     [
+      "question"
      ]
     ],
     "t4": [
+     [],
      [],
      []
     ],
@@ -305,9 +374,13 @@
      ],
      [
       "cr"
+     ],
+     [
+      "cr"
      ]
     ],
     "t6": [
+     [],
      [],
      []
     ],
@@ -318,13 +391,21 @@
      [
       "affirm",
       "cr"
+     ],
+     [
+      "affirm",
+      "cr"
      ]
     ],
     "t8": [
      [],
+     [],
      []
     ],
     "t9": [
+     [
+      "question"
+     ],
      [
       "question"
      ],
@@ -338,8 +419,12 @@
    "missing": "no line-level output",
    "n": 1,
    "reasons": {},
-   "repeats": 2,
-   "repeat_indices": [0, 1],
+   "repeat_indices": [
+    0,
+    1,
+    2
+   ],
+   "repeats": 3,
    "supports_reasons": true,
    "turns": {}
   },
@@ -391,7 +476,7 @@
    "is_clinician": true,
    "speaker": "A",
    "start_ms": 20000,
-   "text": "Synthetic clinician turn 3."
+   "text": "Synthetic clinician turn 3. Synthetic statement t3-1."
   },
   {
    "end_ms": 39000,
@@ -423,7 +508,7 @@
    "is_clinician": true,
    "speaker": "A",
    "start_ms": 60000,
-   "text": "Synthetic clinician turn 7."
+   "text": "Synthetic clinician turn 7. Synthetic statement t7-1."
   },
   {
    "end_ms": 79000,
@@ -455,7 +540,7 @@
    "is_clinician": true,
    "speaker": "A",
    "start_ms": 100000,
-   "text": "Synthetic clinician turn 11."
+   "text": "Synthetic clinician turn 11. Synthetic statement t11-1."
   },
   {
    "end_ms": 119000,

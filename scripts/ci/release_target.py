@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the explicit eval release target bundle and create the local Hosting target mapping.
 
-Eval always runs isolated (EVAL_GCP_PROJECT required). No cloud commands or credentials are used here.
+Eval always runs isolated (GCP_PROJECT required). No cloud commands or credentials are used here.
 """
 import argparse
 import json
@@ -12,28 +12,28 @@ import sys
 
 
 def validate(env: dict[str, str]) -> None:
-    project = env.get('EVAL_GCP_PROJECT', '')
+    project = env.get('GCP_PROJECT', '')
     if project != 'onolys-eval':
-        raise ValueError('EVAL_GCP_PROJECT must be onolys-eval')
-    values = {field: env.get(f'EVAL_{field}', '') for field in ('WIF_PROVIDER', 'DEPLOYER_SA', 'HOSTING_SITE')}
-    missing = [f'EVAL_{field}' for field, value in values.items() if not value]
+        raise ValueError('GCP_PROJECT must be onolys-eval')
+    values = {field: env.get(field, '') for field in ('WIF_PROVIDER', 'DEPLOYER_SA', 'HOSTING_SITE')}
+    missing = [field for field, value in values.items() if not value]
     if missing:
         raise ValueError('Active isolated target requires ' + ', '.join(missing))
     if not re.fullmatch(r'projects/[0-9]+/locations/global/workloadIdentityPools/[a-z0-9-]+/providers/[a-z0-9-]+', values['WIF_PROVIDER']):
-        raise ValueError('EVAL_WIF_PROVIDER must be a full workload identity provider resource name')
+        raise ValueError('WIF_PROVIDER must be a full workload identity provider resource name')
     if not re.fullmatch(r'[a-z][a-z0-9-]*@' + re.escape(project) + r'\.iam\.gserviceaccount\.com', values['DEPLOYER_SA']):
-        raise ValueError(f'EVAL_DEPLOYER_SA must belong to {project}')
+        raise ValueError(f'DEPLOYER_SA must belong to {project}')
     # Eval signs in through its own project's Firebase web app.
     for field in ('API_KEY', 'AUTH_DOMAIN', 'APP_ID'):
-        value = env.get(f'EVAL_VITE_FIREBASE_{field}', '')
+        value = env.get(f'VITE_FIREBASE_{field}', '')
         if not value or any(char.isspace() for char in value):
-            raise ValueError(f'EVAL_VITE_FIREBASE_{field} is required for eval')
-    if env['EVAL_VITE_FIREBASE_AUTH_DOMAIN'] != 'onolys-eval.firebaseapp.com':
+            raise ValueError(f'VITE_FIREBASE_{field} is required for eval')
+    if env['VITE_FIREBASE_AUTH_DOMAIN'] != 'onolys-eval.firebaseapp.com':
         raise ValueError('Eval must use its own Firebase auth domain')
-    if not re.fullmatch(r'1:[0-9]+:web:[a-z0-9]+', env['EVAL_VITE_FIREBASE_APP_ID']):
+    if not re.fullmatch(r'1:[0-9]+:web:[a-z0-9]+', env['VITE_FIREBASE_APP_ID']):
         raise ValueError('Eval needs its own Firebase web app ID')
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{2,28}[a-z0-9]', values['HOSTING_SITE']):
-        raise ValueError('EVAL_HOSTING_SITE must name a new isolated Firebase Hosting site')
+        raise ValueError('HOSTING_SITE must name a new isolated Firebase Hosting site')
 
 
 def configure_hosting(config: Path, project: str, target: str, site: str) -> None:

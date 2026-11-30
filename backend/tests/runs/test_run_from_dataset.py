@@ -5,6 +5,9 @@ from copy import deepcopy
 from helpers.app import client
 from helpers.runs import SEL2, queued, start
 from helpers.uploads import gold, transcript
+from onolys_api.data.local_blobs import LocalBlobStore
+
+from onolys_eval_backend.storage import read_json, write_json
 
 
 def test_expansion_one_run_per_engine_and_combo_with_immutable_provenance(services):
@@ -36,14 +39,14 @@ def test_expansion_one_run_per_engine_and_combo_with_immutable_provenance(servic
 
 
 def test_two_models_three_sessions_make_two_runs_with_one_launch_id(services):
-    source = services.datasets.read_json("datasets/synthetic/manifest.json")
+    source = read_json(services.datasets, "datasets/synthetic/manifest.json")
     session = source["sessions"][0]
     source["sessions"] = []
     for number in range(3):
         sid = f"s{number}"
         source["sessions"].append({**deepcopy(session), "session_id": sid})
-        services.datasets.write_json(f"datasets/synthetic/{sid}/transcript.json", transcript())
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
+        write_json(services.datasets, f"datasets/synthetic/{sid}/transcript.json", transcript())
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
     selection = {
         "models": ["claude", "openai"],
         "tiers": ["claude-sonnet-5-5", "gpt-6.1-terra"],
@@ -68,15 +71,15 @@ def test_two_models_three_sessions_make_two_runs_with_one_launch_id(services):
 
 
 def test_eight_session_defaults_and_two_session_matrix(services):
-    source = services.datasets.read_json("datasets/synthetic/manifest.json")
+    source = read_json(services.datasets, "datasets/synthetic/manifest.json")
     session = source["sessions"][0]
     source["sessions"] = []
     for number in range(8):
         sid = f"session-{number}"
         source["sessions"].append({**deepcopy(session), "session_id": sid})
-        services.datasets.write_json(f"datasets/synthetic/{sid}/transcript.json", transcript())
-        services.datasets.write_json(f"datasets/synthetic/{sid}/gold.json", {**gold(), "session_id": sid})
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
+        write_json(services.datasets, f"datasets/synthetic/{sid}/transcript.json", transcript())
+        write_json(services.datasets, f"datasets/synthetic/{sid}/gold.json", {**gold(), "session_id": sid})
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
     c = client(services=services)
     ids = [s["session_id"] for s in source["sessions"]]
     body = start(c, input={"dataset_id": "synthetic", "session_ids": ids}).json()
@@ -93,9 +96,9 @@ def test_eight_session_defaults_and_two_session_matrix(services):
 
 
 def test_dataset_full_session_null_span_is_pinned_as_null(services):
-    source = services.datasets.read_json("datasets/synthetic/manifest.json")
+    source = read_json(services.datasets, "datasets/synthetic/manifest.json")
     source["sessions"][0]["coded_span"] = None
-    services.datasets.write_json("datasets/synthetic/manifest.json", source)
+    write_json(services.datasets, "datasets/synthetic/manifest.json", source)
     response = start(client(services=services))
     assert response.status_code == 200, response.text
     run = services.repository.get_run(response.json()["runs"][0]["run_id"])
@@ -111,6 +114,12 @@ def test_dataset_session_without_gold_still_runs(services):
     assert run["engine"] == "miti" and run["completed_units"] == 0
 
 
-def test_dataset_runs_never_read_the_audio_bucket(services):
-    services.audio_bucket.read_json = services.audio_bucket.write_json = None  # would raise
+def test_dataset_runs_never_read_the_audio_bucket(services, tmp_path):
+    audio = LocalBlobStore(tmp_path / "audio-only")
+    services.audio_bucket = audio
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("A dataset run must use the dataset store for source blobs")
+
+    audio.get_bytes = audio.put_bytes = forbidden
     assert start(client(services=services)).status_code == 200

@@ -96,12 +96,12 @@ def test_expired_owner_cannot_finish_even_before_a_replacement_claim(native_serv
 def test_cell_plan_duplicates_check_pivots_and_cancel_blocks_admission(native_services):
     repo = native_services.repository
     cell = create_cell(native_services)
-    assert repo.create_cell(cell)
+    assert repo._insert_cell(cell)
     with pytest.raises(ValueError, match="identity"):
-        repo.create_cell(cell.model_copy(update={"combo_key": "other"}))
+        repo._insert_cell(cell.model_copy(update={"combo_key": "other"}))
     repo.cancel_run(cell.eval_run_id)
     rejected = cell.model_copy(update={"cell_id": cell.cell_id + "new"})
-    assert repo.create_cell(rejected) is False
+    assert repo._insert_cell(rejected) is False
     assert asyncio.run(worker(native_services).execute(cell.cell_id)) == "terminal"
     assert repo.get_cell(cell.cell_id).status == "cancelled"
 

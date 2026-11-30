@@ -1,7 +1,7 @@
 import pytest
-from compare.builder import combo_key
 from compare.data import load_scenario
 from helpers.app import AUTH, client
+from helpers.compare_edits import edit_report
 from helpers.compare_seed import seed
 
 from onolys_eval_backend.compare.cache import CompareCache
@@ -15,11 +15,13 @@ def selections(services, count, *, omit_last=False):
         scenario["combos"] = scenario["combos"][:1]
         scenario["change_goal"] += f" {i}"
         if i == 1:
-            scenario["sessions"][0]["coded_span"] = {"start_turn": 2, "end_turn": 4}
+            scenario["sessions"][0]["coded_span"] = {"start_turn": 2, "end_turn": 11}
         if omit_last and i == 1:
             scenario["status"] = "partial"
             last = scenario["sessions"][-1]["dataset_session_id"]
-            scenario["cells"] = [cell for cell in scenario["cells"] if cell["session"] != last]
+            for cell in scenario["cells"]:
+                if cell["session"] == last:
+                    cell.update(status="failed", error="provider_error")
         runs.append(seed(services, scenario, eval_run_id=f"compare-test-{i}", engine_version=i + 1))
     return runs
 
@@ -94,7 +96,7 @@ def test_line_comparison_uses_common_span_and_distinguishes_same_version_runs(na
     }, headers=AUTH)
     assert response.status_code == 200, response.text
     payload = response.json()
-    assert [turn["id"] for turn in payload["turns"]] == ["t3", "t4"]
+    assert [turn["id"] for turn in payload["turns"]] == [f"t{i}" for i in range(3, 12)]
     assert len({combo["label"] for combo in payload["combos"]}) == 2
     labels = {combo["combo_key"]: combo["label"] for combo in payload["combos"]}
     assert labels[ids[0]].endswith("(engine-v1) · Run 1")
@@ -122,7 +124,7 @@ def test_compare_exposes_repeat_shortfall_even_when_all_interviews_pair(native_s
     for cell in scenario["cells"]:
         if cell["repeat"] == 1:
             cell.update(status="failed" if status == "partial" else "cancelled",
-                        report=None, error="invalid_parameters" if status == "partial" else None)
+                        error="invalid_parameters" if status == "partial" else None)
     incomplete = seed(native_services, scenario, eval_run_id="compare-incomplete")
     complete = selections(native_services, 1)[0]
     report = client(services=native_services).get("/v1/compare/reports/overview", params={
@@ -133,7 +135,7 @@ def test_compare_exposes_repeat_shortfall_even_when_all_interviews_pair(native_s
     assert meta["pairing"] == {"paired": 2, "of": 2}
     assert meta["coverage"]["eval_status"] == "partial"
     assert meta["coverage"]["cancelled_at"] == scenario["cancelled_at"]
-    assert meta["header"]["progress"] == {"done_units": 6, "total_units": 8}
+    assert meta["header"]["progress"] == {"done_units": 8, "total_units": 12}
 
 
 def test_interview_can_be_opened_by_same_id_after_dropping_anchor_run(native_services):
@@ -218,13 +220,9 @@ def test_compare_excludes_unreadable_cell_when_a_report_tip_is_invalid(native_se
     scenario = load_scenario("lines")
     scenario["engines"] = ["miti"]
     scenario["combos"] = scenario["combos"][:1]
-    first_session = scenario["sessions"][0]["dataset_session_id"]
-    cell = next(cell for cell in scenario["cells"]
-                if cell["session"] == first_session and cell["repeat"] == 0
-                and cell["combo"] == combo_key("A") and cell["status"] == "done")
-    cell["report"]["tips"] = [{"rank": 1}]
     saved = seed(native_services, scenario, eval_run_id="compare-malformed-tip")
     cell_id = saved.cell_id(0, "miti", "A")
+    edit_report(saved, cell_id, lambda report: report.update(tips=[{"rank": 1}]))
 
     response = client(services=native_services).get(
         "/v1/compare/reports/overview", params={"runs": saved.eval_run_id}, headers=AUTH,

@@ -82,7 +82,8 @@ jobs:
 
   eval-backend-emulators:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The 499-cell compare regression seeds through the real scheduler and workers.
+    timeout-minutes: 25
     env:
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       MITI_LLM_RECORD: "0"

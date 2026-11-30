@@ -2,10 +2,13 @@
  "combos": {
   "eval-lines": {
    "agree": {
-    "k": 2,
-    "r": 2
+    "k": 3,
+    "r": 3
    },
    "codes": [
+    [
+     "question"
+    ],
     [
      "question"
     ],
@@ -34,6 +37,16 @@
      "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
+    },
+    {
+     "combo_key": "eval-lines",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for question at t3.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t3",
+     "withheld": false
     }
    ]
   },
@@ -54,7 +67,7 @@
     },
     {
      "combo_key": "eval-lines-3",
-     "quote": "Synthetic clinician turn 3.",
+     "quote": "Synthetic statement t3-1.",
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t3.",
      "repeat": 0,
@@ -74,10 +87,30 @@
     },
     {
      "combo_key": "eval-lines-3",
-     "quote": "Synthetic clinician turn 3.",
+     "quote": "Synthetic statement t3-1.",
      "quote_verified": true,
      "rationale": "Synthetic rationale for cr at t3.",
      "repeat": 1,
+     "session_id": "item:syn-01",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic clinician turn 3.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for gi at t3.",
+     "repeat": 2,
+     "session_id": "item:syn-01",
+     "turn_id": "t3",
+     "withheld": false
+    },
+    {
+     "combo_key": "eval-lines-3",
+     "quote": "Synthetic statement t3-1.",
+     "quote_verified": true,
+     "rationale": "Synthetic rationale for cr at t3.",
+     "repeat": 2,
      "session_id": "item:syn-01",
      "turn_id": "t3",
      "withheld": false
@@ -88,8 +121,8 @@
  "coverage": {
   "cancelled_at": null,
   "eval_status": "done",
-  "runs_done": 8,
-  "runs_total": 8
+  "runs_done": 12,
+  "runs_total": 12
  },
  "excluded": [],
  "has_human": true,
@@ -113,6 +146,6 @@
   "item:syn-01": "syn-01",
   "item:syn-02": "syn-02"
  },
- "text": "Synthetic clinician turn 3.",
+ "text": "Synthetic clinician turn 3. Synthetic statement t3-1.",
  "turn_id": "t3"
 }

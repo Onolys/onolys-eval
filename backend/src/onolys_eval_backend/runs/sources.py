@@ -22,7 +22,7 @@ def dataset_sources(services, body):
     for sid in ref.session_ids:
         session = sessions[sid]
         base = f"datasets/{ref.dataset_id}/{sid}"
-        has_gold = f"{base}/gold.json" in services.datasets.list(f"{base}/gold.json")
+        has_gold = f"{base}/gold.json" in services.datasets.list_keys(f"{base}/gold.json")
         sources.append(
             SessionSource(
                 dataset_id=ref.dataset_id,

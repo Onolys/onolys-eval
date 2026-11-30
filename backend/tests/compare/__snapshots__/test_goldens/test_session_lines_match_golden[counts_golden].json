@@ -148,7 +148,7 @@
       },
       "gold": {
         "coded_span": {
-          "end_turn": 10,
+          "end_turn": 23,
           "start_turn": 0
         },
         "counts": {
@@ -197,7 +197,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 0,
-          "text": "Synthetic clinician turn 1."
+          "text": "Synthetic clinician turn 1. Synthetic statement t1-1. Synthetic statement t1-2. Synthetic statement t1-3. Synthetic statement t1-4."
         },
         {
           "end_ms": 19000,
@@ -213,7 +213,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 20000,
-          "text": "Synthetic clinician turn 3."
+          "text": "Synthetic clinician turn 3. Synthetic statement t3-1."
         },
         {
           "end_ms": 39000,
@@ -229,7 +229,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 40000,
-          "text": "Synthetic clinician turn 5."
+          "text": "Synthetic clinician turn 5. Synthetic statement t5-1."
         },
         {
           "end_ms": 59000,
@@ -245,7 +245,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 60000,
-          "text": "Synthetic clinician turn 7."
+          "text": "Synthetic clinician turn 7. Synthetic statement t7-1."
         },
         {
           "end_ms": 79000,
@@ -261,7 +261,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 80000,
-          "text": "Synthetic clinician turn 9."
+          "text": "Synthetic clinician turn 9. Synthetic statement t9-1."
         },
         {
           "end_ms": 99000,
@@ -270,6 +270,110 @@
           "speaker": "B",
           "start_ms": 90000,
           "text": "Synthetic client turn 10."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-0",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 0."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-0",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-1",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 1."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-1",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-2",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 2."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-2",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-3",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 3."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-3",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-4",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 4."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-4",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-5",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 5."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-5",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-6",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 6."
         }
       ]
     },
@@ -424,7 +528,7 @@
       },
       "gold": {
         "coded_span": {
-          "end_turn": 10,
+          "end_turn": 15,
           "start_turn": 0
         },
         "counts": {
@@ -473,7 +577,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 0,
-          "text": "Synthetic clinician turn 1."
+          "text": "Synthetic clinician turn 1. Synthetic statement t1-1. Synthetic statement t1-2. Synthetic statement t1-3. Synthetic statement t1-4."
         },
         {
           "end_ms": 19000,
@@ -489,7 +593,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 20000,
-          "text": "Synthetic clinician turn 3."
+          "text": "Synthetic clinician turn 3. Synthetic statement t3-1."
         },
         {
           "end_ms": 39000,
@@ -505,7 +609,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 40000,
-          "text": "Synthetic clinician turn 5."
+          "text": "Synthetic clinician turn 5. Synthetic statement t5-1."
         },
         {
           "end_ms": 59000,
@@ -521,7 +625,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 60000,
-          "text": "Synthetic clinician turn 7."
+          "text": "Synthetic clinician turn 7. Synthetic statement t7-1."
         },
         {
           "end_ms": 79000,
@@ -537,7 +641,7 @@
           "is_clinician": true,
           "speaker": "A",
           "start_ms": 80000,
-          "text": "Synthetic clinician turn 9."
+          "text": "Synthetic clinician turn 9. Synthetic statement t9-1."
         },
         {
           "end_ms": 99000,
@@ -546,6 +650,46 @@
           "speaker": "B",
           "start_ms": 90000,
           "text": "Synthetic client turn 10."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-0",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 0. Synthetic statement padding-clinician-0-1."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-0",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-1",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 1."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-client-1",
+          "is_clinician": false,
+          "speaker": "B",
+          "start_ms": null,
+          "text": "Synthetic client padding turn."
+        },
+        {
+          "end_ms": null,
+          "id": "padding-clinician-2",
+          "is_clinician": true,
+          "speaker": "A",
+          "start_ms": null,
+          "text": "Synthetic clinician padding 2."
         }
       ]
     },

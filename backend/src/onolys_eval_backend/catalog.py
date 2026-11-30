@@ -4,11 +4,13 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from onolys_api.data.blobs import BlobNotFoundError
+from onolys_api.data.blobs import BlobNotFoundError, BlobStore
 from onolys_engine import Engine, find_model, resolve_preset
 from onolys_eval.constants import EVALUATION_IDS
 from onolys_eval.manifest import DatasetManifest, SessionManifest
 from pydantic import BaseModel
+
+from onolys_eval_backend.storage import read_json
 
 router = APIRouter(prefix="/v1")
 IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -142,10 +144,10 @@ def options(
     ))
 
 
-def read_dataset(bucket, dataset_id: str) -> DatasetManifest:
+def read_dataset(bucket: BlobStore, dataset_id: str) -> DatasetManifest:
     """Validate both the dataset metadata and its identity against the bucket directory."""
     manifest = DatasetManifest.model_validate(
-        bucket.read_json(f"datasets/{dataset_id}/manifest.json")
+        read_json(bucket, f"datasets/{dataset_id}/manifest.json")
     )
     if manifest.dataset_id != dataset_id:
         raise ValueError("Dataset identity mismatch")
@@ -157,7 +159,7 @@ def datasets(request: Request) -> DatasetListResponse:
     try:
         bucket = request.app.state.services.datasets
         manifests = []
-        for path in sorted(bucket.list("datasets/")):
+        for path in sorted(bucket.list_keys("datasets/")):
             parts = path.split("/")
             if len(parts) == 3 and parts[2] == "manifest.json":
                 if not IDENTIFIER.fullmatch(parts[1]):
@@ -179,7 +181,7 @@ def dataset_detail(request: Request, dataset_id: str) -> DatasetDetail:
     try:
         bucket = request.app.state.services.datasets
         manifest = read_dataset(bucket, dataset_id)
-        objects = set(bucket.list(f"datasets/{dataset_id}/"))
+        objects = set(bucket.list_keys(f"datasets/{dataset_id}/"))
         sessions = [DatasetSession(
             **session.model_dump(),
             has_gold=f"datasets/{dataset_id}/{session.session_id}/gold.json" in objects,

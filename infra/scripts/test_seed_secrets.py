@@ -50,9 +50,9 @@ def test_missing_env_value():
 
 def test_allowlist_only_when_requested():
     c = Fake()
-    run(c, {"ANTHROPIC_API_KEY": "k", "EVAL_ALLOWED_EMAILS": "a@x.com"}, target="eval")
+    run(c, {"ANTHROPIC_API_KEY": "k", "ALLOWED_EMAILS": "a@x.com"}, target="eval")
     assert "eval-allowed-emails-eval" not in c.v
-    run(c, {"ANTHROPIC_API_KEY": "k", "EVAL_ALLOWED_EMAILS": "a@x.com"}, target="eval", allowlist=True)
+    run(c, {"ANTHROPIC_API_KEY": "k", "ALLOWED_EMAILS": "a@x.com"}, target="eval", allowlist=True)
     assert c.v["eval-allowed-emails-eval"] == b"a@x.com"
     assert c.v["anthropic-api-key-eval"] == b"k" and "uid-hmac-key-eval" in c.v
 

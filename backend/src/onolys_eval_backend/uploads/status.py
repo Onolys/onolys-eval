@@ -12,6 +12,7 @@ from onolys_eval_backend.constants import (
     TRANSCRIBE_DEADLINE_S,
     UPLOADS_PREFIX,
 )
+from onolys_eval_backend.storage import read_json, write_json
 from onolys_eval_backend.uploads.common import (
     bundle,
     discard_candidate,
@@ -53,7 +54,7 @@ async def pick_speaker(upload_id: str, request: Request):
         error(422, "speaker_invalid", "Choose an observed speaker.")
     services = bundle(request)
     transcript = validate_transcript_input(
-        await asyncio.to_thread(services.audio_bucket.read_json, saved["transcript_path"])
+        await asyncio.to_thread(read_json, services.audio_bucket, saved["transcript_path"])
     )
     transcript = transcript.model_copy(
         update={
@@ -67,7 +68,8 @@ async def pick_speaker(upload_id: str, request: Request):
     )
     metadata = transcript_metadata(transcript)
     await asyncio.to_thread(
-        services.audio_bucket.write_json,
+        write_json,
+        services.audio_bucket,
         path := f"{UPLOADS_PREFIX}/{upload_id}/transcripts/{uuid4().hex}.json",
         transcript.model_dump(mode="json"),
     )

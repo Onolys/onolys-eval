@@ -12,18 +12,18 @@ from onolys_api.transcription.transcript import (
     parse_transcript_txt,
     validate_transcript_input,
 )
-from onolys_engine import InvalidCodedSpan, SessionTooLong
+from onolys_engine import MAX_CHANGE_GOAL_CHARS, InvalidCodedSpan, SessionTooLong
 from onolys_eval.gold import Gold
 from pydantic import ValidationError
 from starlette.datastructures import UploadFile
 
 from onolys_eval_backend.constants import (
-    MAX_CHANGE_GOAL_CHARS,
     MAX_GOLD_BYTES,
     MAX_MULTIPART_AUDIO_BYTES,
     MAX_TRANSCRIPT_BYTES,
     UPLOADS_PREFIX,
 )
+from onolys_eval_backend.storage import write_json
 from onolys_eval_backend.uploads.common import bundle, error, response, utc_now
 from onolys_eval_backend.uploads.stt_state import ensure_audio_dispatch
 from onolys_eval_backend.uploads.validation import (
@@ -135,18 +135,20 @@ async def upload(request: Request):
             saved["transcribing_since"] = utc_now().isoformat()
         # Blocking client calls run off the event loop so other requests keep flowing.
         await asyncio.to_thread(
-            services.audio_bucket.write_bytes, saved["input_path"], raw,
+            services.audio_bucket.put_bytes, saved["input_path"], raw,
             content_type=saved["content_type"]
         )
         if gold:
             await asyncio.to_thread(
-                services.audio_bucket.write_json,
+                write_json,
+                services.audio_bucket,
                 saved["gold_path"],
                 gold.model_dump(mode="json", by_alias=True),
             )
         if transcript:
             await asyncio.to_thread(
-                services.audio_bucket.write_json,
+                write_json,
+                services.audio_bucket,
                 saved["transcript_path"],
                 transcript.model_dump(mode="json"),
             )

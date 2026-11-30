@@ -61,7 +61,7 @@ variable "default_preset" {
 }
 
 variable "git_sha" {
-  description = "Initial GIT_SHA env value; CI overwrites it at deploy."
+  description = "Current GIT_SHA set by deploy-eval. Defaults to unset for initial provisioning."
   type        = string
   default     = "unset"
 }
@@ -72,7 +72,7 @@ variable "datasets_bucket" {
 }
 
 variable "eval_max_per_provider" {
-  description = "EVAL_MAX_PER_PROVIDER on both eval services: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
+  description = "MAX_PER_PROVIDER on both eval services: max interviews in parallel per AI provider (enforced by the backend scheduler, not Terraform)."
   type        = number
   default     = 2
 }

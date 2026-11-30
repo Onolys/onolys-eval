@@ -7,7 +7,7 @@ audio or provider output is copied. Every transcript line reads "Synthetic clini
 Regenerate: `uv run --no-sync --package onolys-eval python fixtures/compare/builder.py`
 (a test fails if the committed `*.json` drift from `builder.py`).
 
-Each `<scenario>.json` is the native engine x combo grid of one eval run: group fields (`eval_run_id`,
+Each `<scenario>.json` describes the engine x combo grid of one eval run: group fields (`eval_run_id`,
 `name`, `dataset_id`, `status`, `cancelled_at`, `repeats`, `change_goal`, `language`), `engines`,
 `combos` (model, tier, effort, litellm_id), `sessions` (title, coded span, transcript, gold),
 `cells` (one recorded outcome each, with the `engines` that recorded it, report inline) and `prices`.
@@ -31,6 +31,6 @@ overview stays below 1.5 MB without rationale text, verifies the projection cach
 prints cold compute time against an advisory 5 second offline budget. Real cold loading
 after deployment remains an owner measurement.
 Backend tests seed each scenario into the real stores through `backend/tests/helpers/compare_seed.py`
-(same functions as the scheduler and cell worker) and read it back through the real
+(real launch, scheduler, worker and pinned engine) and read it back through the real
 `ServiceEvalRunSource`. Each scenario is an engine x combo grid: `engines` x `combos`, and each entry
 of `cells` lists the `engines` that recorded it.

@@ -5,7 +5,9 @@ from datetime import timedelta
 from uuid import uuid4
 
 from google.cloud.firestore import DELETE_FIELD
-from helpers.compare_seed import Seeded, builder, record_cell, ref, when
+from helpers.compare_seed import Seeded, builder
+
+from onolys_eval_backend.scheduler.plan import run_id_for
 
 
 def edit_cell(seeded: Seeded, cell_id: str, updates: dict) -> None:
@@ -50,27 +52,24 @@ def change_transcript(seeded: Seeded, session: int = 0) -> None:
 
 
 def add_attempt(seeded: Seeded, session: int, engine: str, letter: str, report: dict) -> str:
-    """Record one more done attempt for a plan cell (repeat 0); returns its cell id."""
+    """Corrupt the store with a second terminal attempt that the worker could never save."""
     sid = seeded.sids[session]
     rid = seeded.key(engine, letter)
     repository = seeded.services.repository
     group = repository.get_run(rid)
     entry = group["sessions"][sid]
     plan = {"engine": engine, "combo_key": builder.combo_key(letter), "repeat": 0}
-    attempt = sum(1 for r in entry["runs"] if (r["engine"], r["combo_key"], r["repeat"])
-                  == (engine, plan["combo_key"], 0))
-    spec = next(c for c in seeded.scenario["cells"] if c["combo"] == plan["combo_key"]
-                and c["session"] == seeded.scenario["sessions"][session]["dataset_session_id"]
-                and c["repeat"] == 0 and engine in c["engines"] and c["status"] == "done")
-    outcome = {**spec, "attempt": attempt, "report": report,
-               "ended": (when(spec["ended"]) + timedelta(seconds=10)).isoformat()}
-    resolved = {group["combo_key"]: group["route_snapshot"]}
-    # A cell can only be admitted while the eval run is active, as in production.
-    repository.update_run(rid, {"status": "running", "cancel_requested": False})
-    cell_id = record_cell(seeded.services, rid, sid, plan, attempt, outcome, resolved)
-    entry["runs"].append(ref(cell_id, plan, attempt, outcome))
-    repository.update_run(rid, {"sessions": group["sessions"], "status": group["status"],
-                               "cancel_requested": group.get("cancel_requested", False)})
+    first = repository.get_cell(seeded.cell_id(session, engine, letter))
+    attempt = first.attempt + 1
+    cell_id = run_id_for(rid, sid, plan, attempt - 1)
+    bad = first.model_copy(update={
+        "id": cell_id, "cell_id": cell_id, "attempt": attempt,
+        "report": report, "report_pointer": None,
+        "ended": first.ended + timedelta(seconds=10),
+    })
+    repository.cells.document(cell_id).create(bad.to_store())
+    entry["runs"].append({**plan, "attempt": attempt - 1, "run_id": cell_id, "status": "done"})
+    repository.update_run(rid, {"sessions": group["sessions"]})
     return cell_id
 
 

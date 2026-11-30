@@ -7,6 +7,8 @@ from helpers.app import AUTH, client
 from helpers.uploads import transcript, upload
 from onolys_api.transcription.chain import SttEnqueueError
 
+from onolys_eval_backend.storage import read_json, write_json
+
 
 def pending(services):
     c = client(services=services)
@@ -61,15 +63,15 @@ def test_duplicate_completion_cannot_rewrite_speaker_choice_bytes(services):
     async def completed(handle):
         result = await original(handle)
         # A different poll completed and the user selected their clinician meanwhile.
-        services.audio_bucket.write_json(path, chosen)
+        write_json(services.audio_bucket, path, chosen)
         services.repository.update_upload(uid, {"status": "ready", "clinician_speaker": "T"})
         return result
 
     services.stt.poll = completed
     assert task(c, uid).status_code == 200
     assert services.repository.get_upload(uid)["status"] == "ready"
-    assert services.audio_bucket.read_json(path) == chosen
-    assert services.audio_bucket.list(f"eval-uploads/{uid}/transcripts/") == []
+    assert read_json(services.audio_bucket, path) == chosen
+    assert services.audio_bucket.list_keys(f"eval-uploads/{uid}/transcripts/") == []
 
 
 def test_initial_start_is_fenced_before_provider_call(services):
@@ -142,14 +144,14 @@ def test_successful_poll_and_speaker_choice_publish_distinct_immutable_transcrip
     completed = services.repository.get_upload(uid)
     assert completed["status"] == "awaiting_speakers"
     stt_path = completed["transcript_path"]
-    normalized = services.audio_bucket.read_json(stt_path)
+    normalized = read_json(services.audio_bucket, stt_path)
     assert [turn["role"] for turn in normalized["turns"]] == [None, None]
     picked = c.post(f"/v1/uploads/{uid}/speakers", headers=AUTH, json={"clinician_speaker": "T"})
     assert picked.status_code == 200 and picked.json()["status"] == "ready"
     ready = services.repository.get_upload(uid)
     assert ready["transcript_path"] != stt_path
-    assert services.audio_bucket.read_json(stt_path) == normalized
-    assert [turn["role"] for turn in services.audio_bucket.read_json(ready["transcript_path"])["turns"]] == ["clinician", "client"]
+    assert read_json(services.audio_bucket, stt_path) == normalized
+    assert [turn["role"] for turn in read_json(services.audio_bucket, ready["transcript_path"])["turns"]] == ["clinician", "client"]
 
 
 def test_invalid_direct_completion_losing_transition_preserves_ready_upload(services):
@@ -157,14 +159,14 @@ def test_invalid_direct_completion_losing_transition_preserves_ready_upload(serv
 
     c = client(services=services)
     uid = start_direct(c).json()["upload_id"]
-    services.audio_bucket.write_bytes(f"eval-uploads/{uid}/input.wav", b"incorrect bytes", content_type="audio/wav")
-    original = services.audio_bucket.read_head
+    services.audio_bucket.put_bytes(f"eval-uploads/{uid}/input.wav", b"incorrect bytes", content_type="audio/wav")
+    original = services.audio_bucket.read_range
 
-    def competing_completion(path, n):
+    def competing_completion(path, start, length):
         services.repository.update_upload(uid, {"status": "ready"})
-        return original(path, n)
+        return original(path, start, length)
 
-    services.audio_bucket.read_head = competing_completion
+    services.audio_bucket.read_range = competing_completion
     response = c.post(f"/v1/uploads/{uid}/complete", headers=AUTH)
     assert response.json()["status"] == "ready"
     assert services.repository.get_upload(uid)["status"] == "ready"
@@ -236,21 +238,21 @@ def test_concurrent_different_speaker_choice_returns_conflict_and_cleans_loser(s
     c, uid = pending(services)
     services.stt.complete = True
     assert task(c, uid).status_code == 200
-    original = services.audio_bucket.write_json
+    original = services.audio_bucket.put_bytes
     published = services.repository.get_upload(uid)["transcript_path"]
 
-    def competing_choice(path, value):
-        original(path, value)
+    def competing_choice(path, data, content_type):
+        original(path, data, content_type)
         services.repository.update_upload(uid, {
             "status": "ready", "clinician_speaker": "C", "transcript_path": published,
         })
 
-    services.audio_bucket.write_json = competing_choice
+    services.audio_bucket.put_bytes = competing_choice
     response = c.post(f"/v1/uploads/{uid}/speakers", headers=AUTH, json={"clinician_speaker": "T"})
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "speaker_conflict"
     assert services.repository.get_upload(uid)["clinician_speaker"] == "C"
-    assert services.audio_bucket.list(f"eval-uploads/{uid}/transcripts/") == [published]
+    assert services.audio_bucket.list_keys(f"eval-uploads/{uid}/transcripts/") == [published]
 
 
 def test_candidate_cleanup_failure_preserves_winning_result(services):
@@ -278,13 +280,11 @@ def test_shared_gcs_candidate_delete_is_idempotent():
     from google.api_core.exceptions import NotFound
     from onolys_api.data.blobs import GcsBlobStore
 
-    from onolys_eval_backend.storage import Bucket
-
     sdk = Mock()
     remote = sdk.bucket.return_value
-    bucket = Bucket(GcsBlobStore(sdk, "audio"))
-    bucket.delete("candidate")
+    blobs = GcsBlobStore(sdk, "audio")
+    assert blobs.delete("candidate")
     remote.blob.assert_called_with("candidate")
     remote.blob.return_value.delete.assert_called_once_with()
     remote.blob.return_value.delete.side_effect = NotFound("already absent")
-    bucket.delete("candidate")
+    assert not blobs.delete("candidate")

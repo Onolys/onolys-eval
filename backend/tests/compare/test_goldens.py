@@ -6,7 +6,7 @@ so the files are stable. Refresh deliberately with `--snapshot-update`.
 import pytest
 from compare.data import SCENARIOS
 from helpers.app import AUTH, client
-from helpers.snapshots import round_floats
+from helpers.snapshots import ignore_elapsed_s, round_floats
 from syrupy.extensions.json import JSONSnapshotExtension
 
 
@@ -36,4 +36,4 @@ def served(compare_world):
 def test_session_lines_match_golden(served, snap, name):
     get, seeded = served(name)
     lines = {label: get(sid) for sid, label in seeded.labels.items()}
-    assert lines == snap(matcher=round_floats)
+    assert lines == snap(exclude=ignore_elapsed_s, matcher=round_floats)

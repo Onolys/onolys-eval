@@ -5,9 +5,11 @@ from copy import deepcopy
 
 from helpers.app import AUTH, client
 from helpers.runs import SEL2, queued, start
+from onolys_engine import MAX_CHANGE_GOAL_CHARS
 
 from onolys_eval_backend.constants import CELL_MAX_ATTEMPTS, MAX_UNITS
 from onolys_eval_backend.eval_group import build_run_doc, session_entry
+from onolys_eval_backend.storage import write_json
 
 
 def rerun(c, rid, **changes):
@@ -50,7 +52,7 @@ def test_launch_queues_one_tick_per_run_and_starts_without_cells(services):
 
 def test_launch_preserves_saved_session_order(services):
     c = client(services=services)
-    services.datasets.write_json("datasets/synthetic/manifest.json", _two_sessions(services))
+    write_json(services.datasets, "datasets/synthetic/manifest.json", _two_sessions(services))
     response = start(c, input={"dataset_id": "synthetic", "session_ids": ["two", "one"]})
     assert response.status_code == 200, response.text
     rid = response.json()["runs"][0]["run_id"]
@@ -68,7 +70,7 @@ def _two_sessions(services):
     m = manifest()
     m["sessions"][0]["coded_span"]["end_turn"] = 2
     m["sessions"].append({**m["sessions"][0], "session_id": "two", "title": "Two"})
-    services.datasets.write_json("datasets/synthetic/two/transcript.json", transcript())
+    write_json(services.datasets, "datasets/synthetic/two/transcript.json", transcript())
     return m
 
 
@@ -192,7 +194,7 @@ def test_worst_case_group_doc_is_under_one_mib():
         engine="miti", combo={"model": "claude", "tier": "t", "effort": "low"},
         combo_key="claude/t/low", route_snapshot={"litellm_id": "x" * 40}, repeats=3,
         eval_git_sha="a" * 40, protocol_version="1", engine_version=1, engine_git_sha="a" * 40,
-        change_goal="g" * 4000, language="en", coded_span=None, sessions=sessions,
+        change_goal="g" * MAX_CHANGE_GOAL_CHARS, language="en", coded_span=None, sessions=sessions,
         total_units=MAX_UNITS,
     )
     doc["cells_wait"] = {
@@ -208,7 +210,7 @@ def test_rerun_does_not_read_dataset_sources_again(services):
     c = client(services=services)
     rid = start(c).json()["runs"][0]["run_id"]
     # The pinned prod session is immutable: the dataset may be edited or removed afterwards.
-    for path in list(services.datasets.list("datasets/")):
+    for path in list(services.datasets.list_keys("datasets/")):
         services.datasets.delete(path)
     r = rerun(c, rid)
     assert r.status_code == 200, r.text

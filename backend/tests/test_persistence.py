@@ -6,17 +6,28 @@ from onolys_api.data.blobs import BlobNotFoundError
 from onolys_api.data.local_blobs import LocalBlobStore
 
 from onolys_eval_backend.costs import PriceBook
-from onolys_eval_backend.storage import Bucket
+from onolys_eval_backend.storage import read_json, write_json
 
 
-def test_bucket_layout(tmp_path):
-    bucket = Bucket(LocalBlobStore(tmp_path))
-    bucket.write_json('datasets/reference/s1/transcript.json', {'turns': []})
-    bucket.write_bytes('uploads/u/input.txt', b'Client: hi', content_type='text/plain')
-    assert bucket.read_json('datasets/reference/s1/transcript.json') == {'turns': []}
-    assert bucket.list('datasets/') == ['datasets/reference/s1/transcript.json']
+def test_blob_layout(tmp_path):
+    blobs = LocalBlobStore(tmp_path)
+    write_json(blobs, 'datasets/reference/s1/transcript.json', {'turns': []})
+    blobs.put_bytes('uploads/u/input.txt', b'Client: hi', content_type='text/plain')
+    assert read_json(blobs, 'datasets/reference/s1/transcript.json') == {'turns': []}
+    assert blobs.list_keys('datasets/') == ['datasets/reference/s1/transcript.json']
     with pytest.raises(BlobNotFoundError):
-        bucket.read_json('missing')
+        read_json(blobs, 'missing')
+
+
+def test_local_read_range_preserves_short_reads_and_missing_keys(tmp_path):
+    blobs = LocalBlobStore(tmp_path)
+    data = b"0123456789abcdefghij"
+    blobs.put_bytes("audio.wav", data, "audio/wav")
+    assert blobs.read_range("audio.wav", 0, 16) == data[:16]
+    assert blobs.read_range("audio.wav", 16, 16) == data[16:]
+    assert blobs.read_range("audio.wav", len(data) + 1, 16) == b""
+    with pytest.raises(BlobNotFoundError):
+        blobs.read_range("missing", 0, 16)
 
 
 def test_repository_roundtrip_and_isolation(native_services):
@@ -85,10 +96,10 @@ def test_history_index():
                for i in indexes['fieldOverrides'])
 
 
-def test_gcs_adapter_uses_shared_store_and_preserves_range_reads():
+def test_gcs_json_and_range_reads():
     from unittest.mock import Mock
 
-    from google.api_core.exceptions import NotFound
+    from google.api_core.exceptions import NotFound, RequestRangeNotSatisfiable
     from onolys_api.data.blobs import GcsBlobStore
 
     sdk = Mock()
@@ -97,17 +108,28 @@ def test_gcs_adapter_uses_shared_store_and_preserves_range_reads():
     blob = Mock()
     blob.name = "datasets/example/manifest.json"
     sdk.list_blobs.return_value = [blob]
-    bucket = Bucket(GcsBlobStore(sdk, "dataset-bucket"))
-    assert bucket.read_json("datasets/example/manifest.json") == {"ok": True}
-    assert bucket.list("datasets/") == ["datasets/example/manifest.json"]
-    bucket.write_json("uploads/u/transcript.json", {"turns": []})
-    args, kwargs = remote.blob.return_value.upload_from_string.call_args
-    assert json.loads(args[0]) == {"turns": []} and kwargs["content_type"] == "application/json"
-    bucket.read_head("audio.wav", 16)
-    remote.blob.return_value.download_as_bytes.assert_called_with(start=0, end=15)
-    remote.blob.return_value.download_as_bytes.side_effect = NotFound("missing")
+    blobs = GcsBlobStore(sdk, "dataset-bucket")
+    assert read_json(blobs, "datasets/example/manifest.json") == {"ok": True}
+    assert blobs.list_keys("datasets/") == ["datasets/example/manifest.json"]
+    write_json(blobs, "uploads/u/transcript.json", {"turns": ["café"]})
+    remote.blob.return_value.upload_from_string.assert_called_once_with(
+        '{"turns": ["café"]}'.encode(), content_type="application/json",
+    )
+    with pytest.raises(ValueError):
+        write_json(blobs, "uploads/u/invalid.json", {"score": float("nan")})
+    download = remote.blob.return_value.download_as_bytes
+    data = b"0123456789abcdef"
+    download.return_value = data
+    assert blobs.read_range("audio.wav", 0, 16) == data
+    download.assert_called_with(start=0, end=15)
+    download.return_value = b"end"
+    assert blobs.read_range("audio.wav", 16, 16) == b"end"
+    download.assert_called_with(start=16, end=31)
+    download.side_effect = RequestRangeNotSatisfiable("past EOF")
+    assert blobs.read_range("audio.wav", 20, 16) == b""
+    download.side_effect = NotFound("missing")
     with pytest.raises(BlobNotFoundError):
-        bucket.read_head("missing", 16)
+        blobs.read_range("missing", 0, 16)
 
 
 def test_named_queue_task_deduplicates_accepted_retry():

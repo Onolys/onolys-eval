@@ -16,6 +16,7 @@ from helpers.read_runs import (
 )
 
 from onolys_eval_backend import eval_view
+from onolys_eval_backend.storage import write_json
 
 pytestmark = pytest.mark.emulator
 
@@ -91,7 +92,7 @@ def test_output_rejects_unknown_foreign_and_malformed_units(services):
 
 def test_list_cells_shape_order_and_loaders(services):
     two_session_services(services)
-    services.datasets.write_json("datasets/synthetic/two/gold.json", gold_with("two"))
+    write_json(services.datasets, "datasets/synthetic/two/gold.json", gold_with("two"))
     c = client(services=services)
     rid, by = make_run(
         c, input={"dataset_id": "synthetic", "session_ids": ["two", "one"]}, repeats=3)
