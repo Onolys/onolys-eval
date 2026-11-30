@@ -22,7 +22,7 @@ Source of truth: [PRD.md](PRD.md). Two repos, in order: onolys engine first (Tas
 | 12 | Eval: `EVALUATION_IDS`, `LINE_EVALUATIONS`, line gate, report claim | 11 | done |
 | 13 | Eval: pin bump to the engine merge sha, relock | 11, 06b merged | done |
 | 14 | Eval: `miti-parts` fixture tests (line, slot, no-reasons display) | 12, 13, 05a merged | done |
-| 15 | Eval: staged-session run after deploy | 14 merged and deployed | todo |
+| 15 | Eval: staged-session run after deploy | 14 merged and deployed | skipped (owner direction) |
 
 ## Task 1 — Engine: `batch` mapping parser, hard-cut bare forms
 Repo: onolys engine. What it is / what it means: R2, Decision 3. `batch` becomes a one-key mapping in both modes; bare `25` and `all` are removed (rule 16).
@@ -104,3 +104,9 @@ The pinned engine produced two counted parts on the same `turn_id`, with empty r
 Repo: eval. What it is / what it means: PRD acceptance (agent, no owner click-through; owner-actions "moved out" row).
 What changes at a high level: after the eval PR merges and deploys, the agent starts a `miti-parts` run on one staged session through the eval API and watches it to completion; record the outcome in the PR thread. No code.
 Done when: the run reaches done with usage recorded and the launch form lists `miti-parts`; a failure is reported with the run id and error rather than hidden.
+
+The owner requested that the hosted staged-session run be skipped. The live run, usage, and authenticated launch options were therefore unverified.
+
+Eval [PR #11](https://github.com/Onolys/onolys-eval/pull/11) squash-merged to `fa21b899da1c26b4548d3117f61a63520dbe1a0d`. All seven jobs passed on the [main push CI run](https://github.com/Onolys/onolys-eval/actions/runs/46483540499). The [automatic Eval deploy](https://github.com/Onolys/onolys-eval/actions/runs/46485688775) passed, including the standard deployment smoke.
+
+Cloud Run showed both services ready and serving 100% of their traffic at that SHA. Worker revision `onolys-worker-eval-00024-75t` and backend revision `onolys-eval-backend-eval-00023-8m7` shared image digest `sha256:c117a58897fe7048d4a9bfb50011f3799101ef5b3693b8825ba104b1d9191925`.
