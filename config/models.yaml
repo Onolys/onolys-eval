@@ -3,6 +3,7 @@ models:
   claude:
     label: Claude
     provider: anthropic
+    kind: chat
     api_key_env: ANTHROPIC_API_KEY
     caching_mode: anthropic_ephemeral
     supports_temperature: false
@@ -15,6 +16,7 @@ models:
   gemini:
     label: Gemini
     provider: gemini
+    kind: chat
     api_key_env: GEMINI_API_KEY
     caching_mode: provider_implicit
     supports_temperature: false
@@ -28,6 +30,7 @@ models:
   openai:
     label: OpenAI
     provider: openai
+    kind: chat
     api_key_env: OPENAI_API_KEY
     caching_mode: provider_implicit
     supports_temperature: false
@@ -37,3 +40,15 @@ models:
       gpt-6.1-sol: {efforts: [low, medium, high, xhigh, max], default_effort: medium}
       gpt-6.1-terra: {efforts: [none, low, medium, high, xhigh, max], default_effort: medium}
       gpt-6-luna: {efforts: [none, low, medium, high, xhigh, max], default_effort: medium}
+  typesafe:
+    label: TypeSafe Jev
+    provider: typesafe
+    kind: classifier
+    api_key_env: TYPESAFE_API_KEY
+    caching_mode: none
+    supports_temperature: false
+    context_tokens: 65536
+    max_output_tokens: 1024
+    max_concurrency: 25
+    tiers:
+      jev-1.14.0: {efforts: [none], default_effort: none}

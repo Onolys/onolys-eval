@@ -38,7 +38,7 @@ def write(tmp_path, name, text):
 
 
 MINIMAL = """
-evaluations: [miti, oneshot-single, oneshot-split, miti-parts]
+evaluations: [miti, oneshot-single, oneshot-split, miti-parts, miti-jev]
 title: Mine
 tabs:
   - id: mine
@@ -56,6 +56,7 @@ def test_shipped_reports_load():
     assert set(reports) == set(EVALUATION_IDS)
     assert {r.id for r in reports.values()} == {"miti"}
     assert reports["miti-parts"] is reports["miti"]
+    assert reports["miti-jev"] is reports["miti"]
     assert {p.stem for p in REPORTS_DIR.glob("*.yaml")} == {"miti"}
     assert [t.id for t in reports["miti"].tabs] == ["overview", "deep-dive", "more-analysis"]
     sections = {s.id: s for t in reports["miti"].tabs for s in t.sections}
@@ -110,7 +111,7 @@ def test_duplicate_evaluation_claim_is_a_load_error(tmp_path):
 
 def test_unknown_evaluation_is_a_load_error(tmp_path):
     write(tmp_path, "mine", MINIMAL.format(metrics="count_error").replace(
-        "miti-parts]", "miti-parts, unknown]"))
+        "miti-jev]", "miti-jev, unknown]"))
     with pytest.raises(ValueError, match="unknown evaluation"):
         load_reports(tmp_path)
 
