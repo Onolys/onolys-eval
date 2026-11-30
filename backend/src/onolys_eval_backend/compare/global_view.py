@@ -2,10 +2,10 @@
 from collections.abc import Mapping, Sequence
 
 from onolys_eval.constants import EVALUATIONS_WITHOUT_REASONS
-from onolys_eval.summary.run_report import GlobalReason
+from onolys_eval.summary.run_report import GlobalReason, ParsedRun
 from onolys_eval.summary.transcript_view import TurnView
 
-from onolys_eval_backend.compare.loader import CompareProjection, LoadedRun
+from onolys_eval_backend.compare.loader import CompareProjection, verify_tip_quotes
 
 
 def verified_evidence(reason: GlobalReason, turns: Mapping[str, TurnView]) -> list[dict[str, str]]:
@@ -15,8 +15,8 @@ def verified_evidence(reason: GlobalReason, turns: Mapping[str, TurnView]) -> li
             and isinstance(e.quote, str) and e.quote and e.quote in turns[e.turn_id].text]
 
 
-def _repeat_globals(run: LoadedRun, selected: Sequence[str], turns: Sequence[TurnView]) -> dict:
-    parsed = run.parsed
+def _repeat_globals(repeat: int, parsed: ParsedRun, selected: Sequence[str],
+                    turns: Sequence[TurnView]) -> dict:
     scores = {key: parsed.globals[key] for key in selected if key in parsed.globals}
     reasons = {}
     turns_by_id = {turn.id: turn for turn in turns}
@@ -29,7 +29,7 @@ def _repeat_globals(run: LoadedRun, selected: Sequence[str], turns: Sequence[Tur
         if not quote_only:
             snippet.update(reason=reason.reason, withheld=not reason.reason)
         reasons[key] = snippet
-    result = {"repeat": run.cell["repeat"], "globals": scores, "reasons": reasons,
+    result = {"repeat": repeat, "globals": scores, "reasons": reasons,
               "tips": [tip.model_dump(mode="json") for tip in parsed.tips]}
     if not scores:
         result["na"] = {"reason": parsed.reason or "no global output"}
@@ -41,11 +41,18 @@ def session_globals(
     turns_by_run: Mapping[str, Sequence[TurnView]],
 ) -> dict:
     """Build a row for a session whose saved transcript has been verified."""
-    human = projection.sessions[sid].gold.globals
+    session = projection.sessions[sid]
+    human = session.gold.globals
     repeats = {key: [] for key in runs}
     for run in projection.runs:
         if run.cell["sid"] == sid:
-            turns = turns_by_run[run.cell["run_id"]]
-            repeats[run.cell["combo_key"]].append(_repeat_globals(run, selected, turns))
+            run_id = run.cell["run_id"]
+            turns = turns_by_run[run_id]
+            parsed = run.parsed
+            if session.transcript_changed:
+                # The freshly verified transcript was unavailable when this projection was cached.
+                parsed = verify_tip_quotes(parsed, run_id, turns)
+            repeats[run.cell["combo_key"]].append(
+                _repeat_globals(run.cell["repeat"], parsed, selected, turns))
     return {"session_id": sid, "human": {key: human[key] for key in selected if key in human},
             "runs": repeats}

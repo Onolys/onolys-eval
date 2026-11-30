@@ -433,6 +433,19 @@ def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(
     for session in range(2):
         for repeat in range(2):
             edit_report(seeded, seeded.cell_id(session, "miti", "A", repeat=repeat), null_score)
+    assert get(reports(base), params={"runs": key}).status_code == 200
+    overview = get(reports(base) + "/overview", params={"runs": key})
+    assert overview.status_code == 200, overview.text
+    data = overview.json()
+    assert data["meta"]["pairing"] == {"paired": 0, "of": 2}
+    assert data["meta"]["coverage"]["runs_done"] == 0
+    assert data["meta"]["coverage"]["runs_total"] == 4
+    assert [entry["reason"] for entry in data["meta"]["excluded"]] == ["unparseable"] * 4
+    count_error, = [row for section in data["sections"] for row in section["rows"]
+                    if row["metric"] == "count_error" and row["combo"] == key
+                    and section["id"] == "leaderboard"]
+    assert count_error["value"] is None and count_error["na"]
+
     response = get(base + "/globals", params={"runs": key, "globals": "cct"})
     assert response.status_code == 200, response.text
     rows = response.json()["sessions"]
@@ -443,6 +456,51 @@ def test_globals_can_show_null_scores_for_a_selection_with_no_parseable_repeats(
              "na": {"reason": "null_global"}}
             for repeat in (0, 1)
         ]
+
+
+@pytest.mark.parametrize("invalid_quote", [
+    {"turn_id": "outside", "start": 0, "end": 9, "text": "Synthetic"},
+    {"turn_id": "t1", "start": 0, "end": 9, "text": "Synthetic"},
+    {"turn_id": "t2", "start": 0, "end": 9, "text": "Synthetic"},
+    {"turn_id": "t3", "start": 1, "end": 10, "text": "Synthetic"},
+    {"turn_id": "t3", "start": 0, "end": 100, "text": "Synthetic clinician turn 3."},
+    {"turn_id": "t3", "start": 0, "end": 0, "text": ""},
+])
+def test_globals_rejects_the_full_report_when_a_tip_has_no_valid_quote(routes, invalid_quote):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+    cell = seeded.cell_id(0, "miti", "A", repeat=0)
+    bad_tip = {**TIP, "rank": 2, "quote": invalid_quote, "observation": "Redacted input."}
+    edit_report(seeded, cell, lambda report: report.update(tips=[TIP, bad_tip]))
+
+    params = {"runs": key, "session": seeded.items[0]}
+    overview = get(reports(base) + "/overview", params=params)
+    assert overview.status_code == 200, overview.text
+    assert {"session_id": seeded.items[0], "combo_key": key, "repeat": 0,
+            "reason": "unparseable"} in overview.json()["meta"]["excluded"]
+    response = get(base + "/globals", params=params)
+    assert response.status_code == 200, response.text
+    failed, other = response.json()["sessions"][0]["runs"][key]
+    assert failed == {"repeat": 0, "globals": {}, "reasons": {}, "tips": [],
+                      "na": {"reason": f"Run {cell} has an invalid tip[1]"}}
+    assert other["globals"]
+
+
+@pytest.mark.parametrize("tips,context", [
+    ({"observation": "Redacted input."}, "tips container"),
+    ([{"observation": "Redacted input."}], "tip[0]"),
+])
+def test_globals_surfaces_safe_context_for_malformed_tips(routes, tips, context):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+    cell = seeded.cell_id(0, "miti", "A", repeat=0)
+    edit_report(seeded, cell, lambda report: report.update(tips=tips))
+
+    response = get(base + "/globals", params={"runs": key, "session": seeded.items[0]})
+    assert response.status_code == 200, response.text
+    failed = response.json()["sessions"][0]["runs"][key][0]
+    assert failed == {"repeat": 0, "globals": {}, "reasons": {}, "tips": [],
+                      "na": {"reason": f"Run {cell} has an invalid {context}"}}
 
 
 def test_globals_omits_quote_only_reasons_and_marks_unavailable_modes(routes, monkeypatch):
@@ -502,3 +560,27 @@ def test_globals_checks_auth_filters_and_transcripts_on_cached_reads(routes):
     assert restored.status_code == 200, restored.text
     row, = restored.json()["sessions"]
     assert row["runs"][seeded.keys[0]][0]["reasons"]["cct"]["evidence"]
+
+
+def test_globals_validates_tips_only_after_a_changed_transcript_is_restored(routes, caplog):
+    seeded, _, get, base = routes("lines", own=True)
+    key = seeded.key("miti", "A")
+    cell = seeded.cell_id(0, "miti", "A", repeat=0)
+    bad_tip = {**TIP, "quote": {**TIP["quote"], "text": "Unverified"}}
+    edit_report(seeded, cell, lambda report: report.update(tips=[bad_tip]))
+    blobs = seeded.services.blobs
+    ref = seeded.services.repository.get_session(seeded.sids[0]).transcript_ref
+    original = blobs.get_bytes(ref.path)
+    change_transcript(seeded, 0)
+
+    params = {"runs": key, "session": seeded.items[0]}
+    response = get(base + "/globals", params=params)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "transcript_changed"
+    assert all(cell not in record.message for record in caplog.records)
+    blobs.put_bytes(ref.path, original, "application/json")
+    restored = get(base + "/globals", params=params)
+    assert restored.status_code == 200, restored.text
+    failed = restored.json()["sessions"][0]["runs"][key][0]
+    assert failed == {"repeat": 0, "globals": {}, "reasons": {}, "tips": [],
+                      "na": {"reason": f"Run {cell} has an invalid tip[0]"}}

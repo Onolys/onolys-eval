@@ -82,8 +82,6 @@ def load_compare_data(loader: CompareLoader, prices: PriceBook,
     selected = [available[k] for k in keys]
     pairs = [(r.cell, r.parsed) for r in projection.runs]
     runs, bad = split_parsed(pairs)
-    if not runs:
-        raise CompareError(409, "no_completed_runs")
     sessions = [SessionInput(sid, s.gold, runs.get(sid, {}))
                 for sid, s in projection.sessions.items()]
     line_sessions = [LineSession(sid, s.gold, s.turns, runs.get(sid, {}))

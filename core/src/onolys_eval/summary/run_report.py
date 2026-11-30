@@ -22,6 +22,10 @@ REASON_NULL_GLOBAL = "null_global"
 class InvalidReportTip(ValueError):
     """A stored tip fails the engine report contract."""
 
+    def __init__(self, run_id: str, index: int | None = None):
+        context = "tips container" if index is None else f"tip[{index}]"
+        super().__init__(f"Run {run_id} has an invalid {context}")
+
 
 @dataclass(frozen=True)
 class Evidence:
@@ -107,13 +111,13 @@ def _scores(engine: str, scores) -> tuple[dict[str, int], dict[str, int]] | Pars
 def _parse_common(engine: str, body: Mapping[str, Any], run_id: str) -> ParsedRun:
     stored_tips = body.get("tips", [])
     if not isinstance(stored_tips, list):
-        raise ValueError("Report tips must be a list")
+        raise InvalidReportTip(run_id)
     tips = []
     for index, tip in enumerate(stored_tips):
         try:
             tips.append(Tip.model_validate(tip))
         except ValidationError:
-            raise InvalidReportTip(f"Run {run_id} has an invalid tip[{index}]") from None
+            raise InvalidReportTip(run_id, index) from None
     if any(g["onolys"]["score"] is None for g in body["globals"]):
         return ParsedRun(engine=engine, status="unparseable", reason=REASON_NULL_GLOBAL,
                          tips=tuple(tips))

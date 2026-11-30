@@ -5,7 +5,7 @@ import pytest
 from onolys_engine import Tip
 
 from onolys_eval.gold import COUNT_IDS, GLOBAL_IDS
-from onolys_eval.summary.run_report import parse_report
+from onolys_eval.summary.run_report import InvalidReportTip, parse_report
 
 
 @pytest.fixture
@@ -93,5 +93,11 @@ def test_malformed_tip_fails_with_run_id_and_zero_based_index(report, tip, inval
         bad_tip["rank"] = 0
     report["report"]["tips"] = [tip, bad_tip]
 
-    with pytest.raises(ValueError, match=r"run-with-a-bad-tip.*tip\[1\]"):
+    with pytest.raises(InvalidReportTip, match=r"run-with-a-bad-tip.*tip\[1\]"):
         parse_report("miti", report, run_id="run-with-a-bad-tip")
+
+
+def test_malformed_tips_container_fails_without_echoing_its_contents(report):
+    report["report"]["tips"] = "Redacted input."
+    with pytest.raises(InvalidReportTip, match=r"^Run run-with-bad-tips has an invalid tips container$"):
+        parse_report("miti", report, run_id="run-with-bad-tips")
