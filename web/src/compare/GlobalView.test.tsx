@@ -63,6 +63,33 @@ it('shows four run columns and the repeat scores, with verified reasons and save
  }
 });
 
+it('shows an unavailable first repeat and labels the two saved reasons with their original repeats', () => {
+ const [third, second] = session.runs.a;
+ const row = { ...session, runs: { a: [
+  { repeat: 0, globals: {}, reasons: {}, tips: [], na: { reason: 'Run failed' } },
+  { ...second, repeat: 1 }, { ...third, repeat: 2 },
+  { repeat: 3, globals: {}, reasons: {}, tips: [], na: { reason: 'Run cancelled' } },
+  { repeat: 4, globals: {}, reasons: {}, tips: [], na: { reason: 'No saved output' } },
+ ] } };
+ render(<GlobalView data={{ sessions: [row] }} meta={meta}
+  state={{ view: 'compare', tab: 'global', runs: ['a'], session: 's/1', globals: 'cct' }}
+  legend={legend} navigate={vi.fn()} />);
+ const table = screen.getByRole('table', { name: 'Global scores' });
+ const scores = within(table).getByText('n/a / 3 / 4 / n/a / n/a');
+ expect(scores.closest('td')?.getAttribute('title')).toContain('n/a · Run failed / 3 / 4');
+ expect(screen.getByText('Repeat 1 · n/a · Run failed')).toBeTruthy();
+ expect(screen.getByText('Repeat 4 · n/a · Run cancelled')).toBeTruthy();
+ expect(screen.getByText('Repeat 5 · n/a · No saved output')).toBeTruthy();
+
+ const reasons = screen.getByRole('region', { name: 'Reasons for Combo A' });
+ const secondReason = within(reasons).getByText('What would you change?').closest('article')!;
+ const thirdReason = within(reasons).getByText('Change is possible.').closest('article')!;
+ expect(within(secondReason).getByText('Repeat 2')).toBeTruthy();
+ expect(within(thirdReason).getByText('Repeat 3')).toBeTruthy();
+ const tips = screen.getByRole('region', { name: 'Tips for Combo A' });
+ expect(within(tips).getByText('Repeat 2')).toBeTruthy();
+});
+
 it('lists session scores first and expands only the selected session details', () => {
  const navigate = vi.fn();
  render(<GlobalView data={data} meta={meta}

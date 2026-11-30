@@ -29,6 +29,8 @@ it('shows inline reasons in repeat order and toggles them locally without changi
  const p=props(), [key,quoteKey]=p.state.runs;
  const lane=p.data.lanes[key] as ModelLane, quoteLane=p.data.lanes[quoteKey] as ModelLane;
  lane.supports_reasons=true;
+ lane.repeats=3;
+ lane.repeat_indices=[0,1,2];
  lane.reasons={t5:[
   [{code:'sr',rationale:'Reflects the client.',quote:null,withheld:false}],
   [{code:'cr',rationale:'',quote:'Saved evidence',withheld:true}],
@@ -36,6 +38,7 @@ it('shows inline reasons in repeat order and toggles them locally without changi
  ]};
  quoteLane.supports_reasons=false;
  quoteLane.repeats=1;
+ quoteLane.repeat_indices=[0];
  quoteLane.reasons={t5:[[{code:'sr',quote:'Verified text'}]]};
  const view=render(<LineView {...p}/>);
  const toggle=screen.getByRole('switch',{name:'Show reasons'}) as HTMLInputElement;
@@ -53,6 +56,19 @@ it('shows inline reasons in repeat order and toggles them locally without changi
  await within(await screen.findByRole('dialog')).findByText('withheld');
 });
 
+it('labels reasons by the saved repeat when the first planned repeat failed', () => {
+ const p=props(), [key]=p.state.runs;
+ const lane=p.data.lanes[key] as ModelLane;
+ lane.repeat_indices=[1,2];
+ lane.reasons={t5:[
+  [{code:'sr',rationale:'Evidence from repeat two.',quote:null,withheld:false}],
+  [{code:'cr',rationale:'Evidence from repeat three.',quote:null,withheld:false}],
+ ]};
+ render(<LineView {...p}/>);
+ expect(screen.getByText('r2 sr: Evidence from repeat two.')).toBeTruthy();
+ expect(screen.getByText('r3 cr: Evidence from repeat three.')).toBeTruthy();
+});
+
 it.each(['miti-parts','miti-jev'])('keeps only verified quotes and omits the switch for %s', evaluation => {
  const p=props(), [key,normalKey]=p.state.runs;
  p.data.combos[0].engine=evaluation;
@@ -60,6 +76,7 @@ it.each(['miti-parts','miti-jev'])('keeps only verified quotes and omits the swi
  lane.supports_reasons=false;
  lane.reasons={t5:[[{code:'sr',quote:'Verified text'},{code:'cr',quote:null},{code:'question',quote:''}]]};
  lane.repeats=1;
+ lane.repeat_indices=[0];
  normalLane.supports_reasons=true;
  const view=render(<LineView {...p}/>);
  fireEvent.click(screen.getByRole('switch',{name:'Show reasons'}));
@@ -138,8 +155,8 @@ it('preserves nonempty popup rationale and verified quote verbatim',async()=>{
 });
 it('keeps cancelled, failed and empty turn lanes out of agreement ',()=>{
  const p=props(),first=p.data.combos[0];p.data.combos=Array.from({length:3},(_,i)=>({...first,combo_key:`c${i}`}));p.legend=p.data.combos.map((combo,i)=>({combo,letter:String.fromCharCode(65+i),label:combo.combo_key}));p.data.lanes.human!.t3=[];
- for(const combo of p.data.combos)p.data.lanes[combo.combo_key]={missing:null,n:1,repeats:1,reasons:{},supports_reasons:true,turns:{t3:[[]]}};
- p.data.lanes.c0={missing:null,n:0,repeats:0,reasons:{},supports_reasons:true,turns:{t3:[]}};p.data.lanes.c1={missing:null,n:0,repeats:0,reasons:{},supports_reasons:true,turns:{}};p.data.lanes.c2={missing:null,n:1,repeats:1,reasons:{},supports_reasons:true,turns:{t3:[]}};
+ for(const combo of p.data.combos)p.data.lanes[combo.combo_key]={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t3:[[]]}};
+ p.data.lanes.c0={missing:null,n:0,repeats:0,repeat_indices:[],reasons:{},supports_reasons:true,turns:{t3:[]}};p.data.lanes.c1={missing:null,n:0,repeats:0,repeat_indices:[],reasons:{},supports_reasons:true,turns:{}};p.data.lanes.c2={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t3:[]}};
  p.state.runs=p.data.combos.map(combo=>combo.combo_key);
  p.data.excluded=[{session_id:p.data.session_id,combo_key:'c0',reason:'cancelled'},{session_id:p.data.session_id,combo_key:'c1',reason:'failed: provider error'}];
  const view=render(<LineView {...p}/>),row=view.container.querySelector('[data-turn="t3"]') as HTMLElement;
@@ -147,7 +164,7 @@ it('keeps cancelled, failed and empty turn lanes out of agreement ',()=>{
 });
 it('filters and marks disagreement for the selected combo instead of another combo',()=>{
  const p=props(),a=p.data.combos[0].combo_key,b=p.data.combos[1].combo_key;
- p.data.lanes[b]={missing:null,n:1,repeats:1,reasons:{},supports_reasons:true,turns:{t5:[['sr']]}};
+ p.data.lanes[b]={missing:null,n:1,repeats:1,repeat_indices:[0],reasons:{},supports_reasons:true,turns:{t5:[['sr']]}};
  const view=render(<LineView {...p} state={{...p.state,combo:b,only:'disagree'}}/>);expect(screen.queryByRole('button',{name:'Inspect turn t5'})).toBeNull();
  view.rerender(<LineView {...p} state={{...p.state,combo:a,only:'disagree'}}/>);expect(screen.getByRole('button',{name:'Inspect turn t5'})).toBeTruthy();
  view.rerender(<LineView {...p} state={{...p.state,combo:b}}/>);const row=view.container.querySelector('[data-turn="t5"]') as HTMLElement;expect(within(row).queryByLabelText('Disagreement')).toBeNull();

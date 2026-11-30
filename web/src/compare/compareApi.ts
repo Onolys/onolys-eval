@@ -22,7 +22,7 @@ export interface CompareReasoning extends CompareCommon {groups:{code:string;sni
 export interface TranscriptTurn {id:string;speaker:string;is_clinician:boolean;text:string;start_ms?:number|null;end_ms?:number|null}
 export interface LaneReason {code:string;quote:string|null;rationale?:string;withheld?:boolean}
 export interface ModelLane {
- missing:string|null;n:number;repeats:number;turns:Record<string,string[][]>;
+ missing:string|null;n:number;repeats:number;repeat_indices:number[];turns:Record<string,string[][]>;
  supports_reasons:boolean;reasons:Record<string,LaneReason[][]>;
 }
 export interface CompareLines extends CompareCommon {
@@ -125,7 +125,7 @@ const note=shape({turn_id:string,codes:strings,note:nullable(string)});
 const snippet=shape({session_id:string,combo_key:string,repeat:number,rationale:string,withheld:boolean},{turn_id:string,quote:nullable(string),quote_verified:boolean,evidence:array(shape({turn_id:string,quote:string}))});
 const popupLane=shape({missing:nullable(string),codes:array(strings),rationales:array(snippet),agree:nullable(shape({k:number,r:number}))});
 const laneReason=shape({code:string,quote:nullable(string)},{rationale:string,withheld:boolean});
-const modelLane=shape({missing:nullable(string),n:number,repeats:number,turns:record(array(strings)),supports_reasons:boolean,reasons:record(array(array(laneReason)))});
+const modelLane=shape({missing:nullable(string),n:number,repeats:number,repeat_indices:array(number),turns:record(array(strings)),supports_reasons:boolean,reasons:record(array(array(laneReason)))});
 const lineLanes:Check=value=>object(value)&&Object.entries(value).every(([key,lane])=>key==='human'?record(strings)(lane):modelLane(lane));
 const common=shape({run_ids:strings,pairing,has_human:boolean,coverage,excluded},{session_labels:record(string)});
 const progress=shape({done_units:number,total_units:number});

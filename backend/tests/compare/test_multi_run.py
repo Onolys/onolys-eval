@@ -69,7 +69,7 @@ def test_compares_same_items_across_launch_settings(native_services, count):
     last = both[-1]
     if count > 1:
         assert last["lanes"][ids[1]] == {
-            "missing": "no result", "n": 0, "repeats": 0, "turns": {}, "reasons": {},
+            "missing": "no result", "n": 0, "repeats": 0, "repeat_indices": [], "turns": {}, "reasons": {},
             "supports_reasons": True,
         }
     params["session"] = last["session_id"]

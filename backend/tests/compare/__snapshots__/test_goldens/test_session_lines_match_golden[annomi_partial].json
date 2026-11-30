@@ -375,6 +375,10 @@
               ]
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -615,6 +619,10 @@
               ]
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -704,6 +712,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}
@@ -712,6 +724,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}
@@ -1190,6 +1206,10 @@
               ]
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -1375,6 +1395,10 @@
               ]
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -1448,6 +1472,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}
@@ -1456,6 +1484,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}
@@ -1837,6 +1869,10 @@
               []
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -1931,6 +1967,10 @@
               []
             ]
           },
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {
@@ -1972,6 +2012,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}
@@ -1980,6 +2024,10 @@
           "missing": "no line-level output",
           "n": 1,
           "reasons": {},
+          "repeat_indices": [
+            0,
+            1
+          ],
           "repeats": 2,
           "supports_reasons": true,
           "turns": {}

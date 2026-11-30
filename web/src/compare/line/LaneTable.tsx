@@ -40,8 +40,9 @@ export function LaneTable({ turns, selected, human, lane, showReasons, letter, i
        {showReasons && model?.reasons[turn.id]?.flatMap((reasons, repeatIndex) => reasons.map((reason, reasonIndex) => {
         const text = model.supports_reasons ? reason.rationale || 'reason withheld' : reason.quote && `"${reason.quote}"`;
         if (!text) return null;
-        const prefix = model.repeats > 1 ? `r${repeatIndex + 1} ` : '';
-        return <div key={`${repeatIndex}-${reasonIndex}`} className={`${NOTE} line-verbatim mt-1`}>{prefix}{reason.code}: {text}</div>;
+        const repeat = model.repeat_indices[repeatIndex];
+        const prefix = model.repeats > 1 || repeat > 0 ? `r${repeat + 1} ` : '';
+        return <div key={`${repeat}-${reasonIndex}`} className={`${NOTE} line-verbatim mt-1`}>{prefix}{reason.code}: {text}</div>;
        }))}
       </td>;
      })}

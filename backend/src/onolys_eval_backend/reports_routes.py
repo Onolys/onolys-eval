@@ -182,6 +182,14 @@ def _session_lines(v, sid):
     missing = "human" if s.human.utterance_codes is None else None
     lanes, disagreement = ({}, {}) if missing else session_lanes(
         s.human, s.runs, _engines(v), v.keys, turns)
+    if not missing:
+        for key in v.keys:
+            lanes[key]["repeat_indices"] = []
+        # Match the parseable projection order used to build s.runs.
+        for run in v.projection.runs:
+            cell = run.cell
+            if cell["sid"] == sid and run.parsed.status == "ok":
+                lanes[cell["combo_key"]]["repeat_indices"].append(cell["repeat"])
     return {**v.common, "session_id": sid, "turns": [t.to_dict() for t in turns],
             "gold": s.human.to_dict(), "missing": missing, "lanes": lanes,
             "disagreement": disagreement,

@@ -2,6 +2,7 @@
 from collections.abc import Mapping, Sequence
 
 from onolys_eval.constants import EVALUATIONS_WITHOUT_REASONS
+from onolys_eval.metrics.operations import final_attempts
 from onolys_eval.summary.run_report import GlobalReason, ParsedRun
 from onolys_eval.summary.transcript_view import TurnView
 
@@ -44,15 +45,24 @@ def session_globals(
     session = projection.sessions[sid]
     human = session.gold.globals
     repeats = {key: [] for key in runs}
-    for run in projection.runs:
-        if run.cell["sid"] == sid:
-            run_id = run.cell["run_id"]
+    saved = {run.cell["run_id"]: run for run in projection.runs if run.cell["sid"] == sid}
+    # The source projects a cell for every planned repeat of each run, including unstarted cells.
+    for cell in final_attempts(cell for cell in projection.attempts if cell["sid"] == sid):
+        repeat = cell["repeat"]
+        run_id = cell["run_id"]
+        run = saved.get(run_id)
+        if run is None:
+            reason = {"failed": "Run failed", "cancelled": "Run cancelled"}.get(
+                cell["status"], "No saved output")
+            result = {"repeat": repeat, "globals": {}, "reasons": {}, "tips": [],
+                      "na": {"reason": reason}}
+        else:
             turns = turns_by_run[run_id]
             parsed = run.parsed
             if session.transcript_changed:
                 # The freshly verified transcript was unavailable when this projection was cached.
                 parsed = verify_tip_quotes(parsed, run_id, turns)
-            repeats[run.cell["combo_key"]].append(
-                _repeat_globals(run.cell["repeat"], parsed, selected, turns))
+            result = _repeat_globals(repeat, parsed, selected, turns)
+        repeats[cell["combo_key"]].append(result)
     return {"session_id": sid, "human": {key: human[key] for key in selected if key in human},
             "runs": repeats}

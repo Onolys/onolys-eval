@@ -1,5 +1,8 @@
 """Compare route contract and privacy tests over synthetic scenarios in the real stores."""
+from copy import deepcopy
+
 import pytest
+from compare.builder import combo_key
 from compare.data import load_scenario
 from helpers.app import AUTH, client
 from helpers.compare_edits import (
@@ -170,6 +173,66 @@ def test_inline_reasons_keep_repeats_and_sessions_separate_and_popup_keeps_its_s
         assert {"session_id": sid, "combo_key": key, "repeat": 1, "turn_id": "t3",
                 "quote": None, "quote_verified": False, "rationale": "", "withheld": True
                 } in popup.json()["combos"][key]["rationales"]
+
+
+@pytest.fixture
+def repeat_gap(routes):
+    scenario = load_scenario("lines")
+    scenario["repeats"] = 5
+    first_session = scenario["sessions"][0]["dataset_session_id"]
+    first_combo = combo_key("A")
+    first, second = [cell for cell in scenario["cells"]
+                     if cell["session"] == first_session and cell["combo"] == first_combo]
+    third = deepcopy(second)
+    third["repeat"] = 2
+    scenario["cells"].extend([third, {**second, "repeat": 3, "status": "cancelled", "report": None}])
+    first.update(status="failed", error="synthetic_failure", report=None)
+    for repeat, cell in enumerate((second, third), start=2):
+        report = cell["report"]
+        question = next(row for row in report["behaviours"] if row["item_id"] == "question")
+        question["instances"][0].update(turn_id="t3", rationale=f"Line reason for repeat {repeat}.")
+        cct = next(row["onolys"] for row in report["globals"] if row["item_id"] == "cct")
+        cct.update(score=repeat, reason=f"Global reason for repeat {repeat}.", evidence=[
+            {"turn_id": "t3", "quote": ("Synthetic" if repeat == 2 else "clinician")},
+        ])
+
+    seeded, _, get, base = routes(scenario=scenario)
+    key, other = seeded.key("miti", "A"), seeded.key("miti", "B")
+    seeded.services.repository.update_run(other, {"repeats": 2})
+    params = {"runs": f"{key},{other}", "session": seeded.items[0]}
+    return get, base, params, key, other
+
+
+def test_inline_reasons_use_the_saved_repeat_indices(repeat_gap):
+    get, base, params, key, _ = repeat_gap
+    response = get(base + "/lines", params=params)
+    assert response.status_code == 200, response.text
+    lane = response.json()["lanes"][key]
+    assert lane["repeats"] == 2
+    assert lane["repeat_indices"] == [1, 2]
+    assert [next(reason["rationale"] for reason in group if reason["code"] == "question")
+            for group in lane["reasons"]["t3"]] == [
+        "Line reason for repeat 2.", "Line reason for repeat 3.",
+    ]
+
+
+def test_globals_show_all_configured_repeat_slots_for_each_run(repeat_gap):
+    get, base, params, key, other = repeat_gap
+    response = get(base + "/globals", params={**params, "globals": "cct"})
+    assert response.status_code == 200, response.text
+    row, = response.json()["sessions"]
+    repeats = row["runs"][key]
+    assert [entry["repeat"] for entry in repeats] == [0, 1, 2, 3, 4]
+    assert [entry["repeat"] for entry in row["runs"][other]] == [0, 1]
+    assert [entry["globals"] for entry in repeats] == [{}, {"cct": 2}, {"cct": 3}, {}, {}]
+    assert [entry.get("na", {}).get("reason") for entry in repeats] == [
+        "Run failed", None, None, "Run cancelled", "No saved output",
+    ]
+    for entry, quote in zip(repeats[1:3], ("Synthetic", "clinician"), strict=True):
+        assert entry["reasons"]["cct"] == {
+            "reason": f"Global reason for repeat {entry['repeat'] + 1}.",
+            "withheld": False, "evidence": [{"turn_id": "t3", "quote": quote}],
+        }
 
 
 @pytest.mark.parametrize("name,with_gold", [

@@ -85,9 +85,9 @@ it.each([null, {}, {done_units:'11',total_units:15}])('rejects malformed saved p
 const malformedNested=[
  ['lines','missing global collections',()=>({...lines,globals:{}})],
  ['lines','invalid transcript text',()=>({...lines,turns:[{...lines.turns[0],text:{}}]})],
- ['lines','invalid repeat code array',()=>({...lines,lanes:{human:{},bad:{missing:null,n:1,repeats:1,turns:{t1:[{}]},supports_reasons:true,reasons:{}}}})],
- ['lines','invalid reason capability',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,turns:{},supports_reasons:1,reasons:{}}}})],
- ['lines','invalid inline reason',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,turns:{},supports_reasons:true,reasons:{t1:[[{code:'sr',quote:null,rationale:0,withheld:false}]]}}}})],
+ ['lines','invalid repeat code array',()=>({...lines,lanes:{human:{},bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{t1:[{}]},supports_reasons:true,reasons:{}}}})],
+ ['lines','invalid reason capability',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{},supports_reasons:1,reasons:{}}}})],
+ ['lines','invalid inline reason',()=>({...lines,lanes:{bad:{missing:null,n:1,repeats:1,repeat_indices:[0],turns:{},supports_reasons:true,reasons:{t1:[[{code:'sr',quote:null,rationale:0,withheld:false}]]}}}})],
  ['lines','invalid human codes',()=>({...lines,gold:{...lines.gold,utterance_codes:[{turn_id:'t1',codes:[1],note:null}]}})],
  ['turn','invalid popup code array',()=>({...turn,combos:{bad:{missing:null,codes:{},rationales:[],agree:null}}})],
  ['turn','invalid agreement',()=>({...turn,combos:{bad:{missing:null,codes:[[]],rationales:[],agree:{k:null,r:1}}}})],

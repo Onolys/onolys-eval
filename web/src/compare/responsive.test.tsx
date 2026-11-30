@@ -184,7 +184,7 @@ it('applies the shared responsive columns to Agreement by session with four runs
 it('hides secondary transcript lanes at 1000px and restores their inline reasons in the 760px cards', () => {
  const longReason = 'unbroken'.repeat(30);
  const lanes = new Map<string, ModelLane>(fourRuns.map(key => [key, {
-  missing: null, n: 1, repeats: 1, turns: { t1: [['sr']] }, supports_reasons: true,
+  missing: null, n: 1, repeats: 1, repeat_indices: [0], turns: { t1: [['sr']] }, supports_reasons: true,
   reasons: { t1: [[{ code: 'sr', quote: null, rationale: `${key} ${longReason}` }]] },
  }]));
  const index = (key: string) => fourRuns.indexOf(key);
