@@ -263,6 +263,7 @@ it('renumbers selected duplicate runs in chips and reports while keeping their m
  const view=render(<CompareApp api={client} state={state('overview',original)} navigate={navigate}/>);
  const group=await screen.findByRole('group',{name:'Runs to compare'});
  const chip=(letter:string)=>within(group).getByRole('img',{name:`Combo ${letter}`}).closest('button')!;
+ expect(within(chip('A')).getByText(label(1))).toBeTruthy();
  expect(within(chip('B')).getByText(label(2))).toBeTruthy();
  expect(within(chip('C')).getByText(label(3))).toBeTruthy();
 
@@ -277,12 +278,15 @@ it('renumbers selected duplicate runs in chips and reports while keeping their m
  expect(within(table.getByText(label(1)).closest('td')!).getByRole('img',{name:'Combo B'})).toBeTruthy();
  expect(within(table.getByText(label(2)).closest('td')!).getByRole('img',{name:'Combo C'})).toBeTruthy();
  expect(chip('A').getAttribute('aria-pressed')).toBe('false');
+ expect(within(chip('A')).getByText('same model (v1)')).toBeTruthy();
+ expect(within(group).getAllByText(label(1))).toHaveLength(1);
 
  fireEvent.click(chip('A'));
  expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({runs:[second,third,first]}));
  view.rerender(<CompareApp api={client} state={navigate.mock.lastCall![0]} navigate={navigate}/>);
  expect(await screen.findByText(`Lowest Count error: ${label(2)}.`)).toBeTruthy();
  expect(chip('A').getAttribute('aria-pressed')).toBe('true');
+ expect(within(chip('A')).getByText(label(1))).toBeTruthy();
  expect(within(chip('B')).getByText(label(2))).toBeTruthy();
  expect(within(chip('C')).getByText(label(3))).toBeTruthy();
  expect(client.compareReport).toHaveBeenCalledTimes(2);

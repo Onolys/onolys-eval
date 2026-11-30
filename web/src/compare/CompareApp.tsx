@@ -103,7 +103,9 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const cohortCombos=new Map(data?.meta.combos.map(combo=>[combo.combo_key,combo]));
  const candidateLegend=candidates.map(({legend})=>{
   const combo=cohortCombos.get(legend.combo.combo_key);
-  return combo?{...legend,combo,label:combo.label}:legend;
+  if(combo)return {...legend,combo,label:combo.label};
+  // Duplicate run numbers belong to the cohort that assigned them.
+  return {...legend,label:legend.label.replace(/ · Run \d+$/,'')};
  });
  const pick=candidateLegend.length>0&&<ComboSelector legend={candidateLegend} failed={candidates.flatMap(item=>item.failure?[item.failure]:[])} selected={runs} onChange={changeRuns}/>;
  const retryOverview=()=>setCohorts(previous=>{const next={...previous};delete next[runsKey];return next;});
