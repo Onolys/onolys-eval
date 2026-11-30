@@ -1,4 +1,4 @@
-/** `session=all` in Line view: every session, one lane table each. */
+/** Show all sessions in Line view or Global view. */
 export const ALL_SESSIONS = 'all';
 export interface CompareUrlState {
  run?: string;
@@ -9,11 +9,12 @@ export interface CompareUrlState {
  code?: string;
  metric?: string;
  session?: string;
+ globals?: string;
  turn?: string;
  only?: string;
 }
 
-const drilldown = ['combo', 'code', 'metric', 'session', 'turn', 'only'] as const;
+const drilldown = ['combo', 'code', 'metric', 'session', 'globals', 'turn', 'only'] as const;
 const keys = ['run', 'runs', 'view', 'tab', 'combos', ...drilldown] as const;
 const uniqueRuns = (runs: string[]) => [...new Set(runs.filter(Boolean))];
 

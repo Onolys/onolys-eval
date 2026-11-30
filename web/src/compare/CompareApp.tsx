@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@onolys/common';
 import { ApiError, type EvalApi, type RunDetail } from '../api';
-import type { CompareAllLines, CompareLines, CompareLineTable, Reports } from './compareApi';
+import type { CompareAllLines, CompareGlobals, CompareLines, CompareLineTable, Reports } from './compareApi';
 import { LINE_TABLE_EVALUATION } from '../constants';
 import type { Report } from './report/types';
 import { EvalLink, type CompareNavigate } from './CompareLink';
@@ -15,10 +15,11 @@ import { DeepDive } from './DeepDive';
 import { MoreAnalysis } from './MoreAnalysis';
 import { ReportView } from './report/ReportView';
 import { CodeLegend } from './CodeLegend';
+import { GlobalView, selectedGlobals } from './GlobalView';
 import { LineView } from './LineView';
 import './compare.css';
 
-type Projection = Report | CompareLines | CompareAllLines;
+type Projection = Report | CompareLines | CompareAllLines | CompareGlobals;
 type Entry<T> = {data?:T;error?:unknown};
 type Cohort = { overview: Report; reports: Reports };
 type Candidate = { legend: ComboLegendEntry; failure?: FailedCombo };
@@ -47,7 +48,7 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const cohort=cohorts[runsKey];
  const data=cohort?.data?.overview;
  const reports=cohort?.data?.reports;
- const tabs=[...(reports?.tabs.map(report=>({id:report.id,label:report.title}))??[]),{id:'lines',label:'Line view'}];
+ const tabs=[...(reports?.tabs.map(report=>({id:report.id,label:report.title}))??[]),{id:'lines',label:'Line view'},{id:'global',label:'Global view'}];
  const requestedTab=state.tab??'overview';
  const tab=data&&!tabs.some(item=>item.id===requestedTab)?'overview':requestedTab;
  const sessions=data?.meta.header.line_sessions??[];
@@ -56,9 +57,10 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  // A confusion-cell jump has no session and shows all matching lines.
  const filtered=Boolean(state.code&&state.metric&&state.combo);
  const pickedSession=staleSession?undefined:state.session;
- const session=pickedSession??(filtered?ALL_SESSIONS:defaultSession);
+ const session=pickedSession??(tab==='global'||filtered?ALL_SESSIONS:defaultSession);
+ const globals=tab==='global'?selectedGlobals(state.globals).join(','):undefined;
  const activeState={...state,tab,...(staleSession?{session:undefined,turn:undefined}:{})};
- const cacheKey=JSON.stringify([runsKey,tab,tab==='lines'?session:null]);
+ const cacheKey=JSON.stringify([runsKey,tab,tab==='lines'||tab==='global'?session:null,globals]);
  const entry=cache[cacheKey];
  const agreement=agreementCache[runsKey];
  const showAgreement=tab==='lines'&&reports?.evaluation===LINE_TABLE_EVALUATION;
@@ -92,10 +94,13 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
   if(tab==='overview'||entry||!data||(tab==='lines'&&!session))return;
   const controller=new AbortController();
   const selected=JSON.parse(runsKey) as string[];
-  const request=tab==='lines'?(session===ALL_SESSIONS?api.compareAllLines(selected,controller.signal):api.compareLines(selected,session!,controller.signal)):api.compareReport(selected,tab,controller.signal);
+  let request:Promise<Projection>;
+  if(tab==='lines')request=session===ALL_SESSIONS?api.compareAllLines(selected,controller.signal):api.compareLines(selected,session!,controller.signal);
+  else if(tab==='global')request=api.compareGlobals(selected,session??ALL_SESSIONS,globals!,controller.signal);
+  else request=api.compareReport(selected,tab,controller.signal);
   request.then(data=>{if(!controller.signal.aborted)setCache(previous=>({...previous,[cacheKey]:{data}}));}).catch(error=>{if(!controller.signal.aborted)setCache(previous=>({...previous,[cacheKey]:{error}}));});
   return ()=>controller.abort();
- },[api,runsKey,tab,entry,data,session,cacheKey]);
+ },[api,runsKey,tab,entry,data,session,globals,cacheKey]);
  useEffect(()=>{
   if(staleSession)navigate({...state,session:undefined,turn:undefined},true);
  },[navigate,staleSession,state]);
@@ -124,7 +129,7 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
  const retryOverview=()=>setCohorts(previous=>{const next={...previous};delete next[runsKey];return next;});
  const active=tab==='overview'?data:entry?.data;
  const legend=candidateLegend.filter(item=>runs.includes(item.combo.combo_key));
- const props={state:tab==='lines'?{...activeState,session}:activeState,navigate,legend,api};
+ const props={state:tab==='lines'||tab==='global'?{...activeState,session}:activeState,navigate,legend,api};
  const coverage=tab==='deep-dive'&&active&&'meta' in active?active.meta.cohorts:data?.meta.cohorts;
  const retryTab=()=>setCache(previous=>{const next={...previous};delete next[cacheKey];return next;});
  const retryAgreement=()=>setAgreementCache(previous=>{const next={...previous};delete next[runsKey];return next;});
@@ -136,6 +141,9 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
   agreementFailure={agreement?.error?<Failure error={agreement.error} runId={runId} navigate={navigate} retry={retryAgreement}/>:undefined}
   fallback={tabFailure??(session?loadingTab:<p>No sessions available</p>)}/>;
 
+ const globalView=data&&tab==='global'&&<GlobalView {...props} meta={data.meta}
+  data={entry?.data as CompareGlobals|undefined} fallback={tabFailure??loadingTab}/>;
+
  return <section className="compare-app">{data&&<ComparisonHeader key={runsKey} data={data.meta} run={run?.run_id===runId?run:undefined} runId={runId} navigate={navigate} legend={legend} cohorts={coverage}/>}
  {pick}
  {data?<>
@@ -144,5 +152,5 @@ export function CompareApp({api,state,navigate}:{api:EvalApi;state:CompareUrlSta
   event.preventDefault();tabRefs.current[next]?.focus();navigate({...activeState,tab:tabs[next].id});
  }}>{item.label}</button>)}</div>
  <CodeLegend codes={reports?.codes??[]}/>
- <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{lineView||tabFailure||(tab==='overview'&&active?<Overview {...props} meta={data.meta} data={active as Report}/>:!active?loadingTab:tab==='deep-dive'?<DeepDive {...props} meta={data.meta} codes={reports?.codes??[]} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} meta={data.meta} data={active as Report}/>:<ReportView report={active as Report} legend={legend} state={activeState} navigate={navigate}/>)}</div></>:cohort?.error?<Failure error={cohort.error} runId={runId} navigate={navigate} retry={retryOverview}/>:<p role="status">Loading Compare…</p>}</section>;
+ <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${tab}`} tabIndex={0}>{lineView||globalView||tabFailure||(tab==='overview'&&active?<Overview {...props} meta={data.meta} data={active as Report}/>:!active?loadingTab:tab==='deep-dive'?<DeepDive {...props} meta={data.meta} codes={reports?.codes??[]} data={active as Report}/>:tab==='more-analysis'?<MoreAnalysis {...props} meta={data.meta} data={active as Report}/>:<ReportView report={active as Report} legend={legend} state={activeState} navigate={navigate}/>)}</div></>:cohort?.error?<Failure error={cohort.error} runId={runId} navigate={navigate} retry={retryOverview}/>:<p role="status">Loading Compare…</p>}</section>;
 }

@@ -27,3 +27,10 @@ it('clears stale navigation and never emits the old compare selection', () => {
 it.each(['custom-insights','deep-dive','more-analysis'])('round trips report id %s',tab=>{
  expect(parseCompareUrl(buildCompareUrl({runs:['r'],view:'compare',tab})).tab).toBe(tab);
 });
+
+it('round trips global filters with the shared session and clears them outside Compare', () => {
+ const state = { view: 'compare' as const, runs: ['r1', 'r2'], tab: 'global', session: 'all', globals: 'cct,empathy' };
+ const url = buildCompareUrl(state, '?other=keep');
+ expect(parseCompareUrl(url)).toEqual(state);
+ expect(buildCompareUrl({ view: 'history' }, url)).toBe('?other=keep&view=history');
+});

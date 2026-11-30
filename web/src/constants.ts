@@ -22,3 +22,6 @@ export const HUMAN = 'human';
 
 /** Maximum default comparison selection. */
 export const MAX_COMPARE_COMBOS = 4;
+
+/** Global rating ids accepted by the compare endpoint. */
+export const GLOBAL_RATING_IDS = ['cct', 'sst', 'partnership', 'empathy'] as const;

@@ -164,3 +164,23 @@ it.each([
  const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
  await expect(api.compareLineTable(runs)).rejects.toBeInstanceOf(ComparePayloadError);
 });
+
+it('requests saved global repeats for the supplied session and globals', async () => {
+ const repeat = { repeat: 0, globals: { cct: 3 }, reasons: { cct: { evidence: [{ turn_id: 't1', quote: 'Verified' }] } }, tips: [] };
+ const payload = { sessions: [{ session_id: 's/1', human: { cct: 4 }, runs: { r1: [repeat], r2: [] } }] };
+ const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(payload)));
+ const api = createEvalApi('https://eval', fetcher);
+ const signal = new AbortController().signal;
+ expect(await api.compareGlobals(runs, 's/1', 'cct,empathy', signal)).toEqual(payload);
+ const [url, init] = fetcher.mock.calls[0];
+ const parsed = new URL(String(url));
+ expect(parsed.pathname).toBe('/v1/compare/globals');
+ expect(Object.fromEntries(parsed.searchParams)).toEqual({ runs: 'r1,r2', session: 's/1', globals: 'cct,empathy' });
+ expect(init.signal).toBe(signal);
+});
+
+it('rejects a malformed saved global tip', async () => {
+ const payload = { sessions: [{ session_id: 's1', human: {}, runs: { r1: [{ repeat: 0, globals: {}, reasons: {}, tips: [{ rank: 1 }] }] } }] };
+ const api = createEvalApi('', vi.fn().mockResolvedValue(new Response(JSON.stringify(payload))));
+ await expect(api.compareGlobals(runs, 'all', 'cct')).rejects.toBeInstanceOf(ComparePayloadError);
+});
